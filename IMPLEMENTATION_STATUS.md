@@ -98,3 +98,29 @@ Last Updated: 2026-11-18
   - Glassmorphic **⚡ JARVIS EXECUTION RECEIPT** HUD rendered in dialogue feed with 1-click `Open in Dashboard →` navigation.
   - Dynamic proactive greeting and onboarding-aware quick command chips powered by `GET /api/sanjaya/suggestions`.
 
+### Sanjaya Ambient OS & Human Co-Founder Strategist — COMPLETED
+* Strategic Advisory & Disambiguation Engine: COMPLETED
+* Ambient Tactical Command Dock & Live Voice Orb: COMPLETED
+* Non-Blocking Co-Pilot Side HUD & Dynamic Recommended Actions: COMPLETED
+* Resilient DOM-Extracted Strategy Synthesizer Fallback: COMPLETED
+- [x] **Strategic Advisory & Disambiguation Engine (`SanjayaVoiceCommander.js`)**
+  - Preempts keyword hijacking on communicative founder queries (e.g. comparing lead scraping vs. paid ads).
+  - `STRATEGIC_ADVISORY_AND_COMPARISON`: Evaluates Outbound Lead Scraping vs Paid Ads based on live telemetry, delivers capital-efficiency verdict.
+  - `CRM_ADS_TRACKING_AND_DEAL_COACHING`: Audits real-time CRM leads, active ads, inbox objections, wallet; detects blind spots and delivers 3-step deal-closing playbook.
+  - `PLATFORM_ONBOARDING_GUIDE`: Explains the 6 specialist agents and displays live Account Readiness Checklist.
+  - `DRAFT_LEAD_OUTREACH` (Sarah SDR): Drafts personalized WhatsApp and email hooks, updates CRM leads and activity log.
+  - `PREPARE_VOICE_SCRIPT` (Maya Voice Closer): Generates 4-part telephony script and objection handling matrix, saves to `BusinessBrain.evolutionStages.L4_mayaVoice`.
+- [x] **Ambient Tactical Command Dock & Live Voice Orb (`TacticalCommandDock.jsx`)**
+  - Fixed ambient HUD on the dashboard with live Web Speech API voice orb (listening and auto-dispatching without opening a modal).
+  - Inline quick-command input bar with instant execution.
+  - Proactive holographic Jarvis whisper bubble displaying top account blind spot and 1-click execution pills.
+- [x] **Non-Blocking Co-Pilot Side HUD & Recommended Actions (`SanjayaVoiceCommander.jsx`)**
+  - Defaults to docked right-side panel (`position: fixed, right: 20px, top: 20px, bottom: 20px, width: 480px`) with zero fullscreen backdrop blur, keeping dashboard fully visible and interactive.
+  - Header mode toggle between Side Co-Pilot and expanded War Room.
+  - Clickable `recommendedActions` pills in every assistant response.
+  - Natural concise voice output (`spokenText`) for TTS with rich structured markdown in chat feed.
+  - Auto-navigation on task execution (`onNavigateTab` and `onRefreshData`).
+- [x] **Resilient DOM-Extracted Strategy Fallback (`ScannerService.js`)**
+  - Instantaneous, deterministic GTM strategy generation from crawled website DOM when external LLM APIs are 429 rate-limited or unavailable.
+  - Permanently eliminates onboarding "Network connection error: Failed to fetch" timeouts.
+

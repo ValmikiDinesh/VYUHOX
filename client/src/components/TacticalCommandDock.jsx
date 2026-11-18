@@ -1,5 +1,6 @@
-import React from 'react';
-import { Mic, LifeBuoy, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Mic, MicOff, Send, Sparkles, X, LifeBuoy, Zap, ChevronRight, Volume2 } from 'lucide-react';
+import { api } from '../services/api';
 
 export default function TacticalCommandDock({
   isSanjayaOpen,
@@ -7,10 +8,122 @@ export default function TacticalCommandDock({
   isSupportOpen,
   setIsSupportOpen,
   unreadTicketsCount = 0,
+  activeWorkspace,
+  activeTab,
+  onNavigateTab,
+  onRefreshData,
+  onExecuteExternalCommand,
 }) {
+  const [quickInput, setQuickInput] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [whisperData, setWhisperData] = useState(null);
+  const [isWhisperDismissed, setIsWhisperDismissed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const recognitionRef = useRef(null);
+
+  // Load proactive Jarvis whisper & telemetry when workspace is active
+  useEffect(() => {
+    if (!activeWorkspace?._id) return;
+    let isMounted = true;
+    const fetchWhisper = async () => {
+      try {
+        const res = await api.getSanjayaSuggestions(activeWorkspace._id);
+        if (isMounted && res?.jarvisBriefing) {
+          setWhisperData(res.jarvisBriefing);
+        }
+      } catch (err) {
+        console.warn('[TacticalCommandDock] Failed to fetch whisper briefing:', err.message);
+      }
+    };
+    fetchWhisper();
+    return () => {
+      isMounted = false;
+    };
+  }, [activeWorkspace?._id]);
+
+  // Setup Web Speech Recognition for the live ambient voice orb
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      setSpeechSupported(true);
+      const recognizer = new SpeechRecognition();
+      recognizer.continuous = false;
+      recognizer.interimResults = false;
+      recognizer.lang = 'en-US';
+
+      recognizer.onstart = () => {
+        setIsListening(true);
+      };
+
+      recognizer.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        if (transcript && transcript.trim()) {
+          handleSendCommand(transcript.trim());
+        }
+      };
+
+      recognizer.onerror = (e) => {
+        console.warn('[Dock Speech Error]:', e.error);
+        setIsListening(false);
+      };
+
+      recognizer.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognizer;
+    }
+  }, []);
+
+  const toggleListening = (e) => {
+    e.stopPropagation();
+    if (!speechSupported || !recognitionRef.current) {
+      // Fallback: open Sanjaya modal
+      setIsSanjayaOpen(true);
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      try {
+        recognitionRef.current.start();
+      } catch (err) {
+        console.warn('Speech start error:', err);
+      }
+    }
+  };
+
+  const handleSendCommand = async (commandToSend) => {
+    const text = (commandToSend || quickInput).trim();
+    if (!text || isSubmitting) return;
+
+    setQuickInput('');
+    setIsSubmitting(true);
+
+    // Open Sanjaya Side HUD if not already open
+    if (!isSanjayaOpen) {
+      setIsSupportOpen(false);
+      setIsSanjayaOpen(true);
+    }
+
+    // If external execution handler is provided, pass directly
+    if (onExecuteExternalCommand) {
+      onExecuteExternalCommand(text);
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Default: Dispatch custom event so SanjayaVoiceCommander catches it
+    window.dispatchEvent(new CustomEvent('vyuhox:sanjaya-quick-command', { detail: { command: text } }));
+    setIsSubmitting(false);
+  };
+
   const toggleSanjaya = () => {
     if (!isSanjayaOpen) {
-      setIsSupportOpen(false); // Close support if opening Sanjaya
+      setIsSupportOpen(false);
       setIsSanjayaOpen(true);
     } else {
       setIsSanjayaOpen(false);
@@ -19,7 +132,7 @@ export default function TacticalCommandDock({
 
   const toggleSupport = () => {
     if (!isSupportOpen) {
-      setIsSanjayaOpen(false); // Close Sanjaya if opening support
+      setIsSanjayaOpen(false);
       setIsSupportOpen(true);
     } else {
       setIsSupportOpen(false);
@@ -34,138 +147,301 @@ export default function TacticalCommandDock({
         right: '24px',
         zIndex: 9990,
         display: 'flex',
-        alignItems: 'center',
-        padding: '5px 8px',
-        borderRadius: '40px',
-        background: 'rgba(11, 17, 32, 0.88)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        boxShadow: '0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(6, 182, 212, 0.15)',
-        transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        gap: '10px',
+        maxWidth: '560px',
+        width: 'calc(100vw - 48px)',
+        pointerEvents: 'none',
       }}
     >
-      {/* Segment 1: Sanjaya Voice AI Button */}
-      <button
-        onClick={toggleSanjaya}
-        title="Summon Sanjaya Celestial Voice Commander (Cmd+J / Ctrl+J)"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '9px',
-          padding: '8px 16px',
-          borderRadius: '30px',
-          background: isSanjayaOpen
-            ? 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
-            : 'rgba(245, 158, 11, 0.12)',
-          color: isSanjayaOpen ? '#0F172A' : '#FBBF24',
-          border: isSanjayaOpen ? '1px solid #F59E0B' : '1px solid rgba(245, 158, 11, 0.25)',
-          cursor: 'pointer',
-          fontWeight: '800',
-          fontSize: '0.8rem',
-          letterSpacing: '0.01em',
-          transition: 'all 0.2s ease',
-        }}
-        onMouseEnter={(e) => {
-          if (!isSanjayaOpen) {
-            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.2)';
-            e.currentTarget.style.transform = 'translateY(-1px)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isSanjayaOpen) {
-            e.currentTarget.style.background = 'rgba(245, 158, 11, 0.12)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }
-        }}
-      >
+      {/* 1. Proactive Jarvis Whisper Bubble (Holographic Ambient Intelligence) */}
+      {!isWhisperDismissed && whisperData?.proactiveWhisper && !isSanjayaOpen && (
         <div
           style={{
-            width: '24px',
-            height: '24px',
-            borderRadius: '50%',
-            background: isSanjayaOpen ? '#0F172A' : 'rgba(245, 158, 11, 0.25)',
+            pointerEvents: 'auto',
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.92) 100%)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid rgba(6, 182, 212, 0.35)',
+            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(6, 182, 212, 0.2)',
+            borderRadius: '16px',
+            padding: '12px 16px',
+            maxWidth: '460px',
+            color: '#F8FAFC',
+            animation: 'fadeInUp 0.3s ease-out',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            flexDirection: 'column',
+            gap: '8px',
           }}
         >
-          <Mic size={14} color={isSanjayaOpen ? '#FBBF24' : '#F59E0B'} />
-        </div>
-        <span>Sanjaya AI</span>
-        <span
-          style={{
-            fontSize: '0.65rem',
-            padding: '2px 6px',
-            borderRadius: '8px',
-            background: isSanjayaOpen ? 'rgba(0, 0, 0, 0.25)' : 'rgba(245, 158, 11, 0.2)',
-            color: isSanjayaOpen ? '#FFFFFF' : '#FDE68A',
-            fontWeight: '700',
-          }}
-        >
-          ⌘J
-        </span>
-      </button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: '#06B6D4',
+                  boxShadow: '0 0 8px #06B6D4',
+                }}
+              />
+              <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#38BDF8', letterSpacing: '0.05em' }}>
+                SANJAYA AI CO-FOUNDER WHISPER
+              </span>
+            </div>
+            <button
+              onClick={() => setIsWhisperDismissed(true)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#94A3B8',
+                cursor: 'pointer',
+                padding: '2px',
+                display: 'flex',
+              }}
+              title="Dismiss whisper"
+            >
+              <X size={14} />
+            </button>
+          </div>
 
-      {/* Subtle Capsule Divider */}
+          <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.45, color: '#E2E8F0' }}>
+            {whisperData.proactiveWhisper}
+          </p>
+
+          {/* 1-Click Action Pills */}
+          {whisperData.quickActions && whisperData.quickActions.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+              {whisperData.quickActions.slice(0, 2).map((action, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSendCommand(action.command)}
+                  style={{
+                    background: 'rgba(6, 182, 212, 0.15)',
+                    border: '1px solid rgba(6, 182, 212, 0.4)',
+                    color: '#67E8F9',
+                    borderRadius: '20px',
+                    padding: '4px 10px',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(6, 182, 212, 0.3)';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(6, 182, 212, 0.15)';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                  }}
+                >
+                  <Zap size={11} />
+                  <span>{action.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 2. Main Ambient Tactical Command Dock */}
       <div
         style={{
-          width: '1px',
-          height: '20px',
-          background: 'rgba(255, 255, 255, 0.12)',
-          margin: '0 6px',
-        }}
-      />
-
-      {/* Segment 2: Support Desk Button */}
-      <button
-        onClick={toggleSupport}
-        title="Open Support Desk & Diagnostic Help"
-        style={{
+          pointerEvents: 'auto',
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '8px 15px',
-          borderRadius: '30px',
-          background: isSupportOpen
-            ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)'
-            : 'rgba(56, 189, 248, 0.1)',
-          color: isSupportOpen ? '#FFFFFF' : '#38BDF8',
-          border: isSupportOpen ? '1px solid #38BDF8' : '1px solid rgba(56, 189, 248, 0.25)',
-          cursor: 'pointer',
-          fontWeight: '700',
-          fontSize: '0.8rem',
-          letterSpacing: '0.01em',
-          transition: 'all 0.2s ease',
-        }}
-        onMouseEnter={(e) => {
-          if (!isSupportOpen) {
-            e.currentTarget.style.background = 'rgba(56, 189, 248, 0.18)';
-            e.currentTarget.style.transform = 'translateY(-1px)';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isSupportOpen) {
-            e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }
+          padding: '6px 10px',
+          borderRadius: '40px',
+          background: 'rgba(11, 17, 32, 0.92)',
+          backdropFilter: 'blur(25px)',
+          WebkitBackdropFilter: 'blur(25px)',
+          border: isListening
+            ? '1px solid rgba(6, 182, 212, 0.8)'
+            : '1px solid rgba(255, 255, 255, 0.14)',
+          boxShadow: isListening
+            ? '0 12px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(6, 182, 212, 0.4)'
+            : '0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(6, 182, 212, 0.15)',
+          transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+          maxWidth: '100%',
         }}
       >
-        <LifeBuoy size={15} color={isSupportOpen ? '#FFFFFF' : '#38BDF8'} />
-        <span>Support</span>
-        {unreadTicketsCount > 0 && (
-          <span
+        {/* Live Voice Orb Button */}
+        <button
+          onClick={toggleListening}
+          title={isListening ? 'Listening... click to stop' : 'Tap to speak to Sanjaya (Web Speech API)'}
+          style={{
+            position: 'relative',
+            width: '38px',
+            height: '38px',
+            borderRadius: '50%',
+            background: isListening
+              ? 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)'
+              : 'rgba(245, 158, 11, 0.15)',
+            border: isListening ? '2px solid #67E8F9' : '1px solid rgba(245, 158, 11, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease',
+            flexShrink: 0,
+            boxShadow: isListening ? '0 0 15px #06B6D4' : 'none',
+          }}
+        >
+          {isListening ? (
+            <Mic size={18} color="#FFFFFF" />
+          ) : (
+            <Mic size={16} color="#F59E0B" />
+          )}
+
+          {/* Ripple wave when listening */}
+          {isListening && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '-4px',
+                left: '-4px',
+                right: '-4px',
+                bottom: '-4px',
+                borderRadius: '50%',
+                border: '2px solid rgba(6, 182, 212, 0.6)',
+                animation: 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite',
+              }}
+            />
+          )}
+        </button>
+
+        {/* Inline Quick-Command Input Bar */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSendCommand();
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            flex: 1,
+            minWidth: '220px',
+          }}
+        >
+          <input
+            type="text"
+            value={quickInput}
+            onChange={(e) => setQuickInput(e.target.value)}
+            placeholder={isListening ? 'Listening to voice...' : "Ask or command Sanjaya (e.g. 'Draft a Meta ad', 'What are we missing?')..."}
             style={{
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              background: '#10B981',
-              boxShadow: '0 0 8px #10B981',
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              color: '#F8FAFC',
+              fontSize: '0.82rem',
+              width: '100%',
+              padding: '6px 8px',
             }}
           />
-        )}
-      </button>
+          {quickInput.trim() && (
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              style={{
+                background: '#06B6D4',
+                border: 'none',
+                borderRadius: '50%',
+                width: '28px',
+                height: '28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: '#0F172A',
+                flexShrink: 0,
+                transition: 'transform 0.15s ease',
+              }}
+            >
+              <Send size={13} />
+            </button>
+          )}
+        </form>
+
+        {/* Toggle HUD Button */}
+        <button
+          onClick={toggleSanjaya}
+          title="Toggle Sanjaya Co-Pilot HUD (Cmd+J / Ctrl+J)"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '6px 12px',
+            borderRadius: '24px',
+            background: isSanjayaOpen
+              ? 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
+              : 'rgba(245, 158, 11, 0.12)',
+            color: isSanjayaOpen ? '#0F172A' : '#FBBF24',
+            border: isSanjayaOpen ? '1px solid #F59E0B' : '1px solid rgba(245, 158, 11, 0.25)',
+            cursor: 'pointer',
+            fontWeight: '800',
+            fontSize: '0.75rem',
+            transition: 'all 0.2s ease',
+            flexShrink: 0,
+          }}
+        >
+          <Sparkles size={13} />
+          <span>HUD</span>
+          <span
+            style={{
+              fontSize: '0.62rem',
+              padding: '1px 5px',
+              borderRadius: '6px',
+              background: isSanjayaOpen ? 'rgba(0, 0, 0, 0.25)' : 'rgba(245, 158, 11, 0.2)',
+              color: isSanjayaOpen ? '#FFFFFF' : '#FDE68A',
+              fontWeight: '700',
+            }}
+          >
+            ⌘J
+          </span>
+        </button>
+
+        {/* Capsule Divider */}
+        <div
+          style={{
+            width: '1px',
+            height: '20px',
+            background: 'rgba(255, 255, 255, 0.12)',
+            margin: '0 2px',
+            flexShrink: 0,
+          }}
+        />
+
+        {/* Support Button */}
+        <button
+          onClick={toggleSupport}
+          title="Open Support Desk"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '32px',
+            height: '32px',
+            borderRadius: '50%',
+            background: isSupportOpen
+              ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)'
+              : 'rgba(56, 189, 248, 0.1)',
+            color: isSupportOpen ? '#FFFFFF' : '#38BDF8',
+            border: isSupportOpen ? '1px solid #38BDF8' : '1px solid rgba(56, 189, 248, 0.25)',
+            cursor: 'pointer',
+            flexShrink: 0,
+            transition: 'all 0.2s ease',
+          }}
+        >
+          <LifeBuoy size={15} />
+        </button>
+      </div>
     </div>
   );
 }
-

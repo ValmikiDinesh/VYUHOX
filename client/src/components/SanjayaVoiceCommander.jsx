@@ -39,6 +39,7 @@ export default function SanjayaVoiceCommander({
   onRefreshData,
 }) {
   const [isListening, setIsListening] = useState(false);
+  const [viewMode, setViewMode] = useState('copilot'); // 'copilot' (side HUD) | 'warroom' (expanded overlay)
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -106,6 +107,17 @@ export default function SanjayaVoiceCommander({
       logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [responseLog, isOpen, processing]);
+
+  // Listen for ambient quick-command events dispatched from TacticalCommandDock
+  useEffect(() => {
+    const handleQuickCmd = (e) => {
+      if (e.detail?.command) {
+        handleExecuteCommand(e.detail.command);
+      }
+    };
+    window.addEventListener('vyuhox:sanjaya-quick-command', handleQuickCmd);
+    return () => window.removeEventListener('vyuhox:sanjaya-quick-command', handleQuickCmd);
+  }, [currentSessionId, activeWorkspace?._id]);
 
   // Speech Recognition setup (Web Speech API)
   useEffect(() => {
@@ -283,6 +295,7 @@ export default function SanjayaVoiceCommander({
           action: intentName,
           targetTab: result.targetTab || result.result?.data?.tab,
           summary: summaryData,
+          recommendedActions: result.recommendedActions || [],
           authorizationCard: result.authorizationCard || result.result?.authorizationCard,
           actionId: result.actionId || result.result?.actionId || (result.authorizationCard?.actionId),
           idempotencyKey: result.idempotencyKey || result.result?.idempotencyKey,
@@ -291,9 +304,14 @@ export default function SanjayaVoiceCommander({
         };
 
         setResponseLog((prev) => [...prev, sanjayaMsg]);
-        speakResponse(sanjayaMsg.message);
+        const voiceToSpeak = result.spokenText || (sanjayaMsg.message.length > 250 ? sanjayaMsg.message.slice(0, 240) + '...' : sanjayaMsg.message);
+        speakResponse(voiceToSpeak);
 
-        if (result.refreshWorkspace || executedTask?.metrics?.onboardingCompleted) {
+        if (result.targetTab && onNavigateTab) {
+          onNavigateTab(result.targetTab);
+        }
+
+        if (result.refreshWorkspace || executedTask || onRefreshData) {
           if (onRefreshData) onRefreshData();
         }
 
@@ -486,167 +504,187 @@ export default function SanjayaVoiceCommander({
 
   if (!isOpen) return null;
 
-  return (
+  const isCoPilot = viewMode === 'copilot';
+
+  const contentCard = (
     <div
       style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: 'rgba(2, 6, 23, 0.78)',
-        backdropFilter: 'blur(10px)',
+        width: '100%',
+        maxWidth: isCoPilot ? '480px' : '780px',
+        height: isCoPilot ? '100%' : '85vh',
+        maxHeight: isCoPilot ? 'none' : '740px',
+        background: 'linear-gradient(180deg, #0b1329 0%, #060a17 100%)',
+        borderRadius: '20px',
+        border: '1px solid rgba(245, 158, 11, 0.35)',
+        boxShadow: isCoPilot
+          ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(245, 158, 11, 0.25)'
+          : '0 25px 60px -15px rgba(245, 158, 11, 0.25), 0 0 40px rgba(6, 182, 212, 0.15)',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '20px',
-        animation: 'fadeIn 0.2s ease-out',
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          stopListening();
-          onClose();
-        }
+        flexDirection: 'column',
+        overflow: 'hidden',
+        position: 'relative',
+        pointerEvents: 'auto',
       }}
     >
+      {/* Header */}
       <div
         style={{
-          width: '100%',
-          maxWidth: '760px',
-          height: '85vh',
-          maxHeight: '740px',
-          background: 'linear-gradient(180deg, #0b1329 0%, #060a17 100%)',
-          borderRadius: '20px',
-          border: '1px solid rgba(245, 158, 11, 0.35)',
-          boxShadow: '0 25px 60px -15px rgba(245, 158, 11, 0.25), 0 0 40px rgba(6, 182, 212, 0.15)',
+          padding: '14px 20px',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          position: 'relative',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: 'rgba(15, 23, 42, 0.65)',
         }}
       >
-        {/* Header */}
-        <div
-          style={{
-            padding: '16px 24px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'rgba(15, 23, 42, 0.65)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #06B6D4 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(245, 158, 11, 0.5)',
-              }}
-            >
-              <Sparkles size={22} color="#FFFFFF" />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: '1.15rem',
-                    fontWeight: '800',
-                    color: '#FFFFFF',
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  SANJAYA <span style={{ color: '#F59E0B', fontSize: '0.95rem' }}>(सञ्जय)</span>
-                </h3>
-                <span
-                  style={{
-                    fontSize: '0.65rem',
-                    textTransform: 'uppercase',
-                    fontWeight: '800',
-                    padding: '2px 8px',
-                    borderRadius: '20px',
-                    background: 'rgba(245, 158, 11, 0.18)',
-                    color: '#FBBF24',
-                    border: '1px solid rgba(245, 158, 11, 0.35)',
-                  }}
-                >
-                  Divya-Drishti AI
-                </span>
-                <span
-                  style={{
-                    fontSize: '0.65rem',
-                    padding: '2px 7px',
-                    borderRadius: '6px',
-                    background: 'rgba(6, 182, 212, 0.15)',
-                    color: '#38BDF8',
-                    border: '1px solid rgba(6, 182, 212, 0.3)',
-                  }}
-                >
-                  ⌘J / Ctrl+J
-                </span>
-              </div>
-              <p
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #06B6D4 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)',
+              flexShrink: 0,
+            }}
+          >
+            <Sparkles size={20} color="#FFFFFF" />
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3
                 style={{
-                  margin: '2px 0 0 0',
-                  fontSize: '0.75rem',
-                  color: '#94A3B8',
+                  margin: 0,
+                  fontSize: '1.05rem',
+                  fontWeight: '800',
+                  color: '#FFFFFF',
+                  letterSpacing: '0.02em',
                 }}
               >
-                Autonomous Celestial Voice Commander • Complete GTM & Strategy Execution
-              </p>
+                SANJAYA <span style={{ color: '#F59E0B', fontSize: '0.9rem' }}>(सञ्जय)</span>
+              </h3>
+              <span
+                style={{
+                  fontSize: '0.62rem',
+                  textTransform: 'uppercase',
+                  fontWeight: '800',
+                  padding: '2px 7px',
+                  borderRadius: '16px',
+                  background: 'rgba(245, 158, 11, 0.18)',
+                  color: '#FBBF24',
+                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                }}
+              >
+                Divya-Drishti AI
+              </span>
             </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* Audio Voice Toggle */}
-            <button
-              onClick={() => setVoiceMuted(!voiceMuted)}
+            <p
               style={{
-                background: voiceMuted ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                border: `1px solid ${voiceMuted ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
-                color: voiceMuted ? '#F87171' : '#34D399',
-                padding: '6px 10px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.75rem',
-                fontWeight: '600',
-              }}
-              title={voiceMuted ? 'Unmute voice synthesis' : 'Mute voice synthesis'}
-            >
-              {voiceMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-              <span>{voiceMuted ? 'Muted' : 'Voice On'}</span>
-            </button>
-
-            {/* Close Button */}
-            <button
-              onClick={() => {
-                stopListening();
-                onClose();
-              }}
-              style={{
-                background: 'rgba(255, 255, 255, 0.06)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                margin: '2px 0 0 0',
+                fontSize: '0.72rem',
                 color: '#94A3B8',
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
               }}
             >
-              <X size={16} />
-            </button>
+              Autonomous Co-Founder & Multi-Agent Commander
+            </p>
           </div>
         </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* Mode Toggle: Co-Pilot vs War Room */}
+          <div
+            style={{
+              display: 'flex',
+              background: 'rgba(255, 255, 255, 0.08)',
+              borderRadius: '8px',
+              padding: '2px',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+            }}
+          >
+            <button
+              onClick={() => setViewMode('copilot')}
+              style={{
+                background: isCoPilot ? '#06B6D4' : 'transparent',
+                color: isCoPilot ? '#0F172A' : '#94A3B8',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                fontSize: '0.7rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              title="Dock to right side as non-blocking Co-Pilot"
+            >
+              Side HUD
+            </button>
+            <button
+              onClick={() => setViewMode('warroom')}
+              style={{
+                background: !isCoPilot ? '#F59E0B' : 'transparent',
+                color: !isCoPilot ? '#0F172A' : '#94A3B8',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                fontSize: '0.7rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              title="Expand to centered War Room"
+            >
+              War Room
+            </button>
+          </div>
+
+          {/* Audio Voice Toggle */}
+          <button
+            onClick={() => setVoiceMuted(!voiceMuted)}
+            style={{
+              background: voiceMuted ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              border: `1px solid ${voiceMuted ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
+              color: voiceMuted ? '#F87171' : '#34D399',
+              padding: '5px 8px',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '0.72rem',
+              fontWeight: '600',
+            }}
+            title={voiceMuted ? 'Unmute voice synthesis' : 'Mute voice synthesis'}
+          >
+            {voiceMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+          </button>
+
+          {/* Close Button */}
+          <button
+            onClick={() => {
+              stopListening();
+              onClose();
+            }}
+            style={{
+              background: 'rgba(255, 255, 255, 0.06)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              color: '#94A3B8',
+              width: '28px',
+              height: '28px',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+            title="Close Sanjaya"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      </div>
 
         {/* Conversation / Execution Feed */}
         <div
@@ -837,7 +875,7 @@ export default function SanjayaVoiceCommander({
                     )}
                   </div>
                 )}
-                <div>{item.message}</div>
+                <div style={{ whiteSpace: 'pre-line' }}>{item.message}</div>
 
                 {/* Structured metrics summary card if available */}
                 
@@ -1046,6 +1084,48 @@ export default function SanjayaVoiceCommander({
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {/* Interactive Clickable Recommended Action Pills */}
+                {item.recommendedActions && item.recommendedActions.length > 0 && (
+                  <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span style={{ fontSize: '0.68rem', fontWeight: '800', color: '#94A3B8', letterSpacing: '0.04em' }}>
+                      RECOMMENDED ACTIONS:
+                    </span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {item.recommendedActions.map((act, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => handleExecuteCommand(act.command)}
+                          style={{
+                            background: 'rgba(6, 182, 212, 0.15)',
+                            border: '1px solid rgba(6, 182, 212, 0.4)',
+                            color: '#67E8F9',
+                            borderRadius: '16px',
+                            padding: '4px 10px',
+                            fontSize: '0.72rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            transition: 'all 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'rgba(6, 182, 212, 0.3)';
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'rgba(6, 182, 212, 0.15)';
+                            e.currentTarget.style.transform = 'translateY(0)';
+                          }}
+                        >
+                          <span>{act.label}</span>
+                          <ArrowRight size={11} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1271,6 +1351,52 @@ export default function SanjayaVoiceCommander({
           </div>
         </div>
       </div>
+  );
+
+  if (isCoPilot) {
+    return (
+      <div
+        style={{
+          position: 'fixed',
+          right: '20px',
+          top: '20px',
+          bottom: '20px',
+          width: '480px',
+          maxWidth: 'calc(100vw - 40px)',
+          zIndex: 9995,
+          display: 'flex',
+          flexDirection: 'column',
+          animation: 'fadeInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+          pointerEvents: 'none',
+        }}
+      >
+        {contentCard}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        background: 'rgba(2, 6, 23, 0.78)',
+        backdropFilter: 'blur(10px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px',
+        animation: 'fadeIn 0.2s ease-out',
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          stopListening();
+          onClose();
+        }
+      }}
+    >
+      {contentCard}
     </div>
   );
 }

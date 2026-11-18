@@ -1333,6 +1333,10 @@ export default function App() {
         setIsSanjayaOpen={setIsSanjayaOpen}
         isSupportOpen={isSupportOpen}
         setIsSupportOpen={setIsSupportOpen}
+        activeWorkspace={activeWorkspace}
+        activeTab={activeTab}
+        onNavigateTab={(tab) => setActiveTab(tab)}
+        onRefreshData={refreshWorkspaceData}
       />
 
       {/* Controlled Support Desk Modal */}

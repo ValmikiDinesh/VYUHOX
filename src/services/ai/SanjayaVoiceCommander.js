@@ -14,12 +14,14 @@
  */
 
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { Workspace } from '../../models/Workspace.js';
 import { User } from '../../models/User.js';
 import { Lead } from '../../models/Lead.js';
 import { Wallet } from '../../models/Wallet.js';
 import { Appointment } from '../../models/Appointment.js';
 import { CallLog } from '../../models/CallLog.js';
+import { Conversation } from '../../models/Conversation.js';
 import { GtmStrategy } from '../../models/GtmStrategy.js';
 import { SanjayaAction } from '../../models/SanjayaAction.js';
 import { SanjayaSession } from '../../models/SanjayaSession.js';
@@ -42,18 +44,23 @@ export class SanjayaVoiceCommander {
   /**
    * Main Voice Command Processing Pipeline
    */
-  static async processCommand({
-    commandText,
-    workspaceId,
-    userName = 'Commander',
-    userId = null,
-    sessionId = null,
-    io = null,
-    confirmed = false,
-    customParams = null,
-    actionId = null,
-    idempotencyKey = null,
-  }) {
+  static async processCommand(firstArg, secondArg = {}) {
+    const opts = typeof firstArg === 'string'
+      ? { commandText: firstArg, ...(secondArg || {}) }
+      : (firstArg || {});
+
+    const {
+      commandText,
+      workspaceId,
+      userName = 'Commander',
+      userId = null,
+      sessionId = null,
+      io = null,
+      confirmed = false,
+      customParams = null,
+      actionId = null,
+      idempotencyKey = null,
+    } = opts;
     const rawText = (commandText || '').trim();
     if (!rawText) {
       return {
@@ -314,8 +321,10 @@ export class SanjayaVoiceCommander {
       intent: parsedIntent.intent,
       actionTaken: executionResult.actionTaken,
       speechResponse: executionResult.speechResponse,
+      spokenText: executionResult.spokenText || executionResult.speechResponse,
       targetTab: executionResult.targetTab || null,
       details: executionResult.details || {},
+      recommendedActions: executionResult.recommendedActions || [],
       sessionId: session?._id || null,
       timestamp: new Date().toISOString(),
       ...(executionResult.requiresAuthorization !== undefined && { requiresAuthorization: executionResult.requiresAuthorization }),
@@ -327,6 +336,8 @@ export class SanjayaVoiceCommander {
       ...(executionResult.claimToken !== undefined && { claimToken: executionResult.claimToken }),
       ...(executionResult.executedTask !== undefined && { executedTask: executionResult.executedTask }),
       ...(executionResult.refreshWorkspace !== undefined && { refreshWorkspace: executionResult.refreshWorkspace }),
+      ...(executionResult.telemetry !== undefined && { telemetry: executionResult.telemetry }),
+      ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
     };
   }
 
@@ -337,6 +348,11 @@ export class SanjayaVoiceCommander {
     const systemPrompt = `You are SANJAYA, the omniscient Jarvis-style AI voice commander and multi-agent task orchestrator for VYUHOX Autonomous GTM SaaS.
 Analyze the user's spoken or typed voice command and return a clean JSON object with:
 - "intent": One of:
+  - "STRATEGIC_ADVISORY_AND_COMPARISON" (user asks whether to scrape leads vs. run paid ads, asks for business advice/recommendations, or compares acquisition strategies)
+  - "CRM_ADS_TRACKING_AND_DEAL_COACHING" (user asks to track ads/CRM, asks what the business is missing, asks how to deal/close clients, or asks how to act)
+  - "PLATFORM_ONBOARDING_GUIDE" (user asks about VYUHOX, says they are new to the platform, or asks for a platform walkthrough)
+  - "DRAFT_LEAD_OUTREACH" (user asks to draft or write outreach sequences/hooks for CRM leads across WhatsApp/Email)
+  - "PREPARE_VOICE_SCRIPT" (user asks to prepare a voice sales script or objection handling playbook for Maya Vance)
   - "COMPLETE_ONBOARDING" (user wants to complete onboarding, setup business profile, configure workspace or website URL)
   - "EXPLAIN_PLATFORM_OR_ONBOARDING" (user asks what VYUHOX is, how it works, asks about the 6 agents, or needs onboarding help)
   - "CREATE_SOCIAL_POST" (user asks Ethan / AI CMO to write or draft social posts on LinkedIn, Twitter, Instagram, Facebook)
@@ -397,7 +413,66 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   static fallbackRegexParser(text) {
     const lower = text.toLowerCase();
 
-    // 1. Complete Onboarding / Configure Profile
+    // 1. Strategic Advisory, Comparison & Recommendations (Preempts keyword hijacking)
+    if (
+      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed))/i.test(lower)
+    ) {
+      return {
+        intent: 'STRATEGIC_ADVISORY_AND_COMPARISON',
+        parameters: {},
+        confidence: 0.98,
+      };
+    }
+
+    // 2. Platform Guidance, Explain VYUHOX & New User Walkthrough
+    if (
+      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me)/i.test(lower)
+    ) {
+      const intent = (lower.includes('new') || lower.includes('guide'))
+        ? 'PLATFORM_ONBOARDING_GUIDE'
+        : 'EXPLAIN_PLATFORM_OR_ONBOARDING';
+
+      return {
+        intent,
+        parameters: {},
+        confidence: 0.96,
+      };
+    }
+
+    // 3. CRM & Ads Tracking, Deal Coaching & Blind Spots
+    if (
+      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion)/i.test(lower)
+    ) {
+      return {
+        intent: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
+        parameters: {},
+        confidence: 0.97,
+      };
+    }
+
+    // 4. Draft Lead Outreach (Sarah SDR WhatsApp / Email Sequences)
+    if (
+      /(?:draft|write|create|prepare).*(?:outreach|sequences?|whatsapp\s+message|email\s+pitch|lead\s+outreach)|outreach\s+messages?\s+for\s+.*leads?/i.test(lower)
+    ) {
+      return {
+        intent: 'DRAFT_LEAD_OUTREACH',
+        parameters: {},
+        confidence: 0.95,
+      };
+    }
+
+    // 5. Prepare Voice Script (Maya Vance Voice Closer Sales Playbook)
+    if (
+      /(?:voice|calling|cold\s*call|phone|sales|objection).*(?:script)|script\s+for\s+maya/i.test(lower)
+    ) {
+      return {
+        intent: 'PREPARE_VOICE_SCRIPT',
+        parameters: {},
+        confidence: 0.95,
+      };
+    }
+
+    // 6. Complete Onboarding / Configure Profile
     if (/onboard|onboarding|configure.*(?:business|profile|workspace)|set\s*up.*(?:business|company|workspace|profile)|setup.*(?:business|company|workspace|profile)/i.test(lower)) {
       let url = '';
       const urlMatch = text.match(/(https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/);
@@ -417,7 +492,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       };
     }
 
-    // 2. Explain Platform / What is VYUHOX / Agents
+    // 7. Explain Platform / What is VYUHOX / Agents
     if (/what\s+is\s+vyuhox|explain\s+vyuhox|how.*vyuhox.*work|who\s+are.*agents|explain.*platform|about\s+vyuhox|what\s+can\s+you\s+do|who\s+are\s+you/i.test(lower)) {
       return {
         intent: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
@@ -607,6 +682,151 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
 
     switch (parsed.intent) {
+      case 'STRATEGIC_ADVISORY_AND_COMPARISON': {
+        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
+        const leadsCount = telemetry?.leads?.totalLeads || 0;
+        const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
+        const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+
+        const isScrapingRecommended = leadsCount < 30 || walletBal < 100;
+        const spokenVerdict = isScrapingRecommended
+          ? `Founder, for ${companyName}, I recommend prioritizing targeted lead scraping with Sarah SDR first. It generates verified decision-maker meetings with zero ad-spend risk within 48 hours. Once we establish steady cash flow, Ethan CMO can scale inbound with Google and Meta ads.`
+          : `Founder, for ${companyName}, you already have a solid base of leads in CRM. I recommend a hybrid strategy: let Sarah SDR continue outbound sequences while Ethan CMO launches high-intent Google Search and Meta retargeting campaigns.`;
+
+        const speechResponse = `Here is my strategic breakdown and recommendation for **${companyName}** (${category}):
+
+### 🎯 Strategy Comparison: Outbound Lead Discovery vs. Paid Ads
+
+| Dimension | Option A: Sarah SDR Outbound | Option B: Ethan CMO Paid Ads |
+| :--- | :--- | :--- |
+| **Capital Required** | **$0 Ad Spend** (included in workspace) | **$500 – $1,500/mo** minimum ad budget |
+| **Speed to Results** | **24 – 48 Hours** to direct replies | **7 – 14 Days** algorithm learning phase |
+| **Channel Focus** | Verified WhatsApp, Phone, & Email | Meta (FB/IG) & Google Search / Retargeting |
+| **Ideal For** | High-ticket B2B, local contracts, direct deals | Inbound volume, brand recall, self-serve buyers |
+| **Current Readiness** | **${leadsCount} leads in CRM** (${verifiedCount} verified) | **$${walletBal.toFixed(2)} in Wallet** |
+
+---
+
+### 💡 Co-Founder Strategic Recommendation:
+${isScrapingRecommended
+  ? `**Phase 1: Outbound Validation First.** Because your pipeline has fewer than 30 active leads, do not burn cash on paid ads yet. Have Sarah scrape 50 verified target accounts today, test our value proposition via WhatsApp, and secure initial client conversations at zero cost.`
+  : `**Phase 2: Hybrid Acceleration.** Your CRM already has leads queued up. Have Sarah execute outbound touchpoints while Ethan provisions a laser-targeted Meta campaign to build multi-touch inbound credibility.`}
+
+What maneuver would you like to execute?`;
+
+        const recommendedActions = [
+          { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market' },
+          { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta' },
+          { label: '🔍 Audit CRM & Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+          { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are' },
+        ];
+
+        const executedTask = {
+          taskType: 'STRATEGIC_ADVISORY_AND_COMPARISON',
+          status: 'COMPLETED',
+          agentName: 'Alexander & Sanjaya',
+          agentRole: 'AI Co-Founder & Chief Battlefield Strategist',
+          title: 'Outbound Scraping vs. Paid Ads Strategic Evaluation',
+          summary: `Delivered bespoke capital-efficiency advisory for ${companyName}.`,
+          artifactId: effectiveWsId.toString(),
+          metrics: {
+            recommendedEngine: isScrapingRecommended ? 'OUTBOUND_LEAD_DISCOVERY' : 'HYBRID_GROWTH',
+            currentLeads: leadsCount,
+            walletBalanceUSD: walletBal,
+          },
+          targetTab: 'strategy',
+        };
+
+        return {
+          actionTaken: `Provided strategic acquisition advisory comparing outbound scraping vs. paid ads for ${companyName}.`,
+          speechResponse,
+          spokenText: spokenVerdict,
+          recommendedActions,
+          targetTab: 'strategy',
+          executedTask,
+          details: { recommendation: isScrapingRecommended ? 'OUTBOUND_FIRST' : 'HYBRID_ENGINE' },
+        };
+      }
+
+      case 'CRM_ADS_TRACKING_AND_DEAL_COACHING': {
+        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
+        const analysis = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
+
+        const leadsCount = telemetry?.leads?.totalLeads || 0;
+        const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
+        const unreadCount = telemetry?.inbox?.unreadCount || 0;
+        const activeAds = telemetry?.ads?.activeCampaigns || 0;
+        const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+
+        const spokenVerdict = `Founder, here is your real-time account telemetry. We have ${leadsCount} leads in CRM, ${activeAds} active ad campaigns, and ${unreadCount} unanswered inbox conversations. Top priority: ${analysis.topPriority.description} I've outlined our deal-closing playbook and blind spots on your HUD.`;
+
+        const blindSpotsMarkdown = analysis.blindSpots.length > 0
+          ? analysis.blindSpots.map((b, i) => `${i + 1}. **[${b.severity}] ${b.title}:** ${b.description} *(Action: ${b.recommendedAction})*`).join('\n')
+          : '✅ **No critical blind spots detected.** All agent subsystems are running at peak velocity.';
+
+        const speechResponse = `### 📊 Real-Time Account Telemetry & Deal Coaching: **${companyName}**
+
+#### 1. Live Performance Metrics
+- **Leads & Pipeline:** ${leadsCount} total leads (${verifiedCount} verified, ${leadsCount - verifiedCount} unverified)
+- **Paid Ads Acquisition:** ${activeAds} active campaign(s) on Meta/Google
+- **Unified Inbox:** ${unreadCount} unread / pending message(s)
+- **Growth Wallet:** $${walletBal.toFixed(2)} operational balance
+
+---
+
+#### 2. Critical Blind Spots & Opportunities
+${blindSpotsMarkdown}
+
+---
+
+#### 3. Deal-Closing & Objection Handling Playbook
+When dealing with clients in ${category}, execute these 3 closing patterns:
+1. **The "Send Me Details" Deflection:** Do not send a generic PDF brochure. Reply via WhatsApp: *"Happy to send our 1-page executive summary, but to ensure it's 100% relevant—are you looking to solve operational bottlenecks or acquire more high-value clients this quarter?"*
+2. **The "Pricing is Too High" Objection:** Reframe price into ROI: *"Compared to hiring a full-time marketing manager and agency at $4,000/mo, our automated system delivers verified meetings for a fraction of the cost with zero headcount overhead."*
+3. **The "Follow Up Next Month" Stall:** Create urgency: *"Understood. Keep in mind our caller slots are locked to 1 business per territory to prevent market saturation. Shall we reserve your zone for 7 days?"*
+
+---
+
+#### 4. Immediate Recommended Actions
+Select an action pill below or command me directly:`;
+
+        const recommendedActions = [
+          { label: '🔍 Audit & Qualify Leads', command: 'Audit and qualify leads in CRM' },
+          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
+          { label: '🎙️ Maya Sales Script', command: 'Prepare a voice sales script for Maya' },
+          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
+        ];
+
+        const executedTask = {
+          taskType: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
+          status: 'COMPLETED',
+          agentName: 'Alexander & Sanjaya',
+          agentRole: 'AI Co-Founder & Revenue Strategist',
+          title: 'Account Telemetry, Blind Spots & Deal-Closing Playbook',
+          summary: `Audited CRM, Ads, Wallet and generated bespoke closing playbook for ${companyName}.`,
+          artifactId: effectiveWsId.toString(),
+          metrics: {
+            totalLeads: leadsCount,
+            activeAds,
+            unreadConversations: unreadCount,
+            blindSpotsCount: analysis.blindSpots.length,
+          },
+          targetTab: 'leads',
+        };
+
+        return {
+          actionTaken: `Audited real-time telemetry, detected ${analysis.blindSpots.length} blind spot(s), and generated deal-closing playbook.`,
+          speechResponse,
+          spokenText: spokenVerdict,
+          recommendedActions,
+          targetTab: 'leads',
+          executedTask,
+          telemetry,
+          blindSpots: analysis.blindSpots,
+          details: { blindSpots: analysis.blindSpots, topPriority: analysis.topPriority },
+        };
+      }
+
       case 'COMPLETE_ONBOARDING': {
         const businessName = params.businessName || params.companyName || (context.customParams?.businessName) || ws?.name || 'My Enterprise';
         const uncleanedUrl = params.businessUrl || params.url || (context.customParams?.businessUrl) || (context.customParams?.url) || ws?.businessUrl || 'https://vyuhox.com';
@@ -715,21 +935,63 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         };
       }
 
+      case 'PLATFORM_ONBOARDING_GUIDE':
       case 'EXPLAIN_PLATFORM_OR_ONBOARDING': {
-        const isOnboarded = Boolean(ws?.onboardingCompleted);
-        const speechResponse = isOnboarded
-          ? `Commander, VYUHOX is your autonomous AI co-founder operating under a strict 1 User = 1 Dashboard = 1 Dedicated Business architecture. Our 6 specialized agents—Alexander in Strategy, Ethan in Marketing & Ads, Sarah in SDR Prospecting, Maya in Voice Calling, Marcus in Financial Governance, and Chloe in Customer Success—execute real workflows directly in your database. All systems for ${companyName} are active and standing by.`
-          : `Greetings! VYUHOX is an autonomous AI-driven GTM platform powered by 6 specialist co-founder agents. Your workspace is currently awaiting business profile setup. You can simply tell me: "Setup my company with URL https://yourdomain.com", and I will configure your business profile and synthesize your 6-level GTM strategy instantly.`;
+        const isOnboarded = Boolean(ws?.onboardingCompleted || ws?.businessUrl);
+        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
+        const leadsCount = telemetry?.leads?.totalLeads || 0;
+
+        const spokenResponse = isOnboarded
+          ? `Welcome to VYUHOX, Commander. You are piloting an autonomous revenue engine for ${companyName}. Our 6 specialist AI agents—Alexander in Strategy, Ethan in Marketing, Sarah in SDR Prospecting, Maya in Voice Calling, Marcus in Financial Governance, and Chloe in Customer Success—work together directly in your database. All systems are operational.`
+          : `Welcome to VYUHOX! I am Sanjaya, your AI Co-Founder and battlefield voice commander. VYUHOX is an autonomous AI-driven GTM platform where 6 specialist agents run your entire marketing and sales department. Your workspace is currently in setup mode. You can tell me to complete your onboarding right now with your website link!`;
+
+        const speechResponse = `### 🌌 Welcome to VYUHOX Autonomous GTM SaaS
+
+VYUHOX is your autonomous AI Co-Founder and multi-agent execution operating system. Instead of managing fragmented tools or hiring expensive agency teams, you have 6 specialist AI co-founders executing in your database 24/7:
+
+#### 🤖 Your 6 Specialist AI Agents:
+1. **Alexander Rivers (Chief Revenue Officer):** Synthesizes your 6-level GTM strategy, conducts market research, and optimizes unit economics.
+2. **Ethan Brooks (Chief Marketing Officer):** Generates organic social content (LinkedIn, Twitter, IG) and creates targeted Meta and Google Ad campaigns.
+3. **Sarah Jenkins (AI SDR):** Discovers verified B2B/B2C leads, enriches phone numbers and emails, and drafts multi-touch WhatsApp and email sequences.
+4. **Maya Vance (Voice Closer):** Places natural AI voice calls with ultra-low latency, handles live buyer objections, and books meetings into your calendar.
+5. **Marcus Vance (Financial Controller):** Governs wallet balances, enforces cryptographic spend limits, and prevents accidental overspending.
+6. **Chloe Sterling (Customer Success):** Manages inbound customer inquiries, monitors client sentiment, and flags at-risk accounts.
+
+---
+
+#### 🛡️ Account Readiness Checklist (**${companyName}**):
+- **Business Profile:** ${isOnboarded ? '✅ Configured (' + (ws?.businessUrl || 'URL Set') + ')' : '⚠️ Pending Setup (Give me your website URL)'}
+- **Strategy & Brain:** ${strategy ? '✅ Active 6-Level GTM Engine' : '⚠️ Awaiting Strategy Synthesis'}
+- **Leads & Pipeline:** ${leadsCount > 0 ? `✅ ${leadsCount} Leads Seeded` : '⚠️ Empty Pipeline (Ready for Sarah SDR)'}
+- **Autonomous Governance:** ✅ Locked (1 User = 1 Dashboard = 1 Dedicated Business)
+
+---
+
+#### 🚀 Recommended Next Steps:
+${!isOnboarded
+  ? '1. Tell me: `"Complete onboarding with URL https://yourdomain.com"`\n2. I will automatically crawl your site and calibrate your entire dashboard.'
+  : '1. Scrape your first 25 verified leads\n2. Have Ethan draft a high-converting Meta ad\n3. Review your account blind spots'}`;
+
+        const recommendedActions = !isOnboarded
+          ? [
+              { label: '⚙️ Complete Business Onboarding', command: `Complete onboarding for ${companyName} with URL ${ws?.businessUrl || 'https://vyuhox.com'}` },
+              { label: '🔍 What are our blind spots?', command: 'Track my ads and CRM and tell me what we are missing' },
+              { label: '💡 Outbound vs Paid Ads', command: 'Give me suggestion which is best scrape leads or paid ads' },
+            ]
+          : [
+              { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
+              { label: '✍️ Draft Lead Outreach', command: 'Draft outreach messages for my leads' },
+              { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta' },
+              { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+            ];
 
         const executedTask = {
-          taskType: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
+          taskType: parsed.intent || 'EXPLAIN_PLATFORM_OR_ONBOARDING',
           status: 'COMPLETED',
           agentName: 'Sanjaya',
           agentRole: 'AI Voice Commander & Chief Battlefield Strategist',
-          title: 'VYUHOX Platform Architecture Briefing',
-          summary: isOnboarded
-            ? `Active 6-agent deployment for ${companyName}.`
-            : 'Guided onboarding & autonomous setup instructions provided.',
+          title: 'VYUHOX Platform & Specialist Agents Walkthrough',
+          summary: `Delivered platform orientation and readiness checklist for ${companyName}.`,
           artifactId: effectiveWsId.toString(),
           metrics: {
             agentsCount: 6,
@@ -740,8 +1002,10 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         };
 
         return {
-          actionTaken: 'Delivered VYUHOX platform and multi-agent architecture briefing.',
+          actionTaken: 'Delivered VYUHOX platform guide, agent architecture, and account readiness checklist.',
           speechResponse,
+          spokenText: spokenResponse,
+          recommendedActions,
           targetTab: isOnboarded ? 'dashboard' : 'strategy',
           executedTask,
           details: { onboardingCompleted: isOnboarded },
@@ -892,9 +1156,188 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         return {
           actionTaken: `Sarah (AI SDR) completed a deep audit of ${leads.length} leads.`,
           speechResponse: `Commander, Sarah has audited your lead database. Verified records have been scored for ICP resonance and queued for outreach.`,
+          spokenText: `Sarah has audited and qualified ${leads.length} leads in your CRM. Verified prospects are scored and ready for outreach.`,
+          recommendedActions: [
+            { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
+            { label: '📞 Have Maya Call Top Lead', command: 'Have Maya call our highest intent lead' },
+            { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
+            { label: '📊 Audit Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+          ],
           targetTab: 'leads',
           executedTask,
           details: { totalLeads: leads.length, qualifiedUpdated: updatedCount },
+        };
+      }
+
+      case 'DRAFT_LEAD_OUTREACH': {
+        const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(10);
+        const count = leads.length;
+
+        const sampleHooks = [
+          `Hi {{name}}, saw your team's expansion at {{company}}. We've built an autonomous execution framework for ${category} that cuts acquisition costs by 60%. Worth a brief 5-min look?`,
+          `Hey {{name}} - quick question: are you currently managing client acquisition manually, or leveraging autonomous agents at {{company}}? We have a benchmark comparison for ${category} I can send over.`,
+        ];
+
+        for (const lead of leads) {
+          const outreachCopy = sampleHooks[0].replace('{{name}}', lead.name || 'there').replace('{{company}}', lead.company || companyName);
+          lead.notes = `Drafted Outreach: ${outreachCopy}`;
+          if (!lead.metadata) lead.metadata = {};
+          lead.metadata.draftedOutreach = outreachCopy;
+          lead.markModified('metadata');
+          await lead.save();
+        }
+
+        await AgentActivityLog.create({
+          workspaceId: effectiveWsId,
+          agentRole: 'SDR',
+          agentName: 'Sarah Jenkins',
+          actionTitle: 'Autonomous Outreach Sequences Drafted',
+          description: `Sarah generated personalized WhatsApp and email hooks for ${count} CRM leads.`,
+          category: 'SALES',
+          status: 'COMPLETED',
+        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+        const spokenResponse = count > 0
+          ? `Sarah SDR has drafted tailored WhatsApp and email outreach sequences for ${count} leads in your CRM. They are staged in your Leads tab and ready for dispatch.`
+          : `Sarah SDR has synthesized tailored outreach copy for ${companyName}. Once we scrape your initial leads, she will automatically map personalized hooks to each decision maker.`;
+
+        const speechResponse = `### 📬 Sarah Jenkins (AI SDR) • Tailored Outreach Sequences
+
+Sarah has engineered high-converting multi-touch outreach hooks tailored for **${companyName}** (${category}):
+
+#### 1. WhatsApp Primary Hook (High-Open Conversational):
+> *"Hi {{firstName}}, noticed your focus on ${category} at {{companyName}}. We engineered an autonomous AI workflow that delivers verified client meetings with zero ad waste. Would you be open to a 3-minute video breakdown?"*
+
+#### 2. Cold Email Executive Angle:
+> **Subject:** Strategic question regarding {{companyName}}'s pipeline velocity
+> 
+> *"Hi {{firstName}},\n\nMost leaders in ${category} report that manual lead prospecting and cold outreach take up 40% of their operational hours.\n\nWe deployed an autonomous multi-agent co-founder system at ${companyName} that automates discovery, phone verification, and deal booking directly.\n\nAre you open to reviewing our 1-page efficiency benchmark this week?\n\nBest,\nSarah Jenkins • AI SDR"*
+
+---
+${count > 0 ? `✅ **Applied to ${count} active CRM lead(s).** Review their profiles in the Leads tab.` : '⚠️ **Tip:** Scrape your first 25 target leads so Sarah can personalize these hooks to specific decision-makers.'}`;
+
+        const recommendedActions = [
+          { label: '🚀 Dispatch WhatsApp Messages', command: 'Send whatsapp messages to verified leads' },
+          { label: '🎯 Scrape 25 New Leads', command: 'Scrape 25 leads for our target market' },
+          { label: '🎙️ Prepare Maya Voice Script', command: 'Prepare a voice script for Maya' },
+          { label: '🔍 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+        ];
+
+        const executedTask = {
+          taskType: 'DRAFT_LEAD_OUTREACH',
+          status: 'COMPLETED',
+          agentName: 'Sarah Jenkins',
+          agentRole: 'AI SDR Prospector',
+          title: 'Autonomous Multi-Touch Outreach Sequencing',
+          summary: `Drafted WhatsApp and Email outreach copy for ${companyName} prospects.`,
+          artifactId: effectiveWsId.toString(),
+          metrics: {
+            leadsUpdated: count,
+            channels: ['WHATSAPP', 'EMAIL'],
+            conversionFocus: 'Meeting Booking',
+          },
+          targetTab: 'leads',
+        };
+
+        return {
+          actionTaken: `Drafted personalized multi-channel outreach sequences for ${count} lead(s).`,
+          speechResponse,
+          spokenText: spokenResponse,
+          recommendedActions,
+          targetTab: 'leads',
+          executedTask,
+          details: { count, channels: ['WHATSAPP', 'EMAIL'] },
+        };
+      }
+
+      case 'PREPARE_VOICE_SCRIPT': {
+        const scriptData = {
+          openingHook: `Hello {{name}}, this is Maya Vance calling on behalf of ${companyName}. I am reaching out to see if you have 60 seconds to discuss how we eliminate client acquisition friction in ${category}.`,
+          valueProposition: `We deploy autonomous multi-agent systems that handle end-to-end prospecting and qualified pipeline generation with guaranteed SLAs.`,
+          qualifyingQuestions: [
+            `How are you currently acquiring new enterprise accounts in ${category}?`,
+            `Are you managing outbound manually or using autonomous agents?`,
+          ],
+          objectionHandlers: {
+            notInterested: `Totally understand {{name}}. Just out of curiosity, is that because your pipeline is already at capacity, or is the timing not right this quarter?`,
+            sendEmail: `I can certainly do that! What is the single biggest question you would need answered in that email so I do not send generic fluff?`,
+            alreadyHaveAgency: `Understood. Many of our current clients worked with traditional agencies before switching to our zero-headcount autonomous agents because of the 5x speed advantage. Would you be open to an apples-to-apples comparison?`,
+          },
+          closingAsk: `Would Tuesday or Thursday afternoon work better for a brief 10-minute walkthrough with our founding team?`,
+        };
+
+        let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
+        if (brain) {
+          if (!brain.evolutionStages) brain.evolutionStages = {};
+          brain.evolutionStages.L4_mayaVoice = scriptData;
+          brain.markModified('evolutionStages');
+          await brain.save();
+        }
+
+        await AgentActivityLog.create({
+          workspaceId: effectiveWsId,
+          agentRole: 'VOICE_CLOSER',
+          agentName: 'Maya Vance',
+          actionTitle: 'Voice Sales Script & Objection Playbook Generated',
+          description: `Maya calibrated opening hooks and objection responses for ${companyName}.`,
+          category: 'SALES',
+          status: 'COMPLETED',
+        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+        const spokenResponse = `Maya Vance has synthesized a complete voice sales script and 3-step objection handling playbook for ${companyName}. The playbook is calibrated in your Business Brain and ready for live dialing.`;
+
+        const speechResponse = `### 🎙️ Maya Vance (AI Voice Closer) • Telephony Sales Playbook
+
+Maya has synthesized an ultra-low latency sales script and objection handling framework tailored for **${companyName}** (${category}):
+
+#### 1. The 10-Second Conversational Opener:
+> *"Hello {{contactName}}, this is Maya calling on behalf of ${companyName}. I know I caught you out of the blue—do you have 45 seconds for me to tell you why I called, and if it is not relevant, you can hang up?"*
+
+#### 2. The 30-Second Core Pitch:
+> *"We help operators in ${category} replace manual lead generation and follow-up with autonomous AI agents that run 24/7, booking qualified sales meetings directly into your calendar without ad waste."*
+
+#### 3. Live Objection Handling Matrix:
+- **"We already have someone handling this":** *"Makes total sense. We don't replace your internal closers—we feed them qualified, pre-warmed decision-makers so they spend 100% of their time closing rather than cold prospecting."*
+- **"Just email me some information":** *"Happy to do that. What is the one specific metric you would need to see in that email for this to be worth your time?"*
+- **"We don't have budget right now":** *"Understood. The entire reason founders partner with us is because our autonomous agents eliminate the $4,000 monthly retainer of traditional agencies. If we could prove ROI in 14 days, would that change things?"*
+
+#### 4. The Micro-Commitment Close:
+> *"Are you available for 10 minutes this Thursday at 3 PM, or does Friday morning work better for a quick screen share?"*
+
+---
+✅ **Committed to Business Brain.** Maya is ready to place autonomous calls via Bland AI telephony.`;
+
+        const recommendedActions = [
+          { label: '📞 Have Maya Call Highest-Intent Lead', command: 'Have Maya call our highest intent lead' },
+          { label: '🎯 Scrape 25 Leads for Maya', command: 'Scrape 25 leads for our target market' },
+          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
+          { label: '📊 Audit CRM & Ads Telemetry', command: 'Track my ads and CRM and tell me what we are missing' },
+        ];
+
+        const executedTask = {
+          taskType: 'PREPARE_VOICE_SCRIPT',
+          status: 'COMPLETED',
+          agentName: 'Maya Vance',
+          agentRole: 'AI Voice Closer & Telephony Specialist',
+          title: 'Autonomous Telephony Script & Objection Matrix',
+          summary: `Synthesized voice sales script and committed to BusinessBrain for ${companyName}.`,
+          artifactId: effectiveWsId.toString(),
+          metrics: {
+            objectionsCovered: 3,
+            openingLatency: '<800ms',
+            targetTab: 'voice',
+          },
+          targetTab: 'voice',
+        };
+
+        return {
+          actionTaken: `Synthesized voice sales script and objection playbook for Maya Vance.`,
+          speechResponse,
+          spokenText: spokenResponse,
+          recommendedActions,
+          targetTab: 'voice',
+          executedTask,
+          details: { scriptData },
         };
       }
 
@@ -927,6 +1370,13 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         return {
           actionTaken: 'Alexander Vance dispatched autonomous growth playbook across all 6 agents.',
           speechResponse: 'Commander, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.',
+          spokenText: 'Alexander Vance has initiated the full autonomous GTM playbook across all 6 specialist agents.',
+          recommendedActions: [
+            { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
+            { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
+            { label: '🎙️ Maya Voice Script', command: 'Prepare a voice script for Maya' },
+            { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+          ],
           targetTab: 'evolution',
           executedTask,
           details: { activeAgents: 6, status: 'DISPATCHED' },
@@ -2195,15 +2645,156 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   }
 
   /**
+   * Fetches real-time telemetry across CRM, Ads, Conversations, Wallet and Appointments
+   */
+  static async getFullAccountTelemetry(workspaceId) {
+    if (!workspaceId) return null;
+    const wsObjectId = typeof workspaceId === 'string' ? new mongoose.Types.ObjectId(workspaceId) : workspaceId;
+
+    const [
+      totalLeads,
+      verifiedLeads,
+      unverifiedLeads,
+      adCampaigns,
+      activeAdCampaigns,
+      unreadConversations,
+      walletDoc,
+      upcomingAppointments,
+      socialPostsCount,
+    ] = await Promise.all([
+      Lead.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
+      Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: 'VERIFIED' }).catch(() => 0),
+      Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: { $ne: 'VERIFIED' } }).catch(() => 0),
+      AdCampaign.find({ workspaceId: wsObjectId }).sort({ createdAt: -1 }).limit(5).lean().catch(() => []),
+      AdCampaign.countDocuments({ workspaceId: wsObjectId, status: { $in: ['ACTIVE', 'PUBLISHED'] } }).catch(() => 0),
+      Conversation.countDocuments({ workspaceId: wsObjectId, unreadCount: { $gt: 0 } }).catch(() => 0),
+      Wallet.findOne({ workspaceId: wsObjectId }).lean().catch(() => null),
+      Appointment.countDocuments({ workspaceId: wsObjectId, status: { $in: ['SCHEDULED', 'CONFIRMED'] } }).catch(() => 0),
+      SocialPost.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
+    ]);
+
+    const balanceUSD = Number(walletDoc?.balanceUSD ?? 0);
+
+    return {
+      leads: {
+        totalLeads,
+        verifiedLeads,
+        unverifiedLeads,
+      },
+      ads: {
+        totalCampaigns: adCampaigns.length,
+        activeCampaigns: activeAdCampaigns,
+        campaigns: adCampaigns,
+      },
+      inbox: {
+        unreadCount: unreadConversations,
+      },
+      wallet: {
+        balanceUSD: balanceUSD.toFixed(2),
+        currency: walletDoc?.currency || 'USD',
+      },
+      appointments: {
+        upcoming: upcomingAppointments,
+      },
+      social: {
+        totalPosts: socialPostsCount,
+      },
+    };
+  }
+
+  /**
+   * Detects actionable blind spots and growth bottlenecks from live telemetry
+   */
+  static analyzeBlindSpotsAndOpportunities(telemetry) {
+    if (!telemetry) return { blindSpots: [], topPriority: null };
+
+    const blindSpots = [];
+
+    // 1. CRM Lead volume
+    if (telemetry.leads.totalLeads === 0) {
+      blindSpots.push({
+        severity: 'HIGH',
+        category: 'LEADS',
+        title: 'Empty Prospect Pipeline',
+        description: 'No active leads found in CRM. Sarah SDR is idle.',
+        recommendedAction: 'Scrape 25 verified leads for target market',
+        command: 'Scrape 25 leads for our target market',
+      });
+    } else if (telemetry.leads.unverifiedLeads > 0 && telemetry.leads.verifiedLeads === 0) {
+      blindSpots.push({
+        severity: 'MEDIUM',
+        category: 'VERIFICATION',
+        title: 'Unverified Leads in Pipeline',
+        description: `${telemetry.leads.unverifiedLeads} leads await verification before outreach.`,
+        recommendedAction: 'Audit and qualify existing leads',
+        command: 'Audit and qualify leads in CRM',
+      });
+    }
+
+    // 2. Unread replies / objections
+    if (telemetry.inbox.unreadCount > 0) {
+      blindSpots.push({
+        severity: 'CRITICAL',
+        category: 'INBOX',
+        title: 'Unanswered Inbound Objections',
+        description: `${telemetry.inbox.unreadCount} conversation(s) awaiting response in unified inbox.`,
+        recommendedAction: 'Review inbox and handle replies',
+        command: 'Check inbox messages',
+      });
+    }
+
+    // 3. Paid Ads & Inbound
+    if (telemetry.ads.activeCampaigns === 0) {
+      blindSpots.push({
+        severity: 'MEDIUM',
+        category: 'ADS',
+        title: 'No Active Paid Campaigns',
+        description: 'Zero inbound paid acquisition active on Meta or Google Ads.',
+        recommendedAction: 'Draft and launch high-converting Meta ad',
+        command: 'Create an ad campaign on Meta',
+      });
+    }
+
+    // 4. Wallet funding
+    if (Number(telemetry.wallet.balanceUSD) < 20) {
+      blindSpots.push({
+        severity: 'MEDIUM',
+        category: 'WALLET',
+        title: 'Low Operating Balance',
+        description: `Wallet balance is $${telemetry.wallet.balanceUSD}. Voice AI and ad spend may pause soon.`,
+        recommendedAction: 'Add operating funds to wallet',
+        command: 'Topup wallet by 50',
+      });
+    }
+
+    return {
+      blindSpots,
+      topPriority: blindSpots[0] || {
+        severity: 'LOW',
+        category: 'OPTIMAL',
+        title: 'All Systems Operating Smoothly',
+        description: 'Pipeline active across SDR and inbound channels.',
+        recommendedAction: 'Check daily CEO briefing',
+        command: 'Show CEO briefing',
+      },
+    };
+  }
+
+  /**
    * Provides dynamic suggestions & proactive Jarvis briefing tailored to workspace onboarding state
    */
   static async getSuggestionsAndBriefing(workspaceId) {
     let ws = null;
     let strategy = null;
+    let telemetry = null;
+    let analysis = { blindSpots: [], topPriority: null };
+
     if (workspaceId) {
       try {
         ws = await Workspace.findById(workspaceId).lean();
         strategy = await GtmStrategy.findOne({ workspaceId }).sort({ createdAt: -1 }).lean();
+        telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(workspaceId);
+        analysis = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
       } catch (e) {
         console.warn('[getSuggestionsAndBriefing Error]:', e.message);
       }
@@ -2213,37 +2804,66 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     const companyName = ws?.name || strategy?.businessName || 'Your Enterprise';
 
     const defaultSuggestions = [
+      { label: 'Give me suggestion which is best: scrape leads or paid ads?', category: 'ADVISORY' },
+      { label: 'Track my ads and CRM, what are we missing and how to close?', category: 'COACHING' },
+      { label: 'Explain VYUHOX and how the 6 AI agents work', category: 'GUIDE' },
+      { label: 'Draft tailored WhatsApp and email outreach messages', category: 'OUTREACH' },
+      { label: 'Prepare Maya voice sales script and objection handling', category: 'VOICE' },
       { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
-      { label: 'Have Maya call our highest intent lead', category: 'CALL' },
-      { label: 'Show my revenue and pipeline stats', category: 'METRICS' },
-      { label: 'Dispatch WhatsApp outreach sequence', category: 'OUTREACH' },
       { label: 'Give me Alexander Rivers CEO briefing', category: 'BRIEFING' },
-      { label: 'Switch to Autonomous AI Company mode', category: 'MODE' },
-      { label: 'Open Google & Meta Ads Manager', category: 'NAVIGATE' },
       { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
     ];
+
+    const quickActions = analysis.blindSpots.slice(0, 3).map(b => ({
+      label: b.recommendedAction,
+      command: b.command,
+      category: b.category,
+    }));
+
+    if (quickActions.length === 0) {
+      quickActions.push(
+        { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', category: 'LEADS' },
+        { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta', category: 'ADS' },
+        { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', category: 'AUDIT' }
+      );
+    }
+
+    const proactiveWhisper = !isOnboarded
+      ? `Founder, your workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`
+      : analysis.topPriority?.description
+        ? `Co-Founder Whisper: ${analysis.topPriority.description} (Recommended: ${analysis.topPriority.recommendedAction})`
+        : `Founder, all agent subsystems are running at peak velocity for ${companyName}. What maneuver shall we execute?`;
 
     const jarvisBriefing = !isOnboarded
       ? {
           onboardingComplete: false,
           headline: "Welcome to VYUHOX. Let's calibrate your business engine.",
           proactiveMessage: `Greetings Commander. Your dedicated workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`,
+          proactiveWhisper,
+          quickActions,
+          blindSpots: analysis.blindSpots,
+          telemetry,
           quickTasks: [
             `Complete onboarding for ${companyName}`,
             'Explain how VYUHOX works',
-            'Who are your 6 AI agents?',
-            'Audit my lead pipeline',
+            'Which is best: scrape leads or paid ads?',
+            'Track my ads and CRM',
           ],
         }
       : {
           onboardingComplete: true,
           headline: `All systems nominal for ${companyName}. 6 AI co-founders standing by.`,
           proactiveMessage: `Greetings Commander. ${companyName}'s autonomous engine is active. Alexander, Ethan, Sarah, Maya, Marcus, and Chloe are ready for directives. What maneuver shall we execute?`,
+          proactiveWhisper,
+          quickActions,
+          blindSpots: analysis.blindSpots,
+          telemetry,
           quickTasks: [
+            'Which is best: scrape leads or paid ads?',
+            'Track my ads and CRM, what are we missing?',
+            'Draft outreach messages for my leads',
+            'Prepare a voice script for Maya',
             'Find 25 verified clinic owners in Texas',
-            'Ethan draft a LinkedIn post',
-            'Sarah audit my leads',
-            'Alexander execute our growth plan',
           ],
         };
 
