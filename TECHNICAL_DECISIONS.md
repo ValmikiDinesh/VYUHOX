@@ -72,3 +72,22 @@ This document records the architectural standards and permanent technical decisi
   ```
   - This check is enforced both during registration (`setTestDriver`) and execution (`executeWaterfallScrape`, `execute`).
   - Production environments and non-test databases can never accidentally bypass live external gateways or inject simulated fixture data.
+
+---
+
+## 6. Persistent Conversation Memory & 5-Level Autonomy Governance (WP-03.2)
+- **Decision:** All dialogue turns save structured execution receipts, action pills, and financial cards in `SanjayaTurn.metadata`. Autonomy permissions and spending caps are strictly evaluated at the service boundary before any mutating action.
+- **Mechanics:**
+  1. **Turn Metadata Rehydration:**
+     - Assistant turns store `{ title, action, targetTab, executedTask, recommendedActions, actionId, idempotencyKey, spokenText, authorizationCard }` inside `turn.metadata`.
+     - `GET /api/sanjaya/history` rehydrates turns and cross-checks `SanjayaAction` live status: `STAGED` actions preserve pending authorization cards; `SETTLED` or `COMPLETED` actions mark `authorized: true` to prevent stale double authorizations after browser refreshes.
+     - `POST /api/sanjaya/session/new` atomically updates `isActive: false` on previous active sessions and provisions a clean session.
+  2. **5-Level Controlled Autonomy Hierarchy:**
+     - Level 1 (*Observe & Advise*): All mutating tools (`CREATE_SOCIAL_POST`, `CREATE_AD_CAMPAIGN`, etc.) are halted at the governance gate. Read-only advisory and reporting queries are always permitted.
+     - Level 2 (*Recommend & Stage* - Default): Mutating drafts and proposals permitted; paid operations staged with 1-click authorization cards.
+     - Levels 3–5 (*Bounded to Full Autonomy*): Autonomous execution velocity subject to hard spend caps.
+  3. **Financial Spend Cap Guardrails:**
+     - `getTodaySpendUSD` computes daily DEBIT ledger records since midnight UTC.
+     - Actions exceeding `maxSingleActionUSD` or pushing cumulative daily spend past `maxDailySpendUSD` are halted under Marcus CFO governance regardless of autonomy level.
+  4. **Emergency Stop / Kill Switch:**
+     - Setting `workspace.governance.emergencyStop = true` instantly freezes mutating execution across all 6 specialist agents and returns HTTP 403 on `/api/sanjaya/authorize-action`. Read-only coaching and governance commands ("Resume all AI agents") remain operational to permit recovery.

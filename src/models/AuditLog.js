@@ -30,6 +30,7 @@ const auditLogSchema = new mongoose.Schema(
         'ANNOUNCEMENT_BROADCAST',
         'INTEGRATION_KEY_UPDATED',
         'SUPPORT_TICKET_RESOLVED',
+        'GOVERNANCE_UPDATED',
       ],
     },
     targetWorkspaceId: {

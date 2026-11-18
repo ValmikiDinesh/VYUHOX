@@ -124,3 +124,27 @@ Last Updated: 2026-11-18
   - Instantaneous, deterministic GTM strategy generation from crawled website DOM when external LLM APIs are 429 rate-limited or unavailable.
   - Permanently eliminates onboarding "Network connection error: Failed to fetch" timeouts.
 
+### WP-03.2: Sanjaya History Rehydration & 5-Level Autonomy Governance — COMPLETED
+* Persistent Conversation & Execution Receipt Rehydration: COMPLETED
+* Backend-Enforced 5-Level Controlled Autonomy: COMPLETED
+* Emergency Stop Kill Switch & Financial Spend Caps: COMPLETED
+* Live Specialist Agent Execution Timeline & Governance Control Strip: COMPLETED
+- [x] **Conversation & Receipt Rehydration (`GET /api/sanjaya/history` & `POST /api/sanjaya/session/new`)**
+  - Assistant turns persist rich metadata (`title`, `action`, `targetTab`, `executedTask`, `recommendedActions`, `actionId`, `idempotencyKey`, `spokenText`, `authorizationCard`, `details`) in `SanjayaTurn.metadata`.
+  - On page refresh or workspace switch, `GET /api/sanjaya/history` rehydrates entire dialogue history preserving **⚡ JARVIS EXECUTION RECEIPT** cards, **1-click action pills**, and pending/authorized **Financial Authorization Cards**.
+  - `POST /api/sanjaya/session/new` safely archives current thread (`isActive: false`) and initializes a clean, fresh dialogue thread.
+- [x] **5-Level Autonomy Governance Engine (`AutonomyGovernanceService.js`)**
+  - Master Handover Section 5 compliant 5-level autonomy framework (Level 1: Observe & Advise, Level 2: Recommend & Stage [Default], Level 3: Bounded Autonomy, Level 4: High Autonomy, Level 5: Fully Autonomous within Boundaries).
+  - Level 1 strictly freezes all database mutations (`CREATE_SOCIAL_POST`, `CREATE_AD_CAMPAIGN`, etc.) while permitting read-only strategic queries and advice.
+  - Spending caps (`maxSingleActionUSD` & `maxDailySpendUSD`) strictly enforced against daily `WalletLedger` DEBIT transactions across Levels 2 through 5.
+- [x] **Emergency Stop / Kill Switch (`POST /api/sanjaya/governance`)**
+  - Instantly freezes all mutating agent tools and blocks `/api/sanjaya/authorize-action` with HTTP 403 when active (`emergencyStop: true`).
+  - Resumed via 1-click UI or voice directive ("Resume all AI agents").
+- [x] **Jarvis Co-Pilot Governance & Timeline Strip (`SanjayaVoiceCommander.jsx`)**
+  - Autonomy Level Badge with 1-click calibration popover across Levels 1–5.
+  - Live daily spend usage meter (`$todaySpend / $maxDailySpend cap`).
+  - 1-Click Emergency Stop / Kill Switch button (`🛑 Kill Switch` / `🚨 FROZEN`).
+  - `+ New Thread` button for fresh tactical sessions.
+  - Collapsible Specialist Agent Timeline drawer displaying recent tasks executed by Alexander, Ethan, Sarah, Maya, Marcus, and Chloe.
+
+

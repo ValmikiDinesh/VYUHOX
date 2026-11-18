@@ -19,6 +19,13 @@ import {
   HelpCircle,
   ArrowRight,
   Radio,
+  ShieldAlert,
+  ShieldCheck,
+  Activity,
+  Plus,
+  RefreshCw,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
 
@@ -60,10 +67,77 @@ export default function SanjayaVoiceCommander({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [audioWaves, setAudioWaves] = useState([20, 45, 80, 60, 30, 90, 40, 75]);
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [governance, setGovernance] = useState(null);
+  const [agentTimeline, setAgentTimeline] = useState([]);
+  const [isTimelineOpen, setIsTimelineOpen] = useState(false);
+  const [isGovModalOpen, setIsGovModalOpen] = useState(false);
+  const [govUpdating, setGovUpdating] = useState(false);
 
   const recognitionRef = useRef(null);
   const logEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Persistent Conversation & Execution History Rehydration
+  useEffect(() => {
+    if (!activeWorkspace?._id) return;
+    let isMounted = true;
+
+    const loadHistory = async () => {
+      try {
+        const res = await api.getSanjayaHistory(activeWorkspace._id);
+        if (!isMounted || !res || !res.success) return;
+
+        if (res.sessionId) {
+          setCurrentSessionId(res.sessionId);
+        }
+        if (res.governance) {
+          setGovernance(res.governance);
+        }
+        if (Array.isArray(res.agentTimeline)) {
+          setAgentTimeline(res.agentTimeline);
+        }
+
+        if (Array.isArray(res.turns) && res.turns.length > 0) {
+          const rehydrated = res.turns.map((turn) => {
+            if (turn.role === 'user') {
+              return {
+                id: `turn-${turn._id}`,
+                role: 'user',
+                message: turn.content,
+                timestamp: new Date(turn.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              };
+            }
+            const meta = turn.metadata || {};
+            return {
+              id: `turn-${turn._id}`,
+              role: 'sanjaya',
+              title: meta.title || 'Executed Directive',
+              message: turn.content,
+              action: meta.action || null,
+              targetTab: meta.targetTab || null,
+              summary: meta.details || null,
+              recommendedActions: meta.recommendedActions || [],
+              authorizationCard: meta.authorizationCard || null,
+              actionId: meta.actionId || null,
+              idempotencyKey: meta.idempotencyKey || null,
+              executedTask: meta.executedTask || null,
+              authorized: meta.authorized || false,
+              timestamp: new Date(turn.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            };
+          });
+
+          setResponseLog(rehydrated);
+        }
+      } catch (err) {
+        console.warn('[Sanjaya History Rehydration Warning]:', err.message);
+      }
+    };
+
+    loadHistory();
+    return () => {
+      isMounted = false;
+    };
+  }, [activeWorkspace?._id, isOpen]);
 
   // Proactive Jarvis briefing & tailored suggestions based on workspace onboarding state
   useEffect(() => {
@@ -245,6 +319,87 @@ export default function SanjayaVoiceCommander({
       stopListening();
     } else {
       startListening();
+    }
+  };
+
+  // Start fresh conversation session
+  const handleStartNewSession = async () => {
+    if (!activeWorkspace?._id) return;
+    try {
+      const res = await api.startNewSanjayaSession(activeWorkspace._id);
+      if (res && res.success) {
+        setCurrentSessionId(res.sessionId);
+        setResponseLog([
+          {
+            id: `welcome-${Date.now()}`,
+            role: 'sanjaya',
+            title: 'New Strategy Thread Initialized',
+            message: 'Greetings Commander! Fresh tactical session started. How can Alexander, Ethan, Sarah, Maya, Marcus, and Chloe accelerate your pipeline today?',
+            action: null,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+        ]);
+      }
+    } catch (err) {
+      console.warn('[Start New Session Error]:', err.message);
+    }
+  };
+
+  // Toggle Emergency Stop / Kill Switch
+  const handleToggleEmergencyStop = async () => {
+    if (!activeWorkspace?._id || govUpdating) return;
+    setGovUpdating(true);
+    const newEmergencyStop = !governance?.emergencyStop;
+    try {
+      const res = await api.updateSanjayaGovernance(activeWorkspace._id, {
+        emergencyStop: newEmergencyStop,
+      });
+      if (res && res.success && res.governance) {
+        setGovernance(res.governance);
+        const alertMsg = {
+          id: `gov-alert-${Date.now()}`,
+          role: 'sanjaya',
+          title: newEmergencyStop ? '🛑 Emergency Kill Switch Active' : '▶️ Specialist Agents Resumed',
+          message: newEmergencyStop
+            ? 'Emergency Stop engaged. All autonomous database mutating tools and spend workflows have been instantly frozen across all 6 specialist agents.'
+            : `Specialist agents resumed under Autonomy Level ${res.governance.autonomyLevel}. Tactical execution back online.`,
+          action: 'GOVERNANCE_CONTROL',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        setResponseLog((prev) => [...prev, alertMsg]);
+      }
+    } catch (err) {
+      console.error('[Toggle Emergency Stop Error]:', err);
+    } finally {
+      setGovUpdating(false);
+    }
+  };
+
+  // Calibrate Autonomy Level (1-5)
+  const handleUpdateAutonomyLevel = async (level) => {
+    if (!activeWorkspace?._id || govUpdating) return;
+    setGovUpdating(true);
+    try {
+      const res = await api.updateSanjayaGovernance(activeWorkspace._id, {
+        autonomyLevel: level,
+      });
+      if (res && res.success && res.governance) {
+        setGovernance(res.governance);
+        setIsGovModalOpen(false);
+        const levelMsg = {
+          id: `gov-level-${Date.now()}`,
+          role: 'sanjaya',
+          title: `Autonomy Level ${level} Engaged`,
+          message: `Calibrated autonomy to Level ${level} (${res.governance.autonomyDetails?.name || 'Updated'}). Execution constraints updated across all agents.`,
+          action: 'GOVERNANCE_CONTROL',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        setResponseLog((prev) => [...prev, levelMsg]);
+      }
+    } catch (err) {
+      console.error('[Update Autonomy Level Error]:', err);
+    } finally {
+      setGovUpdating(false);
     }
   };
 
@@ -685,6 +840,263 @@ export default function SanjayaVoiceCommander({
           </button>
         </div>
       </div>
+
+      {/* Governance & Multi-Agent Tactical Control Strip */}
+      <div
+        style={{
+          padding: '8px 18px',
+          background: 'rgba(11, 19, 43, 0.85)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '8px',
+          fontSize: '0.72rem',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Autonomy Level Badge */}
+          <button
+            onClick={() => setIsGovModalOpen(!isGovModalOpen)}
+            style={{
+              background: 'rgba(6, 182, 212, 0.15)',
+              border: '1px solid rgba(6, 182, 212, 0.35)',
+              color: '#38BDF8',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              transition: 'all 0.15s ease',
+            }}
+            title="Click to calibrate Autonomy Level (1-5)"
+          >
+            <ShieldCheck size={12} />
+            <span>L{governance?.autonomyLevel || 2} • {governance?.autonomyDetails?.name || 'Recommend & Stage'}</span>
+            <ChevronDown size={10} />
+          </button>
+
+          {/* Spend Usage Meter */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              background: 'rgba(255, 255, 255, 0.04)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              color: '#94A3B8',
+            }}
+            title={`Today Spend: $${governance?.todaySpendUSD || 0} USD / Daily Cap: $${governance?.maxDailySpendUSD || 100} USD`}
+          >
+            <DollarSign size={11} color="#10B981" />
+            <span style={{ color: '#E2E8F0', fontWeight: '600' }}>
+              ${governance?.todaySpendUSD || 0}
+            </span>
+            <span>/</span>
+            <span>${governance?.maxDailySpendUSD || 100} cap</span>
+          </div>
+
+          {/* Emergency Stop / Kill Switch */}
+          <button
+            onClick={handleToggleEmergencyStop}
+            disabled={govUpdating}
+            style={{
+              background: governance?.emergencyStop
+                ? '#EF4444'
+                : 'rgba(239, 68, 68, 0.12)',
+              border: `1px solid ${governance?.emergencyStop ? '#DC2626' : 'rgba(239, 68, 68, 0.35)'}`,
+              color: governance?.emergencyStop ? '#FFFFFF' : '#F87171',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              fontWeight: '700',
+              cursor: govUpdating ? 'wait' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              boxShadow: governance?.emergencyStop ? '0 0 12px rgba(239, 68, 68, 0.6)' : 'none',
+              transition: 'all 0.2s ease',
+            }}
+            title={governance?.emergencyStop ? 'Click to resume all AI agents' : 'Instantly freeze all AI agents & database mutations'}
+          >
+            <ShieldAlert size={12} />
+            <span>{governance?.emergencyStop ? '🚨 FROZEN (Click to Resume)' : '🛑 Kill Switch'}</span>
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* New Thread Button */}
+          <button
+            onClick={handleStartNewSession}
+            style={{
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1px solid rgba(245, 158, 11, 0.3)',
+              color: '#FBBF24',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+            title="Archive current thread and start fresh conversation"
+          >
+            <Plus size={11} />
+            <span>New Thread</span>
+          </button>
+
+          {/* Specialist Agent Timeline Toggle */}
+          <button
+            onClick={() => setIsTimelineOpen(!isTimelineOpen)}
+            style={{
+              background: isTimelineOpen ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+              border: `1px solid ${isTimelineOpen ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.1)'}`,
+              color: isTimelineOpen ? '#34D399' : '#CBD5E1',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+            title="Toggle live execution timeline of 6 specialist agents"
+          >
+            <Activity size={11} />
+            <span>Agents ({agentTimeline.length})</span>
+            {isTimelineOpen ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Autonomy Level Calibration Popover */}
+      {isGovModalOpen && (
+        <div
+          style={{
+            background: 'rgba(15, 23, 42, 0.98)',
+            borderBottom: '1px solid rgba(6, 182, 212, 0.3)',
+            padding: '12px 18px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            animation: 'fadeIn 0.15s ease',
+            fontSize: '0.75rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ color: '#F1F5F9', fontWeight: '700' }}>Select Workspace Autonomy Level (1-5):</span>
+            <button
+              onClick={() => setIsGovModalOpen(false)}
+              style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+            >
+              <X size={12} />
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px' }}>
+            {[
+              { lvl: 1, name: 'L1: Observe & Advise', desc: 'Read-only mode. No mutations or spend.' },
+              { lvl: 2, name: 'L2: Recommend & Stage', desc: 'Default. Drafts created; paid actions staged.' },
+              { lvl: 3, name: 'L3: Bounded Autonomy', desc: 'Auto-executes within spend caps.' },
+              { lvl: 4, name: 'L4: High Autonomy', desc: 'Omnichannel multi-agent velocity within caps.' },
+              { lvl: 5, name: 'L5: Full Autonomous', desc: 'Maximum velocity. Strict spend limits enforced.' },
+            ].map((opt) => (
+              <button
+                key={opt.lvl}
+                onClick={() => handleUpdateAutonomyLevel(opt.lvl)}
+                disabled={govUpdating}
+                style={{
+                  background: (governance?.autonomyLevel === opt.lvl) ? 'rgba(6, 182, 212, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                  border: `1px solid ${(governance?.autonomyLevel === opt.lvl) ? '#06B6D4' : 'rgba(255, 255, 255, 0.08)'}`,
+                  color: (governance?.autonomyLevel === opt.lvl) ? '#38BDF8' : '#CBD5E1',
+                  borderRadius: '6px',
+                  padding: '6px 8px',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '2px',
+                }}
+              >
+                <strong style={{ fontSize: '0.72rem' }}>{opt.name}</strong>
+                <span style={{ fontSize: '0.65rem', color: '#94A3B8' }}>{opt.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Specialist Agent Execution Timeline Drawer */}
+      {isTimelineOpen && (
+        <div
+          style={{
+            maxHeight: '160px',
+            overflowY: 'auto',
+            background: 'rgba(8, 14, 30, 0.95)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            padding: '10px 18px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            fontSize: '0.72rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8', fontSize: '0.68rem', fontWeight: '700', textTransform: 'uppercase' }}>
+            <span>Live Specialist Agent Activity Feed</span>
+            <span>{agentTimeline.length} Recent Tasks</span>
+          </div>
+          {agentTimeline.length === 0 ? (
+            <div style={{ color: '#64748B', fontStyle: 'italic', padding: '6px 0' }}>
+              No specialist actions executed yet. Instruct Sanjaya to dispatch Alexander, Ethan, Sarah, Maya, Marcus, or Chloe.
+            </div>
+          ) : (
+            agentTimeline.map((item, idx) => (
+              <div
+                key={item._id || idx}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '6px 10px',
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  borderRadius: '6px',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                  <span
+                    style={{
+                      fontSize: '0.62rem',
+                      fontWeight: '800',
+                      padding: '1px 6px',
+                      borderRadius: '4px',
+                      background: 'rgba(6, 182, 212, 0.15)',
+                      color: '#38BDF8',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {item.agentRole || 'SPECIALIST'}
+                  </span>
+                  <span style={{ color: '#F1F5F9', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {item.actionTitle}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                  <span style={{ color: '#10B981', fontSize: '0.65rem' }}>✓ {item.status || 'COMPLETED'}</span>
+                  <span style={{ color: '#64748B', fontSize: '0.62rem' }}>
+                    {item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
         {/* Conversation / Execution Feed */}
         <div

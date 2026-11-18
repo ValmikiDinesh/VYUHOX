@@ -1540,6 +1540,25 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+  getSanjayaHistory: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/sanjaya/history?workspaceId=${encodeURIComponent(workspaceId)}`, {
+      headers: { 'x-workspace-id': workspaceId },
+    });
+  },
+  startNewSanjayaSession: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/sanjaya/session/new`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
+      body: JSON.stringify({ workspaceId }),
+    });
+  },
+  updateSanjayaGovernance: async (workspaceId, payload) => {
+    return safeFetchJson(`${API_BASE}/sanjaya/governance`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
+      body: JSON.stringify({ ...payload, workspaceId }),
+    });
+  },
   uploadSupportAttachment: async (formData) => {
     const res = await authedFetch(`${API_BASE}/support/upload`, {
       method: 'POST',

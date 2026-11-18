@@ -94,9 +94,16 @@ const workspaceSchema = new mongoose.Schema(
     },
     autonomyLevel: {
       type: Number,
-      default: 3,
+      default: 2,
       min: 1,
       max: 5,
+    },
+    governance: {
+      emergencyStop: { type: Boolean, default: false },
+      maxSingleActionUSD: { type: Number, default: 25 },
+      maxDailySpendUSD: { type: Number, default: 100 },
+      updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      updatedAt: { type: Date, default: Date.now },
     },
     logo: {
       type: String,

@@ -1,6 +1,12 @@
 import express from 'express';
 import { SanjayaVoiceCommander } from '../services/ai/SanjayaVoiceCommander.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { Workspace } from '../models/Workspace.js';
+import { SanjayaSession } from '../models/SanjayaSession.js';
+import { SanjayaTurn } from '../models/SanjayaTurn.js';
+import { SanjayaAction } from '../models/SanjayaAction.js';
+import { AgentActivityLog } from '../models/AgentActivityLog.js';
+import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 
 const router = express.Router();
 
@@ -87,6 +93,17 @@ router.post('/authorize-action', authMiddleware, verifyWorkspaceAccess('workspac
       return res.status(400).json({
         success: false,
         message: 'Workspace context is required to authorize actions.',
+      });
+    }
+
+    // Emergency Kill Switch Check: block all authorizations if Emergency Stop is active
+    const ws = await Workspace.findById(workspaceId).lean();
+    if (ws?.governance?.emergencyStop === true) {
+      return res.status(403).json({
+        success: false,
+        error: 'EMERGENCY_STOP_ACTIVE',
+        message: 'Emergency Stop Kill Switch is currently ACTIVE. All action authorizations are frozen.',
+        speechResponse: 'Commander, the Emergency Stop Kill Switch is active. All action authorizations are frozen.',
       });
     }
 
@@ -266,6 +283,186 @@ router.post('/resolve-reconciliation', authMiddleware, verifyWorkspaceAccess('wo
     return res.status(status).json({
       success: false,
       message: error.message || 'Failed to resolve reconciliation action.',
+    });
+  }
+});
+
+/**
+ * GET /api/sanjaya/history
+ * Rehydrates persistent conversation turns, receipts, authorization cards, agent timeline, and governance
+ */
+router.get('/history', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const userId = req.user?._id;
+
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'Workspace context is required.' });
+    }
+
+    // Find active session for user in this workspace
+    let session = await SanjayaSession.findOne({
+      workspaceId,
+      userId,
+      isActive: true,
+    }).sort({ updatedAt: -1 });
+
+    if (!session) {
+      session = await SanjayaSession.findOne({
+        workspaceId,
+        isActive: true,
+      }).sort({ updatedAt: -1 });
+    }
+
+    let rawTurns = [];
+    if (session) {
+      rawTurns = await SanjayaTurn.find({ sessionId: session._id })
+        .sort({ createdAt: 1 })
+        .limit(50)
+        .lean();
+    }
+
+    // Rehydrate and verify live status of any authorization cards / actions
+    const turns = await Promise.all(
+      rawTurns.map(async (turn) => {
+        const meta = { ...(turn.metadata || {}) };
+        if (meta.actionId) {
+          try {
+            const actionDoc = await SanjayaAction.findOne({ actionId: meta.actionId, workspaceId }).lean();
+            if (actionDoc) {
+              if (actionDoc.status === 'COMPLETED' || actionDoc.status === 'SETTLED') {
+                meta.authorized = true;
+                meta.authorizationCard = null;
+              } else if (actionDoc.status === 'STAGED') {
+                meta.authorized = false;
+                if (!meta.authorizationCard && actionDoc.parameters) {
+                  meta.authorizationCard = {
+                    actionId: actionDoc.actionId,
+                    actionType: actionDoc.actionType,
+                    parameters: actionDoc.parameters,
+                    costUSD: actionDoc.parameters.costUSD,
+                  };
+                }
+              }
+            }
+          } catch (actErr) {
+            console.warn('[History Action Rehydration Warning]:', actErr.message);
+          }
+        }
+        return {
+          ...turn,
+          metadata: meta,
+        };
+      })
+    );
+
+    // Fetch latest specialist agent activity timeline logs (up to 10)
+    const agentTimeline = await AgentActivityLog.find({ workspaceId })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean()
+      .catch(() => []);
+
+    // Fetch governance metrics and spend meter
+    const governance = await AutonomyGovernanceService.getWorkspaceGovernance(workspaceId);
+
+    return res.json({
+      success: true,
+      sessionId: session?._id || null,
+      turns,
+      agentTimeline,
+      governance,
+    });
+  } catch (error) {
+    console.error('[GET /api/sanjaya/history Error]:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to retrieve Sanjaya history.',
+    });
+  }
+});
+
+/**
+ * POST /api/sanjaya/session/new
+ * Archives active conversation thread and starts a clean, fresh session
+ */
+router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const userId = req.user?._id;
+    const userName = req.user?.name || 'Commander';
+
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'Workspace context is required.' });
+    }
+
+    // Archive existing active sessions
+    await SanjayaSession.updateMany(
+      { workspaceId, userId, isActive: true },
+      { $set: { isActive: false } }
+    );
+
+    // Create fresh active session
+    const newSession = await SanjayaSession.create({
+      workspaceId,
+      userId,
+      sessionTitle: `Session with ${userName}`,
+      isActive: true,
+    });
+
+    return res.status(201).json({
+      success: true,
+      sessionId: newSession._id,
+      message: 'New conversation session started.',
+    });
+  } catch (error) {
+    console.error('[POST /api/sanjaya/session/new Error]:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to start new Sanjaya session.',
+    });
+  }
+});
+
+/**
+ * POST /api/sanjaya/governance
+ * Updates workspace 5-level autonomy, spend limits, and Emergency Kill Switch
+ */
+router.post('/governance', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const userId = req.user?._id;
+
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'Workspace context is required.' });
+    }
+
+    const { autonomyLevel, emergencyStop, maxSingleActionUSD, maxDailySpendUSD } = req.body;
+
+    const updatedGov = await AutonomyGovernanceService.updateGovernanceSettings({
+      workspaceId,
+      userId,
+      autonomyLevel,
+      emergencyStop,
+      maxSingleActionUSD,
+      maxDailySpendUSD,
+    });
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to(workspaceId.toString()).emit('governance:updated', updatedGov);
+    }
+
+    return res.json({
+      success: true,
+      governance: updatedGov,
+      message: 'Governance calibrated successfully.',
+    });
+  } catch (error) {
+    console.error('[POST /api/sanjaya/governance Error]:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update governance settings.',
     });
   }
 });

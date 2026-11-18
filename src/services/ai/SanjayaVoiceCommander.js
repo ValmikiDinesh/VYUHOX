@@ -39,6 +39,7 @@ import { AiOutreachDrafter } from '../messaging/AiOutreachDrafter.js';
 import { aiCEO } from '../agents/AICEO.js';
 import { callingWindowGuard } from '../compliance/CallingWindowGuard.js';
 import { WalletLedgerService } from '../billing/WalletLedgerService.js';
+import { AutonomyGovernanceService } from '../governance/AutonomyGovernanceService.js';
 
 export class SanjayaVoiceCommander {
   /**
@@ -279,6 +280,56 @@ export class SanjayaVoiceCommander {
 
     console.log(`[SANJAYA AI] Parsed Directive "${rawText}" -> Intent: ${parsedIntent.intent}`);
 
+    // Check Autonomy Governance & Spending Caps
+    let estimatedCostUSD = Number(customParams?.estimatedCostUSD || parsedIntent.parameters?.estimatedCostUSD || 0);
+    if (parsedIntent.intent === 'LEAD_DISCOVERY') {
+      const count = Number(customParams?.count || parsedIntent.parameters?.count || 25);
+      estimatedCostUSD = Math.max(estimatedCostUSD, Math.round(count * 0.15 * 100) / 100);
+    } else if (parsedIntent.intent === 'VOICE_CALL' || parsedIntent.intent === 'LAUNCH_VOICE_CALLS') {
+      const count = Number(customParams?.count || parsedIntent.parameters?.count || 1);
+      estimatedCostUSD = Math.max(estimatedCostUSD, Math.round(count * 0.20 * 100) / 100);
+    }
+
+    const govEvaluation = await AutonomyGovernanceService.evaluateExecutionPermission({
+      workspace: ws,
+      intent: parsedIntent.intent,
+      estimatedCostUSD,
+    });
+
+    if (!govEvaluation.allowed) {
+      const blockedResult = {
+        success: false,
+        error: govEvaluation.reason,
+        speechResponse: govEvaluation.speechResponse,
+        spokenText: govEvaluation.speechResponse,
+        actionTaken: `Action halted under ${govEvaluation.reason}`,
+        recommendedActions: govEvaluation.recommendedActions || [],
+        sessionId: session?._id || null,
+        timestamp: new Date().toISOString(),
+      };
+
+      if (session) {
+        try {
+          await SanjayaTurn.create({
+            sessionId: session._id,
+            role: 'assistant',
+            content: govEvaluation.speechResponse,
+            tokens: Math.ceil(govEvaluation.speechResponse.length / 4),
+            metadata: {
+              title: `Governance Held: ${govEvaluation.reason}`,
+              action: parsedIntent.intent,
+              spokenText: govEvaluation.speechResponse,
+              recommendedActions: govEvaluation.recommendedActions || [],
+            },
+          });
+        } catch (turnErr) {
+          console.warn('[SANJAYA Turn Create Warning]:', turnErr.message);
+        }
+      }
+
+      return blockedResult;
+    }
+
     // 2. Execute concrete platform action
     const executionResult = await this.executeIntent(parsedIntent, {
       ws,
@@ -309,6 +360,19 @@ export class SanjayaVoiceCommander {
           role: 'assistant',
           content: executionResult.speechResponse,
           tokens: Math.ceil(executionResult.speechResponse.length / 4),
+          metadata: {
+            title: executionResult.executedTask?.title || `Executed: ${parsedIntent.intent.replace(/_/g, ' ')}`,
+            action: parsedIntent.intent,
+            targetTab: executionResult.targetTab || null,
+            executedTask: executionResult.executedTask || null,
+            recommendedActions: executionResult.recommendedActions || [],
+            actionId: executionResult.actionId || targetActionId || null,
+            idempotencyKey: idempotencyKey || executionResult.idempotencyKey || null,
+            spokenText: executionResult.spokenText || null,
+            requiresAuthorization: executionResult.requiresAuthorization || false,
+            authorizationCard: executionResult.authorizationCard || null,
+            details: executionResult.details || null,
+          },
         });
       } catch (aTurnErr) {
         console.warn('[SANJAYA Assistant Turn Save Warning]:', aTurnErr.message);
@@ -548,9 +612,9 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       };
     }
 
-    // 7. Governance Control / Autonomy Level
-    if (/autonomy\s+level|set\s+autonomy|level\s+[1-5]|governance\s+level/i.test(lower)) {
-      let level = 3;
+    // 7. Governance Control / Autonomy Level / Emergency Stop / Spend Caps
+    if (/autonomy\s+level|set\s+autonomy|level\s+[1-5]|governance\s+level|emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|spend\s*cap/i.test(lower)) {
+      let level = 2;
       const levelMatch = lower.match(/\b([1-5])\b/);
       if (levelMatch) level = parseInt(levelMatch[1], 10);
 
@@ -1384,50 +1448,80 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       }
 
       case 'GOVERNANCE_CONTROL': {
-        let level = 3;
-        const levelMatch = rawText.match(/\b([1-5])\b/);
-        if (levelMatch) {
-          level = parseInt(levelMatch[1], 10);
-        } else if (params.level) {
-          level = parseInt(params.level, 10);
-        }
+        const isKillSwitch = /(emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|pause\s*all\s*agents)/i.test(rawText);
+        const isResume = /(resume\s*all|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|cancel\s*kill\s*switch)/i.test(rawText);
+        const singleCapMatch = rawText.match(/(?:single(?:\s*action)?(?:\s*spend)?(?:\s*cap)?|per\s*action)[^\d]*(\d+(?:\.\d+)?)/i);
+        const dailyCapMatch = rawText.match(/(?:daily(?:\s*spend)?(?:\s*cap)?|per\s*day)[^\d]*(\d+(?:\.\d+)?)/i);
+        const levelMatch = rawText.match(/(?:level\s*|autonomy\s*)([1-5])\b/i) || rawText.match(/\b([1-5])\b/);
 
-        if (ws) {
-          ws.autonomyLevel = level;
-          await ws.save();
-        }
-
-        await AgentActivityLog.create({
+        const updatePayload = {
           workspaceId: effectiveWsId,
-          agentRole: 'CFO',
-          actionTitle: `Workspace Autonomy Calibrated to Level ${level}`,
-          description: `Governance policy adjusted. Agent spending limits and autonomous dispatch rules updated to Level ${level}.`,
-          category: 'FINANCE',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+          userId: context.userId,
+        };
+
+        if (isKillSwitch) {
+          updatePayload.emergencyStop = true;
+        } else if (isResume) {
+          updatePayload.emergencyStop = false;
+        }
+
+        if (levelMatch) {
+          updatePayload.autonomyLevel = parseInt(levelMatch[1], 10);
+        } else if (params.level) {
+          updatePayload.autonomyLevel = parseInt(params.level, 10);
+        }
+
+        if (singleCapMatch) {
+          updatePayload.maxSingleActionUSD = parseFloat(singleCapMatch[1]);
+        }
+        if (dailyCapMatch) {
+          updatePayload.maxDailySpendUSD = parseFloat(dailyCapMatch[1]);
+        }
+
+        const updatedGov = await AutonomyGovernanceService.updateGovernanceSettings(updatePayload);
+
+        let speechResponse;
+        let title;
+        if (isKillSwitch) {
+          speechResponse = `Emergency Stop engaged, Commander. All autonomous mutating tools and paid workflows have been immediately frozen across all 6 specialist agents.`;
+          title = 'Emergency Stop Activated';
+        } else if (isResume) {
+          speechResponse = `Emergency Stop cleared, Commander. All specialist agents are back online under Autonomy Level ${updatedGov.autonomyLevel}.`;
+          title = 'Agent Execution Resumed';
+        } else if (updatePayload.autonomyLevel !== undefined) {
+          speechResponse = `Autonomy updated to Level ${updatedGov.autonomyLevel} (${updatedGov.autonomyDetails?.name || 'Calibrated'}), Commander. Marcus and Alexander have calibrated execution constraints accordingly.`;
+          title = `Autonomy Level ${updatedGov.autonomyLevel} Engaged`;
+        } else {
+          speechResponse = `Spending boundaries updated, Commander. Single-action limit is $${updatedGov.maxSingleActionUSD} USD, and daily spend cap is $${updatedGov.maxDailySpendUSD} USD.`;
+          title = 'Governance Caps Updated';
+        }
 
         const executedTask = {
           taskType: 'GOVERNANCE_CONTROL',
           status: 'COMPLETED',
           agentName: 'Marcus & Sanjaya',
           agentRole: 'AI CFO & Voice Commander',
-          title: `Autonomy Level ${level} Engaged`,
-          summary: `Calibrated agent execution boundaries and financial governance.`,
+          title,
+          summary: speechResponse,
           artifactId: effectiveWsId.toString(),
           metrics: {
-            autonomyLevel: level,
-            governanceStatus: 'ACTIVE',
+            autonomyLevel: updatedGov.autonomyLevel,
+            emergencyStop: updatedGov.emergencyStop,
+            maxSingleActionUSD: updatedGov.maxSingleActionUSD,
+            maxDailySpendUSD: updatedGov.maxDailySpendUSD,
+            todaySpendUSD: updatedGov.todaySpendUSD,
           },
           targetTab: 'ai-company',
         };
 
         return {
-          actionTaken: `Updated workspace autonomy to Level ${level}.`,
-          speechResponse: `Autonomy updated to Level ${level}, Commander. Marcus and Alexander have adjusted execution constraints accordingly.`,
+          actionTaken: speechResponse,
+          speechResponse,
+          spokenText: speechResponse,
           targetTab: 'ai-company',
           refreshWorkspace: true,
           executedTask,
-          details: { autonomyLevel: level },
+          details: { governance: updatedGov },
         };
       }
 
