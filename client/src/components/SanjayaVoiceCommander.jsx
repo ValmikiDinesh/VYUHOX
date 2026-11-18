@@ -28,6 +28,9 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
+import { normalizeSanjayaTranscript } from '../utils/sanjayaSpeechUtils';
+
+export { normalizeSanjayaTranscript };
 
 /**
  * SANJAYA (सञ्जय) • Divya-Drishti Celestial Voice Commander
@@ -76,6 +79,10 @@ export default function SanjayaVoiceCommander({
   const recognitionRef = useRef(null);
   const logEndRef = useRef(null);
   const inputRef = useRef(null);
+  const speechDebounceTimerRef = useRef(null);
+  const speechAccumulatorRef = useRef('');
+  const isSpeakingRef = useRef(false);
+  const lastSpokenTextRef = useRef('');
 
   // Persistent Conversation & Execution History Rehydration
   useEffect(() => {
@@ -212,6 +219,11 @@ export default function SanjayaVoiceCommander({
     };
 
     recognition.onresult = (event) => {
+      // Strict TTS Echo Lock: drop incoming mic audio when Sanjaya is speaking
+      if (isSpeakingRef.current) {
+        return;
+      }
+
       let interim = '';
       let final = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
@@ -221,12 +233,43 @@ export default function SanjayaVoiceCommander({
           interim += event.results[i][0].transcript;
         }
       }
+
+      const rawChunk = final || interim;
+      const normalizedChunk = normalizeSanjayaTranscript(rawChunk);
+
+      // Echo suppression: reject if transcript is a subphrase of Sanjaya's own speech
+      const lastSpoken = (lastSpokenTextRef.current || '').toLowerCase();
+      if (lastSpoken && normalizedChunk.length > 3) {
+        const lowerNorm = normalizedChunk.toLowerCase();
+        if (lastSpoken.includes(lowerNorm) || lowerNorm.includes('credits first') || lowerNorm.includes('compute credits') || lowerNorm.includes('so we can launch')) {
+          console.log('[Sanjaya Echo Guard] Suppressed mic loop hearing own speech:', normalizedChunk);
+          return;
+        }
+      }
+
       if (final) {
-        setTranscript(final);
-        handleExecuteCommand(final);
+        speechAccumulatorRef.current = speechAccumulatorRef.current
+          ? `${speechAccumulatorRef.current} ${final.trim()}`
+          : final.trim();
       } else {
         setInterimTranscript(interim);
       }
+
+      // 1400ms Silence Debounce: wait for founder to finish speaking full thought
+      if (speechDebounceTimerRef.current) {
+        clearTimeout(speechDebounceTimerRef.current);
+      }
+
+      speechDebounceTimerRef.current = setTimeout(() => {
+        const fullUtterance = speechAccumulatorRef.current || final;
+        speechAccumulatorRef.current = '';
+        if (fullUtterance && fullUtterance.trim()) {
+          const cleaned = normalizeSanjayaTranscript(fullUtterance.trim());
+          setTranscript(cleaned);
+          setInterimTranscript('');
+          handleExecuteCommand(cleaned);
+        }
+      }, 1400);
     };
 
     recognition.onerror = (event) => {
@@ -277,17 +320,50 @@ export default function SanjayaVoiceCommander({
     if (voiceMuted || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const cleanText = text.replace(/[*_#`]/g, '').slice(0, 300);
+      // Strict TTS Echo Lock: Pause recognition while speaking
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch (e) {}
+      }
+      isSpeakingRef.current = true;
+      setIsSpeaking(true);
+
+      const cleanText = text.replace(/[*_#`]/g, '').slice(0, 320);
+      lastSpokenTextRef.current = cleanText.toLowerCase();
+
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.rate = 1.05;
       utterance.pitch = 1.0;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
+
+      // Select Indian-accent voice priority for natural pronunciation
+      const voices = window.speechSynthesis.getVoices() || [];
+      const indianVoice = voices.find(
+        (v) => v.lang === 'en-IN' || v.lang === 'te-IN' || v.lang === 'hi-IN' || /india|prabhat|neerja|ravi|heera|google.*india/i.test(v.name)
+      );
+      if (indianVoice) {
+        utterance.voice = indianVoice;
+      }
+
+      utterance.onstart = () => {
+        isSpeakingRef.current = true;
+        setIsSpeaking(true);
+      };
+
+      const handleSpeechEnd = () => {
+        setIsSpeaking(false);
+        // Wait 500ms cooldown after speech ends before clearing echo lock
+        setTimeout(() => {
+          isSpeakingRef.current = false;
+        }, 500);
+      };
+
+      utterance.onend = handleSpeechEnd;
+      utterance.onerror = handleSpeechEnd;
+
       window.speechSynthesis.speak(utterance);
     } catch (err) {
       console.warn('[SpeechSynthesis Error]:', err);
       setIsSpeaking(false);
+      isSpeakingRef.current = false;
     }
   };
 
@@ -442,12 +518,13 @@ export default function SanjayaVoiceCommander({
         const summaryData = result.details || result.result?.summary || null;
         const executedTask = result.executedTask || result.result?.executedTask || null;
 
+        const isTaskExecuted = Boolean(executedTask);
         const sanjayaMsg = {
           id: `sanjaya-${Date.now()}`,
           role: 'sanjaya',
-          title: `Executed: ${intentName.replace(/_/g, ' ')}`,
+          title: isTaskExecuted ? (executedTask.title || 'Task Executed') : 'Sanjaya • AI Co-Founder',
           message: spokenText,
-          action: intentName,
+          action: isTaskExecuted ? intentName : null,
           targetTab: result.targetTab || result.result?.data?.tab,
           summary: summaryData,
           recommendedActions: result.recommendedActions || [],
@@ -1473,31 +1550,36 @@ export default function SanjayaVoiceCommander({
                   </div>
                 )}
 
-                {item.summary && (
-                  <div
-                    style={{
-                      marginTop: '12px',
-                      padding: '10px 14px',
-                      borderRadius: '10px',
-                      background: 'rgba(0, 0, 0, 0.35)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                      gap: '10px',
-                    }}
-                  >
-                    {Object.entries(item.summary).map(([key, val]) => (
-                      <div key={key}>
-                        <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase' }}>
-                          {key.replace(/([A-Z])/g, ' $1')}
+                {item.summary && (() => {
+                  const debugBlacklist = ['rawtext', 'costusd', 'openwalletmodal', 'needsrecharge', 'companyname', 'category', 'status', 'sessionid', 'actionid', 'idempotencykey', 'totalcostusd', 'walletbal'];
+                  const cleanEntries = Object.entries(item.summary).filter(([k]) => !debugBlacklist.includes(k.toLowerCase()));
+                  if (cleanEntries.length === 0) return null;
+                  return (
+                    <div
+                      style={{
+                        marginTop: '12px',
+                        padding: '10px 14px',
+                        borderRadius: '10px',
+                        background: 'rgba(0, 0, 0, 0.35)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                        gap: '10px',
+                      }}
+                    >
+                      {cleanEntries.map(([key, val]) => (
+                        <div key={key}>
+                          <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase' }}>
+                            {key.replace(/([A-Z])/g, ' $1')}
+                          </div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#38BDF8' }}>
+                            {String(val)}
+                          </div>
                         </div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#38BDF8' }}>
-                          {String(val)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  );
+                })()}
 
                 {/* Interactive Clickable Recommended Action Pills */}
                 {item.recommendedActions && item.recommendedActions.length > 0 && (

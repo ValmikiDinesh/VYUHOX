@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Send, Sparkles, X, LifeBuoy, Zap, ChevronRight, Volume2 } from 'lucide-react';
 import { api } from '../services/api';
+import { normalizeSanjayaTranscript } from '../utils/sanjayaSpeechUtils';
 
 export default function TacticalCommandDock({
   isSanjayaOpen,
@@ -59,7 +60,7 @@ export default function TacticalCommandDock({
       recognizer.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
         if (transcript && transcript.trim()) {
-          handleSendCommand(transcript.trim());
+          handleSendCommand(normalizeSanjayaTranscript(transcript.trim()));
         }
       };
 
@@ -97,7 +98,7 @@ export default function TacticalCommandDock({
   };
 
   const handleSendCommand = async (commandToSend) => {
-    const text = (commandToSend || quickInput).trim();
+    const text = normalizeSanjayaTranscript((commandToSend || quickInput).trim());
     if (!text || isSubmitting) return;
 
     setQuickInput('');

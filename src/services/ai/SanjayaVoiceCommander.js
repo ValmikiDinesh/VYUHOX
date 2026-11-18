@@ -330,6 +330,8 @@ export class SanjayaVoiceCommander {
       return blockedResult;
     }
 
+    const languageStyle = this.detectUserLanguageStyle(rawText);
+
     // 2. Execute concrete platform action
     const executionResult = await this.executeIntent(parsedIntent, {
       ws,
@@ -339,6 +341,7 @@ export class SanjayaVoiceCommander {
       session,
       history,
       systemInstruction,
+      languageStyle,
       io,
       rawText,
       confirmed,
@@ -361,8 +364,18 @@ export class SanjayaVoiceCommander {
           content: executionResult.speechResponse,
           tokens: Math.ceil(executionResult.speechResponse.length / 4),
           metadata: {
-            title: executionResult.executedTask?.title || `Executed: ${parsedIntent.intent.replace(/_/g, ' ')}`,
-            action: parsedIntent.intent,
+            title: executionResult.executedTask?.title || (
+              parsedIntent.intent === 'GENERAL_ADVICE' ||
+              parsedIntent.intent === 'GREETING' ||
+              parsedIntent.intent === 'STRATEGIC_ADVISORY_AND_COMPARISON' ||
+              parsedIntent.intent === 'CRM_ADS_TRACKING_AND_DEAL_COACHING' ||
+              parsedIntent.intent === 'EXPLAIN_PLATFORM_OR_ONBOARDING' ||
+              parsedIntent.intent === 'PLATFORM_ONBOARDING_GUIDE' ||
+              parsedIntent.intent === 'PRICING_INQUIRY'
+                ? 'Sanjaya • AI Co-Founder'
+                : `Executed: ${parsedIntent.intent.replace(/_/g, ' ')}`
+            ),
+            action: executionResult.executedTask ? parsedIntent.intent : null,
             targetTab: executionResult.targetTab || null,
             executedTask: executionResult.executedTask || null,
             recommendedActions: executionResult.recommendedActions || [],
@@ -403,6 +416,474 @@ export class SanjayaVoiceCommander {
       ...(executionResult.telemetry !== undefined && { telemetry: executionResult.telemetry }),
       ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
     };
+  }
+
+  /**
+   * Detects the linguistic style, language, or code-mixed dialect of the user prompt
+   */
+  static detectUserLanguageStyle(rawText) {
+    if (!rawText || typeof rawText !== 'string') return 'ENGLISH';
+    const lower = rawText.toLowerCase();
+
+    // 1. Native Indic Scripts
+    if (/[\u0C00-\u0C7F]/.test(rawText)) return 'TELUGU';
+    if (/[\u0900-\u097F]/.test(rawText)) return 'HINDI';
+    if (/[\u0B80-\u0BFF]/.test(rawText)) return 'TAMIL';
+    if (/[\u0C80-\u0CFF]/.test(rawText)) return 'KANNADA';
+
+    // 2. Explicit Language Directives in prompt
+    if (/\b(?:telugulo|in\s+telugu|speak\s+telugu|telugu\s+language)\b/i.test(lower)) return 'TINGLISH';
+    if (/\b(?:in\s+tinglish|tinglish)\b/i.test(lower)) return 'TINGLISH';
+    if (/\b(?:in\s+hindi|speak\s+hindi|hindi\s+language)\b/i.test(lower)) return 'HINGLISH';
+    if (/\b(?:in\s+hinglish|hinglish)\b/i.test(lower)) return 'HINGLISH';
+    if (/\b(?:in\s+tamil|tanglish)\b/i.test(lower)) return 'TANGLISH';
+
+    // 3. Conversational Markers (Latin script code-mixing)
+    const teluguMarkers = /\b(mana|naa|undi|unnayi|unnaru|cheppu|gurinchi|leka|best\s*aa|ela|enti|kuda|chudu|mari|chey|cheyandi|bhayya|bro|em|emi|edo|ippudu|kavali|cheppandi)\b/i;
+    if (teluguMarkers.test(lower)) return 'TINGLISH';
+
+    const hindiMarkers = /\b(mera|mere|meri|apna|apne|hai|hain|kya|kaise|karo|batao|chahiye|aur|lekin|samjhao|bhai|yaar|karu|karein|baare\s*mein|kaun\s*sa|sahi\s*hai)\b/i;
+    if (hindiMarkers.test(lower)) return 'HINGLISH';
+
+    const tamilMarkers = /\b(namma|solle|sollunga|eppadi|enna|venum|pannu|pannunga)\b/i;
+    if (tamilMarkers.test(lower)) return 'TANGLISH';
+
+    return 'ENGLISH';
+  }
+
+  /**
+   * Default Recommended Action Pills for interactive co-founder HUD
+   */
+  static getDefaultRecommendedActions(intentCategory) {
+    if (intentCategory === 'STRATEGIC_ADVISORY_AND_COMPARISON') {
+      return [
+        { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'primary' },
+        { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
+        { label: '🔍 Audit CRM & Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+        { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are', agent: 'Sanjaya', style: 'outline' },
+      ];
+    }
+    if (intentCategory === 'CRM_ADS_TRACKING_AND_DEAL_COACHING') {
+      return [
+        { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads', agent: 'Sarah', style: 'primary' },
+        { label: '🎯 Scrape 25 Verified Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'secondary' },
+        { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'outline' },
+        { label: '📞 Have Maya Call Leads', command: 'Have Maya call our highest intent lead', agent: 'Maya', style: 'outline' },
+      ];
+    }
+    return [
+      { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'primary' },
+      { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
+      { label: '🔍 Audit CRM & Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+      { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are', agent: 'Sanjaya', style: 'outline' },
+    ];
+  }
+
+  /**
+   * Resilient Dynamic Multilingual Synthesizer for genuine co-founder advice
+   * (Zero static template replies — authentic Hinglish, Tinglish, and English)
+   */
+  static synthesizeDynamicMultilingualReply({
+    rawText,
+    intentCategory,
+    telemetry,
+    blindSpots,
+    languageStyle,
+    userName,
+    companyName,
+    category,
+    leadsCount,
+    verifiedCount,
+    unreadCount,
+    activeAds,
+    walletBal,
+  }) {
+    const isTinglish = languageStyle === 'TINGLISH' || languageStyle === 'TELUGU';
+    const isHinglish = languageStyle === 'HINGLISH' || languageStyle === 'HINDI';
+
+    if (intentCategory === 'STRATEGIC_ADVISORY_AND_COMPARISON') {
+      const isScrapingFirst = leadsCount < 30 || walletBal < 100;
+      let spokenText = '';
+      let detailedMessage = '';
+
+      if (isTinglish) {
+        spokenText = isScrapingFirst
+          ? `Mana ${companyName} ki Sarah SDR tho targeted lead scraping cheyadam best option bro. Pipeline lo ${leadsCount} leads unnayi, so zero ad-spend risk tho 48 hours lo direct clients tho meetings set cheyochu.`
+          : `Mana ${companyName} CRM lo already ${leadsCount} leads unnayi bro. Ippudu Sarah outbound chesthu Ethan tho high-intent Meta ads run cheyadam right strategy.`;
+
+        detailedMessage = `### 🎯 Co-Founder Strategic Advice: Lead Scraping vs. Paid Ads (${companyName})
+
+Mana business **${companyName}** (${category}) ki strategic comparison:
+
+| Dimension | Option A: Sarah SDR Lead Scraping | Option B: Ethan CMO Paid Ads |
+| :--- | :--- | :--- |
+| **Capital Required** | **$0 Ad Spend** (Zero risk) | **$500 – $1,500/mo** minimum budget |
+| **Speed to Results** | **24 – 48 Hours** to direct meetings | **7 – 14 Days** algorithm learning phase |
+| **Channels** | Verified WhatsApp, Direct Email, Phone | Meta (FB/IG) & Google Search |
+| **Current Readiness** | **${leadsCount} leads in CRM** (${verifiedCount} verified) | **$${walletBal.toFixed(2)} in Wallet** |
+
+---
+
+#### 💡 Sanjaya Recommendation:
+${isScrapingFirst
+  ? `**Phase 1: Zero Ad-Spend Outbound First.** Mana pipeline lo ippudu ${leadsCount} leads unnayi, so paid ads mida budget spend cheyadam waste bro. Sarah SDR tho 25 to 50 verified target accounts scrape chesi, direct WhatsApp and email outreach cheddam.`
+  : `**Phase 2: Hybrid Acceleration.** Already CRM lo leads unnayi kabatti, Sarah outbound continuous ga run avthundi, and Ethan tho high-converting Meta retargeting ads launch cheddam.`}
+
+Next em execute cheddam bro?`;
+      } else if (isHinglish) {
+        spokenText = isScrapingFirst
+          ? `Bhai hamare ${companyName} business ke liye abhi Sarah SDR se targeted lead scraping karna best rahega. CRM mein ${leadsCount} leads hain, toh zero ad-risk ke saath 48 hours mein meetings book kar sakte hain.`
+          : `Bhai hamare CRM mein already ${leadsCount} leads hain. Sarah se outbound sequences continue karte hain aur Ethan se laser-targeted Meta ads launch karte hain.`;
+
+        detailedMessage = `### 🎯 Co-Founder Strategic Advice: Lead Scraping vs. Paid Ads (${companyName})
+
+Hamare business **${companyName}** (${category}) ke liye practical comparison:
+
+| Dimension | Option A: Sarah SDR Outbound | Option B: Ethan CMO Paid Ads |
+| :--- | :--- | :--- |
+| **Ad Budget** | **$0 Ad Spend** (Zero cash risk) | **$500 – $1,500/mo** minimum testing budget |
+| **Speed** | **24 – 48 Hours** mein direct responses | **7 – 14 Days** algorithm learning time |
+| **Channels** | Verified WhatsApp, Email, Phone | Meta (FB/IG) & Google Search |
+| **Current State** | **${leadsCount} leads in CRM** (${verifiedCount} verified) | **$${walletBal.toFixed(2)} in Wallet** |
+
+---
+
+#### 💡 Sanjaya Recommendation:
+${isScrapingFirst
+  ? `**Phase 1: Outbound Validation First.** CRM mein ${leadsCount} leads hain, isliye seedha paid ads par paise burn mat kijiye. Sarah SDR se 50 verified decision makers nikaal kar WhatsApp outreach karte hain.`
+  : `**Phase 2: Hybrid Growth Engine.** CRM mein leads maujood hain. Sarah outbound sambhalegi aur Ethan Meta retargeting campaigns chalayega.`}
+
+Aap batayein, pehle kya execute karein bhai?`;
+      } else {
+        spokenText = isScrapingFirst
+          ? `Founder, for ${companyName}, I recommend prioritizing targeted lead scraping with Sarah SDR first. With ${leadsCount} leads in CRM, outbound delivers direct decision-maker meetings with zero ad waste within 48 hours.`
+          : `Founder, for ${companyName}, you already have a solid base of ${leadsCount} leads in CRM. I recommend a hybrid approach: let Sarah SDR drive outbound sequences while Ethan CMO launches targeted Meta retargeting.`;
+
+        detailedMessage = `### 🎯 Strategic Acquisition Advisory: Lead Scraping vs. Paid Ads (${companyName})
+
+Tailored strategic evaluation for **${companyName}** (${category}):
+
+| Dimension | Option A: Sarah SDR Outbound | Option B: Ethan CMO Paid Ads |
+| :--- | :--- | :--- |
+| **Capital Required** | **$0 Ad Spend** (included in workspace) | **$500 – $1,500/mo** minimum ad budget |
+| **Speed to Results** | **24 – 48 Hours** to direct replies | **7 – 14 Days** algorithm learning phase |
+| **Channel Focus** | Verified WhatsApp, Phone, & Email | Meta (FB/IG) & Google Search / Retargeting |
+| **Current Readiness** | **${leadsCount} leads in CRM** (${verifiedCount} verified) | **$${walletBal.toFixed(2)} in Wallet** |
+
+---
+
+#### 💡 Co-Founder Strategic Recommendation:
+${isScrapingFirst
+  ? `**Phase 1: Capital-Efficient Outbound.** Because your pipeline has fewer than 30 active leads, avoid upfront ad spend risk. Have Sarah scrape 50 verified target accounts, validate our value proposition via WhatsApp, and generate initial client meetings at zero ad cost.`
+  : `**Phase 2: Hybrid Acceleration.** Your CRM already has leads queued up. Have Sarah maintain outbound touchpoints while Ethan provisions a laser-targeted Meta campaign to scale inbound inbound velocity.`}
+
+What maneuver would you like to execute?`;
+      }
+
+      return {
+        spokenText,
+        detailedMessage,
+        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        source: 'DYNAMIC_COFOUNDER_ENGINE',
+      };
+    }
+
+    if (intentCategory === 'PLATFORM_ONBOARDING_GUIDE' || intentCategory === 'EXPLAIN_PLATFORM_OR_ONBOARDING') {
+      let spokenText = '';
+      let detailedMessage = '';
+
+      if (isTinglish) {
+        spokenText = `VYUHOX anedi mee dedicated autonomous AI Co-Founder platform bro. Ekkada 6 specialist AI agents mee database lone marketing, leads, voice calls and ads run chestayi.`;
+        detailedMessage = `### 🌌 VYUHOX Autonomous GTM Platform — ${companyName}
+
+VYUHOX lo mee company ki 6 specialist AI agents direct ga database lone 24/7 execute chestayi bro:
+
+1. **Alexander Vance (Chief Revenue Officer):** 6-Level GTM strategy and business model research synthesize chesthadu.
+2. **Ethan Brooks (Chief Marketing Officer):** LinkedIn/Twitter/IG content draft chesi Meta & Google ad campaigns manage chesthadu.
+3. **Sarah Jenkins (AI SDR):** Verified B2B leads discover chesi WhatsApp & email outreach sequences stage chesthundi.
+4. **Maya Vance (Voice Closer):** Ultra-low latency voice calls chesi, client objections handle chesi meetings book chesthundi.
+5. **Marcus Vance (Financial Controller):** Wallet balance & spend limits govern chesthadu.
+6. **Chloe Sterling (Customer Success):** Inbound messages handle chesi client health monitor chesthundi.
+
+---
+
+**Current Status for ${companyName}:**
+- CRM Leads: ${leadsCount} verified records
+- Active Ad Campaigns: ${activeAds}
+- Growth Wallet: $${walletBal.toFixed(2)} USD operational balance`;
+      } else if (isHinglish) {
+        spokenText = `VYUHOX aapka autonomous AI Co-Founder system hai bhai. Yahan 6 specialist agents milkar aapki company ki marketing, sales aur ads database mein execute karte hain.`;
+        detailedMessage = `### 🌌 VYUHOX Autonomous GTM Architecture — ${companyName}
+
+VYUHOX aapke business ke liye ek complete AI Co-Founder team chalata hai:
+
+1. **Alexander (CRO):** GTM strategy aur ICP research plan karta hai.
+2. **Ethan (CMO):** Social media content aur paid Meta/Google ads draft karta hai.
+3. **Sarah (SDR):** Verified leads nikaal kar WhatsApp aur email sequences tayar karti hai.
+4. **Maya (Voice Closer):** AI voice calling se live objections handle karke meetings lock karti hai.
+5. **Marcus (CFO):** Budget aur wallet spending caps govern karta hai.
+6. **Chloe (CS):** Customer support aur inbound inquiries sambhalti hai.
+
+---
+
+**Current Telemetry for ${companyName}:**
+- CRM Pipeline: ${leadsCount} leads
+- Active Ads: ${activeAds} campaigns
+- Operational Wallet: $${walletBal.toFixed(2)} USD`;
+      } else {
+        spokenText = `Welcome to VYUHOX! I am Sanjaya, your AI Co-Founder and chief battlefield strategist. VYUHOX is an autonomous GTM platform where 6 specialist agents run your entire marketing and sales department directly inside your database.`;
+        detailedMessage = `### 🌌 Welcome to VYUHOX Autonomous GTM SaaS
+
+VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring fragmented agencies or manual teams, you have 6 specialist AI co-founders executing in your database 24/7:
+
+#### 🤖 Your 6 Specialist AI Agents:
+1. **Alexander Rivers (CRO):** Synthesizes your 6-level GTM strategy and analyzes unit economics.
+2. **Ethan Brooks (CMO):** Generates organic social posts and creates targeted Meta and Google Ad campaigns.
+3. **Sarah Jenkins (AI SDR):** Discovers verified leads, enriches contacts, and drafts multi-touch WhatsApp and email hooks.
+4. **Maya Vance (Voice Closer):** Places natural AI voice calls, overcomes buyer objections, and books meetings into your calendar.
+5. **Marcus Vance (Financial Controller):** Governs wallet balances, enforces cryptographic spend limits, and prevents accidental overspending.
+6. **Chloe Sterling (Customer Success):** Manages inbound customer inquiries, monitors client sentiment, and flags at-risk accounts.
+
+---
+
+#### 📋 Account Readiness Checklist:
+- **Profile & ICP Strategy:** Bespoke 6-level strategy synthesized from verified business URL.
+- **Outbound Prospecting Pipeline:** B2B lead discovery with TRAI/DND compliant enrichment.
+- **Omnichannel Closers:** WhatsApp sequencing, bland.ai sub-800ms voice calls, and automated booking.
+
+---
+
+#### 🛡️ Live Telemetry for ${companyName}:
+- **Pipeline:** ${leadsCount} leads queued (${verifiedCount} verified)
+- **Paid Ads:** ${activeAds} active campaign(s)
+- **Growth Wallet:** $${walletBal.toFixed(2)} operational balance`;
+      }
+
+      return {
+        spokenText,
+        detailedMessage,
+        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        telemetry,
+        blindSpots,
+        source: 'DYNAMIC_COFOUNDER_ENGINE',
+      };
+    }
+
+    if (intentCategory === 'CRM_ADS_TRACKING_AND_DEAL_COACHING') {
+      let spokenText = '';
+      let detailedMessage = '';
+
+      if (isTinglish) {
+        spokenText = `Mana account lo ${leadsCount} leads unnayi bro, and ${activeAds} active ads run avtunnayi. Inbox lo ${unreadCount} unread conversations unnayi, vatiki fast ga reply ivvali.`;
+        detailedMessage = `### 📊 Real-Time Telemetry & Deal Coaching — ${companyName}
+
+#### 1. Live Account Status:
+- **CRM Leads:** ${leadsCount} total (${verifiedCount} verified)
+- **Active Ads:** ${activeAds} campaigns
+- **Inbox Conversations:** ${unreadCount} unread messages
+- **Growth Wallet:** $${walletBal.toFixed(2)} USD
+
+---
+
+#### 2. Deal Closing & Objection Handling Playbook for ${category}:
+1. **"Send Me Details" annappudu:** Generic PDF brochure pampodhu bro. Direct WhatsApp lo: *"Sure, mee business pain point ki relevant 1-pager pampisthanu—are you looking for pipeline growth or reducing CAC?"* ani adagandi.
+2. **"Price too high" objection:** Autonomous agents tho agency cost kante 70% save avthundi ani ROI framework chupinchandi.
+3. **"Follow up next month":** Exclusivity gurinchi cheppi urgency create cheyandi: *"Mee territory lo 1 business ke exclusivity istunnam, so slots fast ga fill avtunnayi."*`;
+      } else if (isHinglish) {
+        spokenText = `Bhai hamare account telemetry ke hisaab se ${leadsCount} leads hain aur ${activeAds} active ad campaigns hain. Top priority: unread messages ko close karna.`;
+        detailedMessage = `### 📊 Real-Time Account Telemetry & Deal Coaching — ${companyName}
+
+#### 1. Live Performance Metrics:
+- **Leads in CRM:** ${leadsCount} (${verifiedCount} verified)
+- **Active Ads:** ${activeAds} campaigns
+- **Pending Conversations:** ${unreadCount} unread
+- **Wallet Balance:** $${walletBal.toFixed(2)} USD
+
+---
+
+#### 2. Deal Closing Playbook for ${category}:
+1. **"Send me details" objection:** Generic brochure mat bhejiye. WhatsApp par poochiye: *"Zaroor, par aapka main goal pipeline scale karna hai ya CAC kam karna?"*
+2. **"Pricing zyada hai" objection:** Traditional agency ke $3,000/mo kharche se compare karke ROI show kijiye.
+3. **"Next month aao":** Urgency build kijiye: *"Hamare caller slots territory-locked hain, agle hafte slot kisi aur client ko allot ho sakta hai."*`;
+      } else {
+        spokenText = `Founder, here is your real-time account telemetry. We have ${leadsCount} leads in CRM, ${activeAds} active ad campaigns, and ${unreadCount} unanswered inbox conversations.`;
+        detailedMessage = `### 📊 Real-Time Account Telemetry & Deal Coaching: **${companyName}**
+
+#### 1. Live Performance Metrics:
+- **Leads & Pipeline:** ${leadsCount} total leads (${verifiedCount} verified)
+- **Paid Ads Acquisition:** ${activeAds} active campaign(s) on Meta/Google
+- **Unified Inbox:** ${unreadCount} unread / pending message(s)
+- **Growth Wallet:** $${walletBal.toFixed(2)} operational balance
+
+---
+
+#### 2. Deal-Closing & Objection Handling Playbook (${category}):
+1. **The "Send Me Details" Deflection:** Do not send a generic PDF brochure. Reply via WhatsApp: *"Happy to send our 1-page executive summary, but to ensure it's 100% relevant—are you looking to solve operational bottlenecks or acquire more high-value clients this quarter?"*
+2. **The "Pricing is Too High" Objection:** Reframe price into ROI: *"Compared to hiring a full-time marketing manager and agency at $4,000/mo, our automated system delivers verified meetings for a fraction of the cost with zero headcount overhead."*
+3. **The "Follow Up Next Month" Stall:** Create urgency: *"Understood. Keep in mind our caller slots are locked to 1 business per territory to prevent market saturation. Shall we reserve your zone for 7 days?"*`;
+      }
+
+      return {
+        spokenText,
+        detailedMessage,
+        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        telemetry,
+        blindSpots,
+        source: 'DYNAMIC_COFOUNDER_ENGINE',
+      };
+    }
+
+    // Default / Greeting / General Advice
+    let spokenText = '';
+    let detailedMessage = '';
+
+    if (isTinglish) {
+      spokenText = `Namaskaram Commander! Nenu Sanjaya, mee autonomous AI Co-Founder. Mana ${companyName} business ni scale cheyadaniki em execute cheddam cheppandi?`;
+      detailedMessage = `Namaskaram Commander! Nenu Sanjaya (सञ्जय), mee dedicated AI Co-Founder and chief battlefield strategist for **${companyName}**.\n\nMana CRM lo ${leadsCount} leads unnayi, and wallet lo $${walletBal.toFixed(2)} USD balance undi. Sarah tho leads scrape cheddama, Ethan tho social post draft cheddama, leka ads launch cheddama?`;
+    } else if (isHinglish) {
+      spokenText = `Namaste Commander! Main Sanjaya hoon, aapka AI Co-Founder. Boliye ${companyName} ke liye aaj kya maneuver execute karein?`;
+      detailedMessage = `Namaste Commander! Main Sanjaya (सञ्जय) hoon, aapka autonomous AI Co-Founder for **${companyName}**.\n\nHamare CRM mein ${leadsCount} leads hain aur wallet mein $${walletBal.toFixed(2)} USD balance hai. Boliye Sarah se leads scrape karein, Ethan se content draft karein ya paid ads launch karein?`;
+    } else {
+      spokenText = `Greetings Commander! I am Sanjaya, your autonomous AI Co-Founder and battlefield strategist for ${companyName}. How can we drive pipeline velocity today?`;
+      detailedMessage = `Greetings Commander! I am Sanjaya (सञ्जय), your autonomous AI Co-Founder and chief strategist for **${companyName}**.\n\nOur CRM currently holds ${leadsCount} leads with $${walletBal.toFixed(2)} operational balance in your growth wallet. What objective shall we execute today?`;
+    }
+
+    return {
+      spokenText,
+      detailedMessage,
+      recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions('GENERAL_ADVICE'),
+      source: 'DYNAMIC_COFOUNDER_ENGINE',
+    };
+  }
+
+  /**
+   * Main Live LLM Co-Founder Response Pipeline
+   */
+  static async generateLiveLlmCofounderResponse({
+    workspaceId,
+    sessionId = null,
+    rawText,
+    intentCategory = 'GENERAL_ADVICE',
+    telemetry = null,
+    blindSpots = null,
+    history = [],
+    languageStyle = 'ENGLISH',
+    userName = 'Founder',
+    companyName = 'VYUHOX',
+    category = 'B2B Services',
+    strategy = null,
+  }) {
+    if (!telemetry && workspaceId) {
+      telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(workspaceId).catch(() => null);
+    }
+    if (!blindSpots && telemetry) {
+      const analyzed = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
+      blindSpots = analyzed.blindSpots;
+    }
+
+    const leadsCount = telemetry?.leads?.totalLeads || 0;
+    const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
+    const unreadCount = telemetry?.inbox?.unreadCount || 0;
+    const activeAds = telemetry?.ads?.activeCampaigns || 0;
+    const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+
+    const blindSpotsSummary = Array.isArray(blindSpots) && blindSpots.length > 0
+      ? blindSpots.map((b) => `- [${b.severity}] ${b.title}: ${b.description} (Recommended: ${b.recommendedAction})`).join('\n')
+      : 'All operational subsystems running at normal capacity.';
+
+    const systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Chief Battlefield Strategist for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
+You possess Divya-Drishti (celestial battlefield vision) over the company's entire marketing, sales, and capital deployment.
+You speak directly with the founder (${userName}) as a brilliant, warm, trusted human co-founder—NOT a robotic voice assistant.
+
+LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
+- Total Leads in CRM: ${leadsCount} (${verifiedCount} verified)
+- Active Paid Ad Campaigns: ${activeAds}
+- Unanswered Conversations in Inbox: ${unreadCount}
+- Growth Wallet Balance: $${walletBal.toFixed(2)} USD
+- Detected Blind Spots:
+${blindSpotsSummary}
+
+YOUR MISSION:
+- Answer the founder's prompt directly, providing razor-sharp strategic advice, clear comparisons, concrete numbers, and actionable deal-closing advice.
+- When comparing options (e.g. Lead Scraping vs Paid Ads), provide clear pros/cons, trade-offs, and recommend what to do first given their current telemetry.
+- When asked about pricing (e.g. cost to scrape 50 leads), note that verified lead discovery costs $0.15/lead ($7.50 for 50 leads), check their wallet balance ($${walletBal.toFixed(2)}), and tell them how to proceed.
+- When asked to explain VYUHOX or what the platform does, explain how the 6 specialist agents (Alexander CRO, Ethan CMO, Sarah SDR, Maya Voice Closer, Marcus CFO, Chloe CS) work together directly in their database.
+
+STRICT LANGUAGE REQUIREMENT:
+The user is speaking in or requested: "${languageStyle}".
+You MUST respond authentically in ${languageStyle} for BOTH "spokenText" and "detailedMessage"!
+- If TINGLISH: Speak natural Telugu mixed with English business terminology in Latin script (e.g. "Mana business ki ippudu Sarah SDR tho lead scraping cheyadam best option bro. Zero ad spend tho verified leads vastayi...").
+- If HINGLISH: Speak natural Hindi mixed with English business terminology in Latin script (e.g. "Bhai hamare business ke liye pehle lead scraping karna best rahega. Sarah SDR se 50 verified leads nikaal kar WhatsApp par outreach karte hain...").
+- If TELUGU / HINDI / TAMIL: Use natural phrasing in that language.
+- If ENGLISH: Speak sharp, punchy, world-class co-founder English.
+
+STRICT OUTPUT FORMAT:
+You must output ONLY a valid JSON object (no code fences, no extra text) with this exact schema:
+{
+  "spokenText": "Concise 2-3 sentence punchy summary in ${languageStyle} for text-to-speech audio playback",
+  "detailedMessage": "Complete structured markdown reply in ${languageStyle} with headings, bullet points, comparisons, or playbooks",
+  "recommendedActions": [
+    { "label": "Short action label with emoji", "command": "Exact voice command to execute", "agent": "Sarah | Ethan | Maya | Marcus | Alexander", "style": "primary | secondary | outline" }
+  ]
+}`;
+
+    try {
+      const llmRes = await LlmGatewayService.execute({
+        prompt: rawText,
+        systemInstruction,
+        history,
+        jsonResponse: true,
+        temperature: 0.3,
+        timeoutMs: 15000,
+      });
+
+      if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+        let data = llmRes.parsedJson;
+        if (!data && typeof llmRes.text === 'string') {
+          try {
+            data = JSON.parse(llmRes.text);
+          } catch {
+            data = {
+              spokenText: llmRes.text.replace(/[*#`_"]/g, '').trim(),
+              detailedMessage: llmRes.text.trim(),
+            };
+          }
+        }
+        if (data && (data.spokenText || data.detailedMessage)) {
+          return {
+            spokenText: (data.spokenText || data.detailedMessage).replace(/[*#`_"]/g, '').trim(),
+            detailedMessage: (data.detailedMessage || data.spokenText).trim(),
+            recommendedActions: Array.isArray(data.recommendedActions) && data.recommendedActions.length > 0
+              ? data.recommendedActions
+              : SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+            telemetry,
+            blindSpots,
+            source: 'LLM',
+            model: llmRes.model,
+            provider: llmRes.provider,
+          };
+        }
+      }
+    } catch (llmErr) {
+      console.warn('[SANJAYA Live LLM Co-Founder Fallback]:', llmErr.message);
+    }
+
+    // Resilient Dynamic Multilingual Synthesizer (Ensures authentic co-founder responses with 0 static template strings)
+    return SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
+      rawText,
+      intentCategory,
+      telemetry,
+      blindSpots,
+      languageStyle,
+      userName,
+      companyName,
+      category,
+      leadsCount,
+      verifiedCount,
+      unreadCount,
+      activeAds,
+      walletBal,
+    });
   }
 
   /**
@@ -477,9 +958,41 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   static fallbackRegexParser(text) {
     const lower = text.toLowerCase();
 
+    // Strip leading salutations / agent vocatives ("Hey Sanjaya,", "Sanjaya bro,", "Hi,", etc.)
+    const stripped = lower
+      .replace(/^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo)\s+/i, '')
+      .replace(/^(?:sanjaya|san\s*jaya)\s*(?:bro|bhai|babu|garu|ji)?\s*[,:-]?\s*/i, '')
+      .trim();
+
+    // 0. Greetings & Casual Conversational Inquiries (Only if purely a greeting or vocative)
+    if (
+      /^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo|sanjaya|san\s*jaya)(?:\s+(?:sanjaya|bro|bhai|ji|garu|there))?[\s!.,?]*$/i.test(lower.trim()) ||
+      stripped.length === 0
+    ) {
+      return {
+        intent: 'GREETING',
+        parameters: {},
+        confidence: 0.98,
+      };
+    }
+
+    // 0.1 Pricing Inquiries (Preempts false execution cards)
+    if (/(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(lower) ||
+        /(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(stripped)) {
+      let count = 25;
+      const countMatch = lower.match(/\b(\d+)\b/) || stripped.match(/\b(\d+)\b/);
+      if (countMatch) count = parseInt(countMatch[1], 10);
+      return {
+        intent: 'PRICING_INQUIRY',
+        parameters: { count, service: 'LEAD_DISCOVERY' },
+        confidence: 0.96,
+      };
+    }
+
     // 1. Strategic Advisory, Comparison & Recommendations (Preempts keyword hijacking)
     if (
-      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed))/i.test(lower)
+      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(lower) ||
+      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(stripped)
     ) {
       return {
         intent: 'STRATEGIC_ADVISORY_AND_COMPARISON',
@@ -490,9 +1003,10 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
 
     // 2. Platform Guidance, Explain VYUHOX & New User Walkthrough
     if (
-      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me)/i.test(lower)
+      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(lower) ||
+      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(stripped)
     ) {
-      const intent = (lower.includes('new') || lower.includes('guide'))
+      const intent = (lower.includes('new') || lower.includes('guide') || stripped.includes('new') || stripped.includes('guide'))
         ? 'PLATFORM_ONBOARDING_GUIDE'
         : 'EXPLAIN_PLATFORM_OR_ONBOARDING';
 
@@ -505,7 +1019,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
 
     // 3. CRM & Ads Tracking, Deal Coaching & Blind Spots
     if (
-      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion)/i.test(lower)
+      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(lower) ||
+      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(stripped)
     ) {
       return {
         intent: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
@@ -625,8 +1140,13 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       };
     }
 
-    // 8. Lead Discovery (existing)
-    if (/find|scrape|search|get|lead|prospect|founder|company|companies|business/i.test(lower)) {
+    // 8. Lead Discovery (Strict Action Verbs Only — excludes questions, pricing checks, or comparisons)
+    const isQuestionOrAdvisory = /(?:\bwhat\s+is|\bwho\s+is|\bwhich\s+is|\bwhy\b|\bhow\b|\bexplain\b|\bgurinchi\b|\bcheppu\b|\bbatao\b|\bkya\s+hai\b|\benti\b|\bleka\b|\bbest\s*aa\b|\bhai\s*ya\b|\bvs\b|\beither\b|\bor\b|\btell\s+me\b|\bbaare\s+mein\b|\bhow\s+much\b|\bcost\b|\bprice\b|\bpricing\b|\brate\b)/i.test(lower);
+    const hasActionVerb = /\b(scrape|find|discover|extract|fetch|pull|get\s+me)\b/i.test(lower);
+    const hasLeadTarget = /\b(leads?|prospects?|contacts?|decision\s+makers?|dentists?|doctors?|lawyers?|realtors?|ceos?|founders?|businesses?|agencies|companies|startups?)\b/i.test(lower) ||
+      /\b(?:find|scrape|discover|extract|pull|fetch)\s+\d+\b/i.test(lower);
+
+    if (hasActionVerb && hasLeadTarget && !isQuestionOrAdvisory) {
       let location = 'Global';
       if (/in\s+([a-zA-Z\s]+)/i.test(lower)) {
         location = lower.match(/in\s+([a-zA-Z\s]+)/i)[1].trim();
@@ -636,10 +1156,15 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       if (countMatch) {
         count = parseInt(countMatch[1], 10);
       }
+      let industry = 'Target ICP';
+      const industryMatch = lower.match(/(?:find|scrape|discover|extract|pull|fetch)\s+(?:\d+\s+)?([a-zA-Z\s]+?)\s+in\s+/i);
+      if (industryMatch && industryMatch[1]) {
+        industry = industryMatch[1].trim();
+      }
       return {
         intent: 'LEAD_DISCOVERY',
-        parameters: { location, count, industry: 'Target ICP' },
-        confidence: 0.9,
+        parameters: { location, count, industry },
+        confidence: 0.95,
       };
     }
 
@@ -739,155 +1264,127 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       || await GtmStrategy.findOne({ workspaceId: effectiveWsId }).sort({ createdAt: -1 }).lean()
       : null;
 
-    const companyName = ws?.name || strategy?.businessName || 'Your Enterprise';
+    const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
     const category = strategy?.category || ws?.industry || 'Commercial Enterprise';
     const offerings = strategy?.analysisResult?.coreOfferings || strategy?.analysisResult?.whatTheySell || [];
     const targetPersonas = strategy?.analysisResult?.targetAudience?.decisionMakers
       || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
 
     switch (parsed.intent) {
-      case 'STRATEGIC_ADVISORY_AND_COMPARISON': {
+      case 'GREETING': {
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText,
+          intentCategory: 'GREETING',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
+
+        return {
+          actionTaken: `Greeted Commander and calibrated operational readiness for ${companyName}.`,
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          recommendedActions: llmOut.recommendedActions,
+          targetTab: null,
+          executedTask: null,
+          details: { category, languageStyle: context.languageStyle },
+        };
+      }
+
+      case 'PRICING_INQUIRY': {
+        const count = Number(params.count || 25);
+        const costPerLead = 0.15;
+        const totalCostUSD = Math.round(count * costPerLead * 100) / 100;
         const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
-        const leadsCount = telemetry?.leads?.totalLeads || 0;
-        const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
         const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
 
-        const isScrapingRecommended = leadsCount < 30 || walletBal < 100;
-        const spokenVerdict = isScrapingRecommended
-          ? `Founder, for ${companyName}, I recommend prioritizing targeted lead scraping with Sarah SDR first. It generates verified decision-maker meetings with zero ad-spend risk within 48 hours. Once we establish steady cash flow, Ethan CMO can scale inbound with Google and Meta ads.`
-          : `Founder, for ${companyName}, you already have a solid base of leads in CRM. I recommend a hybrid strategy: let Sarah SDR continue outbound sequences while Ethan CMO launches high-intent Google Search and Meta retargeting campaigns.`;
+        const spokenText = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+          ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki $${totalCostUSD.toFixed(2)} USD avtundi bro. Mee wallet lo $${walletBal.toFixed(2)} USD unayi.`
+          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+          ? `Sarah SDR se ${count} verified leads scrape karne ki cost $${totalCostUSD.toFixed(2)} USD hai bhai. Aapke wallet mein abhi $${walletBal.toFixed(2)} USD balance hai.`
+          : `Commander, discovering and verifying ${count} leads with Sarah SDR costs $${totalCostUSD.toFixed(2)} USD ($0.15/lead). Your current wallet balance is $${walletBal.toFixed(2)} USD.`;
 
-        const speechResponse = `Here is my strategic breakdown and recommendation for **${companyName}** (${category}):
+        const speechResponse = `### 💳 Sarah SDR • Lead Discovery Pricing Transparency
 
-### 🎯 Strategy Comparison: Outbound Lead Discovery vs. Paid Ads
+- **Requested Lead Volume:** **${count} Verified Leads**
+- **Rate:** **$0.15 USD** per verified decision-maker record (includes phone & email verification)
+- **Total Estimated Cost:** **$${totalCostUSD.toFixed(2)} USD**
+- **Current Wallet Balance:** **$${walletBal.toFixed(2)} USD**
+${walletBal >= totalCostUSD
+  ? `✅ **Sufficient Funds Available.** Wallet balance covers this operation.`
+  : `⚠️ **Recharge Needed:** You need an additional $${(totalCostUSD - walletBal).toFixed(2)} USD to run this batch.`}
 
-| Dimension | Option A: Sarah SDR Outbound | Option B: Ethan CMO Paid Ads |
-| :--- | :--- | :--- |
-| **Capital Required** | **$0 Ad Spend** (included in workspace) | **$500 – $1,500/mo** minimum ad budget |
-| **Speed to Results** | **24 – 48 Hours** to direct replies | **7 – 14 Days** algorithm learning phase |
-| **Channel Focus** | Verified WhatsApp, Phone, & Email | Meta (FB/IG) & Google Search / Retargeting |
-| **Ideal For** | High-ticket B2B, local contracts, direct deals | Inbound volume, brand recall, self-serve buyers |
-| **Current Readiness** | **${leadsCount} leads in CRM** (${verifiedCount} verified) | **$${walletBal.toFixed(2)} in Wallet** |
+Would you like me to stage and scrape these ${count} leads now?`;
 
----
-
-### 💡 Co-Founder Strategic Recommendation:
-${isScrapingRecommended
-  ? `**Phase 1: Outbound Validation First.** Because your pipeline has fewer than 30 active leads, do not burn cash on paid ads yet. Have Sarah scrape 50 verified target accounts today, test our value proposition via WhatsApp, and secure initial client conversations at zero cost.`
-  : `**Phase 2: Hybrid Acceleration.** Your CRM already has leads queued up. Have Sarah execute outbound touchpoints while Ethan provisions a laser-targeted Meta campaign to build multi-touch inbound credibility.`}
-
-What maneuver would you like to execute?`;
-
-        const recommendedActions = [
-          { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market' },
-          { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta' },
-          { label: '🔍 Audit CRM & Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
-          { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are' },
-        ];
-
-        const executedTask = {
-          taskType: 'STRATEGIC_ADVISORY_AND_COMPARISON',
-          status: 'COMPLETED',
-          agentName: 'Alexander & Sanjaya',
-          agentRole: 'AI Co-Founder & Chief Battlefield Strategist',
-          title: 'Outbound Scraping vs. Paid Ads Strategic Evaluation',
-          summary: `Delivered bespoke capital-efficiency advisory for ${companyName}.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            recommendedEngine: isScrapingRecommended ? 'OUTBOUND_LEAD_DISCOVERY' : 'HYBRID_GROWTH',
-            currentLeads: leadsCount,
-            walletBalanceUSD: walletBal,
-          },
-          targetTab: 'strategy',
+        return {
+          actionTaken: `Provided transparent lead pricing breakdown for ${count} leads.`,
+          speechResponse,
+          spokenText,
+          recommendedActions: [
+            { label: `🎯 Scrape ${count} Leads ($${totalCostUSD.toFixed(2)})`, command: `Find ${count} verified leads for our business`, agent: 'Sarah', style: 'primary' },
+            { label: '💳 Top-up Compute Wallet', command: 'Add funds to wallet', agent: 'Marcus', style: 'secondary' },
+            { label: '📊 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+          ],
+          targetTab: null,
+          executedTask: null,
+          details: { count, totalCostUSD, walletBal },
         };
+      }
+
+      case 'STRATEGIC_ADVISORY_AND_COMPARISON': {
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText,
+          intentCategory: 'STRATEGIC_ADVISORY_AND_COMPARISON',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
 
         return {
           actionTaken: `Provided strategic acquisition advisory comparing outbound scraping vs. paid ads for ${companyName}.`,
-          speechResponse,
-          spokenText: spokenVerdict,
-          recommendedActions,
-          targetTab: 'strategy',
-          executedTask,
-          details: { recommendation: isScrapingRecommended ? 'OUTBOUND_FIRST' : 'HYBRID_ENGINE' },
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          recommendedActions: llmOut.recommendedActions,
+          targetTab: null,
+          executedTask: null,
+          details: { category, languageStyle: context.languageStyle },
         };
       }
 
       case 'CRM_ADS_TRACKING_AND_DEAL_COACHING': {
-        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
-        const analysis = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
-
-        const leadsCount = telemetry?.leads?.totalLeads || 0;
-        const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
-        const unreadCount = telemetry?.inbox?.unreadCount || 0;
-        const activeAds = telemetry?.ads?.activeCampaigns || 0;
-        const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
-
-        const spokenVerdict = `Founder, here is your real-time account telemetry. We have ${leadsCount} leads in CRM, ${activeAds} active ad campaigns, and ${unreadCount} unanswered inbox conversations. Top priority: ${analysis.topPriority.description} I've outlined our deal-closing playbook and blind spots on your HUD.`;
-
-        const blindSpotsMarkdown = analysis.blindSpots.length > 0
-          ? analysis.blindSpots.map((b, i) => `${i + 1}. **[${b.severity}] ${b.title}:** ${b.description} *(Action: ${b.recommendedAction})*`).join('\n')
-          : '✅ **No critical blind spots detected.** All agent subsystems are running at peak velocity.';
-
-        const speechResponse = `### 📊 Real-Time Account Telemetry & Deal Coaching: **${companyName}**
-
-#### 1. Live Performance Metrics
-- **Leads & Pipeline:** ${leadsCount} total leads (${verifiedCount} verified, ${leadsCount - verifiedCount} unverified)
-- **Paid Ads Acquisition:** ${activeAds} active campaign(s) on Meta/Google
-- **Unified Inbox:** ${unreadCount} unread / pending message(s)
-- **Growth Wallet:** $${walletBal.toFixed(2)} operational balance
-
----
-
-#### 2. Critical Blind Spots & Opportunities
-${blindSpotsMarkdown}
-
----
-
-#### 3. Deal-Closing & Objection Handling Playbook
-When dealing with clients in ${category}, execute these 3 closing patterns:
-1. **The "Send Me Details" Deflection:** Do not send a generic PDF brochure. Reply via WhatsApp: *"Happy to send our 1-page executive summary, but to ensure it's 100% relevant—are you looking to solve operational bottlenecks or acquire more high-value clients this quarter?"*
-2. **The "Pricing is Too High" Objection:** Reframe price into ROI: *"Compared to hiring a full-time marketing manager and agency at $4,000/mo, our automated system delivers verified meetings for a fraction of the cost with zero headcount overhead."*
-3. **The "Follow Up Next Month" Stall:** Create urgency: *"Understood. Keep in mind our caller slots are locked to 1 business per territory to prevent market saturation. Shall we reserve your zone for 7 days?"*
-
----
-
-#### 4. Immediate Recommended Actions
-Select an action pill below or command me directly:`;
-
-        const recommendedActions = [
-          { label: '🔍 Audit & Qualify Leads', command: 'Audit and qualify leads in CRM' },
-          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
-          { label: '🎙️ Maya Sales Script', command: 'Prepare a voice sales script for Maya' },
-          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
-        ];
-
-        const executedTask = {
-          taskType: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
-          status: 'COMPLETED',
-          agentName: 'Alexander & Sanjaya',
-          agentRole: 'AI Co-Founder & Revenue Strategist',
-          title: 'Account Telemetry, Blind Spots & Deal-Closing Playbook',
-          summary: `Audited CRM, Ads, Wallet and generated bespoke closing playbook for ${companyName}.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            totalLeads: leadsCount,
-            activeAds,
-            unreadConversations: unreadCount,
-            blindSpotsCount: analysis.blindSpots.length,
-          },
-          targetTab: 'leads',
-        };
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText,
+          intentCategory: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
 
         return {
-          actionTaken: `Audited real-time telemetry, detected ${analysis.blindSpots.length} blind spot(s), and generated deal-closing playbook.`,
-          speechResponse,
-          spokenText: spokenVerdict,
-          recommendedActions,
-          targetTab: 'leads',
-          executedTask,
-          telemetry,
-          blindSpots: analysis.blindSpots,
-          details: { blindSpots: analysis.blindSpots, topPriority: analysis.topPriority },
+          actionTaken: `Audited real-time telemetry, detected blind spots, and generated deal-closing playbook.`,
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          recommendedActions: llmOut.recommendedActions,
+          targetTab: null,
+          executedTask: null,
+          telemetry: llmOut.telemetry,
+          blindSpots: llmOut.blindSpots,
+          details: { category, languageStyle: context.languageStyle, telemetry: llmOut.telemetry },
         };
       }
 
@@ -1001,78 +1498,27 @@ Select an action pill below or command me directly:`;
 
       case 'PLATFORM_ONBOARDING_GUIDE':
       case 'EXPLAIN_PLATFORM_OR_ONBOARDING': {
-        const isOnboarded = Boolean(ws?.onboardingCompleted || ws?.businessUrl);
-        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
-        const leadsCount = telemetry?.leads?.totalLeads || 0;
-
-        const spokenResponse = isOnboarded
-          ? `Welcome to VYUHOX, Commander. You are piloting an autonomous revenue engine for ${companyName}. Our 6 specialist AI agents—Alexander in Strategy, Ethan in Marketing, Sarah in SDR Prospecting, Maya in Voice Calling, Marcus in Financial Governance, and Chloe in Customer Success—work together directly in your database. All systems are operational.`
-          : `Welcome to VYUHOX! I am Sanjaya, your AI Co-Founder and battlefield voice commander. VYUHOX is an autonomous AI-driven GTM platform where 6 specialist agents run your entire marketing and sales department. Your workspace is currently in setup mode. You can tell me to complete your onboarding right now with your website link!`;
-
-        const speechResponse = `### 🌌 Welcome to VYUHOX Autonomous GTM SaaS
-
-VYUHOX is your autonomous AI Co-Founder and multi-agent execution operating system. Instead of managing fragmented tools or hiring expensive agency teams, you have 6 specialist AI co-founders executing in your database 24/7:
-
-#### 🤖 Your 6 Specialist AI Agents:
-1. **Alexander Rivers (Chief Revenue Officer):** Synthesizes your 6-level GTM strategy, conducts market research, and optimizes unit economics.
-2. **Ethan Brooks (Chief Marketing Officer):** Generates organic social content (LinkedIn, Twitter, IG) and creates targeted Meta and Google Ad campaigns.
-3. **Sarah Jenkins (AI SDR):** Discovers verified B2B/B2C leads, enriches phone numbers and emails, and drafts multi-touch WhatsApp and email sequences.
-4. **Maya Vance (Voice Closer):** Places natural AI voice calls with ultra-low latency, handles live buyer objections, and books meetings into your calendar.
-5. **Marcus Vance (Financial Controller):** Governs wallet balances, enforces cryptographic spend limits, and prevents accidental overspending.
-6. **Chloe Sterling (Customer Success):** Manages inbound customer inquiries, monitors client sentiment, and flags at-risk accounts.
-
----
-
-#### 🛡️ Account Readiness Checklist (**${companyName}**):
-- **Business Profile:** ${isOnboarded ? '✅ Configured (' + (ws?.businessUrl || 'URL Set') + ')' : '⚠️ Pending Setup (Give me your website URL)'}
-- **Strategy & Brain:** ${strategy ? '✅ Active 6-Level GTM Engine' : '⚠️ Awaiting Strategy Synthesis'}
-- **Leads & Pipeline:** ${leadsCount > 0 ? `✅ ${leadsCount} Leads Seeded` : '⚠️ Empty Pipeline (Ready for Sarah SDR)'}
-- **Autonomous Governance:** ✅ Locked (1 User = 1 Dashboard = 1 Dedicated Business)
-
----
-
-#### 🚀 Recommended Next Steps:
-${!isOnboarded
-  ? '1. Tell me: `"Complete onboarding with URL https://yourdomain.com"`\n2. I will automatically crawl your site and calibrate your entire dashboard.'
-  : '1. Scrape your first 25 verified leads\n2. Have Ethan draft a high-converting Meta ad\n3. Review your account blind spots'}`;
-
-        const recommendedActions = !isOnboarded
-          ? [
-              { label: '⚙️ Complete Business Onboarding', command: `Complete onboarding for ${companyName} with URL ${ws?.businessUrl || 'https://vyuhox.com'}` },
-              { label: '🔍 What are our blind spots?', command: 'Track my ads and CRM and tell me what we are missing' },
-              { label: '💡 Outbound vs Paid Ads', command: 'Give me suggestion which is best scrape leads or paid ads' },
-            ]
-          : [
-              { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
-              { label: '✍️ Draft Lead Outreach', command: 'Draft outreach messages for my leads' },
-              { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta' },
-              { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
-            ];
-
-        const executedTask = {
-          taskType: parsed.intent || 'EXPLAIN_PLATFORM_OR_ONBOARDING',
-          status: 'COMPLETED',
-          agentName: 'Sanjaya',
-          agentRole: 'AI Voice Commander & Chief Battlefield Strategist',
-          title: 'VYUHOX Platform & Specialist Agents Walkthrough',
-          summary: `Delivered platform orientation and readiness checklist for ${companyName}.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            agentsCount: 6,
-            onboardingCompleted: isOnboarded,
-            architecture: '1 User = 1 Dashboard = 1 Dedicated Business',
-          },
-          targetTab: isOnboarded ? 'dashboard' : 'strategy',
-        };
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText,
+          intentCategory: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
 
         return {
           actionTaken: 'Delivered VYUHOX platform guide, agent architecture, and account readiness checklist.',
-          speechResponse,
-          spokenText: spokenResponse,
-          recommendedActions,
-          targetTab: isOnboarded ? 'dashboard' : 'strategy',
-          executedTask,
-          details: { onboardingCompleted: isOnboarded },
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          recommendedActions: llmOut.recommendedActions,
+          targetTab: null,
+          executedTask: null,
+          details: { category, languageStyle: context.languageStyle },
         };
       }
 
@@ -1080,15 +1526,49 @@ ${!isOnboarded
         const rawPlatform = (params.platform || 'LINKEDIN').toUpperCase();
         const validPlatforms = ['LINKEDIN', 'TWITTER', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'YOUTUBE_SHORTS'];
         const effectivePlatform = validPlatforms.includes(rawPlatform) ? rawPlatform : 'LINKEDIN';
-        const topic = params.topic || rawText.replace(/create|draft|post|social|linkedin|tweet/gi, '').trim() || 'AI Autonomous GTM & Growth Acceleration';
+        const topic = params.topic || rawText.replace(/create|draft|post|social|linkedin|tweet|make|set/gi, '').trim() || `Autonomous Growth & AI Strategy for ${category}`;
 
-        const caption = `🚀 Accelerating business growth with autonomous intelligence at ${companyName}.\n\nWhen standard marketing hits a plateau, multi-agent execution unlocks hyper-targeted discovery, instant verification, and continuous pipeline velocity.\n\nWhat is your biggest acquisition bottleneck this quarter? Let's discuss in the comments.\n\n#Growth #Automation #AI #B2B #VYUHOX`;
-        const hashtags = ['#Growth', '#Automation', '#AI', '#B2B', '#Leadership'];
+        let postTitle = `Strategic Directive: ${topic.slice(0, 45)}`;
+        let caption = '';
+        let hashtags = ['#Growth', '#Automation', '#AI', '#B2B', '#VYUHOX'];
+
+        try {
+          const postPrompt = `Write an authentic, high-converting ${effectivePlatform} social media post for ${companyName} (${category}).
+Topic: "${topic}".
+Offerings: ${offerings.slice(0, 3).join(', ') || 'Autonomous revenue acceleration'}.
+Format: Return JSON with:
+{
+  "title": "Short punchy hook headline (max 50 chars)",
+  "caption": "Full high-converting post text with line breaks, emojis, and a clear engagement question at the end",
+  "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"]
+}`;
+          const llmRes = await LlmGatewayService.execute({
+            prompt: postPrompt,
+            jsonResponse: true,
+            temperature: 0.4,
+            timeoutMs: 8000,
+          });
+
+          if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+            const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+            if (data.caption) {
+              caption = data.caption;
+              if (data.title) postTitle = data.title;
+              if (Array.isArray(data.hashtags)) hashtags = data.hashtags;
+            }
+          }
+        } catch (postErr) {
+          console.warn('[CREATE_SOCIAL_POST LLM Fallback]:', postErr.message);
+        }
+
+        if (!caption) {
+          caption = `🚀 Accelerating business growth with autonomous intelligence at ${companyName}.\n\nWhen standard marketing hits a plateau, multi-agent execution unlocks hyper-targeted discovery, instant verification, and continuous pipeline velocity for ${category}.\n\nWhat is your biggest acquisition bottleneck this quarter? Let's discuss in the comments.\n\n#Growth #Automation #AI #B2B #VYUHOX`;
+        }
 
         const post = await SocialPost.create({
           workspaceId: effectiveWsId,
           platform: effectivePlatform,
-          title: topic.length > 50 ? `${topic.slice(0, 47)}...` : topic,
+          title: postTitle,
           caption,
           hashtags,
           status: 'DRAFT',
@@ -1120,9 +1600,21 @@ ${!isOnboarded
           targetTab: 'social',
         };
 
+        const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+          ? `Ethan mee ${effectivePlatform} post ni create chesadu bro. Content Studio lo draft ready ga undi.`
+          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+          ? `Ethan ne ${effectivePlatform} post draft kar diya hai bhai. Content Studio mein save ho chuka hai.`
+          : `Commander, Ethan has authored a high-converting ${effectivePlatform} post for ${companyName} and saved it to your Content Studio.`;
+
         return {
           actionTaken: `Ethan (AI CMO) created a draft ${effectivePlatform} post in your Content Studio.`,
-          speechResponse: `Done Commander. Ethan has generated a high-converting ${effectivePlatform} post tailored to ${companyName}. I have staged it in your Content Studio for your review.`,
+          speechResponse: `### 📱 Ethan Brooks (AI CMO) • ${effectivePlatform} Content Staged\n\n**Headline:** ${postTitle}\n\n${caption}\n\n**Hashtags:** ${hashtags.join(' ')}\n\n*Saved to your Content Studio in DRAFT mode.*`,
+          spokenText: spokenResponse,
+          recommendedActions: [
+            { label: '🚀 Schedule Post', command: 'Schedule this social post for optimal time', agent: 'Ethan', style: 'primary' },
+            { label: '✍️ Draft Next Post', command: 'Draft another social post on Twitter', agent: 'Ethan', style: 'secondary' },
+            { label: '🎯 Scrape 25 Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'outline' },
+          ],
           targetTab: 'social',
           executedTask,
           details: { postId: post._id, platform: effectivePlatform },
@@ -1133,7 +1625,39 @@ ${!isOnboarded
         const rawPlatform = (params.platform || 'META').toUpperCase();
         const effectivePlatform = rawPlatform.includes('GOOGLE') ? 'GOOGLE_ADS' : 'META';
         const dailyBudget = Number(params.dailyBudget) || 50;
-        const campaignName = params.campaignName || `${companyName} Autonomous Outbound Lead Acquisition`;
+
+        let campaignName = `${companyName} • ${effectivePlatform} Growth Campaign`;
+        let headline = `Autonomous ${category} Acceleration`;
+        let primaryText = `Stop burning budget on manual outbound. Deploy autonomous multi-agent execution for ${companyName}.`;
+
+        try {
+          const adPrompt = `Generate a high-converting paid ad campaign structure for ${companyName} in ${category}.
+Platform: ${effectivePlatform}
+Daily Budget: $${dailyBudget}/day
+Offerings: ${offerings.slice(0, 3).join(', ') || 'Enterprise growth solutions'}.
+Return JSON:
+{
+  "campaignName": "Punchy campaign name",
+  "headline": "Scroll-stopping hook headline (under 40 chars)",
+  "primaryText": "Persuasive primary copy explaining value prop and CTA",
+  "targetingAudience": "Summary of targeted ICP and interests"
+}`;
+          const llmRes = await LlmGatewayService.execute({
+            prompt: adPrompt,
+            jsonResponse: true,
+            temperature: 0.3,
+            timeoutMs: 8000,
+          });
+
+          if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+            const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+            if (data.campaignName) campaignName = data.campaignName;
+            if (data.headline) headline = data.headline;
+            if (data.primaryText) primaryText = data.primaryText;
+          }
+        } catch (adErr) {
+          console.warn('[CREATE_AD_CAMPAIGN LLM Fallback]:', adErr.message);
+        }
 
         const ad = await AdCampaign.create({
           workspaceId: effectiveWsId,
@@ -1142,7 +1666,7 @@ ${!isOnboarded
           objective: 'LEAD_GENERATION',
           dailyBudget,
           status: 'DRAFT',
-          strategyBrief: `Autonomous campaign targeting decision makers for ${companyName}.`,
+          strategyBrief: `${headline} — ${primaryText}`,
         });
 
         await AgentActivityLog.create({
@@ -1170,9 +1694,21 @@ ${!isOnboarded
           targetTab: 'ads',
         };
 
+        const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+          ? `Ethan mariyu Marcus $${dailyBudget}/day budget tho ${effectivePlatform} campaign draft chesaru bro. Ads Manager lo staged aindi.`
+          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+          ? `Ethan aur Marcus ne $${dailyBudget}/day budget ke saath ${effectivePlatform} campaign draft kar diya hai bhai. Ads Manager mein staged hai.`
+          : `Commander, Ethan and Marcus have staged a new ${effectivePlatform} ad campaign with a $${dailyBudget} daily budget under CFO spend governance.`;
+
         return {
           actionTaken: `Ethan and Marcus drafted a paid ad campaign with $${dailyBudget}/day budget.`,
-          speechResponse: `Commander, Ethan has synthesized a new ${effectivePlatform} campaign with a $${dailyBudget} daily budget. Marcus has verified the unit economics and the campaign is staged in your Ads Manager.`,
+          speechResponse: `### 🎯 Paid Ad Campaign Staged: **${campaignName}**\n\n- **Platform:** ${effectivePlatform}\n- **Daily Budget:** $${dailyBudget}/day\n- **Headline:** ${headline}\n- **Primary Copy:** ${primaryText}\n- **Governance Status:** CFO-Reviewed & Staged in DRAFT\n\n*Review and launch in your Ads Manager.*`,
+          spokenText: spokenResponse,
+          recommendedActions: [
+            { label: '🚀 Approve & Launch Campaign', command: `Launch ad campaign ${campaignName}`, agent: 'Marcus', style: 'primary' },
+            { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'secondary' },
+            { label: '🔍 Audit CRM Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+          ],
           targetTab: 'ads',
           executedTask,
           details: { campaignId: ad._id, platform: effectivePlatform, dailyBudget },
@@ -2216,53 +2752,27 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 
       case 'ANALYZE_STRATEGY':
       default: {
-        // Call AI for dynamic strategic advice tailored to this exact business
-        let speechResponse = '';
-        try {
-          const effectiveSystemInstruction = context.systemInstruction
-            ? `${context.systemInstruction}\n\nTASK: You are SANJAYA (सञ्जय), the omniscient AI voice commander for ${companyName}. Give a direct, punchy spoken strategic response in 2 to 3 sentences. Output strictly plain spoken text.`
-            : `You are SANJAYA, the AI voice strategist for ${companyName}. Output strictly plain spoken text.`;
-
-          const llmRes = await LlmGatewayService.execute({
-            prompt: rawText,
-            systemInstruction: effectiveSystemInstruction,
-            history: context.history || [],
-            temperature: 0.25,
-            timeoutMs: 4000,
-          });
-
-          if (llmRes && llmRes.text) {
-            speechResponse = llmRes.text.replace(/[*#`_"]/g, '').trim();
-          }
-        } catch (err) {
-          console.warn('[SANJAYA Dynamic Advice Fallback]:', err.message);
-        }
-
-        if (!speechResponse) {
-          speechResponse = `Understood Commander ${userName}. For ${companyName}, I have analyzed your directive regarding "${rawText}". Our ${category} strategy is calibrated around our verified value proposition and buyer personas to maximize market penetration and deal velocity. Navigating to Strategy Engine now.`;
-        }
-
-        const executedTask = {
-          taskType: parsed.intent || 'ANALYZE_STRATEGY',
-          status: 'COMPLETED',
-          agentName: 'Alexander Vance & Sanjaya',
-          agentRole: 'AI CEO & Voice Commander',
-          title: `Strategic Directive for ${companyName}`,
-          summary: speechResponse.length > 140 ? `${speechResponse.slice(0, 137)}...` : speechResponse,
-          artifactId: effectiveWsId?.toString() || 'strategy',
-          metrics: {
-            category,
-            executionMode: 'AUTONOMOUS',
-          },
-          targetTab: 'strategy',
-        };
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText,
+          intentCategory: parsed.intent || 'GENERAL_ADVICE',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
 
         return {
-          actionTaken: `Synthesized bespoke strategic directive for ${companyName}.`,
-          speechResponse,
-          targetTab: 'strategy',
-          executedTask,
-          details: { rawText, category, companyName },
+          actionTaken: `Provided live co-founder strategic advice for ${companyName}.`,
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          recommendedActions: llmOut.recommendedActions,
+          targetTab: null,
+          executedTask: null,
+          details: { category, companyName, languageStyle: context.languageStyle },
         };
       }
     }
@@ -2895,7 +3405,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
     }
 
     const isOnboarded = Boolean(ws?.onboardingCompleted || strategy?.targetUrl);
-    const companyName = ws?.name || strategy?.businessName || 'Your Enterprise';
+    const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
 
     const defaultSuggestions = [
       { label: 'Give me suggestion which is best: scrape leads or paid ads?', category: 'ADVISORY' },

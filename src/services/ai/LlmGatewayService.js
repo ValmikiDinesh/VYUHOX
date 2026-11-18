@@ -38,7 +38,7 @@ export class LlmGatewayService {
     history = [],
     jsonResponse = false,
     preferredProvider = null,
-    timeoutMs = 7000,
+    timeoutMs = 20000,
     temperature = 0.2,
   }) {
     if (this.testDriver && typeof this.testDriver === 'function') {
@@ -90,7 +90,7 @@ export class LlmGatewayService {
             systemInstruction,
             history,
             jsonResponse,
-            modelName: modelName || process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+            modelName: modelName || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
             apiKey,
             timeoutMs: effectiveTimeoutMs,
             temperature,
@@ -153,6 +153,8 @@ export class LlmGatewayService {
           const tokensUsed = Math.ceil((prompt.length + result.text.length) / 4);
           const costUSD = this.calculateWholesaleCost(providerId, tokensUsed, config);
 
+          console.log(`[LlmGatewayService] Served by provider "${providerId}", model "${result.modelUsed || modelName}" in ${latencyMs}ms`);
+
           // If failover occurred, log event asynchronously
           if (i > 0) {
             this.recordFailoverEvent(cascade[0].providerId, providerId, lastError?.message);
@@ -196,12 +198,13 @@ export class LlmGatewayService {
       : [];
 
     const candidateModels = Array.from(new Set([
-      modelName,
       envModel,
       ...envFallbacks,
-      'gemini-3-flash-preview',
-      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.8-flash',
       'gemini-flash-latest',
+      modelName,
     ].filter(Boolean)));
 
     let lastError = null;
@@ -485,9 +488,9 @@ export class LlmGatewayService {
     if (active.length === 0) {
       // Default safe fallback cascade
       return [
-        { providerId: 'gemini', modelName: process.env.GEMINI_MODEL || 'gemini-3.5-flash', priority: 1, timeoutMs: 12000 },
-        { providerId: 'openai', modelName: 'gpt-4o-mini', priority: 2, timeoutMs: 6000 },
-        { providerId: 'groq', modelName: 'llama-3.3-70b-versatile', priority: 3, timeoutMs: 5000 },
+        { providerId: 'gemini', modelName: process.env.GEMINI_MODEL || 'gemini-2.5-flash', priority: 1, timeoutMs: 20000 },
+        { providerId: 'openai', modelName: 'gpt-4o-mini', priority: 2, timeoutMs: 10000 },
+        { providerId: 'groq', modelName: 'llama-3.3-70b-versatile', priority: 3, timeoutMs: 8000 },
       ];
     }
 
