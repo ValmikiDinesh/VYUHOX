@@ -1432,14 +1432,14 @@ export const api = {
     return safeFetchJson(`${API_BASE}/strategy/employee-roles`);
   },
   // SANJAYA - Autonomous AI Voice Commander
-  sendSanjayaCommand: async (commandText, workspaceId) => {
+  sendSanjayaCommand: async (commandText, workspaceId, sessionId = null) => {
     return safeFetchJson(`${API_BASE}/sanjaya/command`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ commandText, workspaceId }),
+      body: JSON.stringify({ commandText, workspaceId, sessionId }),
     });
   },
-    getSanjayaSuggestions: async () => {
+  getSanjayaSuggestions: async () => {
     return safeFetchJson(`${API_BASE}/sanjaya/suggestions`);
   },
 
@@ -1521,10 +1521,21 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
-  authorizeSanjayaAction: async (payload) => {
+  authorizeSanjayaAction: async (actionId, idempotencyKey = null, workspaceId = null) => {
+    const payload = typeof actionId === 'object' && actionId !== null
+      ? actionId
+      : {
+          actionId,
+          ...(idempotencyKey ? { idempotencyKey } : {}),
+          ...(workspaceId ? { workspaceId } : {}),
+        };
+    const headers = { 'Content-Type': 'application/json' };
+    if (payload.idempotencyKey) {
+      headers['idempotency-key'] = payload.idempotencyKey;
+    }
     return safeFetchJson(`${API_BASE}/sanjaya/authorize-action`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload),
     });
   },
@@ -1536,3 +1547,9 @@ export const api = {
     return res.json();
   },
 };
+
+export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null) =>
+  api.sendSanjayaCommand(commandText, workspaceId, sessionId);
+
+export const authorizeSanjayaAction = (actionId, idempotencyKey = null, workspaceId = null) =>
+  api.authorizeSanjayaAction(actionId, idempotencyKey, workspaceId);

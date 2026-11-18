@@ -35,6 +35,7 @@ export class LlmGatewayService {
   static async execute({
     prompt,
     systemInstruction = '',
+    history = [],
     jsonResponse = false,
     preferredProvider = null,
     timeoutMs = 7000,
@@ -47,6 +48,7 @@ export class LlmGatewayService {
       return this.testDriver({
         prompt,
         systemInstruction,
+        history,
         jsonResponse,
         preferredProvider,
         timeoutMs,
@@ -86,6 +88,7 @@ export class LlmGatewayService {
           result = await this.callGemini({
             prompt,
             systemInstruction,
+            history,
             jsonResponse,
             modelName: modelName || process.env.GEMINI_MODEL || 'gemini-3.5-flash',
             apiKey,
@@ -96,6 +99,7 @@ export class LlmGatewayService {
           result = await this.callOpenAI({
             prompt,
             systemInstruction,
+            history,
             jsonResponse,
             modelName: modelName || 'gpt-4o-mini',
             apiKey,
@@ -106,6 +110,7 @@ export class LlmGatewayService {
           result = await this.callGroq({
             prompt,
             systemInstruction,
+            history,
             jsonResponse,
             modelName: modelName || 'llama-3.3-70b-versatile',
             apiKey,
@@ -116,6 +121,7 @@ export class LlmGatewayService {
           result = await this.callDeepSeek({
             prompt,
             systemInstruction,
+            history,
             jsonResponse,
             modelName: modelName || 'deepseek-chat',
             apiKey,
@@ -179,7 +185,7 @@ export class LlmGatewayService {
   /**
    * Provider 1: Google Gemini API (Auto-Model Failover: gemini-3.5-flash -> gemini-flash-latest -> gemini-3.8-flash)
    */
-  static async callGemini({ prompt, systemInstruction, jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
+  static async callGemini({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
     const activeKey = apiKey || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
     if (!activeKey) throw new Error('No Google Gemini API key configured.');
 
@@ -208,7 +214,16 @@ export class LlmGatewayService {
         const modelTimeout = Math.max(timeoutMs || 30000, 25000);
         const timeout = setTimeout(() => controller.abort(), modelTimeout);
 
-        const contents = [{ role: 'user', parts: [{ text: prompt }] }];
+        const contents = [];
+        if (Array.isArray(history) && history.length > 0) {
+          for (const item of history) {
+            if (!item || !item.content) continue;
+            const role = (item.role === 'assistant' || item.role === 'model') ? 'model' : 'user';
+            contents.push({ role, parts: [{ text: item.content }] });
+          }
+        }
+        contents.push({ role: 'user', parts: [{ text: prompt }] });
+
         const bodyPayload = {
           contents,
           generationConfig: {
@@ -264,7 +279,7 @@ export class LlmGatewayService {
   /**
    * Provider 2: OpenAI API (GPT-4o-mini / GPT-4o)
    */
-  static async callOpenAI({ prompt, systemInstruction, jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
+  static async callOpenAI({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
     const activeKey = apiKey || process.env.OPENAI_API_KEY;
     if (!activeKey) throw new Error('No OpenAI API key configured.');
 
@@ -274,6 +289,13 @@ export class LlmGatewayService {
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = turn.role === 'model' ? 'assistant' : turn.role;
+        messages.push({ role, content: turn.content });
+      }
+    }
     messages.push({ role: 'user', content: prompt });
 
     const bodyPayload = {
@@ -316,7 +338,7 @@ export class LlmGatewayService {
   /**
    * Provider 3: Groq API (High-Speed Llama 3.3 70B)
    */
-  static async callGroq({ prompt, systemInstruction, jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
+  static async callGroq({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
     const activeKey = apiKey || process.env.GROQ_API_KEY;
     if (!activeKey) throw new Error('No Groq API key configured.');
 
@@ -326,6 +348,13 @@ export class LlmGatewayService {
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = turn.role === 'model' ? 'assistant' : turn.role;
+        messages.push({ role, content: turn.content });
+      }
+    }
     messages.push({ role: 'user', content: prompt });
 
     const bodyPayload = {
@@ -368,7 +397,7 @@ export class LlmGatewayService {
   /**
    * Provider 4: DeepSeek API (Open-Source DeepSeek-V3)
    */
-  static async callDeepSeek({ prompt, systemInstruction, jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
+  static async callDeepSeek({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
     const activeKey = apiKey || process.env.DEEPSEEK_API_KEY;
     if (!activeKey) throw new Error('No DeepSeek API key configured.');
 
@@ -378,6 +407,13 @@ export class LlmGatewayService {
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = turn.role === 'model' ? 'assistant' : turn.role;
+        messages.push({ role, content: turn.content });
+      }
+    }
     messages.push({ role: 'user', content: prompt });
 
     try {

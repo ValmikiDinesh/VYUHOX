@@ -20,7 +20,7 @@ import {
   ArrowRight,
   Radio,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, authorizeSanjayaAction } from '../services/api';
 
 /**
  * SANJAYA (सञ्जय) • Divya-Drishti Celestial Voice Commander
@@ -42,6 +42,7 @@ export default function SanjayaVoiceCommander({
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [currentSessionId, setCurrentSessionId] = useState(null);
   const [responseLog, setResponseLog] = useState([
     {
       id: 'welcome',
@@ -122,6 +123,11 @@ export default function SanjayaVoiceCommander({
       } catch (e) {}
     };
   }, [activeWorkspace]);
+
+  // Reset conversation session ID when active workspace changes
+  useEffect(() => {
+    setCurrentSessionId(null);
+  }, [activeWorkspace?._id]);
 
   // Audio wave animation when listening
   useEffect(() => {
@@ -213,9 +219,13 @@ export default function SanjayaVoiceCommander({
     setInterimTranscript('');
 
     try {
-      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id);
+      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id, currentSessionId);
 
       if (result && result.success) {
+        if (result.sessionId) {
+          setCurrentSessionId(result.sessionId);
+        }
+
         const spokenText =
           result.speechResponse ||
           result.result?.spokenResponse ||
@@ -235,6 +245,9 @@ export default function SanjayaVoiceCommander({
           action: intentName,
           targetTab: result.targetTab || result.result?.data?.tab,
           summary: summaryData,
+          authorizationCard: result.authorizationCard || result.result?.authorizationCard,
+          actionId: result.actionId || result.result?.actionId || (result.authorizationCard?.actionId),
+          idempotencyKey: result.idempotencyKey || result.result?.idempotencyKey,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
@@ -261,6 +274,97 @@ export default function SanjayaVoiceCommander({
         role: 'sanjaya',
         title: 'Communication Disrupted',
         message: err.message || 'Network error communicating with Sanjaya voice commander.',
+        action: 'ERROR',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setResponseLog((prev) => [...prev, errMsg]);
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  // Physical 1-click confirmation endpoint for staged financial transactions
+  const handleAuthorizeAction = async (actionId, idempotencyKey) => {
+    const targetActionId = typeof actionId === 'object' && actionId !== null ? actionId.actionId : actionId;
+    if (!targetActionId) return;
+
+    // Neutralize card on the target message to prevent duplicate submissions
+    setResponseLog((prev) =>
+      prev.map((msg) =>
+        msg.actionId === targetActionId || msg.authorizationCard?.actionId === targetActionId
+          ? { ...msg, authorizationCard: null, authorized: true }
+          : msg
+      )
+    );
+
+    const pendingId = `exec-${Date.now()}`;
+    const pendingMsg = {
+      id: pendingId,
+      role: 'sanjaya',
+      title: 'Executing Directive',
+      message: 'Financial authorization confirmed. Launching autonomous execution...',
+      action: 'EXECUTING',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+    setResponseLog((prev) => [...prev, pendingMsg]);
+    setProcessing(true);
+
+    try {
+      const result = await authorizeSanjayaAction(targetActionId, idempotencyKey, activeWorkspace?._id);
+
+      // Remove temporary pending message
+      setResponseLog((prev) => prev.filter((msg) => msg.id !== pendingId));
+
+      if (result && result.success) {
+        if (result.sessionId) {
+          setCurrentSessionId(result.sessionId);
+        }
+
+        const spokenText =
+          result.speechResponse ||
+          result.result?.spokenResponse ||
+          result.actionTaken ||
+          result.result?.message ||
+          result.message ||
+          'Action authorized and launched successfully.';
+
+        const intentName = result.intent || result.result?.action || 'ACTION_AUTHORIZED';
+        const summaryData = result.details || result.result?.summary || null;
+
+        const successMsg = {
+          id: `sanjaya-auth-${Date.now()}`,
+          role: 'sanjaya',
+          title: `Authorized: ${intentName.replace(/_/g, ' ')}`,
+          message: spokenText,
+          action: intentName,
+          targetTab: result.targetTab || result.result?.data?.tab,
+          summary: summaryData,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+
+        setResponseLog((prev) => [...prev, successMsg]);
+        speakResponse(successMsg.message);
+        executeClientSideEffects(result);
+        if (onRefreshData) onRefreshData();
+      } else {
+        const errMsg = {
+          id: `err-${Date.now()}`,
+          role: 'sanjaya',
+          title: 'Authorization Rejected',
+          message: result?.message || 'Could not authorize and execute action.',
+          action: 'ERROR',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+        setResponseLog((prev) => [...prev, errMsg]);
+        speakResponse(errMsg.message);
+      }
+    } catch (err) {
+      setResponseLog((prev) => prev.filter((msg) => msg.id !== pendingId));
+      const errMsg = {
+        id: `err-${Date.now()}`,
+        role: 'sanjaya',
+        title: 'Communication Disrupted',
+        message: err.message || 'Network error authorizing action.',
         action: 'ERROR',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
@@ -715,7 +819,8 @@ export default function SanjayaVoiceCommander({
                     </div>
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <button
-                        onClick={() => handleAuthorizeAction(item.authorizationCard)}
+                        onClick={() => handleAuthorizeAction(item.actionId || item.authorizationCard?.actionId, item.idempotencyKey)}
+                        disabled={processing}
                         style={{
                           flex: 1,
                           padding: '9px',
@@ -725,7 +830,8 @@ export default function SanjayaVoiceCommander({
                           color: '#0F172A',
                           fontWeight: '800',
                           fontSize: '0.78rem',
-                          cursor: 'pointer',
+                          cursor: processing ? 'not-allowed' : 'pointer',
+                          opacity: processing ? 0.7 : 1,
                         }}
                       >
                         ✅ Authorize ${item.authorizationCard.costUSD.toFixed(2)} & Launch
@@ -748,6 +854,26 @@ export default function SanjayaVoiceCommander({
                         Cancel
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {item.authorized && (
+                  <div
+                    style={{
+                      marginTop: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      background: 'rgba(16, 185, 129, 0.15)',
+                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      color: '#34D399',
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <CheckCircle2 size={14} /> Action Authorized & Dispatched
                   </div>
                 )}
 

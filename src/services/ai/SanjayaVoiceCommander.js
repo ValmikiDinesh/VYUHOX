@@ -15,14 +15,18 @@
 
 import crypto from 'crypto';
 import { Workspace } from '../../models/Workspace.js';
+import { User } from '../../models/User.js';
 import { Lead } from '../../models/Lead.js';
 import { Wallet } from '../../models/Wallet.js';
 import { Appointment } from '../../models/Appointment.js';
 import { CallLog } from '../../models/CallLog.js';
 import { GtmStrategy } from '../../models/GtmStrategy.js';
 import { SanjayaAction } from '../../models/SanjayaAction.js';
+import { SanjayaSession } from '../../models/SanjayaSession.js';
+import { SanjayaTurn } from '../../models/SanjayaTurn.js';
 import { WalletLedger } from '../../models/WalletLedger.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
+import { UniversalBusinessContext } from './UniversalBusinessContext.js';
 import { LeadScraperService } from '../LeadScraperService.js';
 import { BlandAIGateway } from '../voice/BlandAIGateway.js';
 import { AiOutreachDrafter } from '../messaging/AiOutreachDrafter.js';
@@ -38,6 +42,8 @@ export class SanjayaVoiceCommander {
     commandText,
     workspaceId,
     userName = 'Commander',
+    userId = null,
+    sessionId = null,
     io = null,
     confirmed = false,
     customParams = null,
@@ -153,6 +159,97 @@ export class SanjayaVoiceCommander {
       };
     }
 
+    // Resolve effective userId for persistent session memory
+    let effectiveUserId = userId || customParams?.userId;
+    if (!effectiveUserId && effectiveWsId) {
+      try {
+        const userDoc = await User.findOne({ workspaceId: effectiveWsId }).lean().catch(() => null);
+        effectiveUserId = userDoc?._id || effectiveWsId;
+      } catch (uErr) {
+        effectiveUserId = effectiveWsId;
+      }
+    }
+
+    // Find or create active SanjayaSession
+    let session = null;
+    const targetSessionId = sessionId || customParams?.sessionId;
+    try {
+      if (targetSessionId) {
+        session = await SanjayaSession.findOne({ _id: targetSessionId, workspaceId: effectiveWsId, isActive: true }).catch(() => null);
+      }
+      if (!session && effectiveUserId) {
+        session = await SanjayaSession.findOne({ workspaceId: effectiveWsId, userId: effectiveUserId, isActive: true })
+          .sort({ updatedAt: -1 })
+          .catch(() => null);
+      }
+      if (!session && effectiveUserId) {
+        session = await SanjayaSession.create({
+          workspaceId: effectiveWsId,
+          userId: effectiveUserId,
+          sessionTitle: `Conversation with ${userName}`,
+          isActive: true,
+        }).catch(() => null);
+      }
+    } catch (sErr) {
+      console.warn('[SANJAYA Session Lookup Warning]:', sErr.message);
+    }
+
+    // Save incoming user turn to SanjayaTurn
+    let userTurn = null;
+    if (session) {
+      try {
+        userTurn = await SanjayaTurn.create({
+          sessionId: session._id,
+          role: 'user',
+          content: rawText,
+          tokens: Math.ceil(rawText.length / 4),
+        });
+      } catch (tErr) {
+        console.warn('[SANJAYA Turn Create Warning]:', tErr.message);
+      }
+    }
+
+    // Fetch last 10 turns (excluding the turn we just created) for this session as history
+    let history = [];
+    if (session) {
+      try {
+        const pastTurns = await SanjayaTurn.find({
+          sessionId: session._id,
+          ...(userTurn ? { _id: { $ne: userTurn._id } } : {}),
+        })
+          .sort({ createdAt: -1 })
+          .limit(10)
+          .lean()
+          .catch(() => []);
+
+        history = pastTurns.reverse().map((t) => ({
+          role: t.role,
+          content: t.content,
+        }));
+      } catch (hErr) {
+        console.warn('[SANJAYA History Fetch Warning]:', hErr.message);
+      }
+    }
+
+    // Fetch bounded business intelligence from UniversalBusinessContext
+    let systemInstruction = 'You are SANJAYA (सञ्जय), the omniscient AI voice commander and chief battlefield strategist for VYUHOX.';
+    try {
+      const intelligence = await UniversalBusinessContext.getCompleteIntelligence(effectiveWsId);
+      if (intelligence) {
+        if (Array.isArray(intelligence.services) && intelligence.services.join('\n').length > 2000) {
+          intelligence.services = intelligence.services.slice(0, 10);
+        }
+        if (Array.isArray(intelligence.products) && intelligence.products.join('\n').length > 2000) {
+          intelligence.products = intelligence.products.slice(0, 10);
+        }
+        const formatted = UniversalBusinessContext.formatIntelligenceForPrompt(intelligence, 'SANJAYA_COFOUNDER');
+        const bounded = formatted.length > 2500 ? formatted.slice(0, 2500) + '\n[...Context Truncated for Prompt Budget...]' : formatted;
+        systemInstruction = `${systemInstruction}\n\n${bounded}`;
+      }
+    } catch (ctxErr) {
+      console.warn('[SANJAYA Context Warning]:', ctxErr.message);
+    }
+
     // 1. Determine Intent (staged action or parse via LLM / regex fallback)
     let parsedIntent;
     if (stagedActionDoc) {
@@ -176,6 +273,10 @@ export class SanjayaVoiceCommander {
       ws,
       effectiveWsId,
       userName,
+      userId: effectiveUserId,
+      session,
+      history,
+      systemInstruction,
       io,
       rawText,
       confirmed,
@@ -189,6 +290,20 @@ export class SanjayaVoiceCommander {
       return executionResult;
     }
 
+    // Save assistant response to SanjayaTurn
+    if (session && executionResult?.speechResponse) {
+      try {
+        await SanjayaTurn.create({
+          sessionId: session._id,
+          role: 'assistant',
+          content: executionResult.speechResponse,
+          tokens: Math.ceil(executionResult.speechResponse.length / 4),
+        });
+      } catch (aTurnErr) {
+        console.warn('[SANJAYA Assistant Turn Save Warning]:', aTurnErr.message);
+      }
+    }
+
     return {
       success: true,
       commandText: rawText,
@@ -197,6 +312,7 @@ export class SanjayaVoiceCommander {
       speechResponse: executionResult.speechResponse,
       targetTab: executionResult.targetTab || null,
       details: executionResult.details || {},
+      sessionId: session?._id || null,
       timestamp: new Date().toISOString(),
       ...(executionResult.requiresAuthorization !== undefined && { requiresAuthorization: executionResult.requiresAuthorization }),
       ...(executionResult.authorizationCard !== undefined && { authorizationCard: executionResult.authorizationCard }),
@@ -1067,20 +1183,14 @@ Analyze the user's spoken voice command and return a clean JSON object with:
         // Call AI for dynamic strategic advice tailored to this exact business
         let speechResponse = '';
         try {
-          const advicePrompt = `You are SANJAYA (सञ्जय), the omniscient AI Voice Commander for ${companyName}.
-Company details:
-- Category: ${category}
-- Core Offerings: ${Array.isArray(offerings) ? offerings.slice(0, 4).join(', ') : offerings}
-- Target Buyers / ICP: ${Array.isArray(targetPersonas) ? targetPersonas.slice(0, 3).join(', ') : targetPersonas}
-- Growth Engine: ${strategy?.growthEngine || 'PAID_ADS_D2C'}
-
-User Directive / Question: "${rawText}"
-
-TASK: Give a direct, punchy, spoken strategic response in 2 to 3 sentences as Sanjaya. Speak with tactical clarity, referring directly to ${companyName} and their exact market. Do not output markdown, bullet points, asterisks, or quotes—output strictly plain spoken text.`;
+          const effectiveSystemInstruction = context.systemInstruction
+            ? `${context.systemInstruction}\n\nTASK: You are SANJAYA (सञ्जय), the omniscient AI voice commander for ${companyName}. Give a direct, punchy spoken strategic response in 2 to 3 sentences. Output strictly plain spoken text.`
+            : `You are SANJAYA, the AI voice strategist for ${companyName}. Output strictly plain spoken text.`;
 
           const llmRes = await LlmGatewayService.execute({
-            prompt: advicePrompt,
-            systemInstruction: 'You are SANJAYA, the AI voice strategist. Output strictly plain spoken text.',
+            prompt: rawText,
+            systemInstruction: effectiveSystemInstruction,
+            history: context.history || [],
             temperature: 0.25,
             timeoutMs: 4000,
           });
