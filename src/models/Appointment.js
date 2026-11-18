@@ -98,6 +98,16 @@ const appointmentSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    slotLockKey: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true,
+    },
+    lockFencingToken: {
+      type: Number,
+      default: null,
+    },
   },
   { timestamps: true }
 );

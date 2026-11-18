@@ -13,24 +13,37 @@
  * and speaks back with real-time audio telemetry.
  */
 
+import crypto from 'crypto';
 import { Workspace } from '../../models/Workspace.js';
 import { Lead } from '../../models/Lead.js';
 import { Wallet } from '../../models/Wallet.js';
 import { Appointment } from '../../models/Appointment.js';
 import { CallLog } from '../../models/CallLog.js';
 import { GtmStrategy } from '../../models/GtmStrategy.js';
+import { SanjayaAction } from '../../models/SanjayaAction.js';
+import { WalletLedger } from '../../models/WalletLedger.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
 import { LeadScraperService } from '../LeadScraperService.js';
 import { BlandAIGateway } from '../voice/BlandAIGateway.js';
 import { AiOutreachDrafter } from '../messaging/AiOutreachDrafter.js';
 import { aiCEO } from '../agents/AICEO.js';
 import { callingWindowGuard } from '../compliance/CallingWindowGuard.js';
+import { WalletLedgerService } from '../billing/WalletLedgerService.js';
 
 export class SanjayaVoiceCommander {
   /**
    * Main Voice Command Processing Pipeline
    */
-  static async processCommand({ commandText, workspaceId, userName = 'Commander', io = null, confirmed = false, customParams = null }) {
+  static async processCommand({
+    commandText,
+    workspaceId,
+    userName = 'Commander',
+    io = null,
+    confirmed = false,
+    customParams = null,
+    actionId = null,
+    idempotencyKey = null,
+  }) {
     const rawText = (commandText || '').trim();
     if (!rawText) {
       return {
@@ -41,16 +54,120 @@ export class SanjayaVoiceCommander {
       };
     }
 
-    const ws = workspaceId ? await Workspace.findById(workspaceId) : await Workspace.findOne();
-    const effectiveWsId = ws?._id;
-    const companyName = ws?.name || 'Your Enterprise';
+    if (!workspaceId) {
+      return {
+        success: false,
+        error: 'WORKSPACE_CONTEXT_REQUIRED',
+        speechResponse: 'Commander, a verified workspace context is required to execute directives.',
+        actionTaken: 'Rejected directive due to missing workspace context.',
+      };
+    }
 
-    // 1. Parse Spoken Intent via LLM (or regex fallback)
-    const parsedIntent = await this.parseIntentWithAi(rawText, {
-      companyName,
-      industry: ws?.industry,
-      operatingMode: ws?.operatingMode,
-    });
+    let ws = null;
+    try {
+      ws = await Workspace.findById(workspaceId);
+    } catch (e) {
+      return {
+        success: false,
+        error: 'WORKSPACE_NOT_FOUND',
+        speechResponse: 'Commander, the specified workspace could not be located.',
+        actionTaken: 'Rejected directive due to invalid workspace identifier.',
+      };
+    }
+
+    if (!ws) {
+      return {
+        success: false,
+        error: 'WORKSPACE_NOT_FOUND',
+        speechResponse: 'Commander, the specified workspace could not be located.',
+        actionTaken: 'Rejected directive due to unresolvable workspace.',
+      };
+    }
+
+    const effectiveWsId = ws._id;
+    const companyName = ws.name || 'Your Enterprise';
+
+    const targetActionId = actionId || customParams?.actionId || customParams?.stagedActionId;
+    let stagedActionDoc = null;
+    if (targetActionId) {
+      stagedActionDoc = await SanjayaAction.findOne({ actionId: targetActionId, workspaceId: effectiveWsId });
+      if (!stagedActionDoc) {
+        return {
+          success: false,
+          error: 'ACTION_NOT_FOUND',
+          speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
+          actionTaken: 'Rejected directive: staged action not found.',
+          status: 404,
+        };
+      }
+    } else if (idempotencyKey) {
+      stagedActionDoc = await SanjayaAction.findOne({ idempotencyKey, workspaceId: effectiveWsId });
+    }
+
+    // Tamper detection against staged action
+    if (stagedActionDoc && customParams && stagedActionDoc.parameters) {
+      const p = stagedActionDoc.parameters;
+      if (
+        (customParams.count !== undefined && p.count !== undefined && customParams.count !== p.count) ||
+        (customParams.location !== undefined && p.location !== undefined && customParams.location !== p.location) ||
+        (customParams.industry !== undefined && p.industry !== undefined && customParams.industry !== p.industry)
+      ) {
+        return {
+          success: false,
+          error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+          speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
+          actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
+          status: 409,
+        };
+      }
+    }
+
+    // Idempotent retrieval of already completed or settled action directly from database
+    if (stagedActionDoc && (stagedActionDoc.status === 'COMPLETED' || stagedActionDoc.status === 'SETTLED')) {
+      return {
+        success: true,
+        actionId: stagedActionDoc.actionId,
+        commandText: rawText,
+        intent: stagedActionDoc.intent,
+        ...stagedActionDoc.executionResult,
+        duplicate: true,
+        idempotent: true,
+        message: 'Directive previously executed. Retrieved existing execution outcome.',
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    // Reject concurrent execution if actively executing and lease has not expired
+    if (
+      stagedActionDoc &&
+      (stagedActionDoc.status === 'EXECUTING' || stagedActionDoc.status === 'CLAIMED' || stagedActionDoc.status === 'DISPATCHING_SCRAPER') &&
+      stagedActionDoc.leaseExpiresAt &&
+      stagedActionDoc.leaseExpiresAt > new Date()
+    ) {
+      return {
+        success: false,
+        error: 'ACTION_IN_PROGRESS',
+        speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
+        actionTaken: 'Rejected directive: action is already in progress.',
+        status: 409,
+      };
+    }
+
+    // 1. Determine Intent (staged action or parse via LLM / regex fallback)
+    let parsedIntent;
+    if (stagedActionDoc) {
+      parsedIntent = {
+        intent: stagedActionDoc.intent,
+        parameters: { ...stagedActionDoc.parameters, ...(customParams || {}) },
+        confidence: 1.0,
+      };
+    } else {
+      parsedIntent = await this.parseIntentWithAi(rawText, {
+        companyName,
+        industry: ws.industry,
+        operatingMode: ws.operatingMode,
+      });
+    }
 
     console.log(`[SANJAYA AI] Parsed Directive "${rawText}" -> Intent: ${parsedIntent.intent}`);
 
@@ -61,7 +178,16 @@ export class SanjayaVoiceCommander {
       userName,
       io,
       rawText,
+      confirmed,
+      customParams,
+      actionId: targetActionId,
+      idempotencyKey,
+      stagedActionDoc,
     });
+
+    if (executionResult && executionResult.success === false) {
+      return executionResult;
+    }
 
     return {
       success: true,
@@ -72,6 +198,13 @@ export class SanjayaVoiceCommander {
       targetTab: executionResult.targetTab || null,
       details: executionResult.details || {},
       timestamp: new Date().toISOString(),
+      ...(executionResult.requiresAuthorization !== undefined && { requiresAuthorization: executionResult.requiresAuthorization }),
+      ...(executionResult.authorizationCard !== undefined && { authorizationCard: executionResult.authorizationCard }),
+      ...(executionResult.actionId !== undefined && { actionId: executionResult.actionId }),
+      ...(executionResult.idempotent !== undefined && { idempotent: executionResult.idempotent }),
+      ...(executionResult.duplicate !== undefined && { duplicate: executionResult.duplicate }),
+      ...(executionResult.fencingToken !== undefined && { fencingToken: executionResult.fencingToken }),
+      ...(executionResult.claimToken !== undefined && { claimToken: executionResult.claimToken }),
     };
   }
 
@@ -134,9 +267,14 @@ Analyze the user's spoken voice command and return a clean JSON object with:
       if (/in\s+([a-zA-Z\s]+)/i.test(lower)) {
         location = lower.match(/in\s+([a-zA-Z\s]+)/i)[1].trim();
       }
+      let count = 25;
+      const countMatch = lower.match(/\b(\d+)\b/);
+      if (countMatch) {
+        count = parseInt(countMatch[1], 10);
+      }
       return {
         intent: 'LEAD_DISCOVERY',
-        parameters: { location, count: 25, industry: 'Target ICP' },
+        parameters: { location, count, industry: 'Target ICP' },
         confidence: 0.9,
       };
     }
@@ -225,7 +363,7 @@ Analyze the user's spoken voice command and return a clean JSON object with:
     // Load active strategy & business context
     const strategy = effectiveWsId
       ? await GtmStrategy.findOne({ workspaceId: effectiveWsId, status: 'ACTIVE' }).sort({ createdAt: -1 }).lean()
-        || await GtmStrategy.findOne({ workspaceId: effectiveWsId }).sort({ createdAt: -1 }).lean()
+      || await GtmStrategy.findOne({ workspaceId: effectiveWsId }).sort({ createdAt: -1 }).lean()
       : null;
 
     const companyName = ws?.name || strategy?.businessName || 'Your Enterprise';
@@ -235,7 +373,7 @@ Analyze the user's spoken voice command and return a clean JSON object with:
       || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
 
     switch (parsed.intent) {
-            case 'LEAD_DISCOVERY': {
+      case 'LEAD_DISCOVERY': {
         const location = (context.customParams?.location) || params.location || 'Global';
         const industry = (context.customParams?.industry) || (params.industry && params.industry !== 'Target ICP'
           ? params.industry
@@ -253,69 +391,535 @@ Analyze the user's spoken voice command and return a clean JSON object with:
             return {
               requiresAuthorization: false,
               actionTaken: 'Low wallet balance safeguard triggered.',
-              speechResponse: `Hey ${userName}, we need ${costUSD.toFixed(2)} to scrape ${count} leads, but our wallet has ${currentBal.toFixed(2)}. Let's add compute credits first so we can launch.`,
+              speechResponse: `Hey ${userName}, we need $${costUSD.toFixed(2)} to scrape ${count} leads, but our wallet has $${currentBal.toFixed(2)}. Let's add compute credits first so we can launch.`,
               targetTab: 'wallet',
               details: { needsRecharge: true, costUSD, currentBalanceUSD: currentBal },
             };
           }
 
+          const actionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+          const actionPayload = {
+            intent: 'LEAD_DISCOVERY',
+            location,
+            industry,
+            count,
+            costUSD,
+          };
+          const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
+
+          await SanjayaAction.create({
+            workspaceId: effectiveWsId,
+            actionId,
+            idempotencyKey: context.idempotencyKey || undefined,
+            actionType: 'SCRAPE_BATCH',
+            status: 'STAGED',
+            executionStage: 'STAGED',
+            fencingToken: 0,
+            intent: 'LEAD_DISCOVERY',
+            parameters: actionPayload,
+            payloadHash,
+            stagedCostUSD: costUSD,
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          });
+
           return {
             requiresAuthorization: true,
+            actionId,
             actionTaken: `Staged lead discovery for ${count} ${industry} in ${location}. Awaiting owner financial authorization.`,
-            speechResponse: `Hey ${userName}, I've staged our ${industry} prospect search in ${location} for ${count} verified records. It will cost exactly ${costUSD.toFixed(2)} from our balance of ${currentBal.toFixed(2)}, leaving us with ${(currentBal - costUSD).toFixed(2)}. Shall I debit the ${costUSD.toFixed(2)} and run the search?`,
+            speechResponse: `Hey ${userName}, I've staged our ${industry} prospect search in ${location} for ${count} verified records. It will cost exactly $${costUSD.toFixed(2)} from our balance of $${currentBal.toFixed(2)}, leaving us with $${(currentBal - costUSD).toFixed(2)}. Shall I debit the $${costUSD.toFixed(2)} and run the search?`,
             targetTab: 'leads',
             authorizationCard: {
+              actionId,
               actionType: 'SCRAPE_BATCH',
               title: `Scrape ${count} ${industry} in ${location}`,
               description: `Multi-source extraction (Outscraper + Apollo) with direct mobile/email verification.`,
               costUSD,
               currentBalanceUSD: currentBal,
               balanceAfterUSD: Math.round((currentBal - costUSD) * 100) / 100,
-              payload: { intent: 'LEAD_DISCOVERY', parameters: { location, industry, count } },
+              payload: actionPayload,
             },
-            details: { count, location, industry, costUSD },
+            details: { actionId, count, location, industry, costUSD },
           };
         }
 
-        // OWNER CONFIRMED: Deduct wallet & execute live scrape
-        if (wallet && costUSD > 0) {
-          wallet.balanceUSD = Math.max(0, Math.round((wallet.balanceUSD - costUSD) * 100) / 100);
-          wallet.transactions.push({
-            type: 'DEBIT',
-            amountUSD: costUSD,
-            description: `Sanjaya Authorized Lead Scrape: ${count} ${industry} in ${location}`,
-            timestamp: new Date(),
-            referenceId: `SNJ-SCR-${Date.now().toString().slice(-6)}`,
-          });
-          await wallet.save();
-          if (io && effectiveWsId) {
-            io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: wallet.balanceUSD });
+        // OWNER CONFIRMED: Atomic Claim, Checkpoints & Monotonic Fencing
+        if (costUSD > 0) {
+          const targetActionId = context.actionId || context.customParams?.actionId || context.customParams?.stagedActionId;
+          const targetIdempKey = context.idempotencyKey;
+
+          let actionDoc = context.stagedActionDoc || null;
+          if (!actionDoc && targetActionId) {
+            actionDoc = await SanjayaAction.findOne({ actionId: targetActionId, workspaceId: effectiveWsId });
+            if (!actionDoc) {
+              return {
+                success: false,
+                error: 'ACTION_NOT_FOUND',
+                speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
+                actionTaken: 'Rejected directive: staged action not found.',
+                status: 404,
+              };
+            }
+          } else if (!actionDoc && targetIdempKey) {
+            actionDoc = await SanjayaAction.findOne({ idempotencyKey: targetIdempKey, workspaceId: effectiveWsId });
           }
-        }
 
-        let enrichedLeadsCount = 0;
-        try {
-          const scrapeResult = await LeadScraperService.executeWaterfallScrape({
-            workspaceId: effectiveWsId,
-            industry,
-            location,
-            limit: count,
-            io,
+          if (actionDoc) {
+            // Idempotency: Verify payload consistency
+            if (actionDoc.parameters && context.customParams) {
+              const p = actionDoc.parameters;
+              if (
+                (p.count !== undefined && context.customParams.count !== undefined && p.count !== context.customParams.count) ||
+                (p.location !== undefined && context.customParams.location !== undefined && p.location !== context.customParams.location) ||
+                (p.industry !== undefined && context.customParams.industry !== undefined && p.industry !== context.customParams.industry)
+              ) {
+                return {
+                  success: false,
+                  error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+                  speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
+                  actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
+                  status: 409,
+                };
+              }
+            }
+
+            // If already COMPLETED or SETTLED, return cached result!
+            if (actionDoc.status === 'COMPLETED' || actionDoc.status === 'SETTLED') {
+              return {
+                ...actionDoc.executionResult,
+                actionId: actionDoc.actionId,
+                duplicate: true,
+                idempotent: true,
+                message: 'Directive previously executed. Retrieved existing execution outcome.',
+              };
+            }
+
+            // Atomic state transition to CLAIMED/EXECUTING with Monotonic Fencing Token & 5-minute Lease
+            const newClaimToken = crypto.randomUUID();
+            const newLeaseExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+            const claimed = await SanjayaAction.findOneAndUpdate(
+              {
+                _id: actionDoc._id,
+                $or: [
+                  { status: 'STAGED' },
+                  {
+                    status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+                    leaseExpiresAt: { $lte: new Date() },
+                  },
+                ],
+              },
+              {
+                $set: {
+                  status: 'EXECUTING',
+                  executionStage: 'CLAIMED',
+                  claimToken: newClaimToken,
+                  leaseExpiresAt: newLeaseExpiresAt,
+                  startedAt: actionDoc.startedAt || new Date(),
+                },
+                $inc: { fencingToken: 1 },
+              },
+              { new: true }
+            );
+
+            if (!claimed) {
+              return {
+                success: false,
+                error: 'ACTION_IN_PROGRESS',
+                speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
+                actionTaken: 'Rejected directive: action is already in progress.',
+                status: 409,
+              };
+            }
+            actionDoc = claimed;
+          } else {
+            // Direct confirmed execution without prior staging
+            const newActionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+            const newClaimToken = crypto.randomUUID();
+            const actionPayload = { intent: 'LEAD_DISCOVERY', location, industry, count, costUSD };
+            const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
+
+            try {
+              actionDoc = await SanjayaAction.create({
+                workspaceId: effectiveWsId,
+                actionId: newActionId,
+                idempotencyKey: targetIdempKey || undefined,
+                actionType: 'SCRAPE_BATCH',
+                status: 'EXECUTING',
+                executionStage: 'CLAIMED',
+                claimToken: newClaimToken,
+                fencingToken: 1,
+                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+                intent: 'LEAD_DISCOVERY',
+                parameters: actionPayload,
+                payloadHash,
+                stagedCostUSD: costUSD,
+                startedAt: new Date(),
+                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+              });
+            } catch (dupErr) {
+              if (dupErr.code === 11000) {
+                const existing = await SanjayaAction.findOne({
+                  workspaceId: effectiveWsId,
+                  $or: [{ actionId: newActionId }, { idempotencyKey: targetIdempKey }],
+                });
+                if (existing?.status === 'COMPLETED' || existing?.status === 'SETTLED') {
+                  return { ...existing.executionResult, actionId: existing.actionId, duplicate: true, idempotent: true };
+                }
+                return {
+                  success: false,
+                  error: 'ACTION_IN_PROGRESS',
+                  speechResponse: 'Commander, this directive is already executing.',
+                  actionTaken: 'Rejected concurrent duplicate.',
+                  status: 409,
+                };
+              }
+              throw dupErr;
+            }
+          }
+
+          // Bound debit reference derived deterministically from actionDoc.actionId
+          const debitRef = `SNJ-SCR-${actionDoc.actionId}`;
+
+          if (!wallet || wallet.balanceUSD < costUSD) {
+            await SanjayaAction.updateOne(
+              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+              {
+                $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: 'INSUFFICIENT_FUNDS' },
+                $unset: { expiresAt: '' },
+              }
+            );
+            return {
+              success: false,
+              error: 'INSUFFICIENT_FUNDS',
+              actionTaken: 'Operation blocked: Insufficient compute balance.',
+              speechResponse: `Commander, our wallet balance ($${(wallet?.balanceUSD || 0).toFixed(2)}) is insufficient for this operation ($${costUSD.toFixed(2)}). Please top up your credits before proceeding.`,
+              targetTab: 'wallet',
+              details: { needsRecharge: true, costUSD, currentBalanceUSD: wallet?.balanceUSD || 0 },
+            };
+          }
+
+          let debitResult;
+          try {
+            debitResult = await WalletLedgerService.recordDebit({
+              workspaceId: effectiveWsId,
+              amountUSD: costUSD,
+              description: `Sanjaya Authorized Lead Scrape: ${count} ${industry} in ${location}`,
+              referenceId: debitRef,
+              actorType: 'AI_AGENT',
+              actorId: 'SANJAYA',
+              metadata: {
+                service: 'SANJAYA',
+                actionId: actionDoc.actionId,
+                intent: 'LEAD_DISCOVERY',
+                count,
+                industry,
+                location,
+              },
+            });
+          } catch (debitErr) {
+            await SanjayaAction.updateOne(
+              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+              {
+                $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: debitErr.message },
+                $unset: { expiresAt: '' },
+              }
+            );
+            return {
+              success: false,
+              error: 'DEBIT_FAILED',
+              actionTaken: `Debit failed: ${debitErr.message}`,
+              speechResponse: `Commander, unable to debit the required compute credits: ${debitErr.message}`,
+              targetTab: 'wallet',
+              details: { costUSD, error: debitErr.message },
+            };
+          }
+
+          // Checkpoint: DEBIT_COMMITTED (guarded by fencingToken)
+          const debitCheckpoint = await SanjayaAction.findOneAndUpdate(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: {
+                executionStage: 'DEBIT_COMMITTED',
+                debitReferenceId: debitRef,
+                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              },
+            },
+            { new: true }
+          );
+
+          if (!debitCheckpoint) {
+            console.warn(`[SANJAYA FENCING] Lost fence at DEBIT_COMMITTED for ${actionDoc.actionId}`);
+            return {
+              success: false,
+              error: 'FENCING_TOKEN_INVALIDATED',
+              message: 'Execution aborted: fence token was invalidated by another process.',
+              status: 409,
+            };
+          }
+
+          if (io && effectiveWsId) {
+            io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: debitResult.balanceUSD });
+          }
+
+          // Checkpoint: DISPATCHING_SCRAPER (guarded by fencingToken)
+          const dispatchCheckpoint = await SanjayaAction.findOneAndUpdate(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: {
+                executionStage: 'DISPATCHING_SCRAPER',
+                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              },
+            },
+            { new: true }
+          );
+
+          if (!dispatchCheckpoint) {
+            console.warn(`[SANJAYA FENCING] Lost fence before scraper dispatch for ${actionDoc.actionId}`);
+            return {
+              success: false,
+              error: 'FENCING_TOKEN_INVALIDATED',
+              message: 'Execution aborted: fence token was invalidated by another process.',
+              status: 409,
+            };
+          }
+
+          let enrichedLeadsCount = 0;
+          let scrapeFailed = false;
+          let scrapeErrorMessage = null;
+          try {
+            const scrapeResult = await LeadScraperService.executeWaterfallScrape({
+              actionId: actionDoc.actionId,
+              fencingToken: actionDoc.fencingToken,
+              claimToken: actionDoc.claimToken,
+              workspaceId: effectiveWsId,
+              industry,
+              location,
+              limit: count,
+              io,
+              skipBilling: true,
+            });
+            if (scrapeResult && scrapeResult.success === false) {
+              scrapeFailed = true;
+              scrapeErrorMessage = scrapeResult.message || 'Scrape execution failed';
+            } else {
+              enrichedLeadsCount = scrapeResult?.enrichedCount ?? (scrapeResult?.leads ? scrapeResult.leads.length : 0);
+            }
+          } catch (e) {
+            console.warn('[SANJAYA Scrape Execution]:', e.message);
+            scrapeFailed = true;
+            scrapeErrorMessage = e.message;
+          }
+
+          // Post-scrape fence check: ensure worker still owns lease
+          const preSettleCheck = await SanjayaAction.findOne({
+            _id: actionDoc._id,
+            fencingToken: actionDoc.fencingToken,
           });
-          enrichedLeadsCount = scrapeResult?.enrichedCount || count;
-        } catch (e) {
-          console.warn('[SANJAYA Scrape Execution]:', e.message);
-          enrichedLeadsCount = count;
+          if (!preSettleCheck) {
+            console.warn(`[SANJAYA FENCING] Stale worker write rejected: lost fence post-scrape for ${actionDoc.actionId}`);
+            return {
+              success: false,
+              error: 'FENCING_TOKEN_INVALIDATED',
+              message: 'Execution aborted: fence token was invalidated by another process.',
+              status: 409,
+            };
+          }
+
+          const billableCount = Math.min(enrichedLeadsCount, count);
+
+          // CASE 1: TOTAL FAILURE OR ZERO LEADS DELIVERED (100% Compensating Refund)
+          if (scrapeFailed || billableCount === 0) {
+            const refundRef = `REF-${debitRef}`;
+            let refundResult = null;
+            try {
+              refundResult = await WalletLedgerService.recordCredit({
+                workspaceId: effectiveWsId,
+                amountUSD: costUSD,
+                description: `Compensating Refund: Scrape execution failed (${scrapeErrorMessage || '0 leads delivered'})`,
+                referenceId: refundRef,
+                gateway: 'INTERNAL',
+                actorType: 'SYSTEM',
+                actorId: 'SANJAYA_COMPENSATION',
+                metadata: {
+                  service: 'SANJAYA',
+                  actionId: actionDoc.actionId,
+                  originalDebitRef: debitRef,
+                  reason: 'SCRAPE_EXECUTION_FAILURE',
+                  error: scrapeErrorMessage,
+                },
+              });
+              if (io && effectiveWsId) {
+                io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
+              }
+            } catch (refundErr) {
+              console.error('[SANJAYA Compensation Error]: Failed to issue refund:', refundErr);
+            }
+
+            const failResult = {
+              success: false,
+              actionId: actionDoc.actionId,
+              fencingToken: actionDoc.fencingToken,
+              claimToken: actionDoc.claimToken,
+              error: 'SCRAPE_EXECUTION_FAILED',
+              actionTaken: `Lead discovery failed: ${scrapeErrorMessage || 'No verified leads found'}. Funds have been fully refunded.`,
+              speechResponse: `Commander, the scraper encountered an issue (${scrapeErrorMessage || 'no verified records found'}). I have automatically refunded $${costUSD.toFixed(2)} back to your wallet. Zero credits were lost.`,
+              targetTab: 'leads',
+              details: {
+                actionId: actionDoc.actionId,
+                count: 0,
+                requestedCount: count,
+                costUSD,
+                refunded: true,
+                refundRef,
+                refundUSD: costUSD,
+                balanceRemaining: refundResult?.balanceUSD ?? debitResult?.balanceUSD,
+              },
+            };
+
+            await SanjayaAction.findOneAndUpdate(
+              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+              {
+                $set: {
+                  status: 'FAILED',
+                  executionStage: 'WORK_FAILED',
+                  settledCostUSD: 0,
+                  deliveredCount: 0,
+                  refundedAmountUSD: costUSD,
+                  refundReferenceId: refundRef,
+                  errorMessage: scrapeErrorMessage || '0 leads delivered',
+                  executionResult: failResult,
+                  completedAt: new Date(),
+                },
+                $unset: { expiresAt: '' }, // Permanent audit retention
+              }
+            );
+
+            return failResult;
+          }
+
+          // CASE 2: PARTIAL LEAD DISCOVERY (Fair Billing Automatic Prorated Refund)
+          if (billableCount < count) {
+            const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
+            const refundUSD = Math.round((costUSD - actualCostUSD) * 100) / 100;
+            const refundRef = `REF-${debitRef}-PARTIAL`;
+
+            let refundResult = null;
+            try {
+              refundResult = await WalletLedgerService.recordCredit({
+                workspaceId: effectiveWsId,
+                amountUSD: refundUSD,
+                description: `Fair Billing Adjustment: Refund for ${count - billableCount} unfulfilled leads (${billableCount}/${count} delivered)`,
+                referenceId: refundRef,
+                gateway: 'INTERNAL',
+                actorType: 'SYSTEM',
+                actorId: 'SANJAYA_FAIR_BILLING',
+                metadata: {
+                  service: 'SANJAYA',
+                  actionId: actionDoc.actionId,
+                  originalDebitRef: debitRef,
+                  reason: 'PARTIAL_LEAD_DISCOVERY',
+                  requestedCount: count,
+                  deliveredCount: billableCount,
+                  unfulfilledCount: count - billableCount,
+                  refundUSD,
+                },
+              });
+              if (io && effectiveWsId) {
+                io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
+              }
+            } catch (refundErr) {
+              console.error('[SANJAYA Fair Billing Refund Error]:', refundErr);
+            }
+
+            const partialResult = {
+              success: true,
+              actionId: actionDoc.actionId,
+              fencingToken: actionDoc.fencingToken,
+              claimToken: actionDoc.claimToken,
+              actionTaken: `Scraped and verified ${billableCount} of ${count} requested decision-makers in ${location} for ${industry}.`,
+              speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. Charged $${actualCostUSD.toFixed(2)} and automatically refunded $${refundUSD.toFixed(2)} for ${count - billableCount} unfulfilled leads. Opening Lead Finder now.`,
+              targetTab: 'leads',
+              details: {
+                actionId: actionDoc.actionId,
+                count: billableCount,
+                requestedCount: count,
+                deliveredCount: billableCount,
+                unfulfilledCount: count - billableCount,
+                actualCostUSD,
+                initialDebitUSD: costUSD,
+                refundUSD,
+                refunded: true,
+                refundRef,
+                balanceRemaining: refundResult?.balanceUSD ?? (debitResult?.balanceUSD ? debitResult.balanceUSD + refundUSD : undefined),
+              },
+            };
+
+            await SanjayaAction.findOneAndUpdate(
+              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+              {
+                $set: {
+                  status: 'COMPLETED',
+                  executionStage: 'SETTLED',
+                  settledCostUSD: actualCostUSD,
+                  deliveredCount: billableCount,
+                  refundedAmountUSD: refundUSD,
+                  refundReferenceId: refundRef,
+                  executionResult: partialResult,
+                  completedAt: new Date(),
+                },
+                $unset: { expiresAt: '' }, // Permanent audit retention
+              }
+            );
+
+            return partialResult;
+          }
+
+          // CASE 3: 100% FULFILLMENT
+          const fullResult = {
+            success: true,
+            actionId: actionDoc.actionId,
+            fencingToken: actionDoc.fencingToken,
+            claimToken: actionDoc.claimToken,
+            actionTaken: `Scraped and verified ${billableCount} decision-makers in ${location} for ${industry}.`,
+            speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. $${costUSD.toFixed(2)} debited from wallet. Opening Lead Finder now.`,
+            targetTab: 'leads',
+            details: {
+              actionId: actionDoc.actionId,
+              count: billableCount,
+              requestedCount: count,
+              location,
+              industry,
+              costUSD,
+              balanceRemaining: debitResult?.balanceUSD,
+            },
+          };
+
+          await SanjayaAction.findOneAndUpdate(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: {
+                status: 'COMPLETED',
+                executionStage: 'SETTLED',
+                settledCostUSD: costUSD,
+                deliveredCount: billableCount,
+                refundedAmountUSD: 0,
+                executionResult: fullResult,
+                completedAt: new Date(),
+              },
+              $unset: { expiresAt: '' }, // Permanent audit retention
+            }
+          );
+
+          return fullResult;
+        } else {
+          return {
+            success: true,
+            actionTaken: 'No leads requested.',
+            speechResponse: `Commander, 0 leads were requested so no search was performed.`,
+            targetTab: 'leads',
+            details: { count: 0, costUSD: 0 },
+          };
         }
-
-        const speechResponse = `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${enrichedLeadsCount} verified decision-maker leads for ${industry}. ${costUSD.toFixed(2)} debited from wallet. Opening Lead Finder now.`;
-
-        return {
-          actionTaken: `Scraped and verified ${enrichedLeadsCount} decision-makers in ${location} for ${industry}.`,
-          speechResponse,
-          targetTab: 'leads',
-          details: { count: enrichedLeadsCount, location, industry, costUSD, balanceRemaining: wallet?.balanceUSD },
-        };
       }
 
       case 'VOICE_CALL': {
@@ -500,6 +1104,452 @@ TASK: Give a direct, punchy, spoken strategic response in 2 to 3 sentences as Sa
         };
       }
     }
+  }
+
+  /**
+   * Heartbeat renewal for actively executing long-running directives
+   * Validates fencing token to prevent stale workers from extending hijacked leases
+   */
+  static async heartbeat({ actionId, fencingToken, leaseDurationMs = 5 * 60 * 1000, workspaceId = null }) {
+    const query = {
+      actionId,
+      fencingToken,
+      status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+    };
+    if (workspaceId) query.workspaceId = workspaceId;
+
+    const updated = await SanjayaAction.findOneAndUpdate(
+      query,
+      {
+        $set: {
+          leaseExpiresAt: new Date(Date.now() + leaseDurationMs),
+        },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return {
+        success: false,
+        error: 'FENCING_TOKEN_INVALIDATED',
+        message: 'Heartbeat rejected: action not found, not active, or fencing token mismatched.',
+      };
+    }
+
+    return {
+      success: true,
+      actionId: updated.actionId,
+      leaseExpiresAt: updated.leaseExpiresAt,
+      fencingToken: updated.fencingToken,
+    };
+  }
+
+  /**
+   * Crash Recovery Worker: Recovers actions stranded with expired leases
+   * Implements 3-way classification:
+   * 1. Confirmed Completion -> SETTLED + fair billing
+   * 2. Confirmed Failure -> FAILED (reversing debit if taken)
+   * 3. Uncertain Outcome -> RECONCILIATION_REQUIRED (holds for admin inspection)
+   */
+  static async recoverStrandedActions({ workspaceId = null } = {}) {
+    const now = new Date();
+    const query = {
+      status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+      leaseExpiresAt: { $lte: now },
+    };
+    if (workspaceId) {
+      query.workspaceId = workspaceId;
+    }
+
+    const strandedActions = await SanjayaAction.find(query);
+    const results = {
+      recoveredCount: 0,
+      settledCount: 0,
+      failedCount: 0,
+      reconciliationCount: 0,
+      actions: [],
+    };
+
+    for (const actionDoc of strandedActions) {
+      // Atomically increment fencing token and take recovery lease
+      const recoveryClaim = await SanjayaAction.findOneAndUpdate(
+        {
+          _id: actionDoc._id,
+          fencingToken: actionDoc.fencingToken,
+          status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+          leaseExpiresAt: { $lte: now },
+        },
+        {
+          $inc: { fencingToken: 1 },
+          $set: {
+            claimToken: crypto.randomUUID(),
+            leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+          },
+        },
+        { new: true }
+      );
+
+      if (!recoveryClaim) {
+        // Skipped: claimed by another recovery runner or status transitioned
+        continue;
+      }
+
+      const currentFencingToken = recoveryClaim.fencingToken;
+      const debitRef = recoveryClaim.debitReferenceId || `SNJ-SCR-${recoveryClaim.actionId}`;
+
+      // 1. Confirmed Completion: Scraper confirmed finished or delivery receipt exists
+      if (recoveryClaim.executionStage === 'WORK_COMPLETED' || (recoveryClaim.deliveredCount && recoveryClaim.deliveredCount > 0)) {
+        const deliveredCount = recoveryClaim.deliveredCount || 0;
+        const requestedCount = recoveryClaim.parameters?.count || deliveredCount;
+        const billableCount = Math.min(deliveredCount, requestedCount);
+        const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
+        const initialCost = recoveryClaim.stagedCostUSD || (requestedCount * 0.15);
+        const refundUSD = Math.max(0, Math.round((initialCost - actualCostUSD) * 100) / 100);
+
+        let partialRefundRef = null;
+        if (refundUSD > 0 && !recoveryClaim.refundReferenceId) {
+          partialRefundRef = `REF-${debitRef}-PARTIAL`;
+          try {
+            await WalletLedgerService.recordCredit({
+              workspaceId: recoveryClaim.workspaceId,
+              amountUSD: refundUSD,
+              description: `Recovery Fair Billing Adjustment: Refund for unfulfilled leads (${billableCount}/${requestedCount} delivered)`,
+              referenceId: partialRefundRef,
+              gateway: 'INTERNAL',
+              actorType: 'SYSTEM',
+              actorId: 'SANJAYA_CRASH_RECOVERY',
+              metadata: {
+                actionId: recoveryClaim.actionId,
+                deliveredCount: billableCount,
+                refundUSD,
+              },
+            });
+          } catch (e) {
+            console.warn('[RECOVERY] Partial refund failed or already recorded:', e.message);
+          }
+        }
+
+        await SanjayaAction.updateOne(
+          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+          {
+            $set: {
+              status: 'SETTLED',
+              executionStage: 'SETTLED',
+              settledCostUSD: actualCostUSD,
+              deliveredCount: billableCount,
+              refundedAmountUSD: refundUSD,
+              ...(partialRefundRef ? { refundReferenceId: partialRefundRef } : {}),
+              completedAt: new Date(),
+            },
+            $unset: { expiresAt: '' },
+          }
+        );
+
+        results.settledCount++;
+        results.recoveredCount++;
+        results.actions.push({ actionId: recoveryClaim.actionId, status: 'SETTLED', deliveredCount: billableCount });
+        continue;
+      }
+
+      // 2. Confirmed Failure:
+      // Case 2A: Crash before debit was committed (CLAIMED stage and no debit in WalletLedger)
+      const existingDebit = await WalletLedger.findOne({
+        workspaceId: recoveryClaim.workspaceId,
+        referenceId: debitRef,
+      });
+
+      if (recoveryClaim.executionStage === 'CLAIMED' && !existingDebit) {
+        await SanjayaAction.updateOne(
+          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+          {
+            $set: {
+              status: 'FAILED',
+              executionStage: 'WORK_FAILED',
+              errorMessage: 'CRASH_BEFORE_DEBIT',
+              settledCostUSD: 0,
+              deliveredCount: 0,
+              refundedAmountUSD: 0,
+              completedAt: new Date(),
+            },
+            $unset: { expiresAt: '' },
+          }
+        );
+
+        results.failedCount++;
+        results.recoveredCount++;
+        results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DEBIT' });
+        continue;
+      }
+
+      // Case 2B: Crash after debit was committed, but before scraper dispatch (DEBIT_COMMITTED stage)
+      if (recoveryClaim.executionStage === 'DEBIT_COMMITTED' || recoveryClaim.executionStage === 'WORK_FAILED') {
+        const refundRef = `REF-${debitRef}`;
+        const existingRefund = await WalletLedger.findOne({
+          workspaceId: recoveryClaim.workspaceId,
+          referenceId: refundRef,
+        });
+
+        if (!existingRefund && recoveryClaim.stagedCostUSD > 0) {
+          try {
+            await WalletLedgerService.recordCredit({
+              workspaceId: recoveryClaim.workspaceId,
+              amountUSD: recoveryClaim.stagedCostUSD,
+              description: `Compensating Refund: Worker crashed before scraper dispatch`,
+              referenceId: refundRef,
+              gateway: 'INTERNAL',
+              actorType: 'SYSTEM',
+              actorId: 'SANJAYA_CRASH_RECOVERY',
+              metadata: {
+                service: 'SANJAYA',
+                actionId: recoveryClaim.actionId,
+                originalDebitRef: debitRef,
+                reason: 'CRASH_BEFORE_DISPATCH',
+              },
+            });
+          } catch (creditErr) {
+            console.error(`[RECOVERY] Compensating refund credit failed for ${recoveryClaim.actionId}:`, creditErr);
+          }
+        }
+
+        await SanjayaAction.updateOne(
+          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+          {
+            $set: {
+              status: 'FAILED',
+              executionStage: 'WORK_FAILED',
+              errorMessage: 'CRASH_BEFORE_DISPATCH_COMPENSATED',
+              settledCostUSD: 0,
+              deliveredCount: 0,
+              refundedAmountUSD: recoveryClaim.stagedCostUSD,
+              refundReferenceId: refundRef,
+              completedAt: new Date(),
+            },
+            $unset: { expiresAt: '' },
+          }
+        );
+
+        results.failedCount++;
+        results.recoveredCount++;
+        results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DISPATCH_COMPENSATED' });
+        continue;
+      }
+
+      // 3. Uncertain Outcome: Stranded during dispatch or execution without confirmed outcome
+      // (executionStage === 'DISPATCHING_SCRAPER' or in-flight without receipt)
+      // Mark as RECONCILIATION_REQUIRED - do NOT blind refund
+      await SanjayaAction.updateOne(
+        { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+        {
+          $set: {
+            status: 'RECONCILIATION_REQUIRED',
+            errorMessage: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
+          },
+          $unset: { expiresAt: '' },
+        }
+      );
+
+      results.reconciliationCount++;
+      results.recoveredCount++;
+      results.actions.push({
+        actionId: recoveryClaim.actionId,
+        status: 'RECONCILIATION_REQUIRED',
+        reason: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
+      });
+    }
+
+    return results;
+  }
+
+  /**
+   * Admin Resolver for directives held in RECONCILIATION_REQUIRED
+   * Allows explicit resolution via FULL_REFUND, PARTIAL_REFUND, or SETTLE
+   */
+  static async resolveReconciliationAction({
+    actionId,
+    workspaceId = null,
+    resolution,
+    deliveredCount = 0,
+    adminId = 'SUPERADMIN',
+    reason = 'Admin manual reconciliation',
+  }) {
+    if (!actionId) {
+      throw new Error('actionId is required');
+    }
+
+    const normalizedResolution = (resolution || '').toUpperCase();
+    const validResolutions = ['REFUND', 'FULL_REFUND', 'PARTIAL_REFUND', 'SETTLE'];
+    if (!validResolutions.includes(normalizedResolution)) {
+      throw new Error(`Invalid resolution: ${resolution}. Must be one of ${validResolutions.join(', ')}`);
+    }
+
+    const query = { actionId };
+    if (workspaceId) {
+      query.workspaceId = workspaceId;
+    }
+
+    const actionDoc = await SanjayaAction.findOne(query);
+    if (!actionDoc) {
+      throw new Error(`Action ${actionId} not found`);
+    }
+
+    if (actionDoc.status !== 'RECONCILIATION_REQUIRED' && actionDoc.status !== 'EXECUTING') {
+      throw new Error(`Action ${actionId} is in status '${actionDoc.status}', not eligible for reconciliation`);
+    }
+
+    const debitRef = actionDoc.debitReferenceId || `SNJ-SCR-${actionDoc.actionId}`;
+    let updatedAction;
+
+    if (normalizedResolution === 'REFUND' || normalizedResolution === 'FULL_REFUND') {
+      const refundRef = `REF-${debitRef}-ADMIN-FULL`;
+      const existingRefund = await WalletLedger.findOne({
+        workspaceId: actionDoc.workspaceId,
+        referenceId: refundRef,
+      });
+
+      if (!existingRefund && actionDoc.stagedCostUSD > 0) {
+        await WalletLedgerService.recordCredit({
+          workspaceId: actionDoc.workspaceId,
+          amountUSD: actionDoc.stagedCostUSD,
+          description: `Admin Reconciliation Refund: ${reason}`,
+          referenceId: refundRef,
+          gateway: 'INTERNAL',
+          actorType: 'SUPERADMIN',
+          actorId: adminId,
+          metadata: {
+            actionId: actionDoc.actionId,
+            adminId,
+            reason,
+            resolution: normalizedResolution,
+          },
+        });
+      }
+
+      updatedAction = await SanjayaAction.findOneAndUpdate(
+        { _id: actionDoc._id },
+        {
+          $set: {
+            status: 'FAILED',
+            executionStage: 'WORK_FAILED',
+            settledCostUSD: 0,
+            deliveredCount: 0,
+            refundedAmountUSD: actionDoc.stagedCostUSD,
+            refundReferenceId: refundRef,
+            errorMessage: reason || 'RESOLVED_BY_ADMIN_REFUND',
+            completedAt: new Date(),
+          },
+          $unset: { expiresAt: '' },
+        },
+        { new: true }
+      );
+    } else if (normalizedResolution === 'PARTIAL_REFUND') {
+      const delCount = Number(deliveredCount) || 0;
+      const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
+      const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
+      const refundRef = `REF-${debitRef}-ADMIN-PARTIAL`;
+
+      if (refundUSD > 0) {
+        const existingRefund = await WalletLedger.findOne({
+          workspaceId: actionDoc.workspaceId,
+          referenceId: refundRef,
+        });
+
+        if (!existingRefund) {
+          await WalletLedgerService.recordCredit({
+            workspaceId: actionDoc.workspaceId,
+            amountUSD: refundUSD,
+            description: `Admin Reconciliation Partial Refund: ${delCount} leads confirmed delivered`,
+            referenceId: refundRef,
+            gateway: 'INTERNAL',
+            actorType: 'SUPERADMIN',
+            actorId: adminId,
+            metadata: {
+              actionId: actionDoc.actionId,
+              adminId,
+              deliveredCount: delCount,
+              refundUSD,
+              reason,
+            },
+          });
+        }
+      }
+
+      updatedAction = await SanjayaAction.findOneAndUpdate(
+        { _id: actionDoc._id },
+        {
+          $set: {
+            status: 'SETTLED',
+            executionStage: 'SETTLED',
+            settledCostUSD: actualCostUSD,
+            deliveredCount: delCount,
+            refundedAmountUSD: refundUSD,
+            ...(refundUSD > 0 ? { refundReferenceId: refundRef } : {}),
+            completedAt: new Date(),
+          },
+          $unset: { expiresAt: '' },
+        },
+        { new: true }
+      );
+    } else if (normalizedResolution === 'SETTLE') {
+      const delCount = Number(deliveredCount) || (actionDoc.parameters?.count || 0);
+      const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
+      const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
+      let refundRef = null;
+
+      if (refundUSD > 0) {
+        refundRef = `REF-${debitRef}-ADMIN-SETTLE`;
+        const existingRefund = await WalletLedger.findOne({
+          workspaceId: actionDoc.workspaceId,
+          referenceId: refundRef,
+        });
+
+        if (!existingRefund) {
+          await WalletLedgerService.recordCredit({
+            workspaceId: actionDoc.workspaceId,
+            amountUSD: refundUSD,
+            description: `Admin Reconciliation Settlement Refund: adjusted for ${delCount} leads`,
+            referenceId: refundRef,
+            gateway: 'INTERNAL',
+            actorType: 'SUPERADMIN',
+            actorId: adminId,
+            metadata: {
+              actionId: actionDoc.actionId,
+              adminId,
+              deliveredCount: delCount,
+              refundUSD,
+              reason,
+            },
+          });
+        }
+      }
+
+      updatedAction = await SanjayaAction.findOneAndUpdate(
+        { _id: actionDoc._id },
+        {
+          $set: {
+            status: 'SETTLED',
+            executionStage: 'SETTLED',
+            settledCostUSD: actualCostUSD,
+            deliveredCount: delCount,
+            refundedAmountUSD: refundUSD || 0,
+            ...(refundRef ? { refundReferenceId: refundRef } : {}),
+            completedAt: new Date(),
+          },
+          $unset: { expiresAt: '' },
+        },
+        { new: true }
+      );
+    }
+
+    return {
+      success: true,
+      actionId: updatedAction.actionId,
+      status: updatedAction.status,
+      executionStage: updatedAction.executionStage,
+      settledCostUSD: updatedAction.settledCostUSD,
+      refundedAmountUSD: updatedAction.refundedAmountUSD,
+      deliveredCount: updatedAction.deliveredCount,
+      resolution: normalizedResolution,
+    };
   }
 }
 

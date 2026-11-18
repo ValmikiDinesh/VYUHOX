@@ -86,6 +86,22 @@ export const api = {
     });
     return res.json();
   },
+  setupPassword: async ({ token, password }) => {
+    const res = await authedFetch(`${API_BASE}/auth/setup-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password }),
+    });
+    return res.json();
+  },
+  resendSetupLink: async ({ email }) => {
+    const res = await authedFetch(`${API_BASE}/auth/resend-setup-link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    return res.json();
+  },
 
   // Workspaces
   getWorkspaces: async (workspaceId) => {
@@ -209,6 +225,28 @@ export const api = {
       method: 'POST',
       headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
       body: JSON.stringify({ amountUSD, paymentMethod }),
+    });
+    return res.json();
+  },
+  createRechargeOrder: async (workspaceId, amountUSD, currency = 'USD', paymentMethod = 'STRIPE') => {
+    const res = await authedFetch(`${API_BASE}/wallet/create-recharge-order`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify({ amountUSD, currency, paymentMethod }),
+    });
+    return res.json();
+  },
+  getWalletLedger: async (workspaceId, params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    const res = await authedFetch(`${API_BASE}/wallet/ledger${query ? `?${query}` : ''}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  reconcileWallet: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/wallet/reconcile`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
     });
     return res.json();
   },

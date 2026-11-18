@@ -16,6 +16,19 @@ import { PlatformConfig } from '../../models/PlatformConfig.js';
 const keyPoolIndexTracker = new Map();
 
 export class LlmGatewayService {
+  static testDriver = null;
+
+  static setTestDriver(fn) {
+    if (process.env.NODE_ENV !== 'test') {
+      throw new Error('Test driver invoked in production environment');
+    }
+    this.testDriver = fn;
+  }
+
+  static clearTestDriver() {
+    this.testDriver = null;
+  }
+
   /**
    * Main unified execution pipeline
    */
@@ -27,6 +40,26 @@ export class LlmGatewayService {
     timeoutMs = 7000,
     temperature = 0.2,
   }) {
+    if (this.testDriver && typeof this.testDriver === 'function') {
+      if (process.env.NODE_ENV !== 'test') {
+        throw new Error('Test driver invoked in production environment');
+      }
+      return this.testDriver({
+        prompt,
+        systemInstruction,
+        jsonResponse,
+        preferredProvider,
+        timeoutMs,
+        temperature,
+      });
+    }
+
+    // In test environment, unless ALLOW_EXTERNAL_AI_IN_TESTS is explicitly enabled,
+    // prevent external LLM calls to eliminate external quota exhaustion and network hangs
+    if (process.env.NODE_ENV === 'test' && !process.env.ALLOW_EXTERNAL_AI_IN_TESTS) {
+      throw new Error('EXTERNAL_AI_DISABLED_IN_TEST_MODE: External LLM calls are disabled in test mode.');
+    }
+
     const config = await this.getOrInitConfig();
     const cascade = this.resolveExecutionCascade(config, preferredProvider);
 
@@ -47,7 +80,7 @@ export class LlmGatewayService {
         const callStartTime = Date.now();
         let result = null;
 
-        const effectiveTimeoutMs = Math.max(timeoutMs || 0, providerConfig.timeoutMs || 0, 25000);
+        const effectiveTimeoutMs = timeoutMs || providerConfig.timeoutMs || 25000;
 
         if (providerId === 'gemini') {
           result = await this.callGemini({

@@ -81,6 +81,9 @@ class ExotelGateway {
         formParams.append('To', cleanTo);
         formParams.append('CallerId', callerId);
         formParams.append('Record', 'true');
+        const statusCallbackUrl = process.env.EXOTEL_STATUS_CALLBACK_URL || `${process.env.APP_URL || 'http://localhost:5000'}/api/voice/webhook/completed`;
+        formParams.append('StatusCallback', statusCallbackUrl);
+        formParams.append('StatusCallbackEvents[0]', 'terminal');
 
         const response = await fetch(endpoint, {
           method: 'POST',

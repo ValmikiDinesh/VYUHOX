@@ -21,8 +21,8 @@ export class EvolutionOrchestrator {
 
   static emitEvent(event, data) {
     if (this.socketIO) {
-      this.socketIO.emit(event, data);
-      this.socketIO.emit('evolution:event', { event, data, timestamp: new Date() });
+      this.socketIO.to('superadmin_feed').emit(event, data);
+      this.socketIO.to('superadmin_feed').emit('evolution:event', { event, data, timestamp: new Date() });
     }
   }
 

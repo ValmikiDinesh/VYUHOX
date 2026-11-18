@@ -1,6 +1,8 @@
+import mongoose from 'mongoose';
 import { Appointment } from '../../models/Appointment.js';
 import { CalendarConfig } from '../../models/CalendarConfig.js';
 import { Lead } from '../../models/Lead.js';
+import { DistributedLock, acquireDistributedLock } from '../../models/DistributedLock.js';
 import { SMSService } from '../messaging/SMSService.js';
 import { EmailSequenceService } from '../messaging/EmailSequenceService.js';
 
@@ -142,114 +144,193 @@ class CalendarService {
     io,
   }) {
     if (!startTime) {
-      throw new Error('Start time is required for booking');
+      const err = new Error('Start time is required for booking');
+      err.statusCode = 400;
+      throw err;
     }
 
     const parsedStart = new Date(startTime);
-    let parsedEnd = endTime ? new Date(endTime) : new Date(parsedStart.getTime() + 30 * 60 * 1000);
+    if (isNaN(parsedStart.getTime())) {
+      const err = new Error('Invalid start time format');
+      err.statusCode = 400;
+      throw err;
+    }
+    const parsedEnd = endTime ? new Date(endTime) : new Date(parsedStart.getTime() + 30 * 60 * 1000);
+    if (isNaN(parsedEnd.getTime()) || parsedEnd <= parsedStart) {
+      const err = new Error('End time must be after start time');
+      err.statusCode = 400;
+      throw err;
+    }
 
-    // Generate unique Google Meet URL
-    const meetId = `${Math.random().toString(36).substring(2, 5)}-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;
-    const meetLink = `https://meet.google.com/${meetId}`;
+    const releaseLock = await acquireDistributedLock(`calendar_ws_${workspaceId.toString()}`);
+    try {
+      const meetId = `${Math.random().toString(36).substring(2, 5)}-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;
+      const meetLink = `https://meet.google.com/${meetId}`;
+      const reminderScheduledFor = new Date(parsedStart.getTime() - 60 * 60 * 1000);
+      const slotLockKey = `${workspaceId.toString()}_${parsedStart.toISOString()}`;
 
-    // Scheduled reminder 1 hour before meeting
-    const reminderScheduledFor = new Date(parsedStart.getTime() - 60 * 60 * 1000);
+      const session = await mongoose.startSession();
+      session.startTransaction();
 
-    // Save Appointment in Database
-    const appointment = await Appointment.create({
-      workspaceId,
-      leadId: leadId || undefined,
-      title: title || `VIP Product Demo - ${attendeeName}`,
-      description: description || `Automated GTM Platform walkthrough and technical onboarding.`,
-      startTime: parsedStart,
-      endTime: parsedEnd,
-      timezone,
-      status: 'CONFIRMED',
-      provider: 'GOOGLE_CALENDAR',
-      meetLink,
-      attendeeName,
-      attendeeEmail,
-      attendeePhone,
-      bookedBy,
-      reminderSent: false,
-      reminderScheduledFor,
-      notes,
-    });
+      let appointment;
+      try {
+        // 1. Transaction-safe conditional lock write: forces real write within transaction
+        if (typeof releaseLock.assertTransactionalWritePermission === 'function') {
+          await releaseLock.assertTransactionalWritePermission(session);
+        } else if (typeof releaseLock.assertLiveWritePermission === 'function') {
+          await releaseLock.assertLiveWritePermission();
+        }
 
-    // Advance Lead Stage in CRM if linked
-    if (leadId) {
-      await Lead.findByIdAndUpdate(leadId, {
-        stage: 'Demo_Booked',
-        $inc: { score: 25 },
-        $set: { lastContactedAt: new Date() },
+        // 2. Strict Interval Collision Check (Active Appointments Only) within session
+        const collision = await Appointment.findOne({
+          workspaceId,
+          status: { $in: ['SCHEDULED', 'CONFIRMED', 'RESCHEDULED'] },
+          startTime: { $lt: parsedEnd },
+          endTime: { $gt: parsedStart },
+        }).session(session);
+
+        if (collision) {
+          const conflictErr = new Error('The selected time slot is no longer available.');
+          conflictErr.statusCode = 409;
+          throw conflictErr;
+        }
+
+        // 3. Save Appointment in Database within transaction session
+        try {
+          const createdDocs = await Appointment.create(
+            [
+              {
+                workspaceId,
+                leadId: leadId || undefined,
+                title: title || `VIP Product Demo - ${attendeeName}`,
+                description: description || `Automated GTM Platform walkthrough and technical onboarding.`,
+                startTime: parsedStart,
+                endTime: parsedEnd,
+                timezone,
+                status: 'CONFIRMED',
+                provider: 'GOOGLE_CALENDAR',
+                meetLink,
+                attendeeName,
+                attendeeEmail,
+                attendeePhone,
+                bookedBy,
+                reminderSent: false,
+                reminderScheduledFor,
+                notes,
+                slotLockKey,
+                lockFencingToken: releaseLock.fencingToken || null,
+              },
+            ],
+            { session }
+          );
+          appointment = createdDocs[0];
+        } catch (dbErr) {
+          if (dbErr.code === 11000) {
+            const conflictErr = new Error('The selected time slot is no longer available.');
+            conflictErr.statusCode = 409;
+            throw conflictErr;
+          }
+          throw dbErr;
+        }
+
+        await session.commitTransaction();
+      } catch (txErr) {
+        if (session.inTransaction()) {
+          await session.abortTransaction();
+        }
+        throw txErr;
+      } finally {
+        await session.endSession();
+      }
+
+      // 2. Scoped Lead Stage progression (tenant isolation: lead must strictly belong to this workspace)
+      if (leadId) {
+        const lead = await Lead.findOne({ _id: leadId, workspaceId });
+        if (lead) {
+          lead.stage = 'Demo_Booked';
+          lead.score = (lead.score || 0) + 25;
+          lead.lastContactedAt = new Date();
+          await lead.save();
+        } else {
+          console.warn(`[CalendarService SECURITY] Lead ${leadId} not found in workspace ${workspaceId}. Lead update skipped.`);
+        }
+      }
+
+      // Format meeting time for confirmation notices
+      const formattedMeetingTime = parsedStart.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: timezone,
       });
-    }
 
-    // Instant Confirmation Dispatch (Email & SMS)
-    const formattedMeetingTime = parsedStart.toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: timezone,
-    });
+      // 3. Suppress external paid notifications in test environment
+      const suppressNotifications =
+        process.env.NODE_ENV === 'test' ||
+        process.env.DISABLE_EXTERNAL_NOTIFICATIONS === 'true';
 
-    // 1. Dispatch SMS confirmation if phone is available
-    if (attendeePhone) {
-      try {
-        await SMSService.sendMessage({
-          to: attendeePhone,
-          content: `Hi ${attendeeName}, your demo is confirmed for ${formattedMeetingTime} (${timezone}). Join link: ${meetLink}. Reply HELP for info or STOP to opt out.`,
-        });
-      } catch (err) {
-        console.warn('[CalendarService] SMS confirmation failed:', err.message);
+      if (!suppressNotifications) {
+        // Dispatch SMS confirmation if phone is available
+        if (attendeePhone) {
+          try {
+            await SMSService.sendMessage({
+              to: attendeePhone,
+              content: `Hi ${attendeeName}, your demo is confirmed for ${formattedMeetingTime} (${timezone}). Join link: ${meetLink}. Reply HELP for info or STOP to opt out.`,
+            });
+          } catch (err) {
+            console.warn('[CalendarService] SMS confirmation failed:', err.message);
+          }
+        }
+
+        // Dispatch Email confirmation
+        if (attendeeEmail) {
+          try {
+            await EmailSequenceService.sendEmail({
+              to: attendeeEmail,
+              subject: `Confirmed: ${appointment.title} on ${formattedMeetingTime}`,
+              bodyHtml: `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #1e293b;">
+                  <h2 style="color: #0284c7; margin-bottom: 8px;">Demo Appointment Confirmed 🚀</h2>
+                  <p>Hi <strong>${attendeeName}</strong>,</p>
+                  <p>Your product demonstration with the founding team is locked in. We'll show you how to automate your entire GTM pipeline in real time.</p>
+                  
+                  <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 16px; margin: 20px 0; border-radius: 4px;">
+                    <p style="margin: 0 0 8px 0;"><strong>Date & Time:</strong> ${formattedMeetingTime} (${timezone})</p>
+                    <p style="margin: 0 0 8px 0;"><strong>Meeting Platform:</strong> Google Meet</p>
+                    <p style="margin: 0;"><strong>Join Link:</strong> <a href="${meetLink}" style="color: #0284c7; font-weight: bold;">${meetLink}</a></p>
+                  </div>
+
+                  <p style="font-size: 0.9em; color: #64748b;">A calendar invite has been synced to your schedule. You will also receive an SMS reminder 1 hour prior to our call.</p>
+                </div>
+              `,
+            });
+          } catch (err) {
+            console.warn('[CalendarService] Email confirmation failed:', err.message);
+          }
+        }
       }
-    }
 
-    // 2. Dispatch Email confirmation
-    if (attendeeEmail) {
-      try {
-        await EmailSequenceService.sendEmail({
-          to: attendeeEmail,
-          subject: `Confirmed: ${appointment.title} on ${formattedMeetingTime}`,
-          bodyHtml: `
-            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #1e293b;">
-              <h2 style="color: #0284c7; margin-bottom: 8px;">Demo Appointment Confirmed 🚀</h2>
-              <p>Hi <strong>${attendeeName}</strong>,</p>
-              <p>Your product demonstration with the founding team is locked in. We'll show you how to automate your entire GTM pipeline in real time.</p>
-              
-              <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 16px; margin: 20px 0; border-radius: 4px;">
-                <p style="margin: 0 0 8px 0;"><strong>Date & Time:</strong> ${formattedMeetingTime} (${timezone})</p>
-                <p style="margin: 0 0 8px 0;"><strong>Meeting Platform:</strong> Google Meet</p>
-                <p style="margin: 0;"><strong>Join Link:</strong> <a href="${meetLink}" style="color: #0284c7; font-weight: bold;">${meetLink}</a></p>
-              </div>
-
-              <p style="font-size: 0.9em; color: #64748b;">A calendar invite has been synced to your schedule. You will also receive an SMS reminder 1 hour prior to our call.</p>
-            </div>
-          `,
+      // 4. Live Socket.IO notification scoped strictly to workspace room
+      if (io) {
+        io.to(workspaceId.toString()).emit('calendar:new_appointment', {
+          appointment,
+          leadId,
+          message: `New meeting scheduled with ${attendeeName} for ${formattedMeetingTime}`,
         });
-      } catch (err) {
-        console.warn('[CalendarService] Email confirmation failed:', err.message);
       }
-    }
 
-    // Live Socket.IO notification to Dashboard
-    if (io) {
-      io.to(workspaceId.toString()).emit('calendar:new_appointment', {
+      return {
+        success: true,
         appointment,
-        leadId,
-        message: `New meeting scheduled with ${attendeeName} for ${formattedMeetingTime}`,
-      });
+        meetLink,
+        reminderScheduledFor,
+        message: `Appointment successfully booked for ${formattedMeetingTime}`,
+      };
+    } finally {
+      await releaseLock();
     }
-
-    return {
-      success: true,
-      appointment,
-      meetLink,
-      reminderScheduledFor,
-      message: `Appointment successfully booked for ${formattedMeetingTime}`,
-    };
   }
 
   /**
@@ -283,55 +364,162 @@ class CalendarService {
 
   /**
    * Reschedule an appointment
+   * Enforces distributed lock, validates target interval, verifies overlap collisions,
+   * updates slotLockKey to free old interval and claim new interval.
    */
   async rescheduleAppointment({ appointmentId, newStartTime, newEndTime, reason = '', io }) {
     const app = await Appointment.findById(appointmentId);
     if (!app) {
-      throw new Error('Appointment not found');
+      const err = new Error('Appointment not found');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (!newStartTime) {
+      const err = new Error('New start time is required for rescheduling');
+      err.statusCode = 400;
+      throw err;
     }
 
     const parsedStart = new Date(newStartTime);
-    const parsedEnd = newEndTime ? new Date(newEndTime) : new Date(parsedStart.getTime() + 30 * 60 * 1000);
-
-    app.startTime = parsedStart;
-    app.endTime = parsedEnd;
-    app.status = 'RESCHEDULED';
-    app.reminderSent = false;
-    app.reminderScheduledFor = new Date(parsedStart.getTime() - 60 * 60 * 1000);
-    if (reason) app.notes = `${app.notes ? app.notes + ' | ' : ''}Rescheduled: ${reason}`;
-    await app.save();
-
-    if (io) {
-      io.to(app.workspaceId.toString()).emit('calendar:appointment_rescheduled', {
-        appointment: app,
-      });
+    if (isNaN(parsedStart.getTime())) {
+      const err = new Error('Invalid start time format');
+      err.statusCode = 400;
+      throw err;
     }
 
-    return { success: true, appointment: app };
+    const parsedEnd = newEndTime ? new Date(newEndTime) : new Date(parsedStart.getTime() + 30 * 60 * 1000);
+    if (isNaN(parsedEnd.getTime()) || parsedEnd <= parsedStart) {
+      const err = new Error('End time must be after start time');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const releaseLock = await acquireDistributedLock(`calendar_ws_${app.workspaceId.toString()}`);
+
+    try {
+      const session = await mongoose.startSession();
+      session.startTransaction();
+
+      try {
+        if (typeof releaseLock.assertTransactionalWritePermission === 'function') {
+          await releaseLock.assertTransactionalWritePermission(session);
+        } else if (typeof releaseLock.assertLiveWritePermission === 'function') {
+          await releaseLock.assertLiveWritePermission();
+        }
+
+        // Check for interval collision with any active appointment other than this one within session
+        const collision = await Appointment.findOne({
+          _id: { $ne: app._id },
+          workspaceId: app.workspaceId,
+          status: { $in: ['SCHEDULED', 'CONFIRMED', 'RESCHEDULED'] },
+          startTime: { $lt: parsedEnd },
+          endTime: { $gt: parsedStart },
+        }).session(session);
+
+        if (collision) {
+          const conflictErr = new Error('The selected reschedule time slot is no longer available.');
+          conflictErr.statusCode = 409;
+          throw conflictErr;
+        }
+
+        app.startTime = parsedStart;
+        app.endTime = parsedEnd;
+        app.status = 'RESCHEDULED';
+        app.slotLockKey = `${app.workspaceId.toString()}_${parsedStart.toISOString()}`;
+        app.lockFencingToken = releaseLock.fencingToken || null;
+        app.reminderSent = false;
+        app.reminderScheduledFor = new Date(parsedStart.getTime() - 60 * 60 * 1000);
+        if (reason) app.notes = `${app.notes ? app.notes + ' | ' : ''}Rescheduled: ${reason}`;
+        await app.save({ session });
+
+        await session.commitTransaction();
+      } catch (txErr) {
+        if (session.inTransaction()) {
+          await session.abortTransaction();
+        }
+        if (txErr.code === 11000) {
+          const conflictErr = new Error('The selected reschedule time slot is no longer available.');
+          conflictErr.statusCode = 409;
+          throw conflictErr;
+        }
+        throw txErr;
+      } finally {
+        await session.endSession();
+      }
+
+      if (io) {
+        io.to(app.workspaceId.toString()).emit('calendar:appointment_rescheduled', {
+          appointment: app,
+        });
+      }
+
+      return { success: true, appointment: app };
+    } finally {
+      await releaseLock();
+    }
   }
 
   /**
    * Update status (e.g. COMPLETED, CANCELLED)
+   * When an appointment is CANCELLED, atomically acquires workspace-level distributed lock
+   * and unsets slotLockKey so the slot can be safely re-booked without race conditions.
    */
   async updateAppointmentStatus({ appointmentId, status, notes = '', io }) {
-    const app = await Appointment.findByIdAndUpdate(
-      appointmentId,
-      {
-        $set: {
-          status,
-          ...(notes ? { notes } : {}),
-        },
-      },
-      { new: true }
-    );
-
-    if (io && app) {
-      io.to(app.workspaceId.toString()).emit('calendar:appointment_updated', {
-        appointment: app,
-      });
+    const existing = await Appointment.findById(appointmentId);
+    if (!existing) {
+      const notFoundErr = new Error('Appointment not found');
+      notFoundErr.statusCode = 404;
+      throw notFoundErr;
     }
 
-    return { success: true, appointment: app };
+    const releaseLock = await acquireDistributedLock(`calendar_ws_${existing.workspaceId.toString()}`);
+
+    try {
+      const session = await mongoose.startSession();
+      session.startTransaction();
+
+      try {
+        if (typeof releaseLock.assertTransactionalWritePermission === 'function') {
+          await releaseLock.assertTransactionalWritePermission(session);
+        } else if (typeof releaseLock.assertLiveWritePermission === 'function') {
+          await releaseLock.assertLiveWritePermission();
+        }
+
+        const updateDoc = {
+          $set: {
+            status,
+            lockFencingToken: releaseLock.fencingToken || null,
+            ...(notes ? { notes } : {}),
+          },
+        };
+
+        if (status === 'CANCELLED') {
+          updateDoc.$unset = { slotLockKey: 1 };
+        }
+
+        const app = await Appointment.findByIdAndUpdate(appointmentId, updateDoc, { new: true, session });
+
+        await session.commitTransaction();
+
+        if (io && app) {
+          io.to(app.workspaceId.toString()).emit('calendar:appointment_updated', {
+            appointment: app,
+          });
+        }
+
+        return { success: true, appointment: app };
+      } catch (txErr) {
+        if (session.inTransaction()) {
+          await session.abortTransaction();
+        }
+        throw txErr;
+      } finally {
+        await session.endSession();
+      }
+    } finally {
+      await releaseLock();
+    }
   }
 
   /**

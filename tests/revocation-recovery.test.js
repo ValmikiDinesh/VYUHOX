@@ -62,7 +62,7 @@ async function createTestAsset(name = 'asset.png', content = 'REVOCATION_TEST_CO
 }
 
 async function runRecoveryTests() {
-  const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/vyuhox';
+  const mongoUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/vyuhox_test';
   await mongoose.connect(mongoUri);
 
   try {

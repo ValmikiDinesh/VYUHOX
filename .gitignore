@@ -36,3 +36,4 @@ client/public/uploads/*
 !client/public/uploads/.gitkeep
 storage/*
 !storage/.gitkeep
+.test_rs_data/

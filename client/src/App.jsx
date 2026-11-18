@@ -24,6 +24,7 @@ import AgentStore from './pages/AgentStore';
 import LandingPage from './pages/LandingPage';
 import ClientAuthPage from './pages/ClientAuthPage';
 import AdminAuthPage from './pages/AdminAuthPage';
+import SetupPassword from './pages/auth/SetupPassword';
 import SeoAeoHub from './pages/SeoAeoHub';
 import SpamChecker from './pages/FreeTools/SpamChecker';
 import IcpCalculator from './pages/FreeTools/IcpCalculator';
@@ -81,6 +82,7 @@ export default function App() {
       if (hash.startsWith('#admin')) path = '/admin';
       else if (hash.startsWith('#login') || hash.startsWith('#signin')) path = '/login';
       else if (hash.startsWith('#signup') || hash.startsWith('#register')) path = '/signup';
+      else if (hash.startsWith('#setup-password')) path = '/setup-password';
       else if (hash.startsWith('#app')) path = '/app';
       else if (hash.includes('spam-checker')) path = '/tools/spam-checker';
       else if (hash.includes('icp-calculator')) path = '/tools/icp-calculator';
@@ -120,6 +122,9 @@ export default function App() {
         return 'app';
       }
       return 'client_signup';
+    }
+    if (path === '/setup-password' || path === '/auth/setup-password') {
+      return 'setup_password';
     }
     if (path === '/tools/spam-checker') {
       return 'tool_spam_checker';
@@ -379,9 +384,21 @@ export default function App() {
     }
   }, [socket]);
 
-  // 2. Setup Socket.io connection
+  // 2. Setup Socket.io connection with JWT auth
   useEffect(() => {
-    const s = io('/', { transports: ['websocket', 'polling'] });
+    const token = authStorage.getToken();
+    if (!token) {
+      if (socket) {
+        socket.disconnect();
+        setSocket(null);
+      }
+      return;
+    }
+
+    const s = io('/', {
+      transports: ['websocket', 'polling'],
+      auth: { token },
+    });
     setSocket(s);
 
     s.on('connect', () => {
@@ -399,7 +416,7 @@ export default function App() {
     return () => {
       s.disconnect();
     };
-  }, []);
+  }, [currentUser]);
 
   // 3. When activeWorkspace changes or tab switches, join room and fetch latest workspace data
   useEffect(() => {
@@ -702,6 +719,22 @@ export default function App() {
         initialMode="signup"
         defaultCurrency={currency}
         onAuthSuccess={handleClientAuthSuccess}
+        onBackToLanding={handleViewLanding}
+      />
+    );
+  }
+
+  // 3b. Customer Onboarding Password Setup View
+  if (currentView === 'setup_password') {
+    return (
+      <SetupPassword
+        onNavigateAuth={(mode) => {
+          if (mode === 'signup') {
+            navigateTo('/signup');
+          } else {
+            navigateTo('/login');
+          }
+        }}
         onBackToLanding={handleViewLanding}
       />
     );

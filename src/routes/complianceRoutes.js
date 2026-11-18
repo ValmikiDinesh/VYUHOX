@@ -3,6 +3,9 @@ import { secondaryDomainWarmupService } from '../services/compliance/SecondaryDo
 import { a2p10DLCComplianceService } from '../services/compliance/A2P10DLCComplianceService.js';
 import { dncComplianceService } from '../services/compliance/DNCComplianceService.js';
 import { GLOBAL_COUNTRIES, getCountryByIso } from '../config/GlobalCountryCompliance.js';
+import { DomainWarmup } from '../models/DomainWarmup.js';
+import { DncRecord } from '../models/DncRecord.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -13,9 +16,9 @@ const router = express.Router();
 /**
  * GET /api/compliance/warmup/domains
  */
-router.get('/warmup/domains', async (req, res) => {
+router.get('/warmup/domains', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.query;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await secondaryDomainWarmupService.getWarmupDomains(workspaceId);
@@ -29,9 +32,10 @@ router.get('/warmup/domains', async (req, res) => {
 /**
  * POST /api/compliance/warmup/domains
  */
-router.post('/warmup/domains', async (req, res) => {
+router.post('/warmup/domains', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, domain, senderEmail, provider, dailyTargetLimit } = req.body;
+    const { domain, senderEmail, provider, dailyTargetLimit } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId || !domain) {
       return res.status(400).json({ success: false, message: 'workspaceId and domain are required' });
     }
@@ -55,8 +59,19 @@ router.post('/warmup/domains', async (req, res) => {
  * POST /api/compliance/warmup/audit/:id
  * Instant DNS re-check
  */
-router.post('/warmup/audit/:id', async (req, res) => {
+router.post('/warmup/audit/:id', authMiddleware, async (req, res) => {
   try {
+    const domainDoc = await DomainWarmup.findById(req.params.id);
+    if (!domainDoc) {
+      return res.status(404).json({ success: false, message: 'Domain not found' });
+    }
+    if (req.user.role !== 'superadmin' && domainDoc.workspaceId.toString() !== req.workspaceId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant data access is strictly forbidden.',
+      });
+    }
+
     const result = await secondaryDomainWarmupService.auditDomain(req.params.id);
     return res.json(result);
   } catch (error) {
@@ -68,8 +83,19 @@ router.post('/warmup/audit/:id', async (req, res) => {
 /**
  * POST /api/compliance/warmup/simulate-step/:id
  */
-router.post('/warmup/simulate-step/:id', async (req, res) => {
+router.post('/warmup/simulate-step/:id', authMiddleware, async (req, res) => {
   try {
+    const domainDoc = await DomainWarmup.findById(req.params.id);
+    if (!domainDoc) {
+      return res.status(404).json({ success: false, message: 'Domain not found' });
+    }
+    if (req.user.role !== 'superadmin' && domainDoc.workspaceId.toString() !== req.workspaceId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant data access is strictly forbidden.',
+      });
+    }
+
     const result = await secondaryDomainWarmupService.progressWarmupRamp(req.params.id);
     return res.json(result);
   } catch (error) {
@@ -81,8 +107,19 @@ router.post('/warmup/simulate-step/:id', async (req, res) => {
 /**
  * DELETE /api/compliance/warmup/domains/:id
  */
-router.delete('/warmup/domains/:id', async (req, res) => {
+router.delete('/warmup/domains/:id', authMiddleware, async (req, res) => {
   try {
+    const domainDoc = await DomainWarmup.findById(req.params.id);
+    if (!domainDoc) {
+      return res.status(404).json({ success: false, message: 'Domain not found' });
+    }
+    if (req.user.role !== 'superadmin' && domainDoc.workspaceId.toString() !== req.workspaceId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant data access is strictly forbidden.',
+      });
+    }
+
     const result = await secondaryDomainWarmupService.removeDomain(req.params.id);
     return res.json(result);
   } catch (error) {
@@ -98,9 +135,9 @@ router.delete('/warmup/domains/:id', async (req, res) => {
 /**
  * GET /api/compliance/a2p
  */
-router.get('/a2p', async (req, res) => {
+router.get('/a2p', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.query;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await a2p10DLCComplianceService.getRegistration(workspaceId);
@@ -114,9 +151,10 @@ router.get('/a2p', async (req, res) => {
 /**
  * POST /api/compliance/a2p/submit
  */
-router.post('/a2p/submit', async (req, res) => {
+router.post('/a2p/submit', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, registrationData } = req.body;
+    const { registrationData } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId || !registrationData) {
       return res.status(400).json({ success: false, message: 'workspaceId and registrationData are required' });
     }
@@ -140,9 +178,10 @@ router.post('/a2p/submit', async (req, res) => {
 /**
  * GET /api/compliance/dnc
  */
-router.get('/dnc', async (req, res) => {
+router.get('/dnc', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, search, page, limit } = req.query;
+    const workspaceId = req.workspaceId;
+    const { search, page, limit } = req.query;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await dncComplianceService.getDncList({
@@ -163,10 +202,11 @@ router.get('/dnc', async (req, res) => {
  * POST /api/compliance/dnc/add
  * Manually register DNC opt-out
  */
-router.post('/dnc/add', async (req, res) => {
+router.post('/dnc/add', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const io = req.app.get('io');
-    const { workspaceId, phone, email, reason, channel, leadName } = req.body;
+    const { phone, email, reason, channel, leadName } = req.body;
+    const workspaceId = req.workspaceId;
 
     if (!workspaceId || (!phone && !email)) {
       return res.status(400).json({ success: false, message: 'workspaceId and phone or email are required' });
@@ -193,9 +233,10 @@ router.post('/dnc/add', async (req, res) => {
  * POST /api/compliance/dnc/check
  * Instant pre-flight gate check
  */
-router.post('/dnc/check', async (req, res) => {
+router.post('/dnc/check', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, phone, email } = req.body;
+    const { phone, email } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await dncComplianceService.isBlacklisted({ workspaceId, phone, email });
@@ -210,9 +251,10 @@ router.post('/dnc/check', async (req, res) => {
  * POST /api/compliance/dnc/scrub
  * Batch scrub list of prospective leads
  */
-router.post('/dnc/scrub', async (req, res) => {
+router.post('/dnc/scrub', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, contacts } = req.body;
+    const { contacts } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId || !Array.isArray(contacts)) {
       return res.status(400).json({ success: false, message: 'workspaceId and array of contacts are required' });
     }
@@ -229,8 +271,19 @@ router.post('/dnc/scrub', async (req, res) => {
  * DELETE /api/compliance/dnc/:id
  * Remove / unblock contact
  */
-router.delete('/dnc/:id', async (req, res) => {
+router.delete('/dnc/:id', authMiddleware, async (req, res) => {
   try {
+    const dncDoc = await DncRecord.findById(req.params.id);
+    if (!dncDoc) {
+      return res.status(404).json({ success: false, message: 'DNC record not found' });
+    }
+    if (req.user.role !== 'superadmin' && dncDoc.workspaceId.toString() !== req.workspaceId.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant data access is strictly forbidden.',
+      });
+    }
+
     const io = req.app.get('io');
     const result = await dncComplianceService.removeDncEntry(req.params.id, io);
     return res.json(result);

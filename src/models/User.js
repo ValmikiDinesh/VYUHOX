@@ -39,8 +39,40 @@ const userSchema = new mongoose.Schema(
       ref: 'Workspace',
       default: null,
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    isPrimarySuperAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    setupTokenHash: {
+      type: String,
+      default: null,
+      index: true,
+      sparse: true,
+    },
+    setupTokenExpires: {
+      type: Date,
+      default: null,
+    },
+    setupCompletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
+);
+
+// Database constraint: Exactly one Primary Super Admin can exist across the entire platform
+userSchema.index(
+  { isPrimarySuperAdmin: 1 },
+  { unique: true, partialFilterExpression: { isPrimarySuperAdmin: true } }
 );
 
 // Method to verify password (strictly case-sensitive)

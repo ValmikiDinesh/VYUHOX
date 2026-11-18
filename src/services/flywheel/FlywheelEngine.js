@@ -1,11 +1,13 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { Workspace } from '../../models/Workspace.js';
 import { User } from '../../models/User.js';
 import { Wallet } from '../../models/Wallet.js';
 import { FlywheelEvent } from '../../models/FlywheelEvent.js';
 import { BlandAIGateway } from '../voice/BlandAIGateway.js';
 import { agentEventBus } from '../agents/AgentEventBus.js';
+import { EmailSequenceService } from '../messaging/EmailSequenceService.js';
 
 export class FlywheelEngine {
   /**
@@ -266,8 +268,15 @@ export class FlywheelEngine {
   }
 
   /**
-   * Automated Stripe Checkout Payment Success Webhook
-   * Auto-provisions Client Workspace, creates workspace owner credentials, and deposits credits
+   * Automated Stripe/Razorpay Subscription Checkout Payment Success Processor
+   * Auto-provisions Client Workspace, creates workspace owner credentials, and deposits credits.
+   * 
+   * SECURITY & TRANSACTION HARDENED (CA-02, C1):
+   * 1. Atomic provisioning: Workspace, Owner, and Wallet created in single ACID transaction.
+   * 2. Zero orphan workspace: Any owner creation error rolls back workspace creation.
+   * 3. Idempotent: Repeated webhooks for existing user/workspace update subscription without duplicate error.
+   * 4. Zero credential leakage: Never returns or logs plaintext temporary passwords. Uses secure setup links.
+   * 5. Verified email dispatch: Sends single-use activation link via EmailSequenceService.
    */
   static async handlePaymentSuccess({
     agencyName,
@@ -275,9 +284,8 @@ export class FlywheelEngine {
     planTier = 'AI_COMPANY',
     stripeSessionId,
     amountUSD,
+    session = null,
   }) {
-    const hqWorkspace = await this.getOrCreateSelfMarketingWorkspace();
-
     const finalCompanyName = agencyName || 'Nexus Growth Ventures';
     const finalEmail = (adminEmail || `founder@${finalCompanyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.io`).toLowerCase();
     const finalAmount = amountUSD || (planTier === 'AI_COMPANY' ? 249 : 49);
@@ -285,110 +293,248 @@ export class FlywheelEngine {
     const slugBase = finalCompanyName.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     const slug = `${slugBase}-${Date.now().toString().slice(-4)}`;
 
-    // 1. Auto-provision Client Workspace
-    const newWorkspace = await Workspace.create({
-      name: finalCompanyName,
-      slug,
-      industry: 'B2B',
-      operatingMode: planTier === 'AI_COMPANY' ? 'AI_COMPANY' : 'TOOL',
-      branding: {
-        primaryColor: '#06B6D4',
-        secondaryColor: '#10B981',
-        companyName: finalCompanyName,
-      },
-      subscription: {
-        planTier: planTier === 'AI_COMPANY' ? 'AI_COMPANY_STARTER' : 'TOOL_MODE',
-        baseMonthlyFee: finalAmount,
-        agentAddonFee: 0,
-        totalMonthlyFee: finalAmount,
-        status: 'ACTIVE',
-        billingCycle: 'MONTHLY',
-      },
-    });
+    const executeProvisioning = async (activeSession) => {
+      // 0. Idempotency Check: Check if user already exists
+      const existingUser = await User.findOne({ email: finalEmail }).session(activeSession);
+      if (existingUser && existingUser.workspaceId) {
+        const existingWs = await Workspace.findById(existingUser.workspaceId).session(activeSession);
+        if (existingWs) {
+          if (existingWs.subscription?.status !== 'ACTIVE') {
+            existingWs.subscription = {
+              ...(existingWs.subscription || {}),
+              status: 'ACTIVE',
+              planTier: planTier === 'AI_COMPANY' ? 'AI_COMPANY_STARTER' : 'TOOL_MODE',
+              baseMonthlyFee: finalAmount,
+              totalMonthlyFee: finalAmount,
+            };
+            await existingWs.save({ session: activeSession });
+          }
 
-    // 2. Auto-create Workspace Owner Credentials (regular direct client user)
-    const temporaryPassword = `Vyuhox${crypto.randomBytes(3).toString('hex').toUpperCase()}!`;
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(temporaryPassword, salt);
+          return {
+            success: true,
+            idempotent: true,
+            message: `Workspace for ${finalEmail} already provisioned. Subscription verified active.`,
+            workspace: existingWs,
+            owner: {
+              _id: existingUser._id,
+              name: existingUser.name,
+              email: existingUser.email,
+              role: existingUser.role,
+            },
+            onboarding: {
+              email: finalEmail,
+              isExistingUser: true,
+              status: 'ALREADY_ACTIVE',
+            },
+          };
+        }
+      }
 
-    const ownerUser = await User.create({
-      name: `${finalCompanyName} Founder`,
-      email: finalEmail,
-      passwordHash,
-      role: 'workspace_owner',
-      workspaceId: newWorkspace._id,
-    });
+      // 1. Auto-provision Client Workspace atomically
+      const [newWorkspace] = await Workspace.create(
+        [
+          {
+            name: finalCompanyName,
+            slug,
+            industry: 'B2B',
+            operatingMode: planTier === 'AI_COMPANY' ? 'AI_COMPANY' : 'TOOL',
+            branding: {
+              primaryColor: '#06B6D4',
+              secondaryColor: '#10B981',
+              companyName: finalCompanyName,
+            },
+            subscription: {
+              planTier: planTier === 'AI_COMPANY' ? 'AI_COMPANY_STARTER' : 'TOOL_MODE',
+              baseMonthlyFee: finalAmount,
+              agentAddonFee: 0,
+              totalMonthlyFee: finalAmount,
+              status: 'ACTIVE',
+              billingCycle: 'MONTHLY',
+            },
+          },
+        ],
+        { session: activeSession, ordered: true }
+      );
 
-    // 3. Deposit $100 Initial Usage Wallet Bonus
-    const initialCredits = 100.0;
-    const wallet = await Wallet.create({
-      workspaceId: newWorkspace._id,
-      balanceUSD: initialCredits,
-      transactions: [
-        {
-          type: 'BONUS',
-          amountUSD: initialCredits,
-          description: 'Autonomous SaaS Flywheel Launch Bonus',
-          referenceId: `FLYWHEEL_PROV_${Date.now()}`,
-          timestamp: new Date(),
+      // 2. Generate secure onboarding setup token (single-use, 24h validity)
+      const setupToken = crypto.randomBytes(32).toString('hex');
+      const setupTokenHash = crypto.createHash('sha256').update(setupToken).digest('hex');
+      const setupTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      // Generate cryptographically random high-entropy initial secret (no predictable passwords)
+      const randomInitialSecret = crypto.randomBytes(32).toString('hex');
+      const salt = await bcrypt.genSalt(10);
+      const passwordHash = await bcrypt.hash(randomInitialSecret, salt);
+
+      const [ownerUser] = await User.create(
+        [
+          {
+            name: `${finalCompanyName} Founder`,
+            email: finalEmail,
+            passwordHash,
+            role: 'workspace_owner',
+            workspaceId: newWorkspace._id,
+            setupTokenHash,
+            setupTokenExpires,
+            isActive: true,
+            tokenVersion: 0,
+          },
+        ],
+        { session: activeSession, ordered: true }
+      );
+
+      // 3. Deposit $100 Initial Usage Wallet Bonus
+      const initialCredits = 100.0;
+      const [wallet] = await Wallet.create(
+        [
+          {
+            workspaceId: newWorkspace._id,
+            balanceUSD: initialCredits,
+            transactions: [
+              {
+                type: 'BONUS',
+                amountUSD: initialCredits,
+                description: 'Autonomous SaaS Flywheel Launch Bonus',
+                referenceId: `FLYWHEEL_PROV_${Date.now()}`,
+                timestamp: new Date(),
+              },
+            ],
+          },
+        ],
+        { session: activeSession, ordered: true }
+      );
+
+      // 4. Record Conversion Events in Flywheel
+      const [paymentEvent, provisionEvent] = await FlywheelEvent.create(
+        [
+          {
+            eventType: 'PAYMENT_CONVERTED',
+            agencyName: finalCompanyName,
+            contactName: `${finalCompanyName} Founder`,
+            contactEmail: finalEmail,
+            planTier,
+            status: 'CONVERTED',
+            revenueUSD: finalAmount,
+            details: {
+              stripeSessionId: stripeSessionId || `cs_sim_${Date.now()}`,
+              amountUSD: finalAmount,
+              planTier,
+            },
+          },
+          {
+            eventType: 'WORKSPACE_AUTOPROVISIONED',
+            agencyName: finalCompanyName,
+            contactName: `${finalCompanyName} Founder`,
+            contactEmail: finalEmail,
+            planTier,
+            status: 'SUCCESS',
+            revenueUSD: finalAmount,
+            details: {
+              workspaceId: newWorkspace._id,
+              adminEmail: finalEmail,
+            },
+          },
+        ],
+        { session: activeSession, ordered: true }
+      );
+
+      // 5. Secure Onboarding Email Dispatch via verified EmailSequenceService
+      const appBaseUrl = process.env.APP_URL || process.env.CLIENT_URL || 'https://app.vyuhox.com';
+      const activationLink = `${appBaseUrl}/auth/setup-password?token=${setupToken}`;
+
+      let emailDispatch = null;
+      try {
+        emailDispatch = await EmailSequenceService.sendEmail({
+          to: finalEmail,
+          subject: `Welcome to VYUHOX — Activate Your Autonomous Workspace (${finalCompanyName})`,
+          bodyHtml: `
+            <h2>Welcome to VYUHOX!</h2>
+            <p>Your autonomous GTM workspace for <strong>${finalCompanyName}</strong> has been provisioned.</p>
+            <p>Please click the link below to configure your owner credentials and access your dashboard:</p>
+            <p><a href="${activationLink}" style="display:inline-block;padding:12px 24px;background:#06B6D4;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600;">Activate Workspace</a></p>
+            <p><small>This activation link is single-use and expires in 24 hours.</small></p>
+          `,
+        });
+      } catch (err) {
+        console.warn('[FlywheelEngine] Onboarding email dispatch failed:', err.message);
+        emailDispatch = { success: false, error: err.message };
+      }
+
+      // Background activity broadcast (non-blocking)
+      try {
+        const hqWorkspace = await Workspace.findOne({
+          $or: [{ slug: 'vyuhox-hq' }, { name: 'VYUHOX Platform HQ' }],
+        }).session(activeSession);
+
+        if (hqWorkspace) {
+          await agentEventBus.recordActivity({
+            workspaceId: hqWorkspace._id.toString(),
+            agentRole: 'CEO',
+            agentName: 'Avery Stone',
+            actionTitle: `New Autonomous Workspace Provisioned`,
+            description: `Provisioned full Autonomous GTM Workspace for ${finalCompanyName}. Deposited $100 complimentary carrier credits.`,
+            channel: 'SYSTEM',
+            status: 'COMPLETED',
+            creditsDeductedUSD: 0.0,
+            metadata: { workspace: finalCompanyName, user: finalEmail },
+          });
+        }
+      } catch (logErr) {
+        // Non-critical logging warning
+      }
+
+      // Return clean, safe result (CA-02: zero plaintext credentials or tokens)
+      return {
+        success: true,
+        message: `Autonomous workspace for ${finalCompanyName} activated successfully!`,
+        workspace: {
+          _id: newWorkspace._id,
+          name: newWorkspace.name,
+          slug: newWorkspace.slug,
+          operatingMode: newWorkspace.operatingMode,
+          subscription: newWorkspace.subscription,
         },
-      ],
-    });
-
-    // 4. Record Conversion Events in Flywheel
-    const paymentEvent = await FlywheelEvent.create({
-      eventType: 'PAYMENT_CONVERTED',
-      agencyName: finalCompanyName,
-      contactName: `${finalCompanyName} Founder`,
-      contactEmail: finalEmail,
-      planTier,
-      status: 'CONVERTED',
-      revenueUSD: finalAmount,
-      details: {
-        stripeSessionId: stripeSessionId || `cs_sim_${Date.now()}`,
-        amountUSD: finalAmount,
-        planTier,
-      },
-    });
-
-    const provisionEvent = await FlywheelEvent.create({
-      eventType: 'WORKSPACE_AUTOPROVISIONED',
-      agencyName: finalCompanyName,
-      contactName: `${finalCompanyName} Founder`,
-      contactEmail: finalEmail,
-      planTier,
-      status: 'SUCCESS',
-      revenueUSD: finalAmount,
-      details: {
-        workspaceId: newWorkspace._id,
-        adminEmail: finalEmail,
-      },
-    });
-
-    await agentEventBus.recordActivity({
-      workspaceId: hqWorkspace._id.toString(),
-      agentRole: 'CEO',
-      agentName: 'Avery Stone',
-      actionTitle: `New Autonomous Workspace Provisioned`,
-      description: `Provisioned full Autonomous GTM Workspace for ${finalCompanyName}. Deposited $100 complimentary carrier credits.`,
-      channel: 'SYSTEM',
-      status: 'SUCCESS',
-      creditsDeductedUSD: 0.0,
-      metadata: { workspace: finalCompanyName, user: finalEmail },
-    });
-
-    return {
-      success: true,
-      message: `Autonomous workspace for ${finalCompanyName} activated successfully!`,
-      workspace: newWorkspace,
-      credentials: {
-        email: finalEmail,
-        temporaryPassword,
-        loginUrl: 'https://app.vyuhox.com/#app',
-      },
-      wallet,
-      events: [paymentEvent, provisionEvent],
+        owner: {
+          _id: ownerUser._id,
+          name: ownerUser.name,
+          email: ownerUser.email,
+          role: ownerUser.role,
+        },
+        wallet: {
+          _id: wallet._id,
+          balanceUSD: wallet.balanceUSD,
+        },
+        onboarding: {
+          email: finalEmail,
+          emailDispatched: emailDispatch?.success === true,
+          provider: emailDispatch?.provider || 'EMAIL_SERVICE',
+        },
+        events: [paymentEvent, provisionEvent],
+      };
     };
+
+    // Transaction boundary orchestration
+    if (session) {
+      if (typeof session.inTransaction === 'function' && session.inTransaction()) {
+        return executeProvisioning(session);
+      }
+      let result;
+      await session.withTransaction(async () => {
+        result = await executeProvisioning(session);
+      });
+      return result;
+    }
+
+    const internalSession = await mongoose.startSession();
+    try {
+      let result;
+      await internalSession.withTransaction(async () => {
+        result = await executeProvisioning(internalSession);
+      });
+      return result;
+    } finally {
+      await internalSession.endSession();
+    }
   }
 
   /**

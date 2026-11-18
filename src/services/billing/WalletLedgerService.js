@@ -1,0 +1,291 @@
+import mongoose from 'mongoose';
+import { Wallet } from '../../models/Wallet.js';
+import { WalletLedger } from '../../models/WalletLedger.js';
+
+export class WalletLedgerService {
+  /**
+   * Atomically records a credit transaction in Wallet and WalletLedger (CA-04)
+   * Guaranteed atomicity: updates Wallet balance and creates WalletLedger entry within
+   * an ACID transaction. If session is provided, reuses it (checking inTransaction).
+   * If no session is provided, safely manages an internal session and transaction.
+   */
+  static async recordCredit({
+    workspaceId,
+    walletId,
+    amountUSD,
+    description,
+    referenceId,
+    gateway = 'INTERNAL',
+    gatewayEventId = null,
+    orderId = null,
+    actorType = 'SYSTEM',
+    actorId = null,
+    metadata = {},
+    session = null,
+  }) {
+    if (!workspaceId || amountUSD <= 0) {
+      throw new Error('Valid workspaceId and positive amountUSD are required for credit.');
+    }
+
+    const cleanAmount = Math.round(amountUSD * 100) / 100;
+    const ref = referenceId || `CR_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+    const executeOperation = async (activeSession) => {
+      // Prevent duplicate referenceId in ledger
+      const existingEntry = await WalletLedger.findOne({ referenceId: ref }).session(activeSession);
+      if (existingEntry) {
+        const currentWallet = await Wallet.findOne({ workspaceId }).session(activeSession);
+        return {
+          success: true,
+          duplicate: true,
+          wallet: currentWallet,
+          ledger: existingEntry,
+          balanceUSD: existingEntry.balanceAfterUSD,
+          message: `Transaction ${ref} already recorded in ledger.`,
+        };
+      }
+
+      let wallet = await Wallet.findOne({ workspaceId }).session(activeSession);
+      if (!wallet) {
+        wallet = new Wallet({ workspaceId, balanceUSD: 0, transactions: [] });
+      }
+
+      const balanceBeforeUSD = wallet.balanceUSD || 0;
+      const balanceAfterUSD = Math.round((balanceBeforeUSD + cleanAmount) * 100) / 100;
+
+      wallet.balanceUSD = balanceAfterUSD;
+
+      // Dual-write to embedded array for 100% backward compatibility
+      wallet.transactions.push({
+        type: 'CREDIT',
+        amountUSD: cleanAmount,
+        description,
+        timestamp: new Date(),
+        referenceId: ref,
+      });
+
+      await wallet.save({ session: activeSession });
+
+      // Append to decoupled WalletLedger
+      const [ledger] = await WalletLedger.create(
+        [
+          {
+            workspaceId,
+            walletId: wallet._id,
+            type: 'CREDIT',
+            amountUSD: cleanAmount,
+            balanceBeforeUSD,
+            balanceAfterUSD,
+            description,
+            referenceId: ref,
+            gateway,
+            gatewayEventId,
+            orderId,
+            actorType,
+            actorId,
+            metadata,
+            timestamp: new Date(),
+          },
+        ],
+        { session: activeSession }
+      );
+
+      return {
+        success: true,
+        wallet,
+        ledger,
+        balanceUSD: balanceAfterUSD,
+      };
+    };
+
+    // Session and transaction orchestration
+    if (session) {
+      if (typeof session.inTransaction === 'function' && session.inTransaction()) {
+        return executeOperation(session);
+      }
+      let result;
+      await session.withTransaction(async () => {
+        result = await executeOperation(session);
+      });
+      return result;
+    }
+
+    // No session supplied: create and manage internal session and transaction
+    const internalSession = await mongoose.startSession();
+    try {
+      let result;
+      await internalSession.withTransaction(async () => {
+        result = await executeOperation(internalSession);
+      });
+      return result;
+    } finally {
+      await internalSession.endSession();
+    }
+  }
+
+  /**
+   * Atomically records a debit transaction in Wallet and WalletLedger (CA-04)
+   * Guaranteed atomicity: updates Wallet balance and creates WalletLedger entry within
+   * an ACID transaction. If session is provided, reuses it. If no session is provided,
+   * safely creates and manages an internal session and transaction.
+   */
+  static async recordDebit({
+    workspaceId,
+    amountUSD,
+    description,
+    referenceId,
+    actorType = 'AI_AGENT',
+    actorId = null,
+    metadata = {},
+    session = null,
+  }) {
+    if (!workspaceId || amountUSD <= 0) {
+      throw new Error('Valid workspaceId and positive amountUSD are required for debit.');
+    }
+
+    const cleanAmount = Math.round(amountUSD * 100) / 100;
+    const ref = referenceId || `DB_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+    const executeOperation = async (activeSession) => {
+      const existingEntry = await WalletLedger.findOne({ referenceId: ref }).session(activeSession);
+      if (existingEntry) {
+        const currentWallet = await Wallet.findOne({ workspaceId }).session(activeSession);
+        return {
+          success: true,
+          duplicate: true,
+          wallet: currentWallet,
+          ledger: existingEntry,
+          balanceUSD: existingEntry.balanceAfterUSD,
+          message: `Transaction ${ref} already recorded in ledger.`,
+        };
+      }
+
+      const wallet = await Wallet.findOne({ workspaceId }).session(activeSession);
+      if (!wallet || wallet.balanceUSD < cleanAmount) {
+        throw new Error(`Insufficient wallet balance ($${wallet?.balanceUSD || 0}) for required debit ($${cleanAmount}).`);
+      }
+
+      const balanceBeforeUSD = wallet.balanceUSD;
+      const balanceAfterUSD = Math.round((balanceBeforeUSD - cleanAmount) * 100) / 100;
+
+      wallet.balanceUSD = balanceAfterUSD;
+
+      // Dual-write to embedded array
+      wallet.transactions.push({
+        type: 'DEBIT',
+        amountUSD: cleanAmount,
+        description,
+        timestamp: new Date(),
+        referenceId: ref,
+      });
+
+      await wallet.save({ session: activeSession });
+
+      const [ledger] = await WalletLedger.create(
+        [
+          {
+            workspaceId,
+            walletId: wallet._id,
+            type: 'DEBIT',
+            amountUSD: cleanAmount,
+            balanceBeforeUSD,
+            balanceAfterUSD,
+            description,
+            referenceId: ref,
+            gateway: 'INTERNAL',
+            actorType,
+            actorId,
+            metadata,
+            timestamp: new Date(),
+          },
+        ],
+        { session: activeSession }
+      );
+
+      return {
+        success: true,
+        wallet,
+        ledger,
+        balanceUSD: balanceAfterUSD,
+      };
+    };
+
+    if (session) {
+      if (typeof session.inTransaction === 'function' && session.inTransaction()) {
+        return executeOperation(session);
+      }
+      let result;
+      await session.withTransaction(async () => {
+        result = await executeOperation(session);
+      });
+      return result;
+    }
+
+    const internalSession = await mongoose.startSession();
+    try {
+      let result;
+      await internalSession.withTransaction(async () => {
+        result = await executeOperation(internalSession);
+      });
+      return result;
+    } finally {
+      await internalSession.endSession();
+    }
+  }
+
+  /**
+   * Non-destructive reconciliation of embedded transactions into WalletLedger
+   * Preserves customer balances and never duplicates existing ledger records.
+   */
+  static async reconcileWallet(workspaceId) {
+    const wallet = await Wallet.findOne({ workspaceId });
+    if (!wallet) return { reconciledCount: 0, totalTransactions: 0, currentBalanceUSD: 0 };
+
+    let reconciledCount = 0;
+    let runningBalance = 0;
+
+    const existingLedgerRefs = new Set(
+      (await WalletLedger.find({ workspaceId }).select('referenceId').lean()).map((l) => l.referenceId)
+    );
+
+    for (let i = 0; i < wallet.transactions.length; i++) {
+      const tx = wallet.transactions[i];
+      const ref = tx.referenceId || `TX_LEGACY_${i}_${tx._id || Date.now()}`;
+
+      if (existingLedgerRefs.has(ref)) {
+        continue;
+      }
+
+      const isCredit = tx.type === 'CREDIT' || tx.type === 'BONUS' || tx.type === 'REFUND';
+      const balanceBefore = runningBalance;
+      runningBalance = isCredit
+        ? Math.round((runningBalance + tx.amountUSD) * 100) / 100
+        : Math.max(0, Math.round((runningBalance - tx.amountUSD) * 100) / 100);
+
+      await WalletLedger.create({
+        workspaceId,
+        walletId: wallet._id,
+        type: tx.type || 'CREDIT',
+        amountUSD: tx.amountUSD,
+        balanceBeforeUSD: balanceBefore,
+        balanceAfterUSD: runningBalance,
+        description: tx.description || 'Legacy Transaction Import',
+        referenceId: ref,
+        gateway: 'LEGACY_MIGRATION',
+        actorType: 'LEGACY_MIGRATION',
+        timestamp: tx.timestamp || new Date(),
+      });
+
+      existingLedgerRefs.add(ref);
+      reconciledCount++;
+    }
+
+    return {
+      reconciledCount,
+      totalTransactions: wallet.transactions.length,
+      currentBalanceUSD: wallet.balanceUSD,
+    };
+  }
+}
+
+export default WalletLedgerService;

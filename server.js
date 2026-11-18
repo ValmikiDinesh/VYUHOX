@@ -6,6 +6,9 @@ import { fileURLToPath } from 'url';
 import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import { validateJwtConfiguration, verifyToken } from './src/config/jwt.js';
+import { User } from './src/models/User.js';
 import { connectDB } from './src/config/db.js';
 import { seedDatabase } from './src/seed.js';
 
@@ -38,6 +41,7 @@ import supportRoutes from './src/routes/supportRoutes.js';
 import evolutionRoutes from './src/routes/evolutionRoutes.js';
 import assetRoutes from './src/routes/assetRoutes.js';
 import { AssetDeliveryService } from './src/services/media/AssetDeliveryService.js';
+import { VoiceWebhookOutboxService } from './src/services/voice/VoiceWebhookOutboxService.js';
 import { EvolutionOrchestrator } from './src/services/evolution/EvolutionOrchestrator.js';
 import { agentEventBus } from './src/services/agents/AgentEventBus.js';
 import { initSocialPublisher } from './src/cron/socialPublisher.js';
@@ -70,13 +74,89 @@ app.set('io', io);
 agentEventBus.setSocketIO(io);
 EvolutionOrchestrator.setSocketIO(io);
 
+// Socket.io connection-level JWT authentication middleware
+io.use(async (socket, next) => {
+  try {
+    let token = socket.handshake.auth?.token || socket.handshake.headers?.authorization;
+    if (token && typeof token === 'string' && token.startsWith('Bearer ')) {
+      token = token.slice(7);
+    }
+
+    if (!token) {
+      return next(new Error('Authentication required. No token provided.'));
+    }
+
+    let decoded;
+    try {
+      decoded = verifyToken(token);
+    } catch (tokenErr) {
+      return next(new Error('Authentication failed: ' + tokenErr.message));
+    }
+
+    if (!decoded || !decoded.userId || !mongoose.Types.ObjectId.isValid(decoded.userId)) {
+      return next(new Error('User not found or session expired.'));
+    }
+
+    const user = await User.findById(decoded.userId).select('-passwordHash').lean();
+
+    if (!user) {
+      return next(new Error('User not found or session expired.'));
+    }
+
+    if (user.isActive === false) {
+      return next(new Error('Account has been deactivated or suspended.'));
+    }
+
+    const userTokenVersion = user.tokenVersion || 0;
+    if (decoded.tokenVersion !== undefined && decoded.tokenVersion < userTokenVersion) {
+      return next(new Error('Session has been revoked. Please log in again.'));
+    }
+
+    socket.data.user = user;
+    socket.data.userId = user._id.toString();
+    socket.data.role = user.role;
+    socket.data.workspaceId = user.workspaceId ? user.workspaceId.toString() : null;
+
+    next();
+  } catch (err) {
+    return next(new Error('Authentication failed: ' + err.message));
+  }
+});
+
 // Socket connection and room assignment
 io.on('connection', (socket) => {
-  // Join specific workspace room for multi-tenant isolation
+  // Join platform-wide superadmin feed if superadmin
+  if (socket.data.role === 'superadmin') {
+    socket.join('superadmin_feed');
+  }
+
+  // Join specific workspace room with strict tenant isolation
   socket.on('joinWorkspace', (workspaceId) => {
-    if (workspaceId) {
-      socket.join(workspaceId.toString());
+    if (!workspaceId) return;
+
+    const requestedWs = workspaceId.toString();
+    const authorizedWs = socket.data.workspaceId ? socket.data.workspaceId.toString() : null;
+    const isSuperadmin = socket.data.role === 'superadmin';
+
+    if (requestedWs === 'superadmin_feed' && !isSuperadmin) {
+      socket.emit('error:forbidden', {
+        success: false,
+        message: 'Security & Privacy Policy Violation: superadmin_feed is strictly reserved for superadmin users.',
+      });
+      return;
     }
+
+    // Strict multi-tenant isolation check:
+    if (!isSuperadmin && (!authorizedWs || requestedWs !== authorizedWs)) {
+      console.warn(`[SECURITY] Socket ${socket.id} (user ${socket.data.userId}) attempted unauthorized join to workspace ${requestedWs}`);
+      socket.emit('error:forbidden', {
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant room subscription is strictly forbidden.',
+      });
+      return;
+    }
+
+    socket.join(requestedWs);
   });
 
   socket.on('leaveWorkspace', (workspaceId) => {
@@ -90,7 +170,14 @@ io.on('connection', (socket) => {
 
 // Middlewares
 app.use(cors());
-app.use(express.json({ limit: '50mb' }));
+app.use(
+  express.json({
+    limit: '50mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // Serve static client public files (uploads, media, audio)
@@ -145,6 +232,37 @@ app.get('/api/health', (req, res) => {
     uptime: process.uptime(),
   });
 });
+
+// Test Database Isolation Guard: Verify tests cannot execute against non-test databases
+// Expose test isolation check strictly in test environment (hidden in production)
+if (process.env.NODE_ENV === 'test') {
+  app.use((req, res, next) => {
+    const isConnected = mongoose.connection?.readyState === 1;
+    const currentDb = mongoose.connection?.name;
+
+    if (!isConnected || currentDb !== 'vyuhox_test') {
+      console.error(`[CRITICAL TEST ISOLATION BREACH] Test request blocked: connected to '${currentDb}' (ready: ${isConnected}) instead of 'vyuhox_test'`);
+      return res.status(503).json({
+        success: false,
+        error: 'TEST_ISOLATION_FAILURE',
+        message: `CRITICAL: Test server unavailable: disconnected or connected to non-test database '${currentDb}'.`,
+      });
+    }
+    next();
+  });
+
+  // Isolation check endpoint for test runners (only accessible when NODE_ENV === 'test')
+  app.get('/api/test/isolation-check', (req, res) => {
+    const isConnected = mongoose.connection?.readyState === 1;
+    const dbName = mongoose.connection?.name;
+    res.json({
+      testEnv: true,
+      dbName,
+      isolated: isConnected && dbName === 'vyuhox_test',
+      ready: isConnected,
+    });
+  });
+}
 
 // Mount Core API Gateway Routes
 app.use('/api/auth', authRoutes);
@@ -212,9 +330,15 @@ const PORT = process.env.PORT || 5000;
 // Start Server & Connect Database
 const startServer = async () => {
   try {
+    // Validate JWT configuration before accepting requests
+    validateJwtConfiguration();
+
     await connectDB();
-    // Auto-seed initial demo data if database is empty
-    await seedDatabase();
+    // Auto-seed initial demo data ONLY if explicitly enabled via AUTO_SEED flag
+    // Never run automatic seeding against production/customer databases
+    if (process.env.AUTO_SEED === 'true') {
+      await seedDatabase();
+    }
 
     // Validate media delivery & signing configuration before opening ports
     AssetDeliveryService.validateConfiguration();
@@ -227,6 +351,16 @@ const startServer = async () => {
       }
     } catch (reconErr) {
       console.error('[STARTUP WARNING] Asset delivery reconciliation failed:', reconErr.message);
+    }
+
+    // Reconcile pending or interrupted voice webhook outbox side effects
+    try {
+      const pendingOutboxCount = await VoiceWebhookOutboxService.reconcilePendingOutbox(io);
+      if (pendingOutboxCount > 0) {
+        console.log(`[STARTUP] Reconciled ${pendingOutboxCount} pending voice webhook outbox items.`);
+      }
+    } catch (outboxErr) {
+      console.error('[STARTUP WARNING] Voice webhook outbox reconciliation failed:', outboxErr.message);
     }
 
     server.listen(PORT, () => {

@@ -290,7 +290,10 @@ router.post('/ticket', async (req, res) => {
     });
 
     if (io) {
-      io.emit('support:ticket_created', { ticket });
+      if (ticket.workspaceId) {
+        io.to(ticket.workspaceId.toString()).emit('support:ticket_created', { ticket });
+      }
+      io.to('superadmin_feed').emit('support:ticket_created', { ticket });
     }
 
     return res.status(201).json({
@@ -421,7 +424,10 @@ router.put('/tickets/:id', async (req, res) => {
     await ticket.save();
 
     if (io) {
-      io.emit('support:ticket_updated', { ticket, updatedWalletBalance });
+      if (ticket.workspaceId) {
+        io.to(ticket.workspaceId.toString()).emit('support:ticket_updated', { ticket, updatedWalletBalance });
+      }
+      io.to('superadmin_feed').emit('support:ticket_updated', { ticket, updatedWalletBalance });
     }
 
     return res.json({

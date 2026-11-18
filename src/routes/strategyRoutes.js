@@ -5,7 +5,7 @@ import { Workspace } from '../models/Workspace.js';
 import { ScannerService } from '../services/ScannerService.js';
 import { VisualAiService } from '../services/visual/VisualAiService.js';
 import { DailyBriefingJob } from '../cron/dailyBriefingJob.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { BusinessBrain } from '../models/BusinessBrain.js';
 import { MarketIntelligence } from '../models/MarketIntelligenceModel.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
@@ -28,7 +28,7 @@ const emitProgress = (req, workspaceId, step, message, progressPercent) => {
 };
 
 // POST /api/strategy/scan - Deep Crawl Website & Generate Complete GTM Intelligence
-router.post('/scan', authMiddleware, async (req, res) => {
+router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const rawUrl = (typeof req.body?.url === 'object' && req.body.url !== null)
       ? (req.body.url.url || '')
@@ -36,14 +36,13 @@ router.post('/scan', authMiddleware, async (req, res) => {
     const url = String(rawUrl || '').trim();
 
     const {
-      workspaceId: bodyWsId,
       businessName: inputBusinessName,
       businessCategory: inputCategory,
       tagLine: inputTagLine,
       businessModelDescription: inputDescription,
       offeringType: inputOfferingType,
     } = req.body;
-    const workspaceId = bodyWsId || req.workspaceId;
+    const workspaceId = req.workspaceId;
 
     if (!url) {
       return res.status(400).json({ success: false, message: 'Website URL or Google Maps business link is required.' });
@@ -238,15 +237,24 @@ router.post('/scan', authMiddleware, async (req, res) => {
         timestamp: new Date().toISOString(),
         instruction: 'Please check your Gemini API Key in Superadmin Dashboard -> Integrations or replenish API credits.',
       };
-      // Broadcast to platform-wide administration channels
-      io.emit('superadmin:alert', superAdminAlert);
-      io.emit('agent:telemetry', {
+      // Broadcast strictly to platform superadmin administrative channels
+      io.to('superadmin_feed').emit('superadmin:alert', superAdminAlert);
+      io.to('superadmin_feed').emit('agent:telemetry', {
         agentRole: 'SUPERADMIN',
         actionTitle: 'AI Gateway Error Intercepted',
         description: superAdminAlert.diagnostic,
         category: 'SYSTEM_ALERT',
         status: 'FLAGGED',
       });
+      if (workspaceId) {
+        io.to(workspaceId.toString()).emit('agent:telemetry', {
+          agentRole: 'STRATEGIST',
+          actionTitle: 'Strategy Generation Failed',
+          description: error.message,
+          category: 'SYSTEM_ALERT',
+          status: 'ERROR',
+        });
+      }
     }
 
     // Persist failure into PlatformConfig for Superadmin visibility
@@ -274,9 +282,9 @@ router.post('/scan', authMiddleware, async (req, res) => {
 });
 
 // GET /api/strategy/brain-status - Retrieve VYUHOX Business Brain Training Status & Multi-Dimensional Intelligence
-router.get('/brain-status', authMiddleware, async (req, res) => {
+router.get('/brain-status', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const workspaceId = req.query.workspaceId || req.workspaceId;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId required' });
     
     // Validate ObjectId to prevent CastError 500s when workspace is initializing or invalid
@@ -366,9 +374,9 @@ router.get('/brain-status', authMiddleware, async (req, res) => {
 });
 
 // GET /api/strategy/:workspaceId - Retrieve active GTM strategy & business plan document
-router.get('/:workspaceId', authMiddleware, async (req, res) => {
+router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const workspaceId = req.params.workspaceId;
+    const workspaceId = req.workspaceId;
     if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
       return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
     }
@@ -397,7 +405,11 @@ router.put('/:strategyId', authMiddleware, async (req, res) => {
       clientNotes,
     } = req.body;
 
-    const strategy = await GtmStrategy.findById(strategyId);
+    const query = { _id: strategyId };
+    if (req.user.role !== 'superadmin') {
+      query.workspaceId = req.workspaceId;
+    }
+    const strategy = await GtmStrategy.findOne(query);
     if (!strategy) {
       return res.status(404).json({ success: false, message: 'Strategy not found' });
     }
@@ -451,7 +463,11 @@ router.patch('/:strategyId/step', authMiddleware, async (req, res) => {
     const { strategyId } = req.params;
     const { phaseIndex, status } = req.body;
 
-    const strategy = await GtmStrategy.findById(strategyId);
+    const query = { _id: strategyId };
+    if (req.user.role !== 'superadmin') {
+      query.workspaceId = req.workspaceId;
+    }
+    const strategy = await GtmStrategy.findOne(query);
     if (!strategy) {
       return res.status(404).json({ success: false, message: 'Strategy not found' });
     }
@@ -484,7 +500,11 @@ router.put('/:strategyId/channels', authMiddleware, async (req, res) => {
     const { strategyId } = req.params;
     const { channelName, enabled } = req.body;
 
-    const strategy = await GtmStrategy.findById(strategyId);
+    const query = { _id: strategyId };
+    if (req.user.role !== 'superadmin') {
+      query.workspaceId = req.workspaceId;
+    }
+    const strategy = await GtmStrategy.findOne(query);
     if (!strategy) {
       return res.status(404).json({ success: false, message: 'Strategy not found' });
     }
@@ -550,10 +570,10 @@ router.post('/scan-public', async (req, res) => {
 });
 
 // POST /api/strategy/onboard-no-website - Onboard via Google Maps, Instagram, or 60s Voice Prompt
-router.post('/onboard-no-website', authMiddleware, async (req, res) => {
+router.post('/onboard-no-website', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { sourceType, sourceInput, tradeMode = 'STANDARD', hsCodes = [], workspaceId: bodyWsId } = req.body;
-    const workspaceId = bodyWsId || req.workspaceId;
+    const { sourceType, sourceInput, tradeMode = 'STANDARD', hsCodes = [] } = req.body;
+    const workspaceId = req.workspaceId;
 
     if (!sourceType || !sourceInput) {
       return res.status(400).json({ success: false, message: 'sourceType and sourceInput are required' });
@@ -615,10 +635,9 @@ router.post('/market-radar/sweep', authMiddleware, async (req, res) => {
 });
 
 // POST /api/strategy/recrawl - Daily Single-Recrawl Site & Synchronize Offerings
-router.post('/recrawl', authMiddleware, async (req, res) => {
+router.post('/recrawl', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId: bodyWsId } = req.body;
-    const workspaceId = bodyWsId || req.workspaceId;
+    const workspaceId = req.workspaceId;
 
     if (!workspaceId) {
       return res.status(400).json({ success: false, message: 'Active workspace ID required' });
@@ -755,10 +774,10 @@ router.post('/recrawl', authMiddleware, async (req, res) => {
 });
 
 // POST /api/strategy/update-services - Add, Edit, or Remove Business Services/Products
-router.post('/update-services', authMiddleware, async (req, res) => {
+router.post('/update-services', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId: bodyWsId, services = [], buyerTargeting } = req.body;
-    const workspaceId = bodyWsId || req.workspaceId;
+    const { services = [], buyerTargeting } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId required' });
 
     let brain = await BusinessBrain.findOne({ workspaceId });
@@ -810,10 +829,9 @@ router.post('/update-services', authMiddleware, async (req, res) => {
 });
 
 // POST /api/strategy/train-brain - Interactively Train / Tune the VYUHOX Business Brain
-router.post('/train-brain', authMiddleware, async (req, res) => {
+router.post('/train-brain', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const {
-      workspaceId: bodyWsId,
       customServices = [],
       targetAudience = {},
       businessTargets = {},
@@ -821,7 +839,7 @@ router.post('/train-brain', authMiddleware, async (req, res) => {
       customGuidelines = '',
       swotAnalysis = {},
     } = req.body;
-    const workspaceId = bodyWsId || req.workspaceId;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId required' });
 
     let brain = await BusinessBrain.findOne({ workspaceId });

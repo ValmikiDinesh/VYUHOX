@@ -1,20 +1,17 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import { signToken } from '../config/jwt.js';
 import { User } from '../models/User.js';
 import { Workspace } from '../models/Workspace.js';
 import { Wallet } from '../models/Wallet.js';
 import { authMiddleware } from '../middleware/auth.js';
+import { EmailSequenceService } from '../services/messaging/EmailSequenceService.js';
 
 const router = express.Router();
 
-const generateToken = (userId) => {
-  return jwt.sign(
-    { userId },
-    process.env.JWT_SECRET || 'vyuhox_super_secret_jwt_key_2026_gtm_autonomous',
-    { expiresIn: '30d' }
-  );
-};
+// In-memory rate limiting map for setup link resend requests (email -> timestamp)
+const resendRateLimitMap = new Map();
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
@@ -101,9 +98,11 @@ router.post('/register', async (req, res) => {
       passwordHash,
       role: 'workspace_owner',
       workspaceId: workspace._id,
+      isActive: true,
+      tokenVersion: 0,
     });
 
-    const token = generateToken(user._id);
+    const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
 
     return res.status(201).json({
       success: true,
@@ -138,12 +137,16 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
+    if (user.isActive === false) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated or suspended.' });
+    }
+
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    const token = generateToken(user._id);
+    const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
     let workspace = null;
     if (user.workspaceId) {
       workspace = await Workspace.findById(user.workspaceId);
@@ -160,6 +163,7 @@ router.post('/login', async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
         workspaceId: workspace ? workspace._id : null,
       },
       workspace,
@@ -185,23 +189,11 @@ router.post('/admin-login', async (req, res) => {
 
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
-      // Demo / fallback authorization for owner email
-      if (email.toLowerCase().includes('admin') || email.toLowerCase().includes('owner')) {
-        const mockAdminToken = generateToken('usr_superadmin');
-        const defaultWs = await Workspace.findOne({ industry: 'Crypto' }) || await Workspace.findOne();
-        return res.json({
-          success: true,
-          token: mockAdminToken,
-          user: {
-            id: 'usr_superadmin',
-            name: 'Super Admin',
-            email: email.toLowerCase(),
-            role: 'superadmin',
-          },
-          workspace: defaultWs,
-        });
-      }
       return res.status(401).json({ success: false, message: 'Super Admin account not found.' });
+    }
+
+    if (user.isActive === false) {
+      return res.status(403).json({ success: false, message: 'Account is deactivated or suspended.' });
     }
 
     // Explicit check: only superadmin role permitted
@@ -214,8 +206,8 @@ router.post('/admin-login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
     }
 
-    const token = generateToken(user._id);
-    const workspace = await Workspace.findById(user.workspaceId) || await Workspace.findOne();
+    const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
+    const workspace = (user.workspaceId ? await Workspace.findById(user.workspaceId) : null) || (await Workspace.findOne());
 
     return res.json({
       success: true,
@@ -225,6 +217,7 @@ router.post('/admin-login', async (req, res) => {
         name: user.name,
         email: user.email,
         role: 'superadmin',
+        isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
         workspaceId: workspace ? workspace._id : null,
       },
       workspace,
@@ -310,6 +303,313 @@ router.get('/me', authMiddleware, async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PATCH /api/auth/admin/users/:userId/status (Deactivate or activate user account)
+router.patch('/admin/users/:userId/status', authMiddleware, async (req, res) => {
+  try {
+    if (req.user?.role !== 'superadmin') {
+      return res.status(403).json({ success: false, message: 'Superadmin privileges required.' });
+    }
+
+    const { userId } = req.params;
+    const { isActive } = req.body;
+
+    const targetUser = await User.findById(userId);
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    // Protection 1: Primary Super Admin can NEVER be deactivated
+    if (targetUser.isPrimarySuperAdmin && isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security Policy Violation: The Primary Super Admin account cannot be deactivated or disabled.',
+      });
+    }
+
+    // Protection 2: Only the Primary Super Admin can manage superadministrator accounts
+    if (targetUser.role === 'superadmin' && !req.user.isPrimarySuperAdmin && targetUser._id.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security Policy Violation: Only the Primary Super Admin can manage superadministrator accounts.',
+      });
+    }
+
+    targetUser.isActive = Boolean(isActive);
+    if (isActive === false) {
+      targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1; // Immediate session revocation
+
+      // Active Socket Revocation: disconnect any live Socket.IO connections for this user
+      const io = req.app.get('io');
+      if (io) {
+        try {
+          const sockets = await io.fetchSockets();
+          for (const s of sockets) {
+            if (s.data?.userId === targetUser._id.toString()) {
+              s.emit('session:revoked', { message: 'Account deactivated. Live connection terminated.' });
+              s.disconnect(true);
+            }
+          }
+        } catch (socketErr) {
+          console.warn('[AuthRoutes] Socket revocation error on deactivation:', socketErr.message);
+        }
+      }
+    }
+    await targetUser.save();
+
+    return res.json({
+      success: true,
+      message: `User status updated to ${targetUser.isActive ? 'active' : 'deactivated'}.`,
+      user: {
+        id: targetUser._id,
+        email: targetUser.email,
+        isActive: targetUser.isActive,
+        role: targetUser.role,
+        isPrimarySuperAdmin: Boolean(targetUser.isPrimarySuperAdmin),
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PATCH /api/auth/admin/users/:userId/role (Role updates and demotion prevention)
+router.patch('/admin/users/:userId/role', authMiddleware, async (req, res) => {
+  try {
+    if (req.user?.role !== 'superadmin') {
+      return res.status(403).json({ success: false, message: 'Superadmin privileges required.' });
+    }
+
+    const { userId } = req.params;
+    const { role } = req.body;
+
+    const targetUser = await User.findById(userId);
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    // Protection 1: Primary Super Admin can NEVER be demoted
+    if (targetUser.isPrimarySuperAdmin && role !== 'superadmin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Security Policy Violation: The Primary Super Admin cannot be demoted.',
+      });
+    }
+
+    // Protection 2: Only the Primary Super Admin can alter administrator roles
+    if (!req.user.isPrimarySuperAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: 'Security Policy Violation: Only the Primary Super Admin can alter administrator roles.',
+      });
+    }
+
+    if (!['superadmin', 'workspace_owner', 'member'].includes(role)) {
+      return res.status(400).json({ success: false, message: 'Invalid role specified.' });
+    }
+
+    targetUser.role = role;
+    targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1;
+    await targetUser.save();
+
+    // Active Socket Revocation: force reconnection with updated role
+    const io = req.app.get('io');
+    if (io) {
+      try {
+        const sockets = await io.fetchSockets();
+        for (const s of sockets) {
+          if (s.data?.userId === targetUser._id.toString()) {
+            s.emit('session:revoked', { message: 'User role updated. Live connection terminated for re-authentication.' });
+            s.disconnect(true);
+          }
+        }
+      } catch (socketErr) {
+        console.warn('[AuthRoutes] Socket revocation error on role change:', socketErr.message);
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: `User role updated to ${targetUser.role}.`,
+      user: {
+        id: targetUser._id,
+        email: targetUser.email,
+        role: targetUser.role,
+        isPrimarySuperAdmin: Boolean(targetUser.isPrimarySuperAdmin),
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/auth/setup-password
+ * Completes customer onboarding by validating setup token and configuring initial password.
+ * 
+ * SECURITY CONTROLS (Correction A2):
+ * 1. Hashes incoming token via SHA-256 before database lookup.
+ * 2. Atomic findOneAndUpdate prevents race conditions and duplicate concurrent redemptions.
+ * 3. Enforces strict password policy (>= 8 chars, uppercase, lowercase, number).
+ * 4. Invalidates token atomically ($set setupTokenHash: null, setupTokenExpires: null).
+ * 5. Increments tokenVersion to ensure clean authentication state.
+ * 6. Never logs or returns raw tokens or passwords.
+ */
+router.post('/setup-password', async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+
+    if (!token || typeof token !== 'string' || !token.trim()) {
+      return res.status(400).json({ success: false, message: 'Setup token is required.' });
+    }
+
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ success: false, message: 'Password is required.' });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long.' });
+    }
+
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number.',
+      });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    const now = new Date();
+
+    // Atomic validation and consumption
+    const user = await User.findOneAndUpdate(
+      {
+        setupTokenHash: tokenHash,
+        setupTokenExpires: { $gt: now },
+        isActive: true,
+      },
+      {
+        $set: {
+          passwordHash,
+          setupTokenHash: null,
+          setupTokenExpires: null,
+          setupCompletedAt: now,
+        },
+        $inc: {
+          tokenVersion: 1,
+        },
+      },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid, expired, or already-used setup token.',
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: 'Password configured successfully. You may now log in.',
+    });
+  } catch (error) {
+    console.error('Setup password error:', error.message);
+    return res.status(500).json({ success: false, message: 'Password setup failed', error: error.message });
+  }
+});
+
+/**
+ * POST /api/auth/resend-setup-link
+ * Secure customer recovery path for lost, expired, or undelivered welcome onboarding emails.
+ * 
+ * SECURITY CONTROLS (Correction A3):
+ * 1. Returns a generic public response whether the account exists or not (anti-enumeration).
+ * 2. Only issues setup token for accounts that have NOT yet completed setup.
+ * 3. Enforces rate-limiting (60s cooldown per email) to prevent flooding.
+ * 4. Generates fresh cryptographically secure 256-bit token; stores only SHA-256 hash.
+ * 5. Invalidates previous setup token upon replacement generation.
+ * 6. Dispatches via verified EmailSequenceService without exposing raw token in response.
+ */
+router.post('/resend-setup-link', async (req, res) => {
+  const genericMessage = 'If an eligible unactivated account exists for this email, an activation link has been dispatched.';
+
+  try {
+    const { email } = req.body || {};
+
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return res.status(400).json({ success: false, message: 'Valid email address is required.' });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+
+    // Rate limiting: 60s cooldown per email
+    const now = Date.now();
+    const lastRequest = resendRateLimitMap.get(cleanEmail);
+    if (lastRequest && (now - lastRequest) < 60000) {
+      const retryAfter = Math.ceil((60000 - (now - lastRequest)) / 1000);
+      return res.status(429).json({
+        success: false,
+        message: 'Too many requests. Please wait a moment before requesting another setup link.',
+        retryAfter,
+      });
+    }
+    resendRateLimitMap.set(cleanEmail, now);
+
+    const user = await User.findOne({ email: cleanEmail });
+
+    // Anti-enumeration: return identical success message if user not found or deactivated
+    if (!user || user.isActive === false) {
+      return res.json({ success: true, message: genericMessage });
+    }
+
+    // Do not allow this recovery endpoint to reset passwords of accounts that already completed setup
+    if (user.setupCompletedAt && !user.setupTokenHash) {
+      return res.json({ success: true, message: genericMessage });
+    }
+
+    // Generate fresh setup token
+    const setupToken = crypto.randomBytes(32).toString('hex');
+    const setupTokenHash = crypto.createHash('sha256').update(setupToken).digest('hex');
+    const setupTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    user.setupTokenHash = setupTokenHash;
+    user.setupTokenExpires = setupTokenExpires;
+    await user.save();
+
+    const appBaseUrl = process.env.APP_URL || process.env.CLIENT_URL || 'https://app.vyuhox.com';
+    const activationLink = `${appBaseUrl}/setup-password?token=${setupToken}`;
+
+    let emailDispatch = null;
+    try {
+      emailDispatch = await EmailSequenceService.sendEmail({
+        to: user.email,
+        subject: 'Activate Your VYUHOX Workspace Credentials',
+        bodyHtml: `
+          <h2>Welcome to VYUHOX!</h2>
+          <p>You requested a new activation link for your workspace.</p>
+          <p>Please click the button below to configure your password and access your dashboard:</p>
+          <p><a href="${activationLink}" style="display:inline-block;padding:12px 24px;background:#06B6D4;color:#ffffff;border-radius:6px;text-decoration:none;font-weight:600;">Set Password & Activate</a></p>
+          <p><small>This activation link is single-use and expires in 24 hours.</small></p>
+        `,
+      });
+    } catch (err) {
+      console.warn('[AuthRoutes] Resend setup link email dispatch failed:', err.message);
+      emailDispatch = { success: false, error: err.message };
+    }
+
+    return res.json({
+      success: true,
+      message: genericMessage,
+    });
+  } catch (error) {
+    console.error('Resend setup link error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to process request', error: error.message });
   }
 });
 

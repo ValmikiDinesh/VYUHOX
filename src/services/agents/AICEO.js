@@ -217,8 +217,8 @@ Strictly output JSON in this format:
    * Execute an Approved Action Proposal
    */
   async handleProposalDecision({ workspaceId, briefingId, actionId, decision = 'APPROVED', reason = '' }) {
-    const briefing = await CeoBriefing.findById(briefingId);
-    if (!briefing) throw new Error('Briefing not found');
+    const briefing = await CeoBriefing.findOne({ _id: briefingId, workspaceId });
+    if (!briefing) throw new Error('Briefing not found for specified workspace');
 
     const action = briefing.proposedActions.find((a) => a.actionId === actionId);
     if (!action) throw new Error('Proposal action not found');

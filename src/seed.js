@@ -1065,6 +1065,7 @@ export const seedDatabase = async () => {
     const existingWorkspaces = await Workspace.countDocuments();
     if (existingWorkspaces > 0) {
       const defaultWs = (await Workspace.findOne({ industry: 'Crypto' })) || (await Workspace.findOne());
+
       if (defaultWs) {
         await seedOmnichannelData(defaultWs._id);
         await seedVoiceStudioData(defaultWs._id);
@@ -1116,16 +1117,18 @@ export const seedDatabase = async () => {
       },
     });
 
-    // 2. Create User
+    // 2. Create Workspace Owner Demo User
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash('password123', salt);
+    const passwordHash = await bcrypt.hash('DemoSecurePass123!', salt);
 
     const demoUser = await User.create({
-      name: 'Nanda Sai',
-      email: 'founder@vyuhox.ai',
+      name: 'HedgeX Lead',
+      email: 'demo@hedgex.io',
       passwordHash,
-      role: 'superadmin',
+      role: 'workspace_owner',
       workspaceId: wsHedgeX._id,
+      isActive: true,
+      tokenVersion: 0,
     });
 
     // 3. Create Wallets

@@ -1,4 +1,5 @@
-import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import { verifyToken } from '../config/jwt.js';
 import { User } from '../models/User.js';
 
 export const authMiddleware = async (req, res, next) => {
@@ -14,22 +15,30 @@ export const authMiddleware = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Authentication required. No token provided.' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'vyuhox_super_secret_jwt_key_2026_gtm_autonomous');
-    let user = null;
-
-    if (decoded.userId === 'usr_superadmin') {
-      user = {
-        _id: 'usr_superadmin',
-        name: 'Super Admin',
-        email: 'admin@vyuhox.ai',
-        role: 'superadmin',
-      };
-    } else {
-      user = await User.findById(decoded.userId).select('-passwordHash').lean();
+    let decoded;
+    try {
+      decoded = verifyToken(token);
+    } catch (err) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired token', error: err.message });
     }
+
+    if (!decoded || !decoded.userId || !mongoose.Types.ObjectId.isValid(decoded.userId)) {
+      return res.status(401).json({ success: false, message: 'User not found or session expired.' });
+    }
+
+    const user = await User.findById(decoded.userId).select('-passwordHash').lean();
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'User not found or session expired.' });
+    }
+
+    if (user.isActive === false) {
+      return res.status(403).json({ success: false, message: 'Account has been deactivated or suspended.' });
+    }
+
+    const userTokenVersion = user.tokenVersion || 0;
+    if (decoded.tokenVersion !== undefined && decoded.tokenVersion < userTokenVersion) {
+      return res.status(401).json({ success: false, message: 'Session has been revoked. Please log in again.' });
     }
 
     req.user = user;

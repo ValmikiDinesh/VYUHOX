@@ -3,6 +3,7 @@ import { processInboundMessage } from './messagingRoutes.js';
 import { Lead } from '../models/Lead.js';
 import { Workspace } from '../models/Workspace.js';
 import { WhatsAppTemplate } from '../models/WhatsAppTemplate.js';
+import { PaymentWebhookService } from '../services/billing/PaymentWebhookService.js';
 
 const router = express.Router();
 
@@ -156,6 +157,52 @@ router.post('/whatsapp/templates', async (req, res) => {
   } catch (error) {
     console.error('[Webhook] Template review webhook error:', error);
     return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/webhooks/stripe
+ * Public cryptographically verified webhook endpoint for Stripe checkout & settlement events
+ */
+router.post('/stripe', async (req, res) => {
+  try {
+    const rawBody = req.rawBody || Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
+    const signature = req.headers['stripe-signature'] || '';
+    const io = req.app.get('io');
+
+    const result = await PaymentWebhookService.processStripeWebhook({
+      rawBody,
+      signature,
+      io,
+    });
+
+    return res.status(200).json({ received: true, ...result });
+  } catch (err) {
+    console.error('[WebhookRoutes] Stripe Webhook Error:', err.message);
+    return res.status(400).json({ received: false, error: err.message });
+  }
+});
+
+/**
+ * POST /api/webhooks/razorpay
+ * Public cryptographically verified webhook endpoint for Razorpay payment captured & order paid events
+ */
+router.post('/razorpay', async (req, res) => {
+  try {
+    const rawBody = req.rawBody || Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
+    const signature = req.headers['x-razorpay-signature'] || '';
+    const io = req.app.get('io');
+
+    const result = await PaymentWebhookService.processRazorpayWebhook({
+      rawBody,
+      signature,
+      io,
+    });
+
+    return res.status(200).json({ received: true, ...result });
+  } catch (err) {
+    console.error('[WebhookRoutes] Razorpay Webhook Error:', err.message);
+    return res.status(400).json({ received: false, error: err.message });
   }
 });
 

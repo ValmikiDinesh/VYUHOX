@@ -104,7 +104,8 @@ async function runTestSuite() {
 
   try {
     if (mongoose.connection.readyState !== 1) {
-      await mongoose.connect(process.env.MONGODB_URI);
+      const testDbUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/vyuhox_test';
+      await mongoose.connect(testDbUri);
     }
 
     // -------------------------------------------------------------------------
@@ -555,7 +556,7 @@ async function runTestSuite() {
     console.log('   ✅ Sub-test 17b PASS: Authenticated support upload stored privately in storage/uploads/support.');
 
     // Case 17c: Rate limiting: send requests up to limit, then verify 429 response
-    const rateLimitUserId = 'usr_superadmin';
+    const rateLimitUserId = USER_B_ID;
     const rateLimitToken = jwt.sign({ userId: rateLimitUserId }, JWT_SECRET, { expiresIn: '1h' });
 
     console.log('   Testing rate limit exhaustion (10 requests per 15 min)...');
@@ -644,7 +645,8 @@ async function runTestSuite() {
 
     try {
       if (mongoose.connection.readyState !== 1) {
-        await mongoose.connect(process.env.MONGODB_URI);
+        const testDbUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/vyuhox_test';
+        await mongoose.connect(testDbUri);
       }
       if (createdAssetIds.length > 0) {
         const objIds = createdAssetIds.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(id));

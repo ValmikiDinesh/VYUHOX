@@ -8,6 +8,7 @@ import { aiCustomerSuccess } from '../services/agents/AICustomerSuccess.js';
 import { agentEventBus } from '../services/agents/AgentEventBus.js';
 import { AgentActivityLog } from '../models/AgentActivityLog.js';
 import { CeoBriefing } from '../models/CeoBriefing.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -15,9 +16,9 @@ const router = express.Router();
  * GET /api/ai-company/status
  * Returns organizational chart and live telemetry for all 6 specialized agents
  */
-router.get('/status', async (req, res) => {
+router.get('/status', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.query;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const [ceo, cmo, sdr, closer, cfo, cs] = await Promise.all([
@@ -46,9 +47,10 @@ router.get('/status', async (req, res) => {
  * GET /api/ai-company/activities
  * Live multi-agent activity terminal stream
  */
-router.get('/activities', async (req, res) => {
+router.get('/activities', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, agentRole, limit = 50 } = req.query;
+    const workspaceId = req.workspaceId;
+    const { agentRole, limit = 50 } = req.query;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const query = { workspaceId };
@@ -76,9 +78,10 @@ router.get('/activities', async (req, res) => {
  * GET /api/ai-company/briefings
  * List daily CEO briefings and actionable proposals
  */
-router.get('/briefings', async (req, res) => {
+router.get('/briefings', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, limit = 10 } = req.query;
+    const workspaceId = req.workspaceId;
+    const { limit = 10 } = req.query;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     let briefings = await CeoBriefing.find({ workspaceId })
@@ -107,9 +110,10 @@ router.get('/briefings', async (req, res) => {
  * POST /api/ai-company/briefings/generate
  * Trigger instant synthesis of CEO 9:00 AM briefing
  */
-router.post('/briefings/generate', async (req, res) => {
+router.post('/briefings/generate', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, ownerPhone, deliveryChannel } = req.body;
+    const workspaceId = req.workspaceId;
+    const { ownerPhone, deliveryChannel } = req.body;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await aiCEO.generateDailyBriefing({
@@ -129,13 +133,30 @@ router.post('/briefings/generate', async (req, res) => {
  * POST /api/ai-company/proposals/decision
  * 1-Click Approve / Reject for CEO proposed strategic actions
  */
-router.post('/proposals/decision', async (req, res) => {
+router.post('/proposals/decision', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, briefingId, actionId, decision, reason } = req.body;
+    const workspaceId = req.workspaceId;
+    const { briefingId, actionId, decision, reason } = req.body;
     if (!workspaceId || !briefingId || !actionId || !decision) {
       return res.status(400).json({
         success: false,
         message: 'workspaceId, briefingId, actionId, and decision are required',
+      });
+    }
+
+    // Verify briefing exists and belongs to the authenticated workspace (prevent cross-tenant proposal tampering)
+    const targetBriefing = await CeoBriefing.findById(briefingId).lean();
+    if (!targetBriefing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Briefing not found.',
+      });
+    }
+
+    if (targetBriefing.workspaceId.toString() !== workspaceId.toString() && req.user?.role !== 'superadmin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Security & Privacy Policy Violation: Cross-tenant briefing proposal tampering is strictly forbidden.',
       });
     }
 
@@ -159,9 +180,10 @@ router.post('/proposals/decision', async (req, res) => {
  * Interactive demonstration of Cross-Agent Feedback Loop:
  * Voice Closer detects objection ("Do you support Bybit?") -> Signals AI CMO -> Auto-updates Ad Creative & Scraper Targeting!
  */
-router.post('/simulate-objection', async (req, res) => {
+router.post('/simulate-objection', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, objection = 'Do you support Bybit?', leadName = 'Marcus Vance (Vance Capital)' } = req.body;
+    const workspaceId = req.workspaceId;
+    const { objection = 'Do you support Bybit?', leadName = 'Marcus Vance (Vance Capital)' } = req.body;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
 
     const result = await aiVoiceCloser.reportObjectionDetected({
