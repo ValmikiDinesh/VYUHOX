@@ -29,12 +29,13 @@ const emitProgress = (req, workspaceId, step, message, progressPercent) => {
 
 // POST /api/strategy/scan - Deep Crawl Website & Generate Complete GTM Intelligence
 router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
-  try {
-    const rawUrl = (typeof req.body?.url === 'object' && req.body.url !== null)
-      ? (req.body.url.url || '')
-      : (req.body?.url || '');
-    const url = String(rawUrl || '').trim();
+  const rawUrl = (typeof req.body?.url === 'object' && req.body.url !== null)
+    ? (req.body.url.url || '')
+    : (req.body?.url || '');
+  const url = String(rawUrl || '').trim();
+  const workspaceId = req.workspaceId;
 
+  try {
     const {
       businessName: inputBusinessName,
       businessCategory: inputCategory,
@@ -42,7 +43,6 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
       businessModelDescription: inputDescription,
       offeringType: inputOfferingType,
     } = req.body;
-    const workspaceId = req.workspaceId;
 
     if (!url) {
       return res.status(400).json({ success: false, message: 'Website URL or Google Maps business link is required.' });
@@ -223,7 +223,9 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
       ? 'The AI Growth Engine is currently experiencing peak demand. Our platform engineers have been notified and additional capacity is being provisioned. Please try again in 1-2 minutes.'
       : (error.message || 'Unable to complete website strategy analysis. Please check your URL and try again.');
 
-    emitProgress(req, workspaceId, 'ERROR', clientSafeMessage, 100);
+    if (workspaceId) {
+      emitProgress(req, workspaceId, 'ERROR', clientSafeMessage, 100);
+    }
 
     // Notify Super Admin in real-time via Socket.IO
     const io = req.app.get('io');

@@ -140,27 +140,38 @@ router.post('/authorize-action', authMiddleware, verifyWorkspaceAccess('workspac
 
 /**
  * GET /api/sanjaya/suggestions
- * Returns tailored voice commands based on current business context
+ * Returns tailored voice commands based on current business context & Jarvis briefing
  */
 router.get('/suggestions', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
-  const suggestions = [
-    { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
-    { label: 'Have Maya call our highest intent lead', category: 'CALL' },
-    { label: 'Show my revenue and pipeline stats', category: 'METRICS' },
-    { label: 'Dispatch WhatsApp outreach sequence', category: 'OUTREACH' },
-    { label: 'Give me Alexander Rivers CEO briefing', category: 'BRIEFING' },
-    { label: 'Switch to Autonomous AI Company mode', category: 'MODE' },
-    { label: 'Open Google & Meta Ads Manager', category: 'NAVIGATE' },
-    { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
-  ];
-
-  return res.json({
-    success: true,
-    agentName: 'SANJAYA (सञ्जय)',
-    title: 'Autonomous Voice Commander & Strategist',
-    origin: 'Indian Puranas • Divya-Drishti Celestial Vision',
-    suggestions,
-  });
+  try {
+    const briefingData = await SanjayaVoiceCommander.getSuggestionsAndBriefing(req.workspaceId);
+    return res.json({
+      success: true,
+      agentName: 'SANJAYA (सञ्जय)',
+      title: 'Autonomous Voice Commander & Strategist',
+      origin: 'Indian Puranas • Divya-Drishti Celestial Vision',
+      ...briefingData,
+    });
+  } catch (err) {
+    console.warn('[GET /api/sanjaya/suggestions Error]:', err.message);
+    const defaultSuggestions = [
+      { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
+      { label: 'Have Maya call our highest intent lead', category: 'CALL' },
+      { label: 'Show my revenue and pipeline stats', category: 'METRICS' },
+      { label: 'Dispatch WhatsApp outreach sequence', category: 'OUTREACH' },
+      { label: 'Give me Alexander Rivers CEO briefing', category: 'BRIEFING' },
+      { label: 'Switch to Autonomous AI Company mode', category: 'MODE' },
+      { label: 'Open Google & Meta Ads Manager', category: 'NAVIGATE' },
+      { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
+    ];
+    return res.json({
+      success: true,
+      agentName: 'SANJAYA (सञ्जय)',
+      title: 'Autonomous Voice Commander & Strategist',
+      origin: 'Indian Puranas • Divya-Drishti Celestial Vision',
+      suggestions: defaultSuggestions,
+    });
+  }
 });
 
 /**

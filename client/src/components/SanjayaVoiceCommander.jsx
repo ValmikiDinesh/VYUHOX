@@ -43,6 +43,7 @@ export default function SanjayaVoiceCommander({
   const [interimTranscript, setInterimTranscript] = useState('');
   const [processing, setProcessing] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [proactiveTasks, setProactiveTasks] = useState(null);
   const [responseLog, setResponseLog] = useState([
     {
       id: 'welcome',
@@ -62,6 +63,42 @@ export default function SanjayaVoiceCommander({
   const recognitionRef = useRef(null);
   const logEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Proactive Jarvis briefing & tailored suggestions based on workspace onboarding state
+  useEffect(() => {
+    if (!isOpen) return;
+    const fetchBriefing = async () => {
+      try {
+        const res = await api.getSanjayaSuggestions(activeWorkspace?._id);
+        if (res && res.success && res.jarvisBriefing) {
+          const { proactiveMessage, quickTasks, headline } = res.jarvisBriefing;
+          if (proactiveMessage) {
+            setResponseLog((prev) => {
+              if (prev.length <= 1) {
+                return [
+                  {
+                    id: 'welcome',
+                    role: 'sanjaya',
+                    title: headline || 'Divya-Drishti Online',
+                    message: proactiveMessage,
+                    action: null,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  },
+                ];
+              }
+              return prev;
+            });
+          }
+          if (Array.isArray(quickTasks) && quickTasks.length > 0) {
+            setProactiveTasks(quickTasks);
+          }
+        }
+      } catch (err) {
+        console.warn('[Sanjaya Suggestions Fetch Warning]:', err.message);
+      }
+    };
+    fetchBriefing();
+  }, [isOpen, activeWorkspace?._id]);
 
   // Auto-scroll log to bottom
   useEffect(() => {
@@ -236,6 +273,7 @@ export default function SanjayaVoiceCommander({
 
         const intentName = result.intent || result.result?.action || 'ACTION_EXECUTED';
         const summaryData = result.details || result.result?.summary || null;
+        const executedTask = result.executedTask || result.result?.executedTask || null;
 
         const sanjayaMsg = {
           id: `sanjaya-${Date.now()}`,
@@ -248,11 +286,16 @@ export default function SanjayaVoiceCommander({
           authorizationCard: result.authorizationCard || result.result?.authorizationCard,
           actionId: result.actionId || result.result?.actionId || (result.authorizationCard?.actionId),
           idempotencyKey: result.idempotencyKey || result.result?.idempotencyKey,
+          executedTask,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
         setResponseLog((prev) => [...prev, sanjayaMsg]);
         speakResponse(sanjayaMsg.message);
+
+        if (result.refreshWorkspace || executedTask?.metrics?.onboardingCompleted) {
+          if (onRefreshData) onRefreshData();
+        }
 
         // Perform real-time client side-effects based on Sanjaya intent
         executeClientSideEffects(result);
@@ -404,13 +447,31 @@ export default function SanjayaVoiceCommander({
     } else if (action === 'CEO_BRIEFING') {
       if (onNavigateTab) onNavigateTab('ai-company');
       if (onRefreshData) onRefreshData();
+    } else if (action === 'COMPLETE_ONBOARDING') {
+      if (onNavigateTab) onNavigateTab('strategy');
+      if (onRefreshData) onRefreshData();
+    } else if (action === 'CREATE_SOCIAL_POST') {
+      if (onNavigateTab) onNavigateTab('social');
+      if (onRefreshData) onRefreshData();
+    } else if (action === 'CREATE_AD_CAMPAIGN') {
+      if (onNavigateTab) onNavigateTab('ads');
+      if (onRefreshData) onRefreshData();
+    } else if (action === 'AUDIT_AND_QUALIFY_LEADS') {
+      if (onNavigateTab) onNavigateTab('leads');
+      if (onRefreshData) onRefreshData();
+    } else if (action === 'EXECUTE_GROWTH_PLAN') {
+      if (onNavigateTab) onNavigateTab('evolution');
+      if (onRefreshData) onRefreshData();
+    } else if (action === 'GOVERNANCE_CONTROL') {
+      if (onNavigateTab) onNavigateTab('ai-company');
+      if (onRefreshData) onRefreshData();
     }
   };
 
   const companyName = activeWorkspace?.branding?.companyName || activeWorkspace?.name || 'our enterprise';
   const industryName = activeWorkspace?.industry || activeWorkspace?.businessCategory || 'target market';
 
-  const quickCommands = [
+  const baseCommands = [
     { label: `🔍 Find 10 leads for ${industryName.slice(0, 18)}`, cmd: `Find 10 high-intent leads and decision makers for ${companyName}` },
     { label: '📞 Call leads with Maya', cmd: `Mobilize Maya Vance to call top qualified prospects for ${companyName}` },
     { label: '🎯 Who are our buyers?', cmd: `Sanjaya, who are our most profitable buyer personas for ${companyName} and how should we reach them?` },
@@ -418,6 +479,10 @@ export default function SanjayaVoiceCommander({
     { label: '⚡ Run autonomous mode', cmd: 'Switch my workspace to Autonomous AI Company mode' },
     { label: '📊 Brief me like a CEO', cmd: 'Give me an executive CEO morning briefing of all sales activities' },
   ];
+
+  const quickCommands = proactiveTasks && proactiveTasks.length > 0
+    ? proactiveTasks.map((t) => ({ label: `⚡ ${t}`, cmd: t }))
+    : baseCommands;
 
   if (!isOpen) return null;
 
@@ -852,6 +917,87 @@ export default function SanjayaVoiceCommander({
                         }}
                       >
                         Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {item.executedTask && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                      border: '1px solid rgba(6, 182, 212, 0.35)',
+                      borderRadius: '12px',
+                      padding: '14px 16px',
+                      boxShadow: '0 4px 20px rgba(6, 182, 212, 0.15)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#06B6D4', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 8px #10B981' }} />
+                        ⚡ JARVIS EXECUTION RECEIPT
+                      </span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', background: 'rgba(6, 182, 212, 0.2)', color: '#38BDF8' }}>
+                        {item.executedTask.agentName} • {item.executedTask.agentRole}
+                      </span>
+                    </div>
+
+                    <div style={{ fontSize: '0.85rem', color: '#F8FAFC', fontWeight: '800', marginBottom: '4px' }}>
+                      {item.executedTask.title}
+                    </div>
+
+                    <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginBottom: '10px', lineHeight: 1.4 }}>
+                      {item.executedTask.summary}
+                    </div>
+
+                    {item.executedTask.metrics && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '8px',
+                          background: 'rgba(0, 0, 0, 0.3)',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          marginBottom: '12px',
+                        }}
+                      >
+                        {Object.entries(item.executedTask.metrics).map(([key, val]) => (
+                          <div key={key} style={{ fontSize: '0.7rem', color: '#CBD5E1' }}>
+                            <span style={{ color: '#64748B' }}>{key}: </span>
+                            <strong style={{ color: typeof val === 'boolean' && val ? '#10B981' : '#F8FAFC' }}>
+                              {String(val)}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <button
+                        onClick={() => {
+                          if (item.executedTask.targetTab && onNavigateTab) {
+                            onNavigateTab(item.executedTask.targetTab);
+                            onClose();
+                          }
+                        }}
+                        style={{
+                          padding: '7px 14px',
+                          borderRadius: '8px',
+                          background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                          border: 'none',
+                          color: '#030712',
+                          fontWeight: '800',
+                          fontSize: '0.75rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <span>Open in Dashboard</span>
+                        <span>→</span>
                       </button>
                     </div>
                   </div>

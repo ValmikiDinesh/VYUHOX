@@ -92,6 +92,12 @@ const workspaceSchema = new mongoose.Schema(
       enum: ['TOOL', 'AI_COMPANY'],
       default: 'AI_COMPANY',
     },
+    autonomyLevel: {
+      type: Number,
+      default: 3,
+      min: 1,
+      max: 5,
+    },
     logo: {
       type: String,
       default: '',

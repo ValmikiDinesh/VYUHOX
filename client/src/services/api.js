@@ -1439,8 +1439,9 @@ export const api = {
       body: JSON.stringify({ commandText, workspaceId, sessionId }),
     });
   },
-  getSanjayaSuggestions: async () => {
-    return safeFetchJson(`${API_BASE}/sanjaya/suggestions`);
+  getSanjayaSuggestions: async (workspaceId = null) => {
+    const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
+    return safeFetchJson(`${API_BASE}/sanjaya/suggestions${query}`);
   },
 
   // Generic HTTP helpers (Axios-compatible)

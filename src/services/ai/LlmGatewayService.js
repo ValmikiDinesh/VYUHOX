@@ -211,7 +211,7 @@ export class LlmGatewayService {
 
       for (let attempt = 0; attempt < 2; attempt++) {
         const controller = new AbortController();
-        const modelTimeout = Math.max(timeoutMs || 30000, 25000);
+        const modelTimeout = timeoutMs || 25000;
         const timeout = setTimeout(() => controller.abort(), modelTimeout);
 
         const contents = [];
@@ -252,6 +252,9 @@ export class LlmGatewayService {
               await new Promise((r) => setTimeout(r, 1200));
               continue;
             }
+            if (res.status === 429) {
+              throw new Error(`Gemini ${currentModel} HTTP 429: ${errText.substring(0, 160)}`);
+            }
             throw new Error(`Gemini ${currentModel} HTTP ${res.status}: ${errText.substring(0, 160)}`);
           }
 
@@ -267,9 +270,16 @@ export class LlmGatewayService {
             await new Promise((r) => setTimeout(r, 1200));
             continue;
           }
-          console.warn(`[LlmGatewayService] Gemini model "${currentModel}" failed: ${err.message}. Trying next candidate...`);
+          console.warn(`[LlmGatewayService] Gemini model "${currentModel}" failed: ${err.message}.`);
+          if (err.message && err.message.includes('429')) {
+            // Quota exhausted on project, cascade immediately to next provider/fallback
+            break;
+          }
           break;
         }
+      }
+      if (lastError && lastError.message && lastError.message.includes('429')) {
+        break;
       }
     }
 
