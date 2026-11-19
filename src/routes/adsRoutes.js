@@ -6,6 +6,7 @@
  */
 
 import express from 'express';
+import mongoose from 'mongoose';
 import { AdCampaign } from '../models/AdCampaign.js';
 import { AdCreative } from '../models/AdCreative.js';
 import { AdOptimizationLog } from '../models/AdOptimizationLog.js';
@@ -13,6 +14,7 @@ import { Workspace } from '../models/Workspace.js';
 import { Lead } from '../models/Lead.js';
 import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
+import { SocialPost } from '../models/SocialPost.js';
 import { MetaMarketingService } from '../services/ads/MetaMarketingService.js';
 import { GoogleAdsService } from '../services/ads/GoogleAdsService.js';
 import { ConversionTrackingService } from '../services/ads/ConversionTrackingService.js';
@@ -663,13 +665,33 @@ router.post('/conversions/capi', authMiddleware, verifyWorkspaceAccess('workspac
 // Post Boosting from Social Studio
 router.post('/boost-post', authMiddleware, async (req, res) => {
   try {
-    const { postId, dailyBudget = 100 } = req.body;
-    const { SocialPost } = await import('../models/SocialPost.js');
+    const { postId } = req.body;
+    if (!postId) {
+      return res.status(400).json({ success: false, message: 'postId is required' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(postId)) {
+      return res.status(400).json({ success: false, message: 'Invalid postId format' });
+    }
+
+    const rawBudget = req.body.dailyBudgetUSD !== undefined ? req.body.dailyBudgetUSD : req.body.dailyBudget;
+    const parsedBudget = Number(rawBudget !== undefined ? rawBudget : 100);
+    if (isNaN(parsedBudget) || parsedBudget < 5 || parsedBudget > 10000) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid daily budget: ${rawBudget}. Daily budget must be a positive number between $5 and $10,000.`,
+      });
+    }
+
     const post = await SocialPost.findById(postId);
     if (!post) return res.status(404).json({ success: false, message: 'Social post not found' });
 
     if (req.user?.role !== 'superadmin' && post.workspaceId.toString() !== req.workspaceId?.toString()) {
-      return res.status(403).json({ success: false, message: 'Forbidden: Access to another client post is prohibited.' });
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another client post is prohibited.',
+      });
     }
 
     const campaign = await AdCampaign.create({
@@ -678,17 +700,17 @@ router.post('/boost-post', authMiddleware, async (req, res) => {
       platform: 'META',
       objective: 'LEAD_GENERATION',
       status: 'ACTIVE',
-      dailyBudget: Number(dailyBudget) || 100,
+      dailyBudget: parsedBudget,
       totalSpend: 0,
       targetCpa: 35,
       metrics: {
         spend: 0,
-        impressions: 480,
-        clicks: 28,
-        conversions: 1,
-        roas: 4.2,
-        cpa: 24.0,
-        ctr: 5.83,
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+        roas: 0,
+        cpa: 0,
+        ctr: 0,
       },
     });
 
@@ -701,22 +723,31 @@ router.post('/boost-post', authMiddleware, async (req, res) => {
       destinationUrl: 'https://vyuhox.com',
       mediaUrl: post.mediaUrl || '/media/vyuhox_reel.jpg',
       platformFormat: 'META_FEED',
-      ctrScore: 5.83,
+      ctrScore: 0,
       isFatigued: false,
     });
+
+    post.metadata = {
+      ...(post.metadata || {}),
+      boostCampaignId: campaign._id,
+      isBoosted: true,
+      boostedAt: new Date(),
+      boostDailyBudgetUSD: parsedBudget,
+    };
+    await post.save();
 
     const io = req.app.get('io');
     if (io) {
       io.to(post.workspaceId.toString()).emit('ad:campaign_created', {
         campaign,
-        message: `🚀 Boosted "${post.title}" to Facebook & Instagram Ads!`,
+        message: `🚀 Boosted "${post.title}" to Facebook & Instagram Ads ($${parsedBudget}/day)!`,
       });
     }
 
     return res.status(201).json({
       success: true,
       campaign,
-      message: 'Post boosted live to Meta Ad Network!',
+      message: `Post boosted live to Meta Ad Network with daily budget of $${parsedBudget}!`,
     });
   } catch (error) {
     console.error('[AdsRoutes] Boost error:', error);

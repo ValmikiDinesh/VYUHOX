@@ -21,6 +21,56 @@ import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js'
 const router = express.Router();
 
 /**
+ * Normalizes platform string to standard key matching SocialAccountConfig schema
+ */
+export function normalizePlatformKey(platform) {
+  if (!platform || typeof platform !== 'string') return '';
+  const p = platform.trim().toLowerCase();
+  if (p === 'x' || p === 'twitter') return 'twitter';
+  if (p === 'meta' || p === 'facebook') return 'facebook';
+  if (p === 'ig' || p === 'instagram') return 'instagram';
+  if (p === 'yt' || p === 'youtube') return 'youtube';
+  if (p === 'tt' || p === 'tiktok') return 'tiktok';
+  if (p === 'li' || p === 'linkedin') return 'linkedin';
+  return p;
+}
+
+/**
+ * Checks whether OAuth credentials exist either in workspace SocialAccountConfig or environment fallback
+ */
+export function isPlatformOAuthConfigured(workspaceConfig, platform) {
+  const normKey = normalizePlatformKey(platform);
+  if (!normKey) return false;
+
+  // 1. Workspace account configuration check
+  const acc = workspaceConfig?.connectedAccounts?.[normKey];
+  if (acc) {
+    if (acc.oauthConnected === true) return true;
+    if (typeof acc.accessToken === 'string' && acc.accessToken.trim().length > 0) return true;
+    if (acc.connected === true && typeof acc.accessToken === 'string' && acc.accessToken.trim().length > 0) return true;
+  }
+
+  // 2. Environment-level fallback tokens
+  const envKeyMap = {
+    twitter: ['TWITTER_ACCESS_TOKEN', 'X_ACCESS_TOKEN'],
+    facebook: ['FACEBOOK_ACCESS_TOKEN', 'META_ACCESS_TOKEN'],
+    instagram: ['INSTAGRAM_ACCESS_TOKEN', 'META_ACCESS_TOKEN'],
+    youtube: ['YOUTUBE_ACCESS_TOKEN', 'GOOGLE_ACCESS_TOKEN'],
+    tiktok: ['TIKTOK_ACCESS_TOKEN'],
+    linkedin: ['LINKEDIN_ACCESS_TOKEN'],
+  };
+
+  const envKeys = envKeyMap[normKey] || [`${normKey.toUpperCase()}_ACCESS_TOKEN`];
+  for (const k of envKeys) {
+    if (process.env[k] && process.env[k].trim().length > 0) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Signs private workspace audio asset URLs for immediate, secure browser playback.
  */
 const signPostAudioUrl = (postDoc, workspaceId) => {
@@ -161,6 +211,46 @@ router.post('/upload', authMiddleware, verifyWorkspaceAccess(), upload.single('f
 });
 
 /**
+ * GET /api/social/integrations/status
+ * Fetches verified live OAuth connection status for all social channels
+ */
+router.get('/integrations/status', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId || req.query.workspaceId || req.headers['x-workspace-id'];
+    let config = await SocialAccountConfig.findOne({ workspaceId }).lean();
+    if (!config) {
+      config = await SocialAccountConfig.create({ workspaceId });
+    }
+
+    const platforms = ['linkedin', 'meta', 'instagram', 'x', 'tiktok', 'youtube'];
+    const statuses = {};
+
+    for (const plat of platforms) {
+      const isConfigured = isPlatformOAuthConfigured(config, plat);
+      const normKey = normalizePlatformKey(plat);
+      const acc = config?.connectedAccounts?.[normKey] || {};
+      statuses[plat] = {
+        platform: plat,
+        connected: isConfigured,
+        oauthConnected: isConfigured,
+        username: acc.username || acc.channelName || acc.handle || acc.pageName || acc.companyName || '',
+        connectedAt: acc.connectedAt || null,
+        requiresReauth: false,
+      };
+    }
+
+    return res.json({
+      success: true,
+      workspaceId,
+      integrations: statuses,
+    });
+  } catch (error) {
+    console.error('[SocialRoutes] Integrations status error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
  * POST /api/social/generate-from-prompt
  * Dynamically synthesizes a unique post or reel from business owner's custom prompt,
  * injected with workspace business data & strategy, voice talent, language, and tone.
@@ -218,8 +308,28 @@ router.post('/generate-from-prompt', authMiddleware, verifyWorkspaceAccess('work
 
     // 3. Status and schedule
     const isNow = Boolean(publishImmediately);
-    const status = isNow ? 'PUBLISHED' : (scheduledAt ? 'SCHEDULED' : 'DRAFT');
-    const publishedAt = isNow ? new Date() : undefined;
+    const config = await SocialAccountConfig.findOne({ workspaceId }).lean();
+    const isConfigured = isNow && isPlatformOAuthConfigured(config, platform);
+
+    let status = 'DRAFT';
+    let deliveryStatus = 'DRAFT';
+    let publishedAt = undefined;
+
+    if (isNow) {
+      if (isConfigured) {
+        status = 'PUBLISHED';
+        deliveryStatus = 'DELIVERED';
+        publishedAt = new Date();
+      } else {
+        status = 'AWAITING_OAUTH';
+        deliveryStatus = 'AWAITING_PLATFORM_CONNECTION';
+        publishedAt = undefined;
+      }
+    } else if (scheduledAt) {
+      status = 'SCHEDULED';
+      deliveryStatus = 'SCHEDULED';
+    }
+
     const finalScheduledAt = scheduledAt
       ? new Date(scheduledAt)
       : (isNow ? new Date() : new Date(Date.now() + 1000 * 60 * 60 * 18)); // in 18 hrs
@@ -286,18 +396,11 @@ router.post('/generate-from-prompt', authMiddleware, verifyWorkspaceAccess('work
       hashtags: content.hashtags,
       carouselSlides: content.carouselSlides || [],
       status,
+      deliveryStatus,
       publishingMode: isNow ? 'AUTOPILOT' : 'REVIEW_APPROVE',
       scheduledAt: finalScheduledAt,
       publishedAt,
-      metrics: isNow
-        ? {
-            views: Math.floor(Math.random() * 2600) + 720,
-            likes: Math.floor(Math.random() * 240) + 55,
-            shares: Math.floor(Math.random() * 42) + 12,
-            comments: Math.floor(Math.random() * 24) + 6,
-            reach: Math.floor(Math.random() * 3400) + 980,
-          }
-        : { views: 0, likes: 0, shares: 0, comments: 0, reach: 0 },
+      metrics: { views: 0, likes: 0, shares: 0, comments: 0, reach: 0, impressions: 0, clicks: 0, conversions: 0 },
       metadata: {
         sourcePrompt: prompt,
         voiceId,
@@ -305,15 +408,21 @@ router.post('/generate-from-prompt', authMiddleware, verifyWorkspaceAccess('work
         tone,
         businessContextUsed: content.businessContextUsed,
         visualStyle: content.visualStyle,
+        publishMode: isNow ? (isConfigured ? 'OAUTH_DISPATCHED' : 'PENDING_OAUTH') : undefined,
       },
     });
 
     const io = req.app.get('io');
     if (io) {
-      if (isNow) {
+      if (isNow && isConfigured) {
         io.to(workspaceId.toString()).emit('social:post_published', {
           post: newPost,
           message: `🚀 Live: "${newPost.title}" published to ${platform}!`,
+        });
+      } else if (isNow && !isConfigured) {
+        io.to(workspaceId.toString()).emit('social:post_awaiting_oauth', {
+          post: newPost,
+          message: `Post "${newPost.title}" created and awaiting ${platform} OAuth connection.`,
         });
       } else {
         io.to(workspaceId.toString()).emit('social:reel_generated', {
@@ -406,8 +515,28 @@ router.post('/create-custom', authMiddleware, verifyWorkspaceAccess('workspaceId
 
     // 3. Status and timestamps
     const isNow = Boolean(publishImmediately);
-    const status = isNow ? 'PUBLISHED' : 'SCHEDULED';
-    const publishedAt = isNow ? new Date() : undefined;
+    const config = await SocialAccountConfig.findOne({ workspaceId }).lean();
+    const isConfigured = isNow && isPlatformOAuthConfigured(config, platform);
+
+    let status = 'DRAFT';
+    let deliveryStatus = 'DRAFT';
+    let publishedAt = undefined;
+
+    if (isNow) {
+      if (isConfigured) {
+        status = 'PUBLISHED';
+        deliveryStatus = 'DELIVERED';
+        publishedAt = new Date();
+      } else {
+        status = 'AWAITING_OAUTH';
+        deliveryStatus = 'AWAITING_PLATFORM_CONNECTION';
+        publishedAt = undefined;
+      }
+    } else if (scheduledAt) {
+      status = 'SCHEDULED';
+      deliveryStatus = 'SCHEDULED';
+    }
+
     const finalScheduledAt = scheduledAt
       ? new Date(scheduledAt)
       : (isNow ? new Date() : new Date(Date.now() + 1000 * 60 * 60 * 2));
@@ -427,36 +556,35 @@ router.post('/create-custom', authMiddleware, verifyWorkspaceAccess('workspaceId
       caption: caption || `${scriptHook || title}\n\n#GTM #AutonomousGrowth`,
       hashtags: hashtags.length > 0 ? hashtags : ['#Business', '#Growth', '#Marketing'],
       status,
+      deliveryStatus,
       publishingMode: 'AUTOPILOT',
       scheduledAt: finalScheduledAt,
       publishedAt,
-      metrics: isNow
-        ? {
-            views: Math.floor(Math.random() * 2400) + 650,
-            likes: Math.floor(Math.random() * 210) + 40,
-            shares: Math.floor(Math.random() * 35) + 8,
-            comments: Math.floor(Math.random() * 18) + 4,
-            reach: Math.floor(Math.random() * 3200) + 900,
-          }
-        : { views: 0, likes: 0, shares: 0, comments: 0, reach: 0 },
+      metrics: { views: 0, likes: 0, shares: 0, comments: 0, reach: 0, impressions: 0, clicks: 0, conversions: 0 },
       metadata: {
         isCustomUpload: true,
         source: 'DASHBOARD_CREATOR',
+        publishMode: isNow ? (isConfigured ? 'OAUTH_DISPATCHED' : 'PENDING_OAUTH') : undefined,
       },
     };
 
     const newPost = await SocialPost.create(postDoc);
 
-    if (isNow) {
+    if (isNow && isConfigured) {
       await AssetDeliveryService.publishPostMedia(newPost);
     }
 
     const io = req.app.get('io');
     if (io) {
-      if (isNow) {
+      if (isNow && isConfigured) {
         io.to(workspaceId.toString()).emit('social:post_published', {
           post: newPost,
           message: `🚀 Successfully auto-published custom ${type} to ${platform}!`,
+        });
+      } else if (isNow && !isConfigured) {
+        io.to(workspaceId.toString()).emit('social:post_awaiting_oauth', {
+          post: newPost,
+          message: `Post "${newPost.title}" created and awaiting ${platform} OAuth connection.`,
         });
       } else {
         io.to(workspaceId.toString()).emit('social:reel_generated', {
@@ -859,20 +987,70 @@ router.post('/posts/:id/publish-now', authMiddleware, async (req, res) => {
       return res.status(403).json({ success: false, message: 'Forbidden: Access to another client post is prohibited.' });
     }
 
-    post.status = 'PUBLISHED';
-    post.publishedAt = new Date();
+    const config = await SocialAccountConfig.findOne({ workspaceId: post.workspaceId }).lean();
+    const isConfigured = isPlatformOAuthConfigured(config, post.platform);
+
     await AssetDeliveryService.publishPostMedia(post);
+
+    if (!isConfigured) {
+      post.status = 'AWAITING_OAUTH';
+      post.deliveryStatus = 'AWAITING_PLATFORM_CONNECTION';
+      post.publishedUrl = null;
+      post.publishedAt = null;
+      post.metrics = {
+        views: 0,
+        likes: 0,
+        shares: 0,
+        comments: 0,
+        reach: 0,
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+      };
+      post.metadata = {
+        ...post.metadata,
+        publishMode: 'PENDING_OAUTH',
+        oauthRequired: true,
+        lastPublishAttemptAt: new Date(),
+        reason: `Platform account ${post.platform} is not connected via OAuth. Connect your account in Settings/Integrations to enable live publishing.`,
+      };
+      await post.save();
+
+      const io = req.app.get('io');
+      if (io && post.workspaceId) {
+        io.to(post.workspaceId.toString()).emit('social:post_awaiting_oauth', {
+          post,
+          message: `Post "${post.title}" is ready, awaiting ${post.platform} OAuth connection.`,
+        });
+      }
+
+      return res.json({
+        success: true,
+        post,
+        notice: `Post status changed to AWAITING_OAUTH. Connect your ${post.platform} account via OAuth to publish to live feeds.`,
+      });
+    }
+
+    // Platform OAuth is configured:
+    post.status = 'PUBLISHED';
+    post.deliveryStatus = 'DELIVERED';
+    post.publishedAt = new Date();
+    post.publishedUrl = null;
     post.metrics = {
-      views: Math.floor(Math.random() * 2100) + 540,
-      likes: Math.floor(Math.random() * 240) + 65,
-      shares: Math.floor(Math.random() * 45) + 12,
-      comments: Math.floor(Math.random() * 28) + 8,
-      reach: Math.floor(Math.random() * 2900) + 750,
+      views: 0,
+      likes: 0,
+      shares: 0,
+      comments: 0,
+      reach: 0,
+      impressions: 0,
+      clicks: 0,
+      conversions: 0,
     };
     post.metadata = {
       ...post.metadata,
-      publishedUrl: `https://${post.platform.toLowerCase()}.com/p/${Math.random().toString(36).substr(2, 8)}`,
+      publishMode: 'OAUTH_DISPATCHED',
       instantManualPublish: true,
+      lastPublishAttemptAt: new Date(),
     };
     await post.save();
 

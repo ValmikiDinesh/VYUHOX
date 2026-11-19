@@ -67,6 +67,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
     totalShares: 0,
   });
   const [config, setConfig] = useState(null);
+  const [integrationsStatus, setIntegrationsStatus] = useState({});
   const [loading, setLoading] = useState(false);
   const [platformFilter, setPlatformFilter] = useState('ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -362,18 +363,34 @@ export default function SocialStudio({ activeWorkspace, socket }) {
     }
   };
 
-  const handleBoostToAds = async (postId) => {
+  const handleBoostToAds = async (postId, customBudget) => {
     try {
-      showToast('⚡ Boosting post to Facebook & Instagram Ads...');
-      const res = await api.boostPostToAds({ postId, dailyBudgetUSD: 100 });
+      let budget = customBudget;
+      if (budget === undefined || budget === null) {
+        const userInput = window.prompt('Enter daily Meta Ad budget in USD ($5 – $10,000):', '50');
+        if (!userInput) return; // founder cancelled
+        budget = parseFloat(userInput);
+      }
+      budget = Number(budget);
+      if (isNaN(budget) || budget < 5 || budget > 10000) {
+        showToast('❌ Daily budget must be between $5 and $10,000 USD');
+        return;
+      }
+      showToast(`⚡ Boosting post to Meta Ads ($${budget}/day)...`);
+      const res = await api.boostPostToAds({
+        postId,
+        dailyBudgetUSD: budget,
+        workspaceId: activeWorkspace?._id,
+      });
       if (res.success) {
-        showToast(`📢 Boosted live on Meta Ads! Campaign: ${res.campaign.campaignName}`);
+        showToast(`📢 Boosted live on Meta Ads! Campaign: ${res.campaign.campaignName} ($${budget}/day)`);
+        loadSocialData();
       } else {
         showToast('❌ Failed: ' + (res.message || 'Error boosting post'));
       }
     } catch (err) {
       console.error('Boost error:', err);
-      showToast('❌ Boost failed');
+      showToast('❌ Boost failed: ' + (err.message || 'Error'));
     }
   };
 
@@ -416,12 +433,18 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
   const loadSocialConfig = async () => {
     try {
-      const res = await api.getSocialConfig(activeWorkspace._id);
-      if (res.success && res.config) {
-        setConfig(res.config);
+      const [cfgRes, intRes] = await Promise.allSettled([
+        api.getSocialConfig(activeWorkspace._id),
+        api.getSocialIntegrationsStatus(activeWorkspace._id),
+      ]);
+      if (cfgRes.status === 'fulfilled' && cfgRes.value?.success && cfgRes.value?.config) {
+        setConfig(cfgRes.value.config);
+      }
+      if (intRes.status === 'fulfilled' && intRes.value?.success && intRes.value?.integrations) {
+        setIntegrationsStatus(intRes.value.integrations);
       }
     } catch (err) {
-      console.error('Failed to load social config:', err);
+      console.error('Failed to load social config or integrations:', err);
     }
   };
 
@@ -434,16 +457,23 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       loadSocialData();
     };
 
+    const handlePostAwaitingOauth = (data) => {
+      showToast(data.message || '⚠️ Social post awaiting OAuth connection.');
+      loadSocialData();
+    };
+
     const handleBatchGenerated = (data) => {
       showToast(data.message || '✨ 30 days of social content generated!');
       loadSocialData();
     };
 
     socket.on('social:post_published', handlePostPublished);
+    socket.on('social:post_awaiting_oauth', handlePostAwaitingOauth);
     socket.on('social:batch_generated', handleBatchGenerated);
 
     return () => {
       socket.off('social:post_published', handlePostPublished);
+      socket.off('social:post_awaiting_oauth', handlePostAwaitingOauth);
       socket.off('social:batch_generated', handleBatchGenerated);
     };
   }, [socket]);
@@ -803,7 +833,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             textAlign: 'center',
           }}>
             <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Total Views</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F472B6' }}>{(analytics.totalViews / 1000).toFixed(1)}k</div>
+            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F472B6' }}>
+              {analytics.totalViews > 0 ? (analytics.totalViews >= 1000 ? `${(analytics.totalViews / 1000).toFixed(1)}k` : analytics.totalViews) : '0'}
+            </div>
           </div>
         </div>
 
@@ -1087,6 +1119,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 const isReel = post.type === 'REEL';
                 const isPublished = post.status === 'PUBLISHED';
                 const isScheduled = post.status === 'SCHEDULED';
+                const isAwaitingOAuth = post.status === 'AWAITING_OAUTH' || post.deliveryStatus === 'AWAITING_PLATFORM_CONNECTION';
 
                 return (
                   <div
@@ -1183,13 +1216,15 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           borderRadius: '4px',
                           background: isPublished
                             ? 'rgba(16, 185, 129, 0.2)'
+                            : isAwaitingOAuth
+                            ? 'rgba(245, 158, 11, 0.25)'
                             : isScheduled
                             ? 'rgba(6, 182, 212, 0.2)'
                             : 'rgba(245, 158, 11, 0.2)',
-                          color: isPublished ? '#10B981' : isScheduled ? '#38BDF8' : '#F59E0B',
-                          border: `1px solid ${isPublished ? '#10B981' : isScheduled ? '#38BDF8' : '#F59E0B'}`,
+                          color: isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#38BDF8' : '#F59E0B',
+                          border: `1px solid ${isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#38BDF8' : '#F59E0B'}`,
                         }}>
-                          {post.status}
+                          {isAwaitingOAuth ? 'AWAITING OAUTH' : post.status}
                         </span>
                       </div>
 
@@ -1255,11 +1290,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         {isPublished ? (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#10B981' }}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                              <Eye size={12} /> {post.metrics?.views || 1840}
+                              <Eye size={12} /> {post.metrics?.views ?? 0}
                             </span>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                              <Heart size={12} /> {post.metrics?.likes || 142}
+                              <Heart size={12} /> {post.metrics?.likes ?? 0}
                             </span>
+                          </div>
+                        ) : isAwaitingOAuth ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#F59E0B', fontSize: '0.68rem', fontWeight: '700' }}>
+                            <Clock size={12} />
+                            OAuth Setup Required
                           </div>
                         ) : (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38BDF8' }}>
@@ -1306,15 +1346,15 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                               style={{
                                 padding: '3px 8px',
                                 borderRadius: '4px',
-                                background: 'rgba(6, 182, 212, 0.15)',
-                                border: '1px solid #06B6D4',
-                                color: '#38BDF8',
+                                background: isAwaitingOAuth ? 'rgba(245, 158, 11, 0.15)' : 'rgba(6, 182, 212, 0.15)',
+                                border: `1px solid ${isAwaitingOAuth ? '#F59E0B' : '#06B6D4'}`,
+                                color: isAwaitingOAuth ? '#FBBF24' : '#38BDF8',
                                 fontSize: '0.68rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
                               }}
                             >
-                              Publish Now
+                              {isAwaitingOAuth ? 'Retry Publish' : 'Publish Now'}
                             </button>
                           )}
                         </div>
@@ -2434,40 +2474,46 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 Connected Social Media Channels
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                {Object.entries(config.connectedAccounts || {}).map(([key, acc]) => (
-                  <div
-                    key={key}
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: '10px',
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', textTransform: 'capitalize' }}>
-                        {key}
+                {Object.entries(config.connectedAccounts || {}).map(([key, acc]) => {
+                  const intStat = integrationsStatus[key] || integrationsStatus[key === 'twitter' ? 'x' : key === 'facebook' ? 'meta' : key];
+                  const isConnected = intStat?.connected ?? (acc.connected && (acc.oauthConnected || Boolean(acc.accessToken)));
+                  const username = acc.username || acc.handle || acc.channelName || acc.pageName || acc.companyName || intStat?.username;
+
+                  return (
+                    <div
+                      key={key}
+                      style={{
+                        padding: '12px 14px',
+                        borderRadius: '10px',
+                        background: 'rgba(255, 255, 255, 0.03)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', textTransform: 'capitalize' }}>
+                          {key === 'twitter' ? 'X (Twitter)' : key === 'facebook' ? 'Meta (Facebook)' : key}
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: isConnected ? '#38BDF8' : '#64748B' }}>
+                          {username ? `@${username.replace(/^@/, '')}` : (isConnected ? 'Account Connected' : 'Not Connected')}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
-                        {acc.username || acc.handle || acc.channelName || '@vyuhox'}
-                      </div>
+                      <span style={{
+                        fontSize: '0.65rem',
+                        fontWeight: '800',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        background: isConnected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                        color: isConnected ? '#10B981' : '#F59E0B',
+                        border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
+                      }}>
+                        {isConnected ? 'CONNECTED' : 'OAUTH READY'}
+                      </span>
                     </div>
-                    <span style={{
-                      fontSize: '0.65rem',
-                      fontWeight: '800',
-                      padding: '2px 6px',
-                      borderRadius: '4px',
-                      background: 'rgba(16, 185, 129, 0.15)',
-                      color: '#10B981',
-                      border: '1px solid rgba(16, 185, 129, 0.3)',
-                    }}>
-                      CONNECTED
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 

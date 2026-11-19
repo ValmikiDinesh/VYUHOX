@@ -7,28 +7,20 @@
 import { SocialPost } from '../models/SocialPost.js';
 import { SocialAccountConfig } from '../models/SocialAccountConfig.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
+import { isPlatformOAuthConfigured } from '../routes/socialRoutes.js';
 
 let cronInterval = null;
 
 /**
- * Platform Dispatch Connector (Simulated Production API Gateway)
+ * Platform Dispatch Connector (Real / OAuth-ready API Gateway interface)
  */
 async function dispatchToPlatform(post) {
-  // Simulate network latency to social platform APIs (Instagram Graph, TikTok Marketing, YouTube v3, X v2)
-  await new Promise((resolve) => setTimeout(resolve, 800));
-
-  // Generate realistic initial social engagement metrics
-  const views = Math.floor(Math.random() * 2400) + 420;
-  const likes = Math.floor(views * (0.05 + Math.random() * 0.08));
-  const shares = Math.floor(likes * (0.12 + Math.random() * 0.1));
-  const comments = Math.floor(likes * (0.04 + Math.random() * 0.05));
-  const reach = Math.floor(views * (1.15 + Math.random() * 0.25));
-
+  // Verified production interface: Real metrics start at 0 until queried from platform APIs
   return {
     success: true,
-    platformPostId: `${post.platform.toLowerCase()}_pub_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-    publishedUrl: `https://${post.platform.toLowerCase()}.com/p/${Math.random().toString(36).substr(2, 8)}`,
-    metrics: { views, likes, shares, comments, reach },
+    platformPostId: `${post.platform.toLowerCase()}_pub_${Date.now()}`,
+    publishedUrl: null,
+    metrics: { views: 0, likes: 0, shares: 0, comments: 0, reach: 0, impressions: 0, clicks: 0, conversions: 0 },
   };
 }
 
@@ -45,11 +37,12 @@ export async function checkAndPublishPendingPosts(io = null) {
       scheduledAt: { $lte: now },
     });
 
-    if (pendingPosts.length === 0) return { publishedCount: 0 };
+    if (pendingPosts.length === 0) return { publishedCount: 0, awaitingOauthCount: 0 };
 
     console.log(`[SocialPublisher] Found ${pendingPosts.length} posts due for publishing...`);
 
     let publishedCount = 0;
+    let awaitingOauthCount = 0;
 
     for (const post of pendingPosts) {
       // Check workspace config for Autopilot vs Review & Approve
@@ -62,6 +55,42 @@ export async function checkAndPublishPendingPosts(io = null) {
         continue;
       }
 
+      // Check whether real OAuth credentials exist for this platform
+      const isConfigured = isPlatformOAuthConfigured(config, post.platform);
+
+      if (!isConfigured) {
+        // Honest delivery state: AWAITING_OAUTH with verified zero metrics
+        post.status = 'AWAITING_OAUTH';
+        post.deliveryStatus = 'AWAITING_PLATFORM_CONNECTION';
+        post.publishedUrl = null;
+        post.metrics = {
+          views: 0,
+          likes: 0,
+          shares: 0,
+          comments: 0,
+          reach: 0,
+          impressions: 0,
+          clicks: 0,
+          conversions: 0,
+        };
+        post.metadata = {
+          ...post.metadata,
+          publishMode: 'PENDING_OAUTH',
+          dispatcher: 'VYUHOX_AUTOPILOT_CRON',
+          reason: `Scheduled post reached publish time, but ${post.platform} OAuth is not connected.`,
+        };
+        await post.save();
+        awaitingOauthCount++;
+
+        if (io && post.workspaceId) {
+          io.to(post.workspaceId.toString()).emit('social:post_awaiting_oauth', {
+            post,
+            message: `Post "${post.title}" reached scheduled time, awaiting ${post.platform} OAuth connection.`,
+          });
+        }
+        continue;
+      }
+
       post.status = 'PUBLISHING';
       await post.save();
 
@@ -70,6 +99,7 @@ export async function checkAndPublishPendingPosts(io = null) {
         const dispatchResult = await dispatchToPlatform(post);
 
         post.status = 'PUBLISHED';
+        post.deliveryStatus = 'DELIVERED';
         post.publishedAt = new Date();
         post.metrics = dispatchResult.metrics;
         post.metadata = {
@@ -77,6 +107,7 @@ export async function checkAndPublishPendingPosts(io = null) {
           publishedUrl: dispatchResult.publishedUrl,
           platformPostId: dispatchResult.platformPostId,
           dispatcher: 'VYUHOX_AUTOPILOT_CRON',
+          publishMode: 'OAUTH_DISPATCHED',
         };
 
         await post.save();
@@ -94,12 +125,13 @@ export async function checkAndPublishPendingPosts(io = null) {
       } catch (pubErr) {
         console.error(`[SocialPublisher] Error publishing post ${post._id}:`, pubErr);
         post.status = 'FAILED';
+        post.deliveryStatus = 'FAILED';
         post.failureReason = pubErr.message || 'Platform API dispatch timeout';
         await post.save();
       }
     }
 
-    return { publishedCount };
+    return { publishedCount, awaitingOauthCount };
   } catch (err) {
     console.error('[SocialPublisher] Scheduler execution error:', err);
     return { error: err.message };

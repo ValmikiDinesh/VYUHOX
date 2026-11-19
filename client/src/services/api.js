@@ -736,6 +736,13 @@ export const api = {
     });
     return res.json();
   },
+  getSocialIntegrationsStatus: async (workspaceId) => {
+    const wsId = workspaceId || authStorage.getActiveWsId();
+    const res = await authedFetch(`${API_BASE}/social/integrations/status`, {
+      headers: getAuthHeaders({ 'x-workspace-id': wsId }),
+    });
+    return res.json();
+  },
   uploadSocialMedia: async (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -822,9 +829,10 @@ export const api = {
     return res.json();
   },
   boostPostToAds: async (boostData) => {
+    const wsId = boostData?.workspaceId || authStorage.getActiveWsId();
     const res = await authedFetch(`${API_BASE}/ads/boost-post`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', 'x-workspace-id': wsId }),
       body: JSON.stringify(boostData),
     });
     return res.json();

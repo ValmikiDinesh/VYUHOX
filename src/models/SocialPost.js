@@ -96,9 +96,19 @@ const socialPostSchema = new mongoose.Schema(
     publishedAt: {
       type: Date,
     },
+    publishedUrl: {
+      type: String,
+      default: null,
+    },
+    deliveryStatus: {
+      type: String,
+      enum: ['DRAFT', 'SCHEDULED', 'AWAITING_PLATFORM_CONNECTION', 'DELIVERED', 'FAILED'],
+      default: 'DRAFT',
+      index: true,
+    },
     status: {
       type: String,
-      enum: ['DRAFT', 'SCHEDULED', 'PUBLISHING', 'PUBLISHED', 'FAILED'],
+      enum: ['DRAFT', 'SCHEDULED', 'PUBLISHING', 'PUBLISHED', 'FAILED', 'AWAITING_OAUTH'],
       default: 'DRAFT',
       index: true,
     },
@@ -113,6 +123,9 @@ const socialPostSchema = new mongoose.Schema(
       shares: { type: Number, default: 0 },
       comments: { type: Number, default: 0 },
       reach: { type: Number, default: 0 },
+      impressions: { type: Number, default: 0 },
+      clicks: { type: Number, default: 0 },
+      conversions: { type: Number, default: 0 },
     },
     failureReason: {
       type: String,
