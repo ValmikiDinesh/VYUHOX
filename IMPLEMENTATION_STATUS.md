@@ -22,11 +22,12 @@ Last Updated: 2026-11-18
 | **WP-04.3** | CRM & Scraper Production Reliability | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.4** | Marketing & Social Studio Integrity | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.5A** | Dynamic Super Admin AI LLM Control Plane & Zero-Key Client Inheritance | **COMPLETED** | 7 / 7 PASS (100% GREEN) |
+| **WP-04.5B** | Paid Ads & Maya Voice Closer Integrity + 100% Zero-Key LLM Intelligence | **COMPLETED** | 14 / 14 PASS (100% GREEN) |
 | **Sanjaya Multilingual & Voice AI** | Any-Language Recognition (Auto-Detect), Unicode Speech Utils, Missing-Voice Latin TTS, Graceful 401 & Live Roster | **COMPLETED** | 19 / 19 PASS (100% GREEN) |
 | **WP-UI.1** | Unified VYUHOX Executive Design System & 9-Page Flagship SaaS Website | **COMPLETED** | Vite Build 0 Errors, All Routes 200 OK |
 
-**Overall Backend Test Status:** **375+ PASSING TESTS (100% GREEN)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.19s, 0 errors)**
+**Overall Backend Test Status:** **389+ PASSING TESTS (100% GREEN)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 4.44s, 0 errors)**
 
 ---
 
@@ -388,6 +389,49 @@ Last Updated: 2026-11-18
   - Added explicit `process.env.NODE_ENV = 'test'` across `tests/financial-security-ledger.test.js`, `tests/wp02-0-1-execution-idempotency.test.js`, and `tests/execution-idempotency-recovery.test.js`.
   - Re-verified all 3 core suites passing 100% green (25/25, 13/13, 14/14 PASS).
   - Restarted live Express dev server on port 5000 in clean development mode with Atlas MongoDB connection and verified live mount of `/api/billing/llm-config` (HTTP 401 unauthenticated) and `/api/health` (HTTP 200).
+
+### WP-04.5B: Paid Ads & Maya Voice Closer Integrity + 100% Zero-Key LLM Intelligence — COMPLETED
+- [x] **Paid Ads Metrics Integrity & Elimination of Hardcoded Multipliers (`adsRoutes.js`, `AdCampaign.js`, `UniversalBusinessContext.js`)**
+  - Completely removed hardcoded `3.65x` ROAS and all synthetic `Math.random()` impressions/clicks.
+  - Initialized campaign schemas with clean zero defaults (`roas: 0`, `cpa: 0`, `ctr: 0`).
+  - Real-time MongoDB metrics aggregation in `GET /api/ads/metrics/:workspaceId`: calculates exact `totalSpend`, `attributedRevenue` (summed from deal values of leads attributed to campaigns), `roas` (`totalSpend > 0 ? (attributedRevenue / totalSpend) : 0`), and `cpl` (`adLeadsCount > 0 ? totalSpend / adLeadsCount : 0`). Workspaces with zero spend honestly return `0.00x` and `0` CPL.
+- [x] **Authenticated Meta Lead Ads Ingestion & Scoped Deduplication (`adsRoutes.js`, `MetaMarketingService.js`)**
+  - Implemented `POST /api/ads/sync-leads` protected with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')` (HTTP 401 for unauthenticated, HTTP 403 for cross-tenant access).
+  - Returns honest `{ success: true, status: 'AWAITING_META_OAUTH', syncedCount: 0, deduplicatedCount: 0 }` with informative message when Meta credentials are not connected (never generates fabricated random leads).
+  - Real lead ingestion deduplicates against existing records strictly scoped to the workspace (`{ workspaceId, $or: [{ email }, { phone }] }`) and persists with `source: 'META_ADS'` and initial stage `'Prospect'`.
+- [x] **Autonomous Creative Fatigue Self-Healing via Centralized LLM Gateway (`AdSelfHealingService.js`, `adsRoutes.js`)**
+  - Mounted `POST /api/ads/creatives/:id/fatigue-heal` with tenant verification and creative ownership check.
+  - Grounds fatigue regeneration in `UniversalBusinessContext.getCompleteIntelligence(workspaceId)`.
+  - Routes creative copy generation through `LlmGatewayService.execute({ workspaceId, module: 'paidAds', tier: 'balanced' })` with 100% zero client LLM keys.
+  - Updates `AdCreative.healingHistory` with status `'RESUBMITTED'` and persists immutable audit trail to `AdOptimizationLog` (`ruleTriggered: 'SWAP_FATIGUED_CREATIVE'`).
+- [x] **Maya Voice Closer Tenancy & Zero Fabricated Transcripts (`voiceRoutes.js`, `SpeedToLeadEngine.js`)**
+  - Purged all fabricated synthetic transcripts, fake 15s/120s durations, and hardcoded demo dialogues from `/dispatch`, `/simulate-live-call`, `/webhook/completed`, and `SpeedToLeadEngine.js`.
+  - Calls awaiting completion are initialized with `transcript: []`, `durationSeconds: 0`, and `aiSummary: null` / `transcriptStatus: 'PENDING_CALL_COMPLETION'`.
+  - Enforced `authMiddleware` and workspace tenancy checks (HTTP 403 on cross-tenant calls) across all endpoints: `GET /calls/:workspaceId`, `GET /calls/active/:workspaceId`, `GET /calls/detail/:callId`, `POST /dispatch`, `POST /calls/:callId/takeover`, `POST /calls/:callId/whisper`, `POST /calls/:callId/end`, `POST /calls/:id/analyze`.
+- [x] **Autonomous AI Call Analysis & Dynamic Script Generation (`voiceRoutes.js`, `api.js`)**
+  - `POST /api/voice/calls/:id/analyze`: Rejects unrecorded/empty call transcripts with HTTP 400 (`NO_TRANSCRIPT_AVAILABLE`). Analyzes genuine speech dialogue via `LlmGatewayService.execute({ workspaceId, module: 'voiceCloser', tier: 'balanced', jsonResponse: true })`, extracts executive summary, buyer qualification score, objections, and suggested follow-up, and persists to `CallLog`.
+  - `POST /api/voice/generate-script`: Formulates contextual outbound sales scripts and objection rebuttals via `LlmGatewayService.execute({ workspaceId, module: 'voiceCloser', tier: 'balanced' })` grounded in business context.
+- [x] **Frontend Integrity Upgrades (`VoiceStudio.jsx`, `AdsManager.jsx`, `api.js`)**
+  - `VoiceStudio.jsx`: Replaced hardcoded `"Nanda Sai (Lead AE)"` with dynamic user-editable `repName` initialized from the logged-in user or active workspace. Added "Analyze Call with AI" button in call detail modal and honest empty state card when call recording is pending.
+  - `AdsManager.jsx`: Updated Blended ROAS card to display honest `0.00x` with `AWAITING SPEND` badge when spend is 0. Added "Sync Meta Leads" action button connected to `api.syncMetaLeads()` with instant feedback toasts.
+  - `api.js`: Added `syncMetaLeads()`, `analyzeCall()`, and `generateVoiceScript()`.
+- [x] **Comprehensive Verification Test Suite (`tests/wp04-5b-ads-voice-integrity.test.js`)**
+  - 14/14 tests passing 100% green:
+    1. Honest zero ROAS and CPA on zero spend (never 3.65).
+    2. Accurate calculation of ROAS and CPL from MongoDB spend and attributed deal revenue.
+    3. Rejection of unauthenticated sync-leads calls with HTTP 401.
+    4. Rejection of cross-tenant sync-leads calls with HTTP 403.
+    5. Honest AWAITING_META_OAUTH status when Meta credentials are not connected.
+    6. Lead ingestion and workspace-scoped deduplication.
+    7. Tenancy enforcement on creative fatigue healing.
+    8. Autonomous copy regeneration using LlmGatewayService and audit logging.
+    9. Authentication and tenancy protection on voice call endpoints.
+    10. Zero fake pre-populated transcripts on live call initiation.
+    11. Rejection of call analysis with HTTP 400 when call has no speech transcript.
+    12. Rejection of call analysis with HTTP 403 on cross-tenant call.
+    13. Autonomous call transcript analysis via LlmGatewayService and CallLog persistence.
+    14. Dynamic Maya sales script generation grounded in business context.
+
 
 
 

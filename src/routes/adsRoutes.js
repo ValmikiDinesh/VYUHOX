@@ -296,8 +296,11 @@ router.get('/metrics/:workspaceId', authMiddleware, verifyWorkspaceAccess('works
         metrics: {
           totalSpend: 0,
           attributedRevenue: 0,
+          roas: 0,
           blendedRoas: 0,
           blendedCpa: 0,
+          cpl: 0,
+          adLeadsCount: 0,
           totalImpressions: 0,
           totalClicks: 0,
           totalConversions: 0,
@@ -323,18 +326,47 @@ router.get('/metrics/:workspaceId', authMiddleware, verifyWorkspaceAccess('works
       if (c.status === 'ACTIVE') activeCampaignsCount++;
     });
 
+    // Query real attributed leads belonging to this workspace
+    const attributedLeads = await Lead.find({
+      workspaceId,
+      $or: [
+        { source: { $in: ['META_ADS', 'GOOGLE_ADS', 'PAID_ADS', 'AD_CAMPAIGN'] } },
+        { source: { $regex: /ad|meta|google|paid/i } },
+        { 'metadata.campaignId': { $exists: true, $ne: null } },
+        { 'metadata.source': { $regex: /ad|meta|google|paid/i } },
+        { tags: { $in: ['ad-lead', 'meta-ad', 'google-ad', 'paid-traffic'] } },
+      ],
+    }).lean();
+
+    let attributedLeadRevenue = 0;
+    attributedLeads.forEach((lead) => {
+      const val = Number(lead.metadata?.dealValue || lead.metadata?.value || lead.dealValue || 0);
+      if (!isNaN(val) && val > 0) attributedLeadRevenue += val;
+    });
+
+    let campaignAttributedRevenue = 0;
+    campaigns.forEach((c) => {
+      const rev = Number(c.metrics?.attributedRevenue || c.attributedRevenue || 0);
+      if (!isNaN(rev) && rev > 0) campaignAttributedRevenue += rev;
+    });
+
+    const attributedRevenue = Math.round(attributedLeadRevenue + campaignAttributedRevenue);
     const blendedCtr = totalImpressions > 0 ? parseFloat(((totalClicks / totalImpressions) * 100).toFixed(2)) : 0;
     const blendedCpa = totalConversions > 0 ? parseFloat((totalSpend / totalConversions).toFixed(2)) : 0;
-    const blendedRoas = totalSpend > 0 ? 3.65 : 0;
-    const attributedRevenue = Math.round(totalSpend * blendedRoas);
+    const blendedRoas = totalSpend > 0 ? parseFloat((attributedRevenue / totalSpend).toFixed(2)) : 0;
+    const adLeadsCount = attributedLeads.length;
+    const cpl = adLeadsCount > 0 ? parseFloat((totalSpend / adLeadsCount).toFixed(2)) : 0;
 
     return res.json({
       success: true,
       metrics: {
         totalSpend,
         attributedRevenue,
+        roas: blendedRoas,
         blendedRoas,
         blendedCpa,
+        cpl,
+        adLeadsCount,
         totalImpressions,
         totalClicks,
         totalConversions,
@@ -419,12 +451,12 @@ router.post('/campaigns', authMiddleware, verifyWorkspaceAccess('workspaceId'), 
       },
       metrics: {
         spend: 0,
-        impressions: Math.floor(Math.random() * 800) + 150,
-        clicks: Math.floor(Math.random() * 45) + 12,
-        conversions: 1,
-        roas: 3.8,
-        cpa: 28.0,
-        ctr: 3.4,
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+        roas: 0,
+        cpa: 0,
+        ctr: 0,
       },
       lastOptimizedAt: new Date(),
     });
@@ -914,6 +946,152 @@ router.get('/google/merchant-feed.xml', async (req, res) => {
     return res.send(xml);
   } catch (error) {
     return res.status(500).send('<error>Failed to generate feed</error>');
+  }
+});
+
+/**
+ * POST /api/ads/sync-leads
+ * Syncs live Lead Form submissions from Meta Lead Ads / webhook with workspace-scoped deduplication
+ */
+router.post('/sync-leads', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId || req.body.workspaceId;
+    const { campaignId, formId, leads: providedLeads } = req.body;
+
+    const workspace = await Workspace.findById(workspaceId).lean();
+    const metaToken = workspace?.integrations?.meta?.accessToken || workspace?.oauth?.meta?.accessToken || workspace?.metaAccessToken;
+
+    // If no incoming leads array and no Meta OAuth credentials, return AWAITING_META_OAUTH honestly (no fake random leads)
+    if ((!providedLeads || !Array.isArray(providedLeads) || providedLeads.length === 0) && !metaToken) {
+      return res.json({
+        success: true,
+        status: 'AWAITING_META_OAUTH',
+        syncedCount: 0,
+        deduplicatedCount: 0,
+        message: 'Connect your Meta Ads account to sync live Lead Form submissions.',
+      });
+    }
+
+    let leadsToIngest = [];
+    if (Array.isArray(providedLeads) && providedLeads.length > 0) {
+      leadsToIngest = providedLeads;
+    } else if (metaToken) {
+      const metaRes = await MetaMarketingService.pullLeadFormSubmissions({ workspaceId, formId });
+      leadsToIngest = metaRes.leads || [];
+    }
+
+    let syncedCount = 0;
+    let deduplicatedCount = 0;
+    const createdLeads = [];
+
+    for (const leadItem of leadsToIngest) {
+      const rawEmail = (leadItem.email || leadItem.field_data?.find(f => f.name === 'email')?.values?.[0] || '').trim().toLowerCase();
+      const rawPhone = (leadItem.phone || leadItem.phoneNumber || leadItem.field_data?.find(f => f.name === 'phone_number')?.values?.[0] || '').trim();
+      const rawName = (leadItem.name || leadItem.fullName || leadItem.field_data?.find(f => f.name === 'full_name')?.values?.[0] || 'Meta Ad Lead').trim();
+      const rawCompany = (leadItem.company || leadItem.field_data?.find(f => f.name === 'company_name')?.values?.[0] || 'Ad Lead Prospect').trim();
+
+      const orConditions = [];
+      if (rawEmail) orConditions.push({ email: rawEmail });
+      if (rawPhone) orConditions.push({ phone: rawPhone });
+
+      if (orConditions.length === 0) continue;
+
+      // Workspace-scoped deduplication check
+      const existing = await Lead.findOne({
+        workspaceId,
+        $or: orConditions,
+      });
+
+      if (existing) {
+        deduplicatedCount++;
+        continue;
+      }
+
+      const newLead = await Lead.create({
+        workspaceId,
+        name: rawName,
+        email: rawEmail || undefined,
+        phone: rawPhone || undefined,
+        company: rawCompany,
+        source: 'META_ADS',
+        stage: 'Prospect',
+        score: 65,
+        metadata: {
+          campaignId: campaignId || leadItem.campaignId,
+          formId: formId || leadItem.formId,
+          adId: leadItem.adId,
+          leadgenId: leadItem.id || leadItem.leadgen_id,
+          syncedAt: new Date(),
+          source: 'META_ADS',
+        },
+      });
+      syncedCount++;
+      createdLeads.push(newLead);
+    }
+
+    const io = req.app.get('io');
+    if (io && syncedCount > 0) {
+      io.to(workspaceId.toString()).emit('leads:meta_synced', {
+        syncedCount,
+        deduplicatedCount,
+        leads: createdLeads,
+      });
+    }
+
+    return res.json({
+      success: true,
+      status: 'SYNCED',
+      syncedCount,
+      deduplicatedCount,
+      message: `Successfully synced ${syncedCount} new lead(s) (${deduplicatedCount} duplicate(s) filtered).`,
+      leads: createdLeads,
+    });
+  } catch (error) {
+    console.error('[AdsRoutes] Sync leads error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/ads/creatives/:id/fatigue-heal
+ * Runs AI Creative Fatigue healing on an ad creative via LlmGatewayService
+ */
+router.post('/creatives/:id/fatigue-heal', authMiddleware, async (req, res) => {
+  try {
+    const creative = await AdCreative.findById(req.params.id);
+    if (!creative) {
+      return res.status(404).json({ success: false, message: 'Creative not found' });
+    }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && creative.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(creative.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Cross-tenant data access is strictly forbidden.',
+      });
+    }
+
+    const io = req.app.get('io');
+    const result = await AdSelfHealingService.regenerateFatiguedCreative({
+      creativeId: creative._id,
+      workspaceId: creative.workspaceId,
+      io,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Fatigued creative revitalized with fresh high-converting copy angle!',
+      result,
+    });
+  } catch (error) {
+    console.error('[AdsRoutes] Fatigue heal error:', error);
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 

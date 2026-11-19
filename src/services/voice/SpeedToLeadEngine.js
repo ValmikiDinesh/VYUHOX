@@ -99,20 +99,7 @@ Be conversational, confident, concise (under 25 words per turn), and speak with 
     const leadTitle = lead.title || 'initiatives';
     const leadCompany = lead.company || 'your team';
 
-    // 2. Create Initial Call Log with authentic business branding
-    const initialTranscript = [
-      {
-        role: 'system',
-        content: `Speed-to-Lead triggered automated outbound call (<45s latency target) for ${businessName}. Lead fit score: ${lead.score}/100.`,
-        timestamp: new Date(),
-      },
-      {
-        role: 'assistant',
-        content: ctx?.mayaOpeningPitch || `Hi ${leadFirstName}! This is Maya from ${businessName}. I saw you are leading ${leadTitle} at ${leadCompany}. We help companies like yours solve ${primaryPainPoint} with our ${coreValueProp}—do you have two quick minutes to check if our architecture fits your current roadmap?`,
-        timestamp: new Date(),
-      },
-    ];
-
+    // 2. Create Initial Call Log with clean initial state (honest pending status, zero fake transcripts)
     const callLog = await CallLog.create({
       workspaceId,
       leadId: lead._id,
@@ -121,12 +108,12 @@ Be conversational, confident, concise (under 25 words per turn), and speak with 
       fromNumber: '+1 (800) 555-0199',
       toNumber: lead.phone,
       status: 'in-progress',
-      durationSeconds: 15,
-      transcript: initialTranscript,
-      aiSummary: 'Outbound Speed-to-Lead call placed. AI agent initiated 2-way qualification conversation.',
-      actionItems: ['Verify growth bottleneck', 'Secure calendar booking'],
-      sentiment: 'HIGH_INTENT',
-      sentimentScore: 85,
+      durationSeconds: 0,
+      transcript: [],
+      aiSummary: 'Speed-to-lead outbound call initiated. Awaiting call completion and provider transcript webhook.',
+      actionItems: [],
+      sentiment: 'NEUTRAL',
+      sentimentScore: 50,
       speedToLeadTriggered: true,
       metadata: {
         provider: callResult.provider,

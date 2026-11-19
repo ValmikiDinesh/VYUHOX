@@ -168,6 +168,7 @@ export default function AdsManager({
   const [aiDirectorStepIndex, setAiDirectorStepIndex] = useState(0);
   const [aiDirectorResult, setAiDirectorResult] = useState(null);
   const [selectedCreativeIdsToApprove, setSelectedCreativeIdsToApprove] = useState([]);
+  const [syncingMetaLeads, setSyncingMetaLeads] = useState(false);
   const [approvingCampaign, setApprovingCampaign] = useState(false);
   const [rerollingIndex, setRerollingIndex] = useState(null);
   const [viewingSwotModal, setViewingSwotModal] = useState(null);
@@ -242,6 +243,29 @@ export default function AdsManager({
       socket.off('ad:self_healed', handleSelfHealed);
     };
   }, [socket, activeWorkspace]);
+
+  // Sync Live Meta Lead Submissions
+  const handleSyncMetaLeads = async () => {
+    if (!activeWorkspace?._id) return;
+    try {
+      setSyncingMetaLeads(true);
+      showToast('🔄 Syncing live Meta Lead Ads submissions...');
+      const res = await api.syncMetaLeads(activeWorkspace._id);
+      if (res.status === 'AWAITING_META_OAUTH') {
+        showToast('ℹ️ ' + (res.message || 'Connect your Meta Ads account to sync live Lead Form submissions.'));
+      } else if (res.success) {
+        showToast(`✅ Synced ${res.syncedCount || 0} lead(s) (${res.deduplicatedCount || 0} duplicates filtered).`);
+        await loadAdsData();
+      } else {
+        showToast(res.message || 'Meta leads sync completed.');
+      }
+    } catch (err) {
+      console.error('Meta sync error:', err);
+      showToast('Failed to sync Meta leads', true);
+    } finally {
+      setSyncingMetaLeads(false);
+    }
+  };
 
   // Autonomous Self-Healing Simulation
   const handleSimulateSelfHeal = async () => {
@@ -675,6 +699,29 @@ export default function AdsManager({
             borderRadius: '10px',
           }}>
             <button
+              onClick={handleSyncMetaLeads}
+              disabled={syncingMetaLeads}
+              style={{
+                padding: '7px 12px',
+                borderRadius: '7px',
+                background: syncingMetaLeads ? 'rgba(59, 130, 246, 0.2)' : 'transparent',
+                border: 'none',
+                color: syncingMetaLeads ? '#60A5FA' : '#CBD5E1',
+                fontSize: '0.74rem',
+                fontWeight: '600',
+                cursor: syncingMetaLeads ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                transition: 'all 0.15s ease',
+              }}
+              title="Syncs live Lead Form submissions from connected Meta Ad account"
+            >
+              <RefreshCw size={13} color="#3B82F6" className={syncingMetaLeads ? 'animate-spin' : ''} />
+              {syncingMetaLeads ? 'Syncing...' : 'Sync Meta Leads'}
+            </button>
+
+            <button
               onClick={handleTriggerOptimizer}
               disabled={optimizing}
               style={{
@@ -904,11 +951,17 @@ export default function AdsManager({
             <TrendingUp size={15} color="#F59E0B" />
           </div>
           <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#F59E0B' }}>
-            {metrics.blendedRoas}x
+            {metrics.totalSpend > 0 ? `${Number(metrics.blendedRoas || 0).toFixed(2)}x` : '0.00x'}
           </div>
-          <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: '3px' }}>
-            <span style={{ padding: '1px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)', fontSize: '0.64rem', fontWeight: '800' }}>
-              SCALE WINNER ACTIVE
+          <div style={{ fontSize: '0.7rem', color: metrics.totalSpend > 0 && metrics.blendedRoas >= 3.0 ? '#10B981' : '#94A3B8', marginTop: '3px' }}>
+            <span style={{
+              padding: '1px 6px',
+              borderRadius: '4px',
+              background: metrics.totalSpend > 0 && metrics.blendedRoas >= 3.0 ? 'rgba(16, 185, 129, 0.15)' : 'rgba(148, 163, 184, 0.15)',
+              fontSize: '0.64rem',
+              fontWeight: '800'
+            }}>
+              {metrics.totalSpend > 0 ? (metrics.blendedRoas >= 3.0 ? 'SCALE WINNER ACTIVE' : 'PERFORMANCE MEASURED') : 'AWAITING SPEND'}
             </span>
           </div>
         </div>

@@ -147,7 +147,7 @@ export class UniversalBusinessContext {
       if (camp.name) activeCampaignAngles.push(camp.name);
     });
 
-    const blendedRoas = totalAdSpend > 0 ? parseFloat((totalAdRevenue / totalAdSpend).toFixed(2)) || 3.4 : 3.4;
+    const blendedRoas = totalAdSpend > 0 ? (totalAdRevenue > 0 ? parseFloat((totalAdRevenue / totalAdSpend).toFixed(2)) : 0) : 0;
 
     // 7. Scraped Website Media vs. Explicitly Authorized Assets
     // STRICT TENANT ISOLATION RULE:

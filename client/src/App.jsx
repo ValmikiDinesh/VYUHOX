@@ -1349,6 +1349,7 @@ export default function App() {
           <VoiceStudio
             activeWorkspace={activeWorkspace}
             socket={socket}
+            user={user}
           />
         )}
 

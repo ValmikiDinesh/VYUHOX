@@ -5,6 +5,9 @@
  * high-intent keyword targeting, and simulated telemetry.
  */
 
+import mongoose from 'mongoose';
+import { AdCampaign } from '../../models/AdCampaign.js';
+
 export class GoogleAdsService {
   /**
    * Provisions a Google Search Responsive Campaign
@@ -183,26 +186,56 @@ export class GoogleAdsService {
   }
 
   /**
-   * Fetches real-time telemetry from Google Ads API
+   * Fetches real-time telemetry from Google Ads API (grounded in DB or zeroed)
    */
   static async fetchCampaignInsights(externalCampaignId) {
-    const impressions = Math.floor(Math.random() * 3200) + 900;
-    const clicks = Math.floor(impressions * (Math.random() * 0.025 + 0.035)); // Search CTR typically higher 3.5%-6%
-    const conversions = Math.floor(clicks * (Math.random() * 0.09 + 0.05));
-    const spend = parseFloat((clicks * (Math.random() * 0.6 + 1.2)).toFixed(2));
-    const cpa = conversions > 0 ? parseFloat((spend / conversions).toFixed(2)) : 0;
-    const roas = parseFloat((Math.random() * 2.0 + 3.2).toFixed(2));
-    const ctr = parseFloat(((clicks / impressions) * 100).toFixed(2));
+    if (!externalCampaignId) {
+      return {
+        impressions: 0,
+        clicks: 0,
+        conversions: 0,
+        spend: 0,
+        cpa: 0,
+        roas: 0,
+        ctr: 0,
+        qualityScoreAvg: 0,
+      };
+    }
+
+    try {
+      const orQuery = [
+        { 'metadata.externalCampaignId': externalCampaignId },
+        { externalCampaignId },
+      ];
+      if (mongoose.isValidObjectId(externalCampaignId)) {
+        orQuery.push({ _id: externalCampaignId });
+      }
+      const campaign = await AdCampaign.findOne({ $or: orQuery }).lean();
+      if (campaign && campaign.metrics) {
+        return {
+          impressions: campaign.metrics.impressions || 0,
+          clicks: campaign.metrics.clicks || 0,
+          conversions: campaign.metrics.conversions || 0,
+          spend: campaign.metrics.spend || 0,
+          cpa: campaign.metrics.cpa || 0,
+          roas: campaign.metrics.roas || 0,
+          ctr: campaign.metrics.ctr || 0,
+          qualityScoreAvg: 8.6,
+        };
+      }
+    } catch (err) {
+      console.warn('[GoogleAdsService] fetchCampaignInsights lookup note:', err.message);
+    }
 
     return {
-      impressions,
-      clicks,
-      conversions,
-      spend,
-      cpa,
-      roas,
-      ctr,
-      qualityScoreAvg: 8.6,
+      impressions: 0,
+      clicks: 0,
+      conversions: 0,
+      spend: 0,
+      cpa: 0,
+      roas: 0,
+      ctr: 0,
+      qualityScoreAvg: 0,
     };
   }
 

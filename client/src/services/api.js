@@ -659,6 +659,21 @@ export const api = {
     });
     return res.json();
   },
+  analyzeCall: async (callId) => {
+    const res = await authedFetch(`${API_BASE}/voice/calls/${callId}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return res.json();
+  },
+  generateVoiceScript: async (data) => {
+    const res = await authedFetch(`${API_BASE}/voice/generate-script`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
   getVoiceToken: async (identity, workspaceId) => {
     const res = await authedFetch(`${API_BASE}/voice/token?identity=${identity || 'rep'}&workspaceId=${workspaceId}`);
     return res.json();

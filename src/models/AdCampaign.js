@@ -98,9 +98,9 @@ const adCampaignSchema = new mongoose.Schema(
       impressions: { type: Number, default: 0 },
       clicks: { type: Number, default: 0 },
       conversions: { type: Number, default: 0 },
-      roas: { type: Number, default: 3.8 }, // Return on Ad Spend (e.g. 3.8x)
+      roas: { type: Number, default: 0 }, // Return on Ad Spend (0 when no spend/revenue)
       cpa: { type: Number, default: 0 }, // Cost per acquisition
-      ctr: { type: Number, default: 3.2 }, // Click through rate %
+      ctr: { type: Number, default: 0 }, // Click through rate %
     },
     lastOptimizedAt: {
       type: Date,

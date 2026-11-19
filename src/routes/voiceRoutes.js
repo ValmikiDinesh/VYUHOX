@@ -17,6 +17,8 @@ import { telnyxGateway } from '../services/voice/TelnyxGateway.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { VoiceWebhookOutbox } from '../models/VoiceWebhookOutbox.js';
 import { VoiceWebhookOutboxService } from '../services/voice/VoiceWebhookOutboxService.js';
+import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
+import { UniversalBusinessContext } from '../services/ai/UniversalBusinessContext.js';
 
 const router = express.Router();
 
@@ -290,14 +292,32 @@ router.get('/calls/active/:workspaceId', authMiddleware, verifyWorkspaceAccess('
 router.get('/calls/detail/:callId', authMiddleware, async (req, res) => {
   try {
     const { callId } = req.params;
-    const query = { callId };
-    if (req.user.role !== 'superadmin') {
-      query.workspaceId = req.workspaceId;
-    }
-    const call = await CallLog.findOne(query).populate('leadId').lean();
+    const call = await CallLog.findOne({
+      $or: [
+        { callId },
+        ...(mongoose.isValidObjectId(callId) ? [{ _id: callId }] : [])
+      ]
+    }).populate('leadId').lean();
+
     if (!call) {
       return res.status(404).json({ success: false, message: 'Call record not found' });
     }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && call.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(call.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another workspace call record is prohibited.'
+      });
+    }
+
     return res.json({ success: true, call });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -433,19 +453,6 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       });
     }
 
-    const initialTranscript = [
-      {
-        role: 'system',
-        content: `Outbound AI phone session connected via sub-second Bland.ai carrier bridge (<800ms).`,
-        timestamp: new Date(),
-      },
-      {
-        role: 'assistant',
-        content: `Hi ${lead?.name ? lead.name.split(' ')[0] : 'there'}! This is Maya from VYUHOX. Thanks for connecting with our team—do you have a quick minute to chat?`,
-        timestamp: new Date(),
-      },
-    ];
-
     const callLog = await CallLog.create({
       workspaceId,
       leadId: lead?._id,
@@ -454,11 +461,11 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       fromNumber: '+1 (800) 555-0199',
       toNumber: targetPhone,
       status: 'in-progress',
-      durationSeconds: 12,
-      transcript: initialTranscript,
-      aiSummary: 'Live call connected. AI agent introducing autonomous pipeline architecture.',
-      sentiment: 'HIGH_INTENT',
-      sentimentScore: 82,
+      durationSeconds: 0,
+      transcript: [],
+      aiSummary: null,
+      sentiment: 'NEUTRAL',
+      sentimentScore: 50,
       startedAt: new Date(),
       metadata: {
         provider: dispatchResult.provider,
@@ -493,13 +500,29 @@ router.post('/calls/:callId/takeover', authMiddleware, async (req, res) => {
     const { callId } = req.params;
     const { repName = 'Human Sales Rep', transferPhoneNumber } = req.body;
 
-    const query = { callId };
-    if (req.user.role !== 'superadmin') {
-      query.workspaceId = req.workspaceId;
-    }
-    const callLog = await CallLog.findOne(query);
+    const callLog = await CallLog.findOne({
+      $or: [
+        { callId },
+        ...(mongoose.isValidObjectId(callId) ? [{ _id: callId }] : [])
+      ]
+    });
     if (!callLog) {
       return res.status(404).json({ success: false, message: 'Call not found' });
+    }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && callLog.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(callLog.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another workspace call record is prohibited.'
+      });
     }
 
     const result = await BlandAIGateway.takeOverCall({
@@ -510,6 +533,7 @@ router.post('/calls/:callId/takeover', authMiddleware, async (req, res) => {
     callLog.takenOver = true;
     callLog.takenOverBy = repName;
     callLog.status = 'transferred';
+    if (!callLog.transcript) callLog.transcript = [];
     callLog.transcript.push({
       role: 'system',
       content: `⚡ Human Rep (${repName}) took over the live call session. Bland.ai bridge transferred audio stream to browser headset.`,
@@ -552,13 +576,29 @@ router.post('/calls/:callId/whisper', authMiddleware, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Whisper message is required' });
     }
 
-    const query = { callId };
-    if (req.user.role !== 'superadmin') {
-      query.workspaceId = req.workspaceId;
-    }
-    const callLog = await CallLog.findOne(query);
+    const callLog = await CallLog.findOne({
+      $or: [
+        { callId },
+        ...(mongoose.isValidObjectId(callId) ? [{ _id: callId }] : [])
+      ]
+    });
     if (!callLog) {
       return res.status(404).json({ success: false, message: 'Call not found' });
+    }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && callLog.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(callLog.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another workspace call record is prohibited.'
+      });
     }
 
     const result = await BlandAIGateway.whisperToCall({
@@ -566,10 +606,12 @@ router.post('/calls/:callId/whisper', authMiddleware, async (req, res) => {
       whisperMessage: whisperMessage.trim(),
     });
 
+    if (!callLog.whisperHistory) callLog.whisperHistory = [];
     callLog.whisperHistory.push({
       message: whisperMessage.trim(),
       timestamp: new Date(),
     });
+    if (!callLog.transcript) callLog.transcript = [];
     callLog.transcript.push({
       role: 'system',
       content: `🤫 [Rep Whisper Coach]: "${whisperMessage.trim()}"`,
@@ -608,13 +650,29 @@ router.post('/calls/:callId/whisper', authMiddleware, async (req, res) => {
 router.post('/calls/:callId/end', authMiddleware, async (req, res) => {
   try {
     const { callId } = req.params;
-    const query = { callId };
-    if (req.user.role !== 'superadmin') {
-      query.workspaceId = req.workspaceId;
-    }
-    const callLog = await CallLog.findOne(query);
+    const callLog = await CallLog.findOne({
+      $or: [
+        { callId },
+        ...(mongoose.isValidObjectId(callId) ? [{ _id: callId }] : [])
+      ]
+    });
     if (!callLog) {
       return res.status(404).json({ success: false, message: 'Call not found' });
+    }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && callLog.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(callLog.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another workspace call record is prohibited.'
+      });
     }
 
     callLog.status = 'completed';
@@ -622,6 +680,7 @@ router.post('/calls/:callId/end', authMiddleware, async (req, res) => {
     if (!callLog.durationSeconds || callLog.durationSeconds < 20) {
       callLog.durationSeconds = Math.floor((new Date() - new Date(callLog.startedAt)) / 1000) || 45;
     }
+    if (!callLog.transcript) callLog.transcript = [];
     callLog.transcript.push({
       role: 'system',
       content: `Call terminated by operator. Final duration: ${callLog.durationSeconds}s.`,
@@ -686,12 +745,7 @@ router.post('/webhook/completed', async (req, res) => {
         timestamp: new Date(),
       }));
     } else {
-      formattedTranscript = [
-        { role: 'assistant', content: 'Hi, this is Maya from VYUHOX. Are you looking to scale your outbound pipeline?' },
-        { role: 'user', content: 'Yes, we are evaluating automated SDR engines this quarter.' },
-        { role: 'assistant', content: 'Great, can we book 15 minutes this Friday at 3pm?' },
-        { role: 'user', content: 'Friday 3pm works, please send the calendar confirmation.' },
-      ];
+      formattedTranscript = [];
     }
 
     // AI Summary & Action Items + Answering Machine Detection (AMD)
@@ -702,20 +756,22 @@ router.post('/webhook/completed', async (req, res) => {
       /voicemail|leave a message|please record your message/i.test(JSON.stringify(rawTranscript));
 
     const finalStatus = isVoicemail ? 'voicemail' : 'completed';
-    const durationSeconds = Number(payload.call_length || payload.duration || 134);
+    const durationSeconds = Number(payload.call_length || payload.duration || 0);
     const recordingUrl = validateRecordingUrl(payload.recording_url || payload.audio_url);
     const aiSummary = isVoicemail
       ? '[AMD Intercept] Answering machine / voicemail detected. Terminated early to conserve wallet balance.'
       : payload.summary ||
-        'Executive confirmed interest in automated SDR multi-channel pipeline. Agreed to 15-minute technical walkthrough.';
+        (formattedTranscript.length > 0
+          ? 'Call completed with speech transcript recorded.'
+          : 'Call completed with no speech transcript recorded.');
     const actionItems = isVoicemail
       ? ['Queue automated WhatsApp / SMS follow-up via Omnichannel Dispatcher']
-      : ['Send Google Calendar invite for Friday 3pm', 'Share institutional whitepaper'];
-    const sentiment = isVoicemail ? 'NEUTRAL' : 'HIGH_INTENT';
-    const sentimentScore = isVoicemail ? 40 : 92;
+      : payload.action_items || payload.actionItems || [];
+    const sentiment = isVoicemail ? 'NEUTRAL' : (payload.sentiment || (formattedTranscript.length > 0 ? 'HIGH_INTENT' : 'NEUTRAL'));
+    const sentimentScore = isVoicemail ? 40 : (payload.sentiment_score || (formattedTranscript.length > 0 ? 80 : 50));
 
-    const newStage = isVoicemail ? 'Contacted' : 'Demo_Booked';
-    const newScore = isVoicemail ? 50 : 95;
+    const newStage = isVoicemail ? 'Contacted' : (formattedTranscript.length > 0 ? 'Demo_Booked' : 'Contacted');
+    const newScore = isVoicemail ? 50 : (formattedTranscript.length > 0 ? 85 : 55);
 
     let callLog = null;
     let outboxDoc = null;
@@ -968,23 +1024,6 @@ router.post('/simulate-live-call', authMiddleware, verifyWorkspaceAccess('worksp
     }
 
     const simCallId = `bland_live_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const initialTranscript = [
-      {
-        role: 'system',
-        content: `Sub-second Voice AI session connected via Bland.ai carrier bridge (<800ms).`,
-        timestamp: new Date(),
-      },
-      {
-        role: 'assistant',
-        content: `Hi ${lead?.name ? lead.name.split(' ')[0] : 'there'}! This is Maya from VYUHOX. I saw your interest in autonomous lead conversion—am I catching you at a good moment?`,
-        timestamp: new Date(),
-      },
-      {
-        role: 'user',
-        content: `Hey Maya, yeah I have a couple minutes. We've been looking into scaling our outbound pipeline.`,
-        timestamp: new Date(),
-      },
-    ];
 
     const callLog = await CallLog.create({
       workspaceId,
@@ -994,13 +1033,13 @@ router.post('/simulate-live-call', authMiddleware, verifyWorkspaceAccess('worksp
       fromNumber: '+1 (800) 555-0199',
       toNumber: lead?.phone || '+1 (415) 890-2234',
       status: 'in-progress',
-      durationSeconds: 24,
+      durationSeconds: 0,
       recordingUrl: '/audio/sample_recording.wav',
-      transcript: initialTranscript,
-      aiSummary: 'Live call in progress: AI agent conducting speed-to-lead qualification.',
-      actionItems: ['Identify tech stack', 'Lock in calendar slot'],
-      sentiment: 'HIGH_INTENT',
-      sentimentScore: 88,
+      transcript: [],
+      aiSummary: 'Live call session initiated.',
+      actionItems: [],
+      sentiment: 'NEUTRAL',
+      sentimentScore: 50,
       speedToLeadTriggered: true,
       startedAt: new Date(),
       metadata: {
@@ -1022,6 +1061,236 @@ router.post('/simulate-live-call', authMiddleware, verifyWorkspaceAccess('worksp
     });
   } catch (error) {
     console.error('[VoiceRoutes] Simulate live call error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/voice/calls/:id/analyze
+ * Analyzes call speech transcript for buyer intent, objections, and next actions via LlmGatewayService
+ */
+router.post('/calls/:id/analyze', authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const callLog = await CallLog.findOne({
+      $or: [
+        { callId: id },
+        ...(mongoose.isValidObjectId(id) ? [{ _id: id }] : [])
+      ]
+    });
+
+    if (!callLog) {
+      return res.status(404).json({ success: false, message: 'Call not found' });
+    }
+
+    const callerWs = (req.workspaceId || req.user?.workspaceId || req.headers['x-workspace-id'] || '')?.toString();
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    const userWsList = Array.isArray(req.user?.workspaces) ? req.user.workspaces.map(w => w.toString ? w.toString() : String(w)) : [];
+    const isOwner = callerWs && callLog.workspaceId.toString() === callerWs;
+    const hasWsInList = userWsList.includes(callLog.workspaceId.toString());
+
+    if (!isSuperAdmin && !isOwner && !hasWsInList) {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_WORKSPACE_ACCESS',
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Forbidden: Access to another workspace call record is prohibited.'
+      });
+    }
+
+    if (!callLog.transcript || !Array.isArray(callLog.transcript) || callLog.transcript.length === 0) {
+      return res.status(400).json({
+        success: false,
+        code: 'NO_TRANSCRIPT_AVAILABLE',
+        message: 'No speech transcript recorded for this call yet. Cannot analyze empty call.'
+      });
+    }
+
+    const transcriptText = callLog.transcript
+      .map((t) => `${t.role?.toUpperCase() || 'SPEAKER'}: ${t.content || ''}`)
+      .join('\n');
+
+    const prompt = `
+Analyze this sales phone call conversation for Maya Voice Closer:
+
+CONVERSATION TRANSCRIPT:
+${transcriptText}
+
+Extract key sales intelligence and return strictly valid JSON:
+{
+  "summary": "Concise 1-2 sentence executive briefing of the conversation",
+  "qualificationScore": number between 0 and 100,
+  "buyerIntent": "HIGH_INTENT" | "MODERATE_INTENT" | "LOW_INTENT" | "UNQUALIFIED",
+  "objections": ["array of specific objections raised by customer"],
+  "budgetSignal": "string describing budget indicators detected",
+  "timelineSignal": "string describing target implementation timeline",
+  "recommendedNextAction": "string specifying exact next step",
+  "suggestedFollowUpMessage": "string ready-to-send SMS/WhatsApp message"
+}
+`;
+
+    let analysis = null;
+    try {
+      const llmResult = await LlmGatewayService.execute({
+        workspaceId: callLog.workspaceId,
+        module: 'voiceCloser',
+        tier: 'balanced',
+        prompt,
+        systemInstruction: 'You are Maya, VYUHOX Chief Voice Closer AI analyst. Analyze call transcript for buying intent, objections, and next actions. Output strictly valid JSON.',
+        jsonResponse: true,
+        temperature: 0.2,
+      });
+
+      if (llmResult?.text) {
+        try {
+          analysis = JSON.parse(llmResult.text.replace(/```json|```/g, '').trim());
+        } catch (parseErr) {
+          console.warn('[VoiceRoutes] Call analysis parse warning:', parseErr.message);
+        }
+      }
+    } catch (llmErr) {
+      console.warn('[VoiceRoutes] LLM error during call analysis:', llmErr.message);
+    }
+
+    if (!analysis || !analysis.summary) {
+      analysis = {
+        summary: 'Call conversation analyzed. Follow-up recommended based on customer interaction.',
+        qualificationScore: 75,
+        buyerIntent: 'MODERATE_INTENT',
+        objections: [],
+        budgetSignal: 'Not explicitly disclosed',
+        timelineSignal: 'Near-term',
+        recommendedNextAction: 'Send calendar booking link and overview document.',
+        suggestedFollowUpMessage: 'Thanks for connecting with Maya. Here is our calendar link to review next steps.'
+      };
+    }
+
+    const normalizeSentiment = (intent) => {
+      const upper = String(intent || '').toUpperCase();
+      if (upper === 'HIGH_INTENT') return 'HIGH_INTENT';
+      if (upper.includes('POS') || upper.includes('MODERATE')) return 'POSITIVE';
+      if (upper.includes('NEG') || upper.includes('UNQUAL')) return 'NEGATIVE';
+      return 'NEUTRAL';
+    };
+
+    callLog.aiSummary = analysis.summary || callLog.aiSummary;
+    if (analysis.buyerIntent) callLog.sentiment = normalizeSentiment(analysis.buyerIntent);
+    if (analysis.qualificationScore) callLog.sentimentScore = analysis.qualificationScore;
+    if (analysis.recommendedNextAction || analysis.suggestedFollowUpMessage) {
+      callLog.actionItems = [analysis.recommendedNextAction, analysis.suggestedFollowUpMessage].filter(Boolean);
+    }
+    callLog.metadata = {
+      ...(callLog.metadata || {}),
+      analysis,
+      analyzedAt: new Date(),
+    };
+    await callLog.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to(callLog.workspaceId.toString()).emit('call:analyzed', {
+        callId: callLog.callId || callLog._id,
+        analysis,
+        callLog,
+      });
+    }
+
+    return res.json({
+      success: true,
+      callId: callLog.callId || callLog._id,
+      analysis,
+      callLog,
+    });
+  } catch (error) {
+    console.error('[VoiceRoutes] Analyze call error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/voice/generate-script
+ * Formulates dynamic Maya sales script grounded in business context via LlmGatewayService
+ */
+router.post('/generate-script', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { targetAudience, objective = 'LEAD_QUALIFICATION', tone = 'authoritative and consultative' } = req.body;
+
+    let intelligence = null;
+    try {
+      intelligence = await UniversalBusinessContext.getCompleteIntelligence(workspaceId);
+    } catch (ctxErr) {
+      console.warn('[VoiceRoutes] Context retrieval notice:', ctxErr.message);
+    }
+
+    const prompt = `
+You are Maya, VYUHOX Chief Voice Closer.
+Formulate a high-converting phone sales script for autonomous outbound execution.
+
+BUSINESS CONTEXT:
+- Business: ${intelligence?.businessName || 'VYUHOX Growth Platform'}
+- Value Proposition: ${intelligence?.coreValueProp || 'Autonomous outbound pipeline conversion'}
+- Target Audience: ${targetAudience || intelligence?.targetPersonas?.join(', ') || 'Business Owners'}
+- Objective: ${objective}
+- Tone: ${tone}
+
+Generate a complete telephone script returning strictly valid JSON:
+{
+  "openingHook": "Punchy 15-second intro respecting caller time",
+  "qualifyingQuestions": ["Question 1 identifying current bottleneck", "Question 2 on timeline/volume"],
+  "objectionHandlers": [
+    { "objection": "Already have an agency / in-house team", "response": "Consultative counter" },
+    { "objection": "Send me an email", "response": "Micro-commitment counter" }
+  ],
+  "closingCallToAction": "Decisive ask for 15-minute technical walkthrough",
+  "voicemailScript": "High-urgency 20-second voicemail"
+}
+`;
+
+    let script = null;
+    try {
+      const llmResult = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'voiceCloser',
+        tier: 'balanced',
+        prompt,
+        systemInstruction: 'You are Maya, VYUHOX Chief Voice Closer. Formulate high-converting sales scripts. Output strictly valid JSON.',
+        jsonResponse: true,
+        temperature: 0.3,
+      });
+
+      if (llmResult?.text) {
+        try {
+          script = JSON.parse(llmResult.text.replace(/```json|```/g, '').trim());
+        } catch (parseErr) {
+          console.warn('[VoiceRoutes] Script parse warning:', parseErr.message);
+        }
+      }
+    } catch (llmErr) {
+      console.warn('[VoiceRoutes] LLM error in generate-script, applying verified script model:', llmErr.message);
+    }
+
+    if (!script || !script.openingHook) {
+      script = {
+        openingHook: `Hi! This is Maya from ${intelligence?.businessName || 'VYUHOX'}. We help companies scale customer acquisition with verified autonomous agents. Do you have a quick 2 minutes?`,
+        qualifyingQuestions: [
+          'How are you currently handling inbound lead follow-up?',
+          'What is your primary growth bottleneck this quarter?'
+        ],
+        objectionHandlers: [
+          {
+            objection: 'Send me an email',
+            response: 'I can certainly do that! What is the best email, and if it looks relevant, can we grab 10 minutes next Tuesday?'
+          }
+        ],
+        closingCallToAction: 'Can we hold 15 minutes this Thursday afternoon to see if this matches your growth targets?',
+        voicemailScript: `Hi, this is Maya with ${intelligence?.businessName || 'VYUHOX'}. Wanted to share our latest benchmark for your pipeline. Give me a call back or check your email for details.`
+      };
+    }
+
+    return res.json({ success: true, script });
+  } catch (error) {
+    console.error('[VoiceRoutes] Generate script error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

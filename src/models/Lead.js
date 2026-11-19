@@ -81,6 +81,10 @@ const leadSchema = new mongoose.Schema(
       type: String,
       default: 'Scraper',
     },
+    dealValue: {
+      type: Number,
+      default: 0,
+    },
     entityRole: {
       type: String,
       enum: ['BUYER', 'SELLER', 'HYBRID_TRADER', 'DECISION_MAKER', 'UNSPECIFIED'],

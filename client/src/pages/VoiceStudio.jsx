@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 
-export default function VoiceStudio({ activeWorkspace, socket }) {
+export default function VoiceStudio({ activeWorkspace, socket, user }) {
   // Navigation / Tab inside Voice Studio
   const [activeTab, setActiveTab] = useState('supervision'); // 'supervision' | 'dialer' | 'config' | 'analytics'
 
@@ -47,6 +47,17 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
   const [activeCalls, setActiveCalls] = useState([]);
   const [selectedCallForModal, setSelectedCallForModal] = useState(null);
   const [loadingCalls, setLoadingCalls] = useState(false);
+
+  // Dynamic Sales Representative Identifier
+  const defaultRepName = user?.name || activeWorkspace?.ownerName || activeWorkspace?.name || 'Workspace Lead AE';
+  const [repName, setRepName] = useState(() => {
+    try {
+      return localStorage.getItem('vyuhox_rep_name') || defaultRepName;
+    } catch {
+      return defaultRepName;
+    }
+  });
+  const [isAnalyzingCall, setIsAnalyzingCall] = useState(false);
 
   // Softphone Dialer State
   const [dialerNumber, setDialerNumber] = useState('');
@@ -325,14 +336,15 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
     if (!callId) return;
     setIsTakingOver(true);
     try {
-      const res = await api.takeOverCall(callId, 'Nanda Sai (Lead AE)');
+      const activeRep = repName || 'Workspace Lead AE';
+      const res = await api.takeOverCall(callId, activeRep);
       if (res.success) {
-        showToast('⚡ Call audio stream transferred to your headset!');
+        showToast(`⚡ Call audio stream transferred to ${activeRep}!`);
         if (liveCall && liveCall.callId === callId) {
           setLiveCall((prev) => ({
             ...prev,
             takenOver: true,
-            takenOverBy: 'Nanda Sai (Lead AE)',
+            takenOverBy: activeRep,
             status: 'transferred',
           }));
         }
@@ -342,6 +354,29 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
       showToast('Takeover failed');
     } finally {
       setIsTakingOver(false);
+    }
+  };
+
+  // 4b. AI Call Analysis Action
+  const handleAnalyzeCall = async (callId) => {
+    if (!callId) return;
+    setIsAnalyzingCall(true);
+    try {
+      const res = await api.analyzeCall(callId);
+      if (res.success) {
+        showToast('🧠 Maya Voice Closer analyzed call with AI!');
+        if (res.callLog) {
+          setSelectedCallForModal(res.callLog);
+          setCalls((prev) => prev.map((c) => (c.callId === callId || c._id === callId ? res.callLog : c)));
+        }
+      } else {
+        showToast(res.message || 'Call analysis failed');
+      }
+    } catch (err) {
+      console.error('Call analysis error:', err);
+      showToast(err.message || 'Failed to analyze call');
+    } finally {
+      setIsAnalyzingCall(false);
     }
   };
 
@@ -809,6 +844,28 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
 
                 {liveCall && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', color: '#94A3B8' }}>
+                      <User size={12} color="#06B6D4" />
+                      <input
+                        type="text"
+                        value={repName}
+                        onChange={(e) => {
+                          setRepName(e.target.value);
+                          try { localStorage.setItem('vyuhox_rep_name', e.target.value); } catch {}
+                        }}
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '5px',
+                          color: '#F8FAFC',
+                          padding: '3px 7px',
+                          fontSize: '0.7rem',
+                          width: '120px',
+                        }}
+                        title="Sales Representative Name"
+                        placeholder="Rep Name"
+                      />
+                    </div>
                     {liveCall.takenOver ? (
                       <span style={{
                         fontSize: '0.75rem',
@@ -2018,15 +2075,39 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
                   Call Transcript &amp; AI Action Items
                 </h3>
                 <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
-                  {selectedCallForModal.leadId?.name} • Duration: {formatSeconds(selectedCallForModal.durationSeconds)}
+                  {selectedCallForModal.leadId?.name || 'Prospect'} • Duration: {formatSeconds(selectedCallForModal.durationSeconds)}
                 </span>
               </div>
-              <button
-                onClick={() => setSelectedCallForModal(null)}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.1rem' }}
-              >
-                ✕
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  onClick={() => handleAnalyzeCall(selectedCallForModal.callId || selectedCallForModal._id)}
+                  disabled={isAnalyzingCall || !selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0}
+                  style={{
+                    padding: '5px 12px',
+                    borderRadius: '6px',
+                    background: isAnalyzingCall ? 'rgba(16, 185, 129, 0.2)' : 'rgba(6, 182, 212, 0.15)',
+                    border: '1px solid rgba(6, 182, 212, 0.35)',
+                    color: '#38BDF8',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    cursor: (isAnalyzingCall || !selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0) ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    opacity: (!selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0) ? 0.5 : 1,
+                  }}
+                  title={(!selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0) ? 'Cannot analyze call without speech transcript' : 'Analyze call with Maya Voice Closer AI'}
+                >
+                  <Sparkles size={12} className={isAnalyzingCall ? 'animate-spin' : ''} />
+                  {isAnalyzingCall ? 'Analyzing...' : 'Analyze with AI'}
+                </button>
+                <button
+                  onClick={() => setSelectedCallForModal(null)}
+                  style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.1rem' }}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
             {/* Audio Player Strip inside Modal */}
@@ -2138,7 +2219,7 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
               lineHeight: '1.45',
             }}>
               <span style={{ fontWeight: '700', color: '#38BDF8' }}>AI Executive Summary: </span>
-              {selectedCallForModal.aiSummary}
+              {selectedCallForModal.aiSummary || 'Awaiting call completion and AI analysis.'}
             </div>
 
             {/* Transcript Messages Body */}
@@ -2150,28 +2231,47 @@ export default function VoiceStudio({ activeWorkspace, socket }) {
               flexDirection: 'column',
               gap: '10px',
             }}>
-              {selectedCallForModal.transcript?.map((t, idx) => (
-                <div key={idx} style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: t.role === 'assistant' ? 'flex-start' : 'flex-end',
+              {(!selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0) ? (
+                <div style={{
+                  padding: '36px 20px',
+                  textAlign: 'center',
+                  background: 'rgba(15, 23, 42, 0.5)',
+                  borderRadius: '10px',
+                  border: '1px dashed rgba(255, 255, 255, 0.12)',
+                  color: '#94A3B8',
+                  fontSize: '0.8rem',
                 }}>
-                  <span style={{ fontSize: '0.68rem', color: '#64748B', marginBottom: '2px' }}>
-                    {t.role === 'assistant' ? 'Maya (Voice AI)' : t.role === 'human_rep' ? 'Human Rep' : selectedCallForModal.leadId?.name || 'Lead'}
-                  </span>
-                  <div style={{
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    background: t.role === 'assistant' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.06)',
-                    border: t.role === 'assistant' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
-                    fontSize: '0.82rem',
-                    color: '#F8FAFC',
-                    maxWidth: '85%',
-                  }}>
-                    {t.content}
+                  <div style={{ fontWeight: '700', color: '#CBD5E1', marginBottom: '6px' }}>
+                    No Speech Transcript Available
+                  </div>
+                  <div>
+                    This call session has no speech dialogue recorded yet. Speech transcript will appear once caller conversation concludes.
                   </div>
                 </div>
-              ))}
+              ) : (
+                selectedCallForModal.transcript.map((t, idx) => (
+                  <div key={idx} style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: t.role === 'assistant' ? 'flex-start' : 'flex-end',
+                  }}>
+                    <span style={{ fontSize: '0.68rem', color: '#64748B', marginBottom: '2px' }}>
+                      {t.role === 'assistant' ? 'Maya (Voice AI)' : t.role === 'human_rep' ? 'Human Rep' : selectedCallForModal.leadId?.name || 'Lead'}
+                    </span>
+                    <div style={{
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      background: t.role === 'assistant' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.06)',
+                      border: t.role === 'assistant' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      fontSize: '0.82rem',
+                      color: '#F8FAFC',
+                      maxWidth: '85%',
+                    }}>
+                      {t.content}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
 
             {/* Action Items Footer */}
