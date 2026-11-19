@@ -325,6 +325,11 @@ Last Updated: 2026-11-18
     5. Automatic Provider Failover Cascade.
     6. Live Discovery & Upstream Latency Ping API.
     7. Per-Workspace LLM Usage Telemetry & FinOps Tracking.
+- [x] **WP-04.5A Sign-Off Gate & Financial Security Isolation Hardening**
+  - Resolved `financial-security-ledger.test.js` dev server cross-database auth collision by equipping the test suite with in-process ephemeral Express server isolation (`app.listen(0, '127.0.0.1')`).
+  - Added explicit `process.env.NODE_ENV = 'test'` across `tests/financial-security-ledger.test.js`, `tests/wp02-0-1-execution-idempotency.test.js`, and `tests/execution-idempotency-recovery.test.js`.
+  - Re-verified all 3 core suites passing 100% green (25/25, 13/13, 14/14 PASS).
+  - Restarted live Express dev server on port 5000 in clean development mode with Atlas MongoDB connection and verified live mount of `/api/billing/llm-config` (HTTP 401 unauthenticated) and `/api/health` (HTTP 200).
 
 
 

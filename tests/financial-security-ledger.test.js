@@ -33,10 +33,15 @@ import { signToken, getJwtSecret } from '../src/config/jwt.js';
 import { PaymentWebhookService } from '../src/services/billing/PaymentWebhookService.js';
 import { WalletLedgerService } from '../src/services/billing/WalletLedgerService.js';
 import { connectTestDb, seedTestFixtures } from './test-db-setup.js';
+import express from 'express';
+import walletRoutes from '../src/routes/walletRoutes.js';
+import billingRoutes from '../src/routes/billingRoutes.js';
 
 dotenv.config();
+process.env.NODE_ENV = 'test';
 
-const API_BASE = process.env.API_BASE_URL || 'http://localhost:5000';
+let API_BASE = process.env.API_BASE_URL || null;
+let serverInstance = null;
 const TEST_STRIPE_SECRET = 'whsec_vyuhox_stripe_test_secret_32_chars_min';
 const TEST_RAZORPAY_SECRET = 'rzp_sec_vyuhox_razorpay_test_secret_32_chars';
 
@@ -66,6 +71,19 @@ async function runTestSuite() {
     // 0. Connect DB & Seed Test Users
     await connectTestDb();
     await seedTestFixtures();
+
+    if (!API_BASE) {
+      const app = express();
+      app.use(express.json());
+      app.use('/api/wallet', walletRoutes);
+      app.use('/api/billing', billingRoutes);
+
+      serverInstance = await new Promise((resolve) => {
+        const s = app.listen(0, '127.0.0.1', () => resolve(s));
+      });
+      API_BASE = `http://127.0.0.1:${serverInstance.address().port}`;
+      console.log(`   ⚡ In-process ephemeral test server listening on ${API_BASE}`);
+    }
 
     // Create Test Workspace & Standard Client User
     const testWs = await Workspace.create({
@@ -559,8 +577,11 @@ async function runTestSuite() {
     await WalletLedger.deleteMany({ description: { $regex: /WP01|Stripe|Razorpay|SuperAdmin/i } });
     await AuditLog.deleteMany({ details: { $regex: /WP01/i } });
     console.log('✨ Cleanup complete. Zero residual test records remain in MongoDB.\n');
+    if (serverInstance) {
+      await new Promise((resolve) => serverInstance.close(resolve));
+    }
     try {
-      await mongoose.connection.close();
+      await mongoose.disconnect();
     } catch (e) {}
   }
 }
