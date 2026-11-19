@@ -1588,6 +1588,10 @@ export const api = {
     const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
     return safeFetchJson(`${API_BASE}/sanjaya/suggestions${query}`);
   },
+  getSanjayaWelcome: async (workspaceId = null) => {
+    const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
+    return safeFetchJson(`${API_BASE}/sanjaya/welcome${query}`);
+  },
 
   // Generic HTTP helpers (Axios-compatible)
   get: async (url) => {

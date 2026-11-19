@@ -175,6 +175,7 @@ describe('WP-04.4: Marketing & Social Studio Integrity', () => {
     await Wallet.deleteMany({ workspaceId: { $in: cleanup.workspaceIds } });
     await User.deleteMany({ _id: { $in: cleanup.userIds } });
     await Workspace.deleteMany({ _id: { $in: cleanup.workspaceIds } });
+    await mongoose.disconnect();
   });
 
   describe('1. Boost Post Budget Parameter Precision & Linking', () => {

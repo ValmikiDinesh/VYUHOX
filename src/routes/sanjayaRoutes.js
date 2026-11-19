@@ -9,6 +9,7 @@ import { SanjayaTurn } from '../models/SanjayaTurn.js';
 import { SanjayaAction } from '../models/SanjayaAction.js';
 import { AgentActivityLog } from '../models/AgentActivityLog.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
+import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 
 const router = express.Router();
 
@@ -76,6 +77,91 @@ router.post(
     }
   }
 );
+
+/**
+ * GET /api/sanjaya/welcome
+ * Dynamic LLM-generated human Co-Founder welcome greeting and contextual starter prompts
+ * 100% Zero-Key Client Inheritance
+ */
+router.get('/welcome', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const userName = req.user?.name || 'Founder';
+
+    // Ensure Living Business Dossier is trained
+    await CoFounderIntelligenceService.ensureBusinessDossier(workspaceId).catch(() => null);
+
+    const contextBlock = await CoFounderIntelligenceService.buildCoFounderContextPrompt(workspaceId);
+
+    const welcomePrompt = `You are an elite AI Co-Founder greeting the founder (${userName}) opening a new strategy session.
+Using the business dossier and live telemetry below, formulate a warm, razor-sharp, peer-to-peer opening greeting (max 2 concise sentences) and 3-4 context-specific high-ROI starter commands tailored specifically to what this business needs right now.
+ZERO robotic "Commander" roleplay. ZERO chatbot fluff.
+
+CONTEXT:
+${contextBlock}
+
+Output STRICTLY valid JSON:
+{
+  "spokenText": "Punchy 1-2 sentence spoken greeting in conversational English",
+  "detailedMessage": "Complete warm, sharp greeting acknowledging recent telemetry or top priorities",
+  "starterPrompts": [
+    { "label": "Short button label with emoji", "command": "Exact command to trigger", "agent": "Sarah | Ethan | Maya | Marcus | Alexander" }
+  ]
+}`;
+
+    try {
+      const llmRes = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'sanjaya',
+        tier: 'fast',
+        prompt: welcomePrompt,
+        systemInstruction: 'You are an elite AI Co-Founder and Corporate Strategist. Output strictly valid JSON.',
+        jsonResponse: true,
+        maxOutputTokens: 600,
+        temperature: 0.3,
+        timeoutMs: 10000,
+      });
+
+      const parsed = llmRes?.parsedJson;
+      if (parsed && (parsed.spokenText || parsed.detailedMessage)) {
+        return res.json({
+          success: true,
+          spokenText: parsed.spokenText,
+          detailedMessage: parsed.detailedMessage,
+          starterPrompts: Array.isArray(parsed.starterPrompts) ? parsed.starterPrompts : [],
+          llmTelemetry: {
+            provider: llmRes.provider,
+            model: llmRes.model,
+            latencyMs: llmRes.latencyMs,
+            liveLlm: true,
+          },
+        });
+      }
+    } catch (llmErr) {
+      console.warn('[GET /api/sanjaya/welcome LLM note]:', llmErr.message);
+    }
+
+    return res.json({
+      success: true,
+      spokenText: `Welcome back ${userName}. Let's review our pipeline and top growth moves.`,
+      detailedMessage: `Good to connect, ${userName}. Your autonomous growth engine is active. Where should we focus our capital and pipeline today?`,
+      starterPrompts: [
+        { label: '📊 Audit Lead Pipeline', command: 'Audit our CRM leads and identify high intent buyers', agent: 'Sarah' },
+        { label: '⚡ Top Revenue Moves', command: 'What are our top 2 revenue moves and autonomous playbooks this month?', agent: 'Alexander' },
+        { label: '📢 Create Social Post', command: 'Ethan draft a LinkedIn post about our latest achievements', agent: 'Ethan' },
+      ],
+      llmTelemetry: {
+        provider: 'gateway',
+        model: 'system',
+        latencyMs: 10,
+        liveLlm: false,
+      },
+    });
+  } catch (error) {
+    console.error('[GET /api/sanjaya/welcome Error]:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 /**
  * POST /api/sanjaya/command

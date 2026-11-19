@@ -14,13 +14,13 @@ export function normalizeSanjayaTranscript(raw) {
 
   // Normalize phonetic misrecognitions of "VYUHOX"
   text = text.replace(
-    /\b(?:we\s*hopes|we\s*hop|view\s*hox|vu\s*hox|view\s*ox|v\s*u\s*hox|ve\s*hox|vyou\s*hox|vyu\s*hox|vyuh\s*ox|v\s*box)\b/gi,
+    /\b(?:we\s*hopes|we\s*hop|we\s*ho|v-hoaks|v\s*hoaks|view\s*hox|vu\s*hox|view\s*ox|v\s*u\s*hox|ve\s*hox|vyou\s*hox|vyu\s*hox|vyuh\s*ox|v\s*box)\b/gi,
     'VYUHOX'
   );
 
-  // Normalize phonetic misrecognitions of "Sanjaya" (including Sonia, Sonya, Sanju, Sanja, Sanjeya)
+  // Normalize phonetic misrecognitions of "Sanjaya" (including Sonia, Sonya, Sanju, Sanja, Sanjeya, Sandhya)
   text = text.replace(
-    /\b(?:cynthia|sandia|cyn|san\s*jaya|sanjay|sonjaya|sunjaya|sonia|sonya|sanju|sanja|sanjeya)\b/gi,
+    /\b(?:sandhya|sandya|sanjya|cynthia|sandia|cyn|san\s*jaya|sanjay|sonjaya|sunjaya|sonia|sonya|sanju|sanja|sanjeya)\b/gi,
     'Sanjaya'
   );
 

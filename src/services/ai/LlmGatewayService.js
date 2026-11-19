@@ -225,6 +225,7 @@ export class LlmGatewayService {
             provider: providerId,
             model: result.modelUsed || modelName,
             latencyMs,
+            liveLlm: true,
             totalTimeMs: Date.now() - startTime,
             tokensUsed: estimatedTokens,
             estimatedTokens,
@@ -354,10 +355,10 @@ export class LlmGatewayService {
     const candidateModels = Array.from(new Set([
       modelName,
       process.env.GEMINI_MODEL,
+      'gemini-3.1-flash-lite',
       'gemini-3.5-flash-lite',
-      'gemini-4-hydrogen',
-      'gemini-4-carbon',
-      'gemini-2.5-flash',
+      'gemini-flash-lite-latest',
+      'gemini-3.1-flash-lite-preview',
     ].filter(Boolean)));
 
     let lastError = null;
@@ -404,6 +405,12 @@ export class LlmGatewayService {
 
           if (!res.ok) {
             const errText = await res.text();
+            console.warn(`[LlmGateway] Provider gemini model ${currentModel} failed (HTTP ${res.status}): ${errText.substring(0, 160)}`);
+            if (res.status === 404) {
+              // Model deprecated or not found on this account; skip retrying this model immediately
+              lastError = new Error(`Gemini ${currentModel} HTTP 404: ${errText.substring(0, 160)}`);
+              break;
+            }
             if (res.status === 503 && attempt === 0) {
               await new Promise((r) => setTimeout(r, 1000));
               continue;
@@ -427,8 +434,9 @@ export class LlmGatewayService {
         }
       }
 
-      if (lastError && lastError.message && lastError.message.includes('429')) {
-        break; // Fast failover to next provider
+      if (lastError && (lastError.message.includes('429') || lastError.message.includes('503'))) {
+        // Try next candidate model before failing provider
+        continue;
       }
     }
 
@@ -773,8 +781,13 @@ export class LlmGatewayService {
     const geminiKey = providers.gemini?.apiKey || process.env.GEMINI_API_KEY;
     if (geminiKey) {
       try {
-        const activeModel = providers.gemini?.defaultModels?.fast || 'gemini-2.5-flash';
-        const candidateModels = [activeModel, 'gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-3.5-flash-lite'];
+        const activeModel = providers.gemini?.defaultModels?.fast || 'gemini-3.5-flash-lite';
+        const candidateModels = Array.from(new Set([
+          activeModel,
+          'gemini-3.5-flash-lite',
+          'gemini-3.1-flash-lite',
+          'gemini-flash-lite-latest',
+        ].filter(Boolean)));
         const base64Audio = audioBuffer.toString('base64');
 
         const promptText = `Accurately transcribe this spoken audio verbatim in the exact language or code-mixed style spoken (English, Telugu, Tinglish, Hindi, Hinglish, Tamil, Kannada, Malayalam, or any other global language).

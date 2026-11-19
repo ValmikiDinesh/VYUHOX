@@ -179,6 +179,56 @@ const businessBrainSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+
+    // -------------------------------------------------------------------------
+    // WP-04.5C: Living Business Dossier, Memory & Autonomous Revenue Playbooks
+    // -------------------------------------------------------------------------
+    cofounderDossier: {
+      businessModel: { type: String, default: '' },
+      valueProposition: { type: String, default: '' },
+      idealCustomerPsychology: { type: String, default: '' },
+      unitEconomicsAssumptions: { type: String, default: '' },
+      seasonalAndMarketDynamics: { type: String, default: '' },
+      competitiveMoat: { type: String, default: '' },
+      topGrowthLevers: [{ type: String }],
+      funnelBottlenecks: [{ type: String }],
+      roadmap30_60_90: {
+        d30: { type: String, default: '' },
+        d60: { type: String, default: '' },
+        d90: { type: String, default: '' },
+      },
+      trainedAt: { type: Date, default: null },
+      version: { type: Number, default: 1 },
+    },
+
+    cofounderMemory: {
+      founderStyle: { type: String, default: 'analytical' },
+      preferredLanguageStyle: { type: String, default: 'ENGLISH' },
+      strategicDecisions: [
+        {
+          decision: { type: String, required: true },
+          rationale: { type: String, default: '' },
+          recordedAt: { type: Date, default: Date.now },
+        },
+      ],
+      learnedBusinessFacts: [{ type: String }],
+      openPriorities: [{ type: String }],
+      lastUpgradedAt: { type: Date, default: null },
+      conversationCount: { type: Number, default: 0 },
+    },
+
+    recommendedPlaybooks: [
+      {
+        playbookKey: { type: String, required: true },
+        title: { type: String, required: true },
+        priority: { type: String, enum: ['HIGH', 'MEDIUM', 'LOW'], default: 'HIGH' },
+        whyItFitsThisBusiness: { type: String, default: '' },
+        primaryChannel: { type: String, default: 'OMNICHANNEL' },
+        triggerSummary: { type: String, default: '' },
+        enabled: { type: Boolean, default: false },
+        recommendedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

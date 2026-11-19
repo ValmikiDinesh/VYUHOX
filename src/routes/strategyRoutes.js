@@ -11,6 +11,7 @@ import { MarketIntelligence } from '../models/MarketIntelligenceModel.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { vyuhoxMasterBrain } from '../services/ai/VyuhoxMasterBrainService.js';
 import { WhatsAppTemplateService } from '../services/messaging/WhatsAppTemplateService.js';
+import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 
 const router = express.Router();
 
@@ -759,6 +760,13 @@ router.post('/recrawl', authMiddleware, verifyWorkspaceAccess('workspaceId'), as
     } catch (e) {
       console.warn('[StrategyRoutes] Recrawl brain provisioning notice:', e.message);
     }
+
+    // 7. Auto-train / refresh Co-Founder Living Business Dossier
+    try {
+      CoFounderIntelligenceService.ensureBusinessDossier(workspaceId, { forceRefresh: true }).catch((cErr) => {
+        console.warn('[StrategyRoutes] Background Co-Founder dossier training notice:', cErr.message);
+      });
+    } catch (dErr) {}
 
     emitProgress(req, workspaceId, 'COMPLETE', 'Website re-crawled and BusinessBrain successfully synchronized!', 100);
 

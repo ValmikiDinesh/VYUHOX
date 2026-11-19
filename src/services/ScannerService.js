@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import { LlmGatewayService } from './ai/LlmGatewayService.js';
+import { CoFounderIntelligenceService } from './ai/CoFounderIntelligenceService.js';
 
 /**
  * Service to deep-crawl websites end-to-end and synthesize authentic,
@@ -934,6 +935,13 @@ CRITICAL RULES:
    * Enriches structured LLM response with complete multi-channel GTM blueprint
    */
   static enrichLlmStrategyWithBlueprint(llmResult, extractedData, workspaceContext = {}) {
+    const wsId = workspaceContext?.workspaceId || workspaceContext?._id;
+    if (wsId) {
+      CoFounderIntelligenceService.ensureBusinessDossier(wsId).catch((err) => {
+        console.warn('[ScannerService] Background Living Dossier training error:', err.message);
+      });
+    }
+
     const name = llmResult.businessName || extractedData.businessName || 'Enterprise';
     const domain = extractedData.domainName || '';
     const category = llmResult.category || 'Specialized Enterprise';

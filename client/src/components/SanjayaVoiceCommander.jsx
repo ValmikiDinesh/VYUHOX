@@ -231,9 +231,8 @@ export default function SanjayaVoiceCommander({
     {
       id: 'welcome',
       role: 'sanjaya',
-      title: 'Divya-Drishti Online',
-      message:
-        'Pranam! I am Sanjaya (सञ्जय), your celestial voice commander. Speak any command — I perceive your workspace in real-time and execute lead discovery, automated phone calls with Maya, outreach, revenue analytics, and system modes immediately.',
+      title: 'Sanjaya AI Co-Founder',
+      message: 'Connecting to live enterprise intelligence...',
       action: null,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
@@ -350,12 +349,42 @@ export default function SanjayaVoiceCommander({
 
   // Proactive Jarvis briefing & tailored suggestions based on workspace onboarding state
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !activeWorkspace?._id) return;
     const fetchBriefing = async () => {
       try {
-        const res = await api.getSanjayaSuggestions(activeWorkspace?._id);
-        if (res && res.success && res.jarvisBriefing) {
-          const { proactiveMessage, quickTasks, headline } = res.jarvisBriefing;
+        const [suggestionsRes, welcomeRes] = await Promise.allSettled([
+          api.getSanjayaSuggestions(activeWorkspace._id),
+          api.getSanjayaWelcome(activeWorkspace._id),
+        ]);
+
+        if (welcomeRes.status === 'fulfilled' && welcomeRes.value?.success) {
+          const w = welcomeRes.value;
+          setResponseLog((prev) => {
+            if (prev.length <= 1) {
+              return [
+                {
+                  id: 'welcome',
+                  role: 'sanjaya',
+                  title: 'Sanjaya • AI Co-Founder',
+                  message: w.welcomeMessage || w.greeting || 'Welcome back. Let us review pipeline velocity and growth moves.',
+                  action: null,
+                  llmTelemetry: w.llmTelemetry,
+                  timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                },
+              ];
+            }
+            return prev;
+          });
+          if (Array.isArray(w.starterPrompts) && w.starterPrompts.length > 0) {
+            setProactiveTasks(w.starterPrompts.map(p => ({
+              label: p.label || p.command,
+              command: p.command || p.label,
+              agent: p.agent || 'Sanjaya',
+              style: p.style || 'outline',
+            })));
+          }
+        } else if (suggestionsRes.status === 'fulfilled' && suggestionsRes.value?.success && suggestionsRes.value.jarvisBriefing) {
+          const { proactiveMessage, quickTasks, headline } = suggestionsRes.value.jarvisBriefing;
           if (proactiveMessage) {
             setResponseLog((prev) => {
               if (prev.length <= 1) {
@@ -363,7 +392,7 @@ export default function SanjayaVoiceCommander({
                   {
                     id: 'welcome',
                     role: 'sanjaya',
-                    title: headline || 'Divya-Drishti Online',
+                    title: headline || 'Sanjaya • AI Co-Founder',
                     message: proactiveMessage,
                     action: null,
                     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -378,7 +407,7 @@ export default function SanjayaVoiceCommander({
           }
         }
       } catch (err) {
-        console.warn('[Sanjaya Suggestions Fetch Warning]:', err.message);
+        console.warn('[Sanjaya Welcome/Briefing Fetch Warning]:', err.message);
       }
     };
     fetchBriefing();
@@ -705,11 +734,34 @@ export default function SanjayaVoiceCommander({
             });
           } else {
             setInterimTranscript('');
-            console.warn('[Audio Transcribe Warning]:', transRes?.message);
+            const failMsg = transRes?.message || 'Speech audio transcription failed. Please check microphone or try again.';
+            console.warn('[Audio Transcribe Warning]:', failMsg);
+            setResponseLog((prev) => [
+              ...prev,
+              {
+                id: `audio-err-${Date.now()}`,
+                role: 'sanjaya',
+                title: 'Audio Clarification Required',
+                message: failMsg,
+                action: 'ERROR',
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              },
+            ]);
           }
         } catch (err) {
           setInterimTranscript('');
           console.warn('[Audio Transcribe Error]:', err.message);
+          setResponseLog((prev) => [
+            ...prev,
+            {
+              id: `audio-err-${Date.now()}`,
+              role: 'sanjaya',
+              title: 'Audio Capture Failure',
+              message: `Could not process voice audio: ${err.message}. Please verify microphone permissions.`,
+              action: 'ERROR',
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            },
+          ]);
         } finally {
           setProcessing(false);
         }
@@ -821,13 +873,24 @@ export default function SanjayaVoiceCommander({
       const res = await api.startNewSanjayaSession(activeWorkspace._id);
       if (res && res.success) {
         setCurrentSessionId(res.sessionId);
+        let welcomeMsg = 'Fresh tactical co-founder session started. What revenue move or playbook shall we execute today?';
+        let llmTel = null;
+        try {
+          const wRes = await api.getSanjayaWelcome(activeWorkspace._id);
+          if (wRes?.success && wRes.welcomeMessage) {
+            welcomeMsg = wRes.welcomeMessage;
+            llmTel = wRes.llmTelemetry;
+          }
+        } catch (e) {}
+
         setResponseLog([
           {
             id: `welcome-${Date.now()}`,
             role: 'sanjaya',
-            title: 'New Strategy Thread Initialized',
-            message: 'Greetings Commander! Fresh tactical session started. How can Alexander, Ethan, Sarah, Maya, Marcus, and Chloe accelerate your pipeline today?',
+            title: 'Strategy Thread Initialized',
+            message: welcomeMsg,
             action: null,
+            llmTelemetry: llmTel,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -950,7 +1013,7 @@ export default function SanjayaVoiceCommander({
         const sanjayaMsg = {
           id: `sanjaya-${Date.now()}`,
           role: 'sanjaya',
-          title: isTaskExecuted ? (executedTask.title || 'Task Executed') : 'Sanjaya • AI Co-Founder',
+          title: isTaskExecuted ? (executedTask.title || 'Task Executed') : (result.isGarbledAudio ? 'Audio Clarification Required' : 'Sanjaya • AI Co-Founder'),
           message: spokenText,
           action: isTaskExecuted ? intentName : null,
           targetTab: result.targetTab || result.result?.data?.tab,
@@ -960,6 +1023,8 @@ export default function SanjayaVoiceCommander({
           actionId: result.actionId || result.result?.actionId || (result.authorizationCard?.actionId),
           idempotencyKey: result.idempotencyKey || result.result?.idempotencyKey,
           executedTask,
+          llmTelemetry: result.llmTelemetry || result.result?.llmTelemetry,
+          isGarbledAudio: result.isGarbledAudio,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
@@ -1814,6 +1879,40 @@ export default function SanjayaVoiceCommander({
                     >
                       {item.title}
                     </span>
+                    {item.llmTelemetry && item.llmTelemetry.liveLlm === false && (
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(239, 68, 68, 0.2)',
+                          color: '#FCA5A5',
+                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        ⚠️ Live LLM Offline
+                      </span>
+                    )}
+                    {item.llmTelemetry && item.llmTelemetry.liveLlm !== false && (
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(56, 189, 248, 0.15)',
+                          color: '#38BDF8',
+                          border: '1px solid rgba(56, 189, 248, 0.3)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        ⚡ {item.llmTelemetry.model || 'gemini'} • {item.llmTelemetry.latencyMs || 0}ms
+                      </span>
+                    )}
                     {item.action && item.action !== 'ERROR' && item.action !== 'EXECUTING' && item.title !== 'Perception Obscured' && item.title !== 'Communication Disrupted' && item.title !== 'Authorization Rejected' && (
                       <span
                         style={{

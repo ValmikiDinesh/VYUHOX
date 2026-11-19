@@ -114,6 +114,46 @@ export class LlmConfigService {
         const defaults = this.getDefaultConfig();
         doc.llmConfig = defaults;
         await doc.save();
+      } else {
+        // Auto-heal obsolete/failing model defaults if present
+        let needsHeal = false;
+        const geminiModels = doc.llmConfig?.providers?.gemini?.defaultModels;
+        if (
+          !geminiModels ||
+          geminiModels.balanced === 'gemini-4-hydrogen' ||
+          geminiModels.deep === 'gemini-4-carbon' ||
+          geminiModels.fast === 'gemini-2.5-flash'
+        ) {
+          if (!doc.llmConfig.providers.gemini) {
+            doc.llmConfig.providers.gemini = this.getDefaultConfig().providers.gemini;
+          }
+          doc.llmConfig.providers.gemini.defaultModels = {
+            fast: 'gemini-3.1-flash-lite',
+            balanced: 'gemini-3.5-flash-lite',
+            deep: 'gemini-3.5-flash-lite',
+          };
+          needsHeal = true;
+        }
+
+        const tierDefs = doc.llmConfig?.routing?.tierDefaults;
+        if (
+          !tierDefs ||
+          tierDefs.balanced?.model === 'gemini-4-hydrogen' ||
+          tierDefs.deep?.model === 'gemini-4-carbon'
+        ) {
+          if (!doc.llmConfig.routing) doc.llmConfig.routing = {};
+          doc.llmConfig.routing.tierDefaults = {
+            fast: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+            balanced: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+            deep: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+          };
+          needsHeal = true;
+        }
+
+        if (needsHeal) {
+          doc.markModified('llmConfig');
+          await doc.save();
+        }
       }
 
       this.cachedConfig = doc.llmConfig.toObject ? doc.llmConfig.toObject() : doc.llmConfig;
@@ -143,9 +183,9 @@ export class LlmConfigService {
           encryptedApiKey: '',
           baseUrl: '',
           defaultModels: {
-            fast: 'gemini-3.5-flash-lite',
-            balanced: 'gemini-4-hydrogen',
-            deep: 'gemini-4-carbon',
+            fast: 'gemini-3.1-flash-lite',
+            balanced: 'gemini-3.5-flash-lite',
+            deep: 'gemini-3.5-flash-lite',
           },
           customModels: [],
         },
@@ -219,9 +259,9 @@ export class LlmConfigService {
       routing: {
         failoverOrder: ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
         tierDefaults: {
-          fast: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
-          balanced: { provider: 'gemini', model: 'gemini-4-hydrogen' },
-          deep: { provider: 'gemini', model: 'gemini-4-carbon' },
+          fast: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+          balanced: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+          deep: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
         },
         moduleOverrides: {
           sanjaya: { tier: 'balanced', provider: '', model: '' },

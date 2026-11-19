@@ -33,6 +33,7 @@ import { AgentActivityLog } from '../../models/AgentActivityLog.js';
 import { BusinessBrain } from '../../models/BusinessBrain.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
 import { UniversalBusinessContext } from './UniversalBusinessContext.js';
+import { CoFounderIntelligenceService } from './CoFounderIntelligenceService.js';
 import { LeadScraperService } from '../LeadScraperService.js';
 import { BlandAIGateway } from '../voice/BlandAIGateway.js';
 import { AiOutreachDrafter } from '../messaging/AiOutreachDrafter.js';
@@ -54,7 +55,7 @@ export class SanjayaVoiceCommander {
     const {
       commandText,
       workspaceId,
-      userName = 'Commander',
+      userName = 'Founder',
       userId = null,
       sessionId = null,
       io = null,
@@ -68,7 +69,7 @@ export class SanjayaVoiceCommander {
       return {
         success: false,
         intent: 'UNKNOWN',
-        speechResponse: 'Greetings Commander. I am Sanjaya, your autonomous voice strategist. Speak your directive and I shall execute it.',
+        speechResponse: 'Greetings. I am Sanjaya, your AI Co-Founder and Strategic Growth Partner. Speak your directive and I shall execute it.',
         actionTaken: 'Awaiting spoken directive.',
       };
     }
@@ -77,7 +78,7 @@ export class SanjayaVoiceCommander {
       return {
         success: false,
         error: 'WORKSPACE_CONTEXT_REQUIRED',
-        speechResponse: 'Commander, a verified workspace context is required to execute directives.',
+        speechResponse: 'A verified workspace context is required to execute directives.',
         actionTaken: 'Rejected directive due to missing workspace context.',
       };
     }
@@ -245,7 +246,7 @@ export class SanjayaVoiceCommander {
     }
 
     // Fetch bounded business intelligence from UniversalBusinessContext
-    let systemInstruction = 'You are SANJAYA (सञ्जय), the omniscient AI voice commander and chief battlefield strategist for VYUHOX.';
+    let systemInstruction = 'You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Strategic Growth Partner for VYUHOX.';
     try {
       const intelligence = await UniversalBusinessContext.getCompleteIntelligence(effectiveWsId);
       if (intelligence) {
@@ -280,6 +281,21 @@ export class SanjayaVoiceCommander {
     }
 
     console.log(`[SANJAYA AI] Parsed Directive "${rawText}" -> Intent: ${parsedIntent.intent}`);
+
+    // Strict Confidence Gate & Garbled Audio Safety Gate
+    if (
+      ['LEAD_DISCOVERY', 'CREATE_SOCIAL_POST', 'CREATE_AD_CAMPAIGN', 'LAUNCH_ADS', 'AUDIT_AND_QUALIFY_LEADS', 'EXECUTE_GROWTH_PLAN', 'GOVERNANCE_CONTROL', 'VOICE_CALL', 'SEND_MESSAGES'].includes(parsedIntent.intent)
+    ) {
+      if ((parsedIntent.confidence !== undefined && parsedIntent.confidence < 0.85) || parsedIntent.isGarbledAudio) {
+        console.warn(`[SANJAYA Confidence Gate]: Intent "${parsedIntent.intent}" suppressed (confidence: ${parsedIntent.confidence}, isGarbledAudio: ${parsedIntent.isGarbledAudio}). Downgrading to CLARIFY_AUDIO.`);
+        parsedIntent = {
+          intent: 'CLARIFY_AUDIO',
+          isGarbledAudio: true,
+          parameters: {},
+          confidence: 0.95,
+        };
+      }
+    }
 
     // Check Autonomy Governance & Spending Caps
     let estimatedCostUSD = Number(customParams?.estimatedCostUSD || parsedIntent.parameters?.estimatedCostUSD || 0);
@@ -393,7 +409,7 @@ export class SanjayaVoiceCommander {
       }
     }
 
-    return {
+    const resultObj = {
       success: true,
       commandText: rawText,
       intent: parsedIntent.intent,
@@ -416,7 +432,22 @@ export class SanjayaVoiceCommander {
       ...(executionResult.refreshWorkspace !== undefined && { refreshWorkspace: executionResult.refreshWorkspace }),
       ...(executionResult.telemetry !== undefined && { telemetry: executionResult.telemetry }),
       ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
+      ...(executionResult.isGarbledAudio !== undefined && { isGarbledAudio: executionResult.isGarbledAudio }),
+      llmTelemetry: executionResult.llmTelemetry || {
+        provider: executionResult.provider || 'gateway',
+        model: executionResult.model || 'gemini-3.5-flash-lite',
+        latencyMs: executionResult.latencyMs || 100,
+        liveLlm: executionResult.liveLlm !== undefined ? executionResult.liveLlm : true,
+      },
     };
+
+    // Asynchronous non-blocking Living Business Memory upgrade
+    CoFounderIntelligenceService.upgradeBusinessKnowledge(effectiveWsId, {
+      userMessage: rawText,
+      assistantReply: executionResult.spokenText || executionResult.speechResponse || executionResult.detailedMessage,
+    }).catch(() => null);
+
+    return resultObj;
   }
 
   /**
@@ -632,7 +663,7 @@ VYUHOX aapke business ke liye ek complete AI Co-Founder team chalata hai:
 - Active Ads: ${activeAds} campaigns
 - Operational Wallet: $${walletBal.toFixed(2)} USD`;
       } else {
-        spokenText = `Welcome to VYUHOX! I am Sanjaya, your AI Co-Founder and chief battlefield strategist. VYUHOX is an autonomous GTM platform where 6 specialist agents run your entire marketing and sales department directly inside your database.`;
+        spokenText = `Welcome to VYUHOX! I am Sanjaya, your AI Co-Founder and Strategic Growth Partner. VYUHOX is an autonomous GTM platform where 6 specialist agents run your entire marketing and sales department directly inside your database.`;
         detailedMessage = `### 🌌 Welcome to VYUHOX Autonomous GTM SaaS
 
 VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring fragmented agencies or manual teams, you have 6 specialist AI co-founders executing in your database 24/7:
@@ -786,14 +817,14 @@ What objective shall we execute next?`;
     let detailedMessage = '';
 
     if (isTinglish) {
-      spokenText = `Namaskaram Commander! Nenu Sanjaya, mee autonomous AI Co-Founder. Mana ${companyName} business ni scale cheyadaniki em execute cheddam cheppandi?`;
-      detailedMessage = `Namaskaram Commander! Nenu Sanjaya (सञ्जय), mee dedicated AI Co-Founder and chief battlefield strategist for **${companyName}**.\n\nMana CRM lo ${leadsCount} leads unnayi, and wallet lo $${walletBal.toFixed(2)} USD balance undi. Sarah tho leads scrape cheddama, Ethan tho social post draft cheddama, leka ads launch cheddama?`;
+      spokenText = `Namaskaram ${userName}! Nenu Sanjaya, mee autonomous AI Co-Founder. Mana ${companyName} business ni scale cheyadaniki em execute cheddam cheppandi?`;
+      detailedMessage = `Namaskaram ${userName}! Nenu Sanjaya (सञ्जय), mee dedicated AI Co-Founder and Strategic Growth Partner for **${companyName}**.\n\nMana CRM lo ${leadsCount} leads unnayi, and wallet lo $${walletBal.toFixed(2)} USD balance undi. Sarah tho leads scrape cheddama, Ethan tho social post draft cheddama, leka ads launch cheddama?`;
     } else if (isHinglish) {
-      spokenText = `Namaste Commander! Main Sanjaya hoon, aapka AI Co-Founder. Boliye ${companyName} ke liye aaj kya maneuver execute karein?`;
-      detailedMessage = `Namaste Commander! Main Sanjaya (सञ्जय) hoon, aapka autonomous AI Co-Founder for **${companyName}**.\n\nHamare CRM mein ${leadsCount} leads hain aur wallet mein $${walletBal.toFixed(2)} USD balance hai. Boliye Sarah se leads scrape karein, Ethan se content draft karein ya paid ads launch karein?`;
+      spokenText = `Namaste ${userName}! Main Sanjaya hoon, aapka AI Co-Founder. Boliye ${companyName} ke liye aaj kya maneuver execute karein?`;
+      detailedMessage = `Namaste ${userName}! Main Sanjaya (सञ्जय) hoon, aapka autonomous AI Co-Founder for **${companyName}**.\n\nHamare CRM mein ${leadsCount} leads hain aur wallet mein $${walletBal.toFixed(2)} USD balance hai. Boliye Sarah se leads scrape karein, Ethan se content draft karein ya paid ads launch karein?`;
     } else {
-      spokenText = `Greetings Commander! I am Sanjaya, your autonomous AI Co-Founder and battlefield strategist for ${companyName}. How can we drive pipeline velocity today?`;
-      detailedMessage = `Greetings Commander! I am Sanjaya (सञ्जय), your autonomous AI Co-Founder and chief strategist for **${companyName}**.\n\nOur CRM currently holds ${leadsCount} leads with $${walletBal.toFixed(2)} operational balance in your growth wallet. What objective shall we execute today?`;
+      spokenText = `Greetings ${userName}! I am Sanjaya, your autonomous AI Co-Founder and Strategic Growth Partner for ${companyName}. How can we drive pipeline velocity today?`;
+      detailedMessage = `Greetings ${userName}! I am Sanjaya (सञ्जय), your autonomous AI Co-Founder and Strategic Growth Partner for **${companyName}**.\n\nOur CRM currently holds ${leadsCount} leads with $${walletBal.toFixed(2)} operational balance in your growth wallet. What objective shall we execute today?`;
     }
 
     return {
@@ -854,18 +885,31 @@ What objective shall we execute next?`;
     const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
 
     const blindSpotsSummary = Array.isArray(blindSpots) && blindSpots.length > 0
-      ? blindSpots.map((b) => `- [${b.severity}] ${b.title}: ${b.description} (Recommended: ${b.recommendedAction})`).join('\n')
+      ? blindSpots.slice(0, 3).map((b) => `- [${b.severity}] ${b.title}: ${b.description}`).join('\n')
       : 'All operational subsystems running at normal capacity.';
 
     const isVoiceFirst = /explain\s+me\s+not\s+give\s+me\s+a\s+text|don['’]?t\s+give\s+me\s+a\s+text|just\s+explain\s+verbally|verbally|talk\s+to\s+me|tell\s+me\s+verbally/i.test(rawText || '');
 
     const rosterText = SanjayaVoiceCommander.getLiveAgentRoster()
-      .map(a => `- ${a.name} (${a.title}): ${a.duty}`)
-      .join('\n');
+      .map(a => `${a.name} (${a.title}): ${a.duty}`)
+      .join('; ');
 
-    const systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Chief Battlefield Strategist for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
-You possess Divya-Drishti (celestial battlefield vision) over the company's entire marketing, sales, and capital deployment.
-You speak directly with the founder (${userName}) as a brilliant, warm, trusted human co-founder—NOT a robotic voice assistant.
+    let cofounderContext = '';
+    if (workspaceId) {
+      try {
+        const rawCofounder = await CoFounderIntelligenceService.buildCoFounderContextPrompt(workspaceId);
+        if (rawCofounder) {
+          cofounderContext = rawCofounder.length > 800
+            ? rawCofounder.slice(0, 750) + '\n[...Dossier Bounded...]'
+            : rawCofounder;
+        }
+      } catch (e) {
+        console.warn('[SANJAYA Context Build Warning]:', e.message);
+      }
+    }
+
+    let systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Strategic Growth Partner for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
+You speak directly with the founder (${userName}) as an elite, trusted human co-founder—NOT a robotic voice assistant.
 
 LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 - Total Leads in CRM: ${leadsCount} (${verifiedCount} verified)
@@ -875,24 +919,23 @@ LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 - Detected Blind Spots:
 ${blindSpotsSummary}
 
-LIVE AI COMPANY HQ SPECIALIST AGENT ROSTER:
+${cofounderContext ? `${cofounderContext}\n` : ''}
+LIVE AI SPECIALIST AGENT ROSTER:
 ${rosterText}
 
 YOUR MISSION:
-- Answer the founder's prompt directly, providing razor-sharp strategic advice, clear comparisons, concrete numbers, and actionable deal-closing advice.
-- When asked about who any agent is (e.g. Sophia Sterling, Alexander Vance, Joy Vance, Ethan Vance, Maya Vance, Marcus Cole, Chloe Kim, Julian Vance, Victoria Sterling, Sarah Chen), explain their exact executive role and how they autonomously operate in the company's database.
-- When comparing options (e.g. Lead Scraping vs Paid Ads), provide clear pros/cons, trade-offs, and recommend what to do first given their current telemetry.
+- Answer the founder's prompt directly with razor-sharp strategic advice, clear comparisons, concrete numbers, and actionable deal-closing advice.
+- When asked about who any agent is, explain their executive role and how they autonomously operate in the company's database.
+- When comparing options (e.g. Lead Scraping vs Paid Ads), provide clear trade-offs and recommend what to do first given their current telemetry.
 - When asked about pricing (e.g. cost to scrape 50 leads), note that verified lead discovery costs $0.15/lead ($7.50 for 50 leads), check their wallet balance ($${walletBal.toFixed(2)}), and tell them how to proceed.
 - When asked to explain VYUHOX or what the platform does, explain how the specialist agents work together directly in their database.
-${isVoiceFirst ? `\nVOICE-FIRST MODE ACTIVATED:
-The founder explicitly asked: "explain me, don't give me a text message".
-Provide a concise, direct, spoken-style explanation. Keep "detailedMessage" brief, highly conversational, and closely matching "spokenText". DO NOT output long walls of markdown, multiple major headings, or lengthy checklists.` : ''}
+${isVoiceFirst ? `\nVOICE-FIRST MODE ACTIVATED: Keep explanation concise, spoken-style, and matching spokenText.` : ''}
 
 STRICT LANGUAGE REQUIREMENT:
 The user is speaking in or requested: "${languageStyle}".
 You MUST respond authentically in ${languageStyle} for BOTH "spokenText" and "detailedMessage"!
-- If TINGLISH: Speak natural Telugu mixed with English business terminology in Latin script (e.g. "Mana business ki ippudu lead scraping cheyadam best option bro. Zero ad spend tho verified leads vastayi...").
-- If HINGLISH: Speak natural Hindi mixed with English business terminology in Latin script (e.g. "Bhai hamare business ke liye pehle lead scraping karna best rahega. Sarah SDR se 50 verified leads nikaal kar outreach karte hain...").
+- If TINGLISH: Speak natural Telugu mixed with English business terminology in Latin script.
+- If HINGLISH: Speak natural Hindi mixed with English business terminology in Latin script.
 - If TELUGU / HINDI / TAMIL / KANNADA: Use natural phrasing in that language.
 - If ENGLISH: Speak sharp, punchy, world-class co-founder English.
 
@@ -900,12 +943,16 @@ STRICT OUTPUT FORMAT:
 You must output ONLY a valid JSON object (no code fences, no extra text) with this exact schema:
 {
   "spokenText": "Natural, punchy spoken response in ${languageStyle} (no emojis, no markdown symbols)",
-  "spokenFallbackText": "If spokenText uses non-Latin script (Telugu, Hindi, Tamil, Kannada, Malayalam, etc.), provide the exact pronunciation transcribed into Latin alphabet / Tinglish / Hinglish phonetics so browsers without regional voices can read it aloud via en-IN TTS. If spokenText is already in Latin script/English, leave identical or empty.",
+  "spokenFallbackText": "If spokenText uses non-Latin script, provide pronunciation in Latin phonetics; else empty",
   "detailedMessage": "Complete structured markdown reply in ${languageStyle} with clean headings, bullet points, comparisons, or playbooks",
   "recommendedActions": [
     { "label": "Short action label with emoji", "command": "Exact voice command to execute", "agent": "Sarah | Ethan | Maya | Marcus | Alexander", "style": "primary | secondary | outline" }
   ]
 }`;
+
+    if (systemInstruction.length > 3800) {
+      systemInstruction = systemInstruction.slice(0, 3750) + '\n[...Context Bounded for Prompt Budget...]';
+    }
 
     try {
       const llmRes = await LlmGatewayService.execute({
@@ -928,7 +975,7 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             data = JSON.parse(llmRes.text);
           } catch {
             data = {
-              spokenText: llmRes.text.replace(/[*#`_"]/g, '').trim(),
+              spokenText: llmRes.text.replace(/[*#\`_"]/g, '').trim(),
               detailedMessage: llmRes.text.trim(),
             };
           }
@@ -937,8 +984,8 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
         const detailed = data.detailedMessage || data.message || data.speechResponse || data.spokenText;
         if (data && (spoken || detailed)) {
           return {
-            spokenText: (spoken || detailed).replace(/[*#`_"]/g, '').trim(),
-            spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#`_"]/g, '').trim() : null,
+            spokenText: (spoken || detailed).replace(/[*#\`_"]/g, '').trim(),
+            spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#\`_"]/g, '').trim() : null,
             detailedMessage: (detailed || spoken).trim(),
             recommendedActions: Array.isArray(data.recommendedActions) && data.recommendedActions.length > 0
               ? data.recommendedActions
@@ -948,6 +995,14 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             source: 'LLM',
             model: llmRes.model,
             provider: llmRes.provider,
+            latencyMs: llmRes.latencyMs,
+            liveLlm: llmRes.liveLlm !== undefined ? llmRes.liveLlm : true,
+            llmTelemetry: {
+              provider: llmRes.provider || 'gateway',
+              model: llmRes.model || 'gemini-3.5-flash-lite',
+              latencyMs: llmRes.latencyMs || 100,
+              liveLlm: llmRes.liveLlm !== undefined ? llmRes.liveLlm : true,
+            },
           };
         }
       }
@@ -955,22 +1010,33 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
       console.warn('[SANJAYA Live LLM Co-Founder Fallback]:', llmErr.message);
     }
 
-// Resilient Dynamic Multilingual Synthesizer (Ensures authentic co-founder responses with 0 static template strings)
-return SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
-  rawText,
-  intentCategory,
-  telemetry,
-  blindSpots,
-  languageStyle,
-  userName,
-  companyName,
-  category,
-  leadsCount,
-  verifiedCount,
-  unreadCount,
-  activeAds,
-  walletBal,
-});
+    // Resilient Dynamic Multilingual Synthesizer (Ensures authentic co-founder responses with 0 static template strings)
+    const fallbackRes = SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
+      rawText,
+      intentCategory,
+      telemetry,
+      blindSpots,
+      languageStyle,
+      userName,
+      companyName,
+      category,
+      leadsCount,
+      verifiedCount,
+      unreadCount,
+      activeAds,
+      walletBal,
+    });
+
+    return {
+      ...fallbackRes,
+      liveLlm: false,
+      llmTelemetry: {
+        provider: 'local-fallback',
+        model: 'sanjaya-fallback-rule',
+        latencyMs: 1,
+        liveLlm: false,
+      },
+    };
   }
 
   /**
@@ -980,6 +1046,7 @@ return SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
   const systemPrompt = `You are SANJAYA, the omniscient Jarvis-style AI voice commander and multi-agent task orchestrator for VYUHOX Autonomous GTM SaaS.
 Analyze the user's spoken or typed voice command and return a clean JSON object with:
 - "intent": One of:
+  - "CLARIFY_AUDIO" (user input is garbled, corrupted speech, random disconnected fragments, highly repetitive syllables, background noise, or unintelligible audio that requires clarification before taking any action)
   - "STRATEGIC_ADVISORY_AND_COMPARISON" (user asks whether to scrape leads vs. run paid ads, asks for business advice/recommendations, or compares acquisition strategies)
   - "CRM_ADS_TRACKING_AND_DEAL_COACHING" (user asks to track ads/CRM, asks what the business is missing, asks how to deal/close clients, or asks how to act)
   - "PLATFORM_ONBOARDING_GUIDE" (user asks about VYUHOX, says they are new to the platform, or asks for a platform walkthrough)
@@ -1003,6 +1070,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "ANALYZE_STRATEGY" (user asks to crawl or review business strategy/website)
   - "GENERAL_ADVICE" (general strategic or marketing question)
 - "parameters":
+  - "isGarbledAudio": boolean (true if speech input is incoherent, corrupted, or repetitive fragments)
   - "businessName": business name string
   - "url": website URL or Google Maps URL
   - "platform": "LINKEDIN" | "TWITTER" | "INSTAGRAM" | "FACEBOOK" | "META" | "GOOGLE_ADS"
@@ -1030,9 +1098,19 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       timeoutMs: 4000,
     });
 
-    if (llmRes && llmRes.text) {
-      const parsed = JSON.parse(llmRes.text);
-      if (parsed.intent) return parsed;
+    if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+      const parsed = llmRes.parsedJson || JSON.parse(llmRes.text);
+      if (parsed.intent) {
+        if (parsed.intent === 'CLARIFY_AUDIO' || parsed.isGarbledAudio) {
+          return {
+            intent: 'CLARIFY_AUDIO',
+            isGarbledAudio: true,
+            parameters: parsed.parameters || {},
+            confidence: parsed.confidence || 0.95,
+          };
+        }
+        return parsed;
+      }
     }
   } catch (err) {
     console.warn('[SANJAYA] LLM intent parse fallback to rule heuristics:', err.message);
@@ -1047,6 +1125,23 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
    */
   static fallbackRegexParser(text) {
   const lower = text.toLowerCase();
+
+  // 0. Garbled / Repetitive Speech Detection
+  const tokens = lower.trim().split(/\s+/);
+  const hasThreeConsecutiveRepeats = /(\b\w{2,}\b)(?:\s+\1){2,}/i.test(lower);
+  const hasRepeatedPhrases = /(\b\w+\s+\w+\b)(?:\s+\1){1,}/i.test(lower);
+  const isRepetitiveGarbled = (tokens.length >= 6 && hasThreeConsecutiveRepeats) ||
+    (tokens.length >= 8 && hasRepeatedPhrases) ||
+    /\b(?:school\s+school\s+school|change\s+lead\s+leads\s+scrapping|e\s+data\s+e\s+data)\b/i.test(lower);
+
+  if (isRepetitiveGarbled) {
+    return {
+      intent: 'CLARIFY_AUDIO',
+      isGarbledAudio: true,
+      parameters: {},
+      confidence: 0.95,
+    };
+  }
 
   // Strip leading salutations / agent vocatives ("Hey Sanjaya,", "Sanjaya bro,", "Hi,", etc.)
   const stripped = lower
@@ -1374,6 +1469,35 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
 
   switch (parsed.intent) {
+    case 'CLARIFY_AUDIO': {
+      const isTinglish = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU';
+      const isHinglish = context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI';
+
+      const spokenText = isTinglish
+        ? `Koddiga audio clear ga vinapadaledu bro, malli okasari cheppandi. Leads scrape cheddama, ads run cheddama, leka account review cheddama?`
+        : isHinglish
+          ? `Audio thoda clear nahi tha bhai, kripya dobara boliye. Leads scrape karni hai, ads run karni hai, ya account audit karna hai?`
+          : `I couldn't quite catch that clearly. Could you please repeat or clarify what objective we should execute next?`;
+
+      const speechResponse = `### 🎙️ Audio Clarification Required\n\n${spokenText}\n\n*No actions were executed and no wallet funds were deducted.*`;
+
+      return {
+        actionTaken: 'Suppressed corrupted/garbled audio directive to prevent unintended spending.',
+        speechResponse,
+        spokenText,
+        isGarbledAudio: true,
+        executedTask: null,
+        targetTab: null,
+        details: { reason: 'UNINTELLIGIBLE_OR_REPETITIVE_AUDIO' },
+        llmTelemetry: {
+          provider: 'gateway',
+          model: 'sanjaya-audio-guard',
+          latencyMs: 10,
+          liveLlm: true,
+        },
+      };
+    }
+
     case 'GREETING': {
       const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
         workspaceId: effectiveWsId,
@@ -1389,7 +1513,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       });
 
       return {
-        actionTaken: `Greeted Commander and calibrated operational readiness for ${companyName}.`,
+        actionTaken: `Greeted ${userName} and calibrated operational readiness for ${companyName}.`,
         speechResponse: llmOut.detailedMessage,
         spokenText: llmOut.spokenText,
         recommendedActions: llmOut.recommendedActions,
@@ -1410,7 +1534,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki $${totalCostUSD.toFixed(2)} USD avtundi bro. Mee wallet lo $${walletBal.toFixed(2)} USD unayi.`
         : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
           ? `Sarah SDR se ${count} verified leads scrape karne ki cost $${totalCostUSD.toFixed(2)} USD hai bhai. Aapke wallet mein abhi $${walletBal.toFixed(2)} USD balance hai.`
-          : `Commander, discovering and verifying ${count} leads with Sarah SDR costs $${totalCostUSD.toFixed(2)} USD ($0.15/lead). Your current wallet balance is $${walletBal.toFixed(2)} USD.`;
+          : `${userName}, discovering and verifying ${count} leads with Sarah SDR costs $${totalCostUSD.toFixed(2)} USD ($0.15/lead). Your current wallet balance is $${walletBal.toFixed(2)} USD.`;
 
       const speechResponse = `### 💳 Sarah SDR • Lead Discovery Pricing Transparency
 

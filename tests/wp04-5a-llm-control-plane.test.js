@@ -125,6 +125,7 @@ describe('WP-04.5A: Dynamic Super Admin AI LLM Control Plane & Zero-Key Inherita
     if (cleanup.userIds.length > 0) {
       await User.deleteMany({ _id: { $in: cleanup.userIds } });
     }
+    await mongoose.disconnect();
   });
 
   describe('1. Super Admin RBAC & Access Control', () => {

@@ -256,9 +256,9 @@ const platformConfigSchema = new mongoose.Schema(
           encryptedApiKey: { type: String, default: '' },
           baseUrl: { type: String, default: '' },
           defaultModels: {
-            fast: { type: String, default: 'gemini-3.5-flash-lite' },
-            balanced: { type: String, default: 'gemini-4-hydrogen' },
-            deep: { type: String, default: 'gemini-4-carbon' },
+            fast: { type: String, default: 'gemini-3.1-flash-lite' },
+            balanced: { type: String, default: 'gemini-3.5-flash-lite' },
+            deep: { type: String, default: 'gemini-3.5-flash-lite' },
           },
           customModels: [{ type: String }],
         },
@@ -337,15 +337,15 @@ const platformConfigSchema = new mongoose.Schema(
         tierDefaults: {
           fast: {
             provider: { type: String, default: 'gemini' },
-            model: { type: String, default: 'gemini-3.5-flash-lite' },
+            model: { type: String, default: 'gemini-3.1-flash-lite' },
           },
           balanced: {
             provider: { type: String, default: 'gemini' },
-            model: { type: String, default: 'gemini-4-hydrogen' },
+            model: { type: String, default: 'gemini-3.5-flash-lite' },
           },
           deep: {
             provider: { type: String, default: 'gemini' },
-            model: { type: String, default: 'gemini-4-carbon' },
+            model: { type: String, default: 'gemini-3.5-flash-lite' },
           },
         },
         moduleOverrides: {
