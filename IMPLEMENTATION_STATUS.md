@@ -191,6 +191,11 @@ Last Updated: 2026-11-18
   - Fixed onboarding modal state synchronization in `ClientDashboardView.jsx` so completed onboarding status immediately dismisses the modal without trapping the user.
 - [x] **Comprehensive Multi-Tenant Test Suite (`tests/wp04-1-security-hardening.test.js`)**
   - 38/38 passing assertions covering 14 unauthenticated 401 rejections, 12 cross-tenant 403 rejections, 7 Superadmin RBAC validations, and 5 single-tenant workflow integrity verifications.
+- [x] **Deterministic In-Process Test Runner & Clean Event Loop Teardown (`tests/*.test.js`)**
+  - Bound in-process ephemeral Express instances on dynamic ports (`port 0`) in `wp02-0-1-execution-idempotency.test.js`, `execution-idempotency-recovery.test.js`, and `sanjaya-persistent-memory.test.js`.
+  - Guarantees `LeadScraperService.testDriver` and `LlmGatewayService.testDriver` mocks operate in the exact same process memory as Express, eliminating external API calls, DNS waterfalls, and Gemini 429 quota exhaustion.
+  - Added clean `mongoose.disconnect()` calls across all 8 test suites, eliminating event-loop socket holds and process hangs.
+  - Full 8-suite regression matrix (`node --test --test-concurrency=1 tests/*.test.js`) executes in ~19s with 61/61 test suites passing 100% green.
 
 
 
