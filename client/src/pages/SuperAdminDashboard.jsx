@@ -18,6 +18,9 @@ import {
   Radio,
   ExternalLink,
   ChevronDown,
+  ChevronUp,
+  ArrowUp,
+  ArrowDown,
   PhoneCall,
   MessageSquare,
   Mail,
@@ -202,12 +205,189 @@ export default function SuperAdminDashboard({
     return `${keyVal.slice(0, 4)}••••••••${keyVal.slice(-4)}`;
   };
 
+  // AI LLM Control Plane State
+  const [llmConfig, setLlmConfig] = useState(null);
+  const [loadingLlmConfig, setLoadingLlmConfig] = useState(false);
+  const [savingLlmConfig, setSavingLlmConfig] = useState(false);
+  const [llmStats, setLlmStats] = useState({ totalCalls: 0, recentErrors: 0 });
+  const [llmTesting, setLlmTesting] = useState({});
+  const [llmPingResults, setLlmPingResults] = useState({});
+  const [discoveringProvider, setDiscoveringProvider] = useState({});
+  const [discoveredModels, setDiscoveredModels] = useState({});
+  const [newProviderKeys, setNewProviderKeys] = useState({});
+  const [customModelForm, setCustomModelForm] = useState({ provider: 'custom', modelId: '', label: '' });
+  const [llmUsageLogs, setLlmUsageLogs] = useState([]);
+  const [llmWorkspaceBreakdown, setLlmWorkspaceBreakdown] = useState([]);
+  const [llmUsageLoading, setLlmUsageLoading] = useState(false);
+
+  const loadLlmControlData = async () => {
+    setLoadingLlmConfig(true);
+    setLlmUsageLoading(true);
+    try {
+      const [cfgRes, usageRes] = await Promise.all([
+        api.getLlmConfig(),
+        api.getLlmUsageTelemetry({ limit: 40 }),
+      ]);
+      if (cfgRes?.success && cfgRes.config) {
+        setLlmConfig(cfgRes.config);
+        if (cfgRes.telemetrySummary) setLlmStats(cfgRes.telemetrySummary);
+      }
+      if (usageRes?.success) {
+        setLlmUsageLogs(usageRes.logs || []);
+        setLlmWorkspaceBreakdown(usageRes.workspaceBreakdown || []);
+      }
+    } catch (err) {
+      console.warn('Error loading LLM control data:', err);
+    } finally {
+      setLoadingLlmConfig(false);
+      setLlmUsageLoading(false);
+    }
+  };
+
+  const handleSaveLlmConfig = async () => {
+    if (!llmConfig) return;
+    setSavingLlmConfig(true);
+    try {
+      const providersPayload = {};
+      const providerKeys = ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom'];
+      for (const p of providerKeys) {
+        const existing = llmConfig.providers?.[p] || {};
+        const newKey = newProviderKeys[p]?.trim();
+        providersPayload[p] = {
+          ...existing,
+          ...(newKey ? { apiKey: newKey } : {}),
+        };
+      }
+
+      const payload = {
+        providers: providersPayload,
+        failoverOrder: llmConfig.failoverOrder,
+        tierDefaults: llmConfig.tierDefaults,
+        moduleOverrides: llmConfig.moduleOverrides,
+        customModels: llmConfig.customModels || [],
+      };
+
+      const res = await api.updateLlmConfig(payload);
+      if (res?.success && res.config) {
+        setLlmConfig(res.config);
+        setNewProviderKeys({});
+        showToast('⚡ AI LLM Control Plane saved & cache invalidated across platform!');
+        loadAuditLogs();
+      } else {
+        showToast(res?.message || 'Failed to save LLM configuration');
+      }
+    } catch (err) {
+      showToast(`Error saving LLM configuration: ${err.message}`);
+    } finally {
+      setSavingLlmConfig(false);
+    }
+  };
+
+  const handleDiscoverLlmModels = async (provider) => {
+    setDiscoveringProvider((prev) => ({ ...prev, [provider]: true }));
+    try {
+      const res = await api.discoverLlmModels(provider);
+      if (res?.success && Array.isArray(res.models)) {
+        setDiscoveredModels((prev) => ({ ...prev, [provider]: res.models }));
+        showToast(`✅ Discovered ${res.models.length} live models for ${provider.toUpperCase()}`);
+      } else {
+        showToast(`Failed to discover models for ${provider}`);
+      }
+    } catch (err) {
+      showToast(`Error discovering models: ${err.message}`);
+    } finally {
+      setDiscoveringProvider((prev) => ({ ...prev, [provider]: false }));
+    }
+  };
+
+  const handleTestLlmPing = async (provider) => {
+    setLlmTesting((prev) => ({ ...prev, [provider]: true }));
+    try {
+      const provConf = llmConfig?.providers?.[provider] || {};
+      const newKey = newProviderKeys[provider]?.trim();
+      const res = await api.testLlmConnection({
+        provider,
+        model: provConf.defaultModel,
+        apiKeyOverride: newKey || undefined,
+        baseUrlOverride: provConf.baseUrl || undefined,
+      });
+      setLlmPingResults((prev) => ({
+        ...prev,
+        [provider]: {
+          ok: res.ok,
+          latencyMs: res.latencyMs,
+          message: res.message,
+          model: res.model,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+      }));
+      if (res.ok) {
+        showToast(`⚡ ${provider.toUpperCase()} Ping Success: ${res.latencyMs}ms (${res.model})`);
+      } else {
+        showToast(`❌ ${provider.toUpperCase()} Ping Failed: ${res.message}`);
+      }
+    } catch (err) {
+      setLlmPingResults((prev) => ({
+        ...prev,
+        [provider]: {
+          ok: false,
+          latencyMs: 0,
+          message: err.message,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+      }));
+      showToast(`Ping error: ${err.message}`);
+    } finally {
+      setLlmTesting((prev) => ({ ...prev, [provider]: false }));
+    }
+  };
+
+  const handleAddCustomModel = () => {
+    if (!customModelForm.modelId.trim()) {
+      showToast('Model ID is required (e.g. gemini-3.5-flash-lite, gpt-6-luna)');
+      return;
+    }
+    const newEntry = {
+      id: `custom_${Date.now().toString(36)}`,
+      provider: customModelForm.provider,
+      modelId: customModelForm.modelId.trim(),
+      label: customModelForm.label.trim() || customModelForm.modelId.trim(),
+      isCustom: true,
+    };
+    setLlmConfig((prev) => ({
+      ...prev,
+      customModels: [...(prev?.customModels || []), newEntry],
+    }));
+    setCustomModelForm({ provider: 'custom', modelId: '', label: '' });
+    showToast(`Added custom model "${newEntry.modelId}" to registry.`);
+  };
+
+  const handleRemoveCustomModel = (id) => {
+    setLlmConfig((prev) => ({
+      ...prev,
+      customModels: (prev?.customModels || []).filter((m) => m.id !== id),
+    }));
+    showToast('Removed custom model from registry.');
+  };
+
+  const handleMoveFailover = (index, direction) => {
+    if (!llmConfig?.failoverOrder) return;
+    const list = [...llmConfig.failoverOrder];
+    const target = direction === 'UP' ? index - 1 : index + 1;
+    if (target < 0 || target >= list.length) return;
+    const temp = list[index];
+    list[index] = list[target];
+    list[target] = temp;
+    setLlmConfig((prev) => ({ ...prev, failoverOrder: list }));
+  };
+
   // Initial Load
   useEffect(() => {
     loadVitalsData();
     loadTenantsAndTickets();
     loadConfigAndPlans();
     loadAuditLogs();
+    loadLlmControlData();
   }, []);
 
   const loadVitalsData = async () => {
@@ -886,6 +1066,7 @@ export default function SuperAdminDashboard({
           { id: 'tenants', label: 'Pillar 2: Client Accounts & Two-Sided Support Desk', icon: Building2 },
           { id: 'integrations', label: 'Pillar 3: Master Integrations & Kill-Switch', icon: Radio },
           { id: 'finops', label: 'Pillar 4: FinOps, Rates, Plans & Audit Trail', icon: DollarSign },
+          { id: 'llm_control', label: 'AI LLM Control Plane', icon: Cpu },
         ].map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
@@ -3941,6 +4122,1095 @@ export default function SuperAdminDashboard({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* PILLAR: AI LLM CONTROL PLANE (DYNAMIC ZERO-KEY GATEWAY)                   */}
+      {/* ========================================================================= */}
+      {activeTab === 'llm_control' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Header Card */}
+          <div
+            style={{
+              background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.85) 100%)',
+              borderRadius: '16px',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              padding: '24px',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '16px',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#38BDF8',
+                  }}
+                >
+                  <Cpu size={22} />
+                </div>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    AI LLM Control Plane & Dynamic Zero-Key Gateway
+                  </h2>
+                  <div style={{ fontSize: '0.78rem', color: '#94A3B8', marginTop: '2px' }}>
+                    100% Centralized AI Engine • AES-256-GCM Key Vault • Dynamic Market Models • Zero Client API Keys Required
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={loadLlmControlData}
+                disabled={loadingLlmConfig}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '9px 14px',
+                  borderRadius: '8px',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  color: '#94A3B8',
+                  fontSize: '0.8rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                }}
+              >
+                <RefreshCw size={14} className={loadingLlmConfig ? 'animate-spin' : ''} />
+                <span>Refresh Status</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveLlmConfig}
+                disabled={savingLlmConfig || !llmConfig}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontSize: '0.82rem',
+                  fontWeight: '700',
+                  cursor: savingLlmConfig ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
+                }}
+              >
+                {savingLlmConfig ? <RefreshCw size={15} className="animate-spin" /> : <Check size={15} />}
+                <span>{savingLlmConfig ? 'Saving & Invalidating Cache...' : 'Save AI Control Plane'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Top Metrics Row */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
+            <div style={{ background: '#1E293B', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+              <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>TOTAL TELEMETRY CALLS</div>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#38BDF8', margin: '4px 0' }}>
+                {llmStats.totalCalls || llmUsageLogs.length || 0}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Centrally metered & logged</div>
+            </div>
+
+            <div style={{ background: '#1E293B', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+              <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>ACTIVE LLM PROVIDERS</div>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#10B981', margin: '4px 0' }}>
+                {llmConfig?.providers
+                  ? Object.values(llmConfig.providers).filter((p) => p?.isActive).length
+                  : 1} / 7
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B' }}>In active failover cascade</div>
+            </div>
+
+            <div style={{ background: '#1E293B', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+              <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>CLIENT TENANTS INHERITING</div>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#A855F7', margin: '4px 0' }}>
+                {workspaces?.length || tenants?.length || 1} Workspaces
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#10B981' }}>100% Zero Client Keys Required</div>
+            </div>
+
+            <div style={{ background: '#1E293B', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+              <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>24H GATEWAY ERRORS</div>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: llmStats.recentErrors > 0 ? '#EF4444' : '#10B981', margin: '4px 0' }}>
+                {llmStats.recentErrors || 0}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Auto-failed over to next node</div>
+            </div>
+          </div>
+
+          {/* Section 1: Multi-Provider Key Vault & Live Model Discovery */}
+          <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Multi-Provider Key Vault & Live Model Discovery
+                </h3>
+                <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Super Admin enters centralized keys once (encrypted with AES-256-GCM). Discover latest market models live or test provider ping latency.
+                </div>
+              </div>
+            </div>
+
+            {loadingLlmConfig && !llmConfig ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: '#94A3B8' }}>
+                <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px' }} />
+                <div>Loading LLM Control Plane Configuration...</div>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+                {[
+                  {
+                    id: 'gemini',
+                    name: 'Google Gemini',
+                    badge: 'Primary Default',
+                    models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'],
+                    icon: Sparkles,
+                    color: '#38BDF8',
+                  },
+                  {
+                    id: 'openai',
+                    name: 'OpenAI',
+                    badge: 'GPT & Reasoning',
+                    models: ['gpt-4o', 'gpt-4o-mini', 'o1', 'o3-mini', 'gpt-4-turbo', 'gpt-6-luna'],
+                    icon: Cpu,
+                    color: '#10B981',
+                  },
+                  {
+                    id: 'anthropic',
+                    name: 'Anthropic Claude',
+                    badge: 'Enterprise Reasoning',
+                    models: ['claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022', 'claude-3-opus-20240229', 'claude-sonnet-5-5'],
+                    icon: Layers,
+                    color: '#F59E0B',
+                  },
+                  {
+                    id: 'groq',
+                    name: 'Groq LPU (Ultra Fast)',
+                    badge: 'Sub-50ms Inference',
+                    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'deepseek-r1-distill-llama-70b'],
+                    icon: Zap,
+                    color: '#EC4899',
+                  },
+                  {
+                    id: 'deepseek',
+                    name: 'DeepSeek',
+                    badge: 'Ultra High-Value Reasoning',
+                    models: ['deepseek-chat', 'deepseek-reasoner'],
+                    icon: Activity,
+                    color: '#6366F1',
+                  },
+                  {
+                    id: 'openrouter',
+                    name: 'OpenRouter Unified',
+                    badge: 'Universal Router',
+                    models: ['openrouter/auto', 'anthropic/claude-3.5-sonnet', 'deepseek/deepseek-r1'],
+                    icon: Globe,
+                    color: '#14B8A6',
+                  },
+                  {
+                    id: 'custom',
+                    name: 'Custom OpenAI-Compatible',
+                    badge: 'vLLM / Ollama / Cluster',
+                    models: ['custom-cluster-model', 'mistral-large', 'llama-3-70b'],
+                    icon: Server,
+                    color: '#8B5CF6',
+                  },
+                ].map((prov) => {
+                  const pConfig = llmConfig?.providers?.[prov.id] || {};
+                  const isTesting = Boolean(llmTesting[prov.id]);
+                  const isDiscovering = Boolean(discoveringProvider[prov.id]);
+                  const pingRes = llmPingResults[prov.id];
+                  const discovered = discoveredModels[prov.id];
+                  const allModels = Array.from(new Set([...prov.models, ...(discovered || [])]));
+                  const ProviderIcon = prov.icon;
+
+                  return (
+                    <div
+                      key={prov.id}
+                      style={{
+                        background: '#0F172A',
+                        borderRadius: '12px',
+                        border: `1px solid ${pConfig?.isActive ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
+                        padding: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '12px',
+                      }}
+                    >
+                      {/* Provider Card Header */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <div
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              borderRadius: '8px',
+                              background: 'rgba(255, 255, 255, 0.05)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: prov.color,
+                            }}
+                          >
+                            <ProviderIcon size={16} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#F8FAFC' }}>
+                              {prov.name}
+                            </div>
+                            <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>{prov.badge}</div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: '700',
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              background:
+                                pConfig.keySource === 'DB'
+                                  ? 'rgba(16, 185, 129, 0.2)'
+                                  : pConfig.keySource === 'ENV'
+                                  ? 'rgba(56, 189, 248, 0.2)'
+                                  : 'rgba(245, 158, 11, 0.2)',
+                              color:
+                                pConfig.keySource === 'DB'
+                                  ? '#10B981'
+                                  : pConfig.keySource === 'ENV'
+                                  ? '#38BDF8'
+                                  : '#F59E0B',
+                            }}
+                          >
+                            {pConfig.keySource ? `${pConfig.keySource} KEY` : 'NO KEY'}
+                          </span>
+
+                          <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(pConfig.isActive)}
+                              onChange={(e) => {
+                                const val = e.target.checked;
+                                setLlmConfig((prev) => ({
+                                  ...prev,
+                                  providers: {
+                                    ...(prev?.providers || {}),
+                                    [prov.id]: {
+                                      ...(prev?.providers?.[prov.id] || {}),
+                                      isActive: val,
+                                    },
+                                  },
+                                }));
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            />
+                            <span style={{ fontSize: '0.72rem', color: '#94A3B8', marginLeft: '4px' }}>Active</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Masked Key & Update Input */}
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '600' }}>
+                            Encrypted API Key
+                          </label>
+                          {pConfig.maskedKey && (
+                            <span style={{ fontSize: '0.68rem', color: '#64748B', fontFamily: 'monospace' }}>
+                              Current: {pConfig.maskedKey}
+                            </span>
+                          )}
+                        </div>
+                        <input
+                          type="password"
+                          placeholder={pConfig.isConfigured ? 'Leave empty to keep existing encrypted key' : 'Enter API Key (sk-...)'}
+                          value={newProviderKeys[prov.id] || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setNewProviderKeys((prev) => ({ ...prev, [prov.id]: val }));
+                          }}
+                          style={{
+                            width: '100%',
+                            padding: '7px 10px',
+                            borderRadius: '6px',
+                            background: '#1E293B',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: '#F8FAFC',
+                            fontSize: '0.78rem',
+                            boxSizing: 'border-box',
+                          }}
+                        />
+                      </div>
+
+                      {/* Custom Base URL (if custom or openrouter or cluster) */}
+                      {(prov.id === 'custom' || prov.id === 'openrouter') && (
+                        <div>
+                          <label style={{ display: 'block', fontSize: '0.7rem', color: '#94A3B8', fontWeight: '600', marginBottom: '4px' }}>
+                            Endpoint Base URL
+                          </label>
+                          <input
+                            type="text"
+                            placeholder={prov.id === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'http://localhost:11434/v1'}
+                            value={pConfig.baseUrl || ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setLlmConfig((prev) => ({
+                                ...prev,
+                                providers: {
+                                  ...(prev?.providers || {}),
+                                  [prov.id]: {
+                                    ...(prev?.providers?.[prov.id] || {}),
+                                    baseUrl: val,
+                                  },
+                                },
+                              }));
+                            }}
+                            style={{
+                              width: '100%',
+                              padding: '7px 10px',
+                              borderRadius: '6px',
+                              background: '#1E293B',
+                              border: '1px solid rgba(255, 255, 255, 0.1)',
+                              color: '#F8FAFC',
+                              fontSize: '0.78rem',
+                              boxSizing: 'border-box',
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* Default Model Selector */}
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '600' }}>
+                            Default Model ID
+                          </label>
+                          {discovered && (
+                            <span style={{ fontSize: '0.65rem', color: '#10B981' }}>
+                              ✓ {discovered.length} live models discovered
+                            </span>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          list={`models-list-${prov.id}`}
+                          value={pConfig.defaultModel || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLlmConfig((prev) => ({
+                              ...prev,
+                              providers: {
+                                ...(prev?.providers || {}),
+                                [prov.id]: {
+                                  ...(prev?.providers?.[prov.id] || {}),
+                                  defaultModel: val,
+                                },
+                              },
+                            }));
+                          }}
+                          placeholder={prov.models[0]}
+                          style={{
+                            width: '100%',
+                            padding: '7px 10px',
+                            borderRadius: '6px',
+                            background: '#1E293B',
+                            border: '1px solid rgba(255, 255, 255, 0.1)',
+                            color: '#F8FAFC',
+                            fontSize: '0.78rem',
+                            boxSizing: 'border-box',
+                          }}
+                        />
+                        <datalist id={`models-list-${prov.id}`}>
+                          {allModels.map((m) => (
+                            <option key={m} value={m} />
+                          ))}
+                        </datalist>
+                      </div>
+
+                      {/* Action Buttons: Fetch Latest Models & Test Ping */}
+                      <div style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleDiscoverLlmModels(prov.id)}
+                          disabled={isDiscovering}
+                          style={{
+                            flex: 1,
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            background: 'rgba(255, 255, 255, 0.05)',
+                            border: '1px solid rgba(255, 255, 255, 0.12)',
+                            color: '#CBD5E1',
+                            fontSize: '0.72rem',
+                            fontWeight: '600',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Search size={12} className={isDiscovering ? 'animate-spin' : ''} />
+                          <span>{isDiscovering ? 'Fetching...' : 'Fetch Models'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleTestLlmPing(prov.id)}
+                          disabled={isTesting}
+                          style={{
+                            flex: 1,
+                            padding: '6px 10px',
+                            borderRadius: '6px',
+                            background: 'rgba(56, 189, 248, 0.12)',
+                            border: '1px solid rgba(56, 189, 248, 0.25)',
+                            color: '#38BDF8',
+                            fontSize: '0.72rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Activity size={12} className={isTesting ? 'animate-spin' : ''} />
+                          <span>{isTesting ? 'Pinging...' : 'Test Ping'}</span>
+                        </button>
+                      </div>
+
+                      {/* Ping Result Banner */}
+                      {pingRes && (
+                        <div
+                          style={{
+                            padding: '8px 10px',
+                            borderRadius: '6px',
+                            background: pingRes.ok ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
+                            border: `1px solid ${pingRes.ok ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                            fontSize: '0.7rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
+                            <div
+                              style={{
+                                width: '6px',
+                                height: '6px',
+                                borderRadius: '50%',
+                                background: pingRes.ok ? '#10B981' : '#EF4444',
+                                flexShrink: 0,
+                              }}
+                            />
+                            <span style={{ color: pingRes.ok ? '#10B981' : '#EF4444', fontWeight: '700', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                              {pingRes.ok ? `Operational (${pingRes.latencyMs}ms)` : pingRes.message}
+                            </span>
+                          </div>
+                          <span style={{ color: '#64748B', fontSize: '0.65rem' }}>{pingRes.timestamp}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Section 2: Global Intelligence Tiers */}
+          <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+            <div style={{ marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                Global Model Intelligence Tiers
+              </h3>
+              <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                Select default market models for each latency/reasoning tier. All client requests map to these tiers unless explicitly overridden.
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+              {/* Fast Tier */}
+              <div style={{ background: '#0F172A', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <Zap size={16} color="#EC4899" />
+                  <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#F8FAFC' }}>Fast Tier</span>
+                </div>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
+                  Sub-second intent parsing, Sanjaya speech routing, quick extraction, lead classification.
+                </div>
+                <input
+                  type="text"
+                  value={llmConfig?.tierDefaults?.fast || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setLlmConfig((prev) => ({
+                      ...prev,
+                      tierDefaults: { ...(prev?.tierDefaults || {}), fast: val },
+                    }));
+                  }}
+                  placeholder="gemini-2.5-flash"
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: '#1E293B',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#F8FAFC',
+                    fontSize: '0.8rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              {/* Balanced Tier */}
+              <div style={{ background: '#0F172A', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <Cpu size={16} color="#38BDF8" />
+                  <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#F8FAFC' }}>Balanced Tier</span>
+                </div>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
+                  Multi-channel outreach copywriting, social posts & reels, paid ads strategy, ICP deduction.
+                </div>
+                <input
+                  type="text"
+                  value={llmConfig?.tierDefaults?.balanced || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setLlmConfig((prev) => ({
+                      ...prev,
+                      tierDefaults: { ...(prev?.tierDefaults || {}), balanced: val },
+                    }));
+                  }}
+                  placeholder="gemini-2.5-pro"
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: '#1E293B',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#F8FAFC',
+                    fontSize: '0.8rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              {/* Deep Tier */}
+              <div style={{ background: '#0F172A', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <Layers size={16} color="#A855F7" />
+                  <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#F8FAFC' }}>Deep Tier</span>
+                </div>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
+                  Full website scanning, autonomous SWOT synthesis, executive daily briefings, complex evolution.
+                </div>
+                <input
+                  type="text"
+                  value={llmConfig?.tierDefaults?.deep || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setLlmConfig((prev) => ({
+                      ...prev,
+                      tierDefaults: { ...(prev?.tierDefaults || {}), deep: val },
+                    }));
+                  }}
+                  placeholder="gemini-2.5-pro"
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: '#1E293B',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    color: '#F8FAFC',
+                    fontSize: '0.8rem',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Failover Cascade & Per-Module Assignment Matrix */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px' }}>
+            {/* Failover Cascade Order */}
+            <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+              <div style={{ marginBottom: '14px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Automated Failover Cascade
+                </h3>
+                <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                  If the primary provider encounters rate limits or upstream 5xx errors, VYUHOX automatically fails over down this ordered sequence in real time.
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {(llmConfig?.failoverOrder || ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom']).map((provKey, idx, arr) => (
+                  <div
+                    key={provKey}
+                    style={{
+                      background: '#0F172A',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span
+                        style={{
+                          width: '20px',
+                          height: '20px',
+                          borderRadius: '50%',
+                          background: idx === 0 ? '#0284C7' : 'rgba(255, 255, 255, 0.1)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '0.7rem',
+                          fontWeight: '800',
+                          color: '#FFFFFF',
+                        }}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                        {provKey.toUpperCase()}
+                      </span>
+                      {idx === 0 && (
+                        <span style={{ fontSize: '0.65rem', background: 'rgba(2, 132, 199, 0.2)', color: '#38BDF8', padding: '2px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                          PRIMARY
+                        </span>
+                      )}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveFailover(idx, 'UP')}
+                        disabled={idx === 0}
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: 'none',
+                          color: idx === 0 ? '#475569' : '#CBD5E1',
+                          padding: '4px 6px',
+                          borderRadius: '4px',
+                          cursor: idx === 0 ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <ChevronUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveFailover(idx, 'DOWN')}
+                        disabled={idx === arr.length - 1}
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: 'none',
+                          color: idx === arr.length - 1 ? '#475569' : '#CBD5E1',
+                          padding: '4px 6px',
+                          borderRadius: '4px',
+                          cursor: idx === arr.length - 1 ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <ChevronDown size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Custom Market Models Registry */}
+            <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+              <div style={{ marginBottom: '14px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Custom Market Models Registry
+                </h3>
+                <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Register newly released frontier or open-source models anytime without requiring code redeployments.
+                </div>
+              </div>
+
+              {/* Add Custom Model Form */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <select
+                    value={customModelForm.provider}
+                    onChange={(e) => setCustomModelForm((prev) => ({ ...prev, provider: e.target.value }))}
+                    style={{
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      background: '#0F172A',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      color: '#F8FAFC',
+                      fontSize: '0.75rem',
+                      width: '120px',
+                    }}
+                  >
+                    {['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom'].map((p) => (
+                      <option key={p} value={p}>{p.toUpperCase()}</option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="text"
+                    placeholder="Exact Model ID (e.g. gemini-3.5-flash-lite)"
+                    value={customModelForm.modelId}
+                    onChange={(e) => setCustomModelForm((prev) => ({ ...prev, modelId: e.target.value }))}
+                    style={{
+                      flex: 1,
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      background: '#0F172A',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      color: '#F8FAFC',
+                      fontSize: '0.75rem',
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    placeholder="Friendly Label (e.g. Gemini 3.5 Flash Lite Ultra)"
+                    value={customModelForm.label}
+                    onChange={(e) => setCustomModelForm((prev) => ({ ...prev, label: e.target.value }))}
+                    style={{
+                      flex: 1,
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      background: '#0F172A',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      color: '#F8FAFC',
+                      fontSize: '0.75rem',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomModel}
+                    style={{
+                      padding: '7px 14px',
+                      borderRadius: '6px',
+                      background: '#0284C7',
+                      border: 'none',
+                      color: '#FFFFFF',
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <Plus size={14} />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Custom Models List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '180px', overflowY: 'auto' }}>
+                {(!llmConfig?.customModels || llmConfig.customModels.length === 0) ? (
+                  <div style={{ textAlign: 'center', padding: '16px', color: '#64748B', fontSize: '0.75rem' }}>
+                    No custom market models added yet.
+                  </div>
+                ) : (
+                  llmConfig.customModels.map((cm) => (
+                    <div
+                      key={cm.id || cm.modelId}
+                      style={{
+                        background: '#0F172A',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <div>
+                        <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC' }}>
+                          {cm.label || cm.modelId}
+                        </span>
+                        <div style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                          {cm.provider?.toUpperCase()} • <span style={{ fontFamily: 'monospace' }}>{cm.modelId}</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCustomModel(cm.id)}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#EF4444',
+                          cursor: 'pointer',
+                          padding: '4px',
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Section 4: Per-Module Assignment Matrix */}
+          <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+            <div style={{ marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                Per-Module LLM Routing Matrix
+              </h3>
+              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                Optionally pin specific VYUHOX platform modules to dedicated providers or models. Leave as "Inherit Tier Default" to use global tier defaults.
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+              {[
+                { id: 'onboardingStrategy', name: 'Onboarding & Strategic Positioning', tier: 'Deep' },
+                { id: 'sanjaya', name: 'Sanjaya Voice Co-Founder & Commander', tier: 'Fast / Balanced' },
+                { id: 'crmOutreach', name: 'CRM & Multi-Channel Lead Outreach', tier: 'Balanced' },
+                { id: 'socialStudio', name: 'Marketing & Social Media Studio', tier: 'Balanced' },
+                { id: 'paidAds', name: 'Paid Ads Optimizer & Creative Director', tier: 'Balanced' },
+                { id: 'voiceCloser', name: 'Maya Voice AI Closer & Scripting', tier: 'Fast' },
+                { id: 'seoAeo', name: 'SEO & AEO Architecture & ICP Calculator', tier: 'Balanced' },
+                { id: 'evolutionAgents', name: 'AI Company Autonomous Evolution', tier: 'Deep' },
+                { id: 'executiveBriefing', name: 'Executive Revenue Briefings & FinOps', tier: 'Deep' },
+              ].map((mod) => {
+                const currentOverride = llmConfig?.moduleOverrides?.[mod.id] || {};
+                return (
+                  <div
+                    key={mod.id}
+                    style={{
+                      background: '#0F172A',
+                      padding: '12px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#F8FAFC' }}>
+                        {mod.name}
+                      </span>
+                      <span style={{ fontSize: '0.65rem', color: '#94A3B8', background: 'rgba(255, 255, 255, 0.05)', padding: '2px 6px', borderRadius: '4px' }}>
+                        Default: {mod.tier}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <select
+                        value={currentOverride.provider || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setLlmConfig((prev) => ({
+                            ...prev,
+                            moduleOverrides: {
+                              ...(prev?.moduleOverrides || {}),
+                              [mod.id]: {
+                                ...(prev?.moduleOverrides?.[mod.id] || {}),
+                                provider: val || undefined,
+                              },
+                            },
+                          }));
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '6px 8px',
+                          borderRadius: '6px',
+                          background: '#1E293B',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: '#F8FAFC',
+                          fontSize: '0.72rem',
+                        }}
+                      >
+                        <option value="">Inherit Tier Default</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic Claude</option>
+                        <option value="groq">Groq LPU</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="custom">Custom Cluster</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        placeholder="Model override (optional)"
+                        value={currentOverride.model || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setLlmConfig((prev) => ({
+                            ...prev,
+                            moduleOverrides: {
+                              ...(prev?.moduleOverrides || {}),
+                              [mod.id]: {
+                                ...(prev?.moduleOverrides?.[mod.id] || {}),
+                                model: val || undefined,
+                              },
+                            },
+                          }));
+                        }}
+                        style={{
+                          flex: 1,
+                          padding: '6px 8px',
+                          borderRadius: '6px',
+                          background: '#1E293B',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: '#F8FAFC',
+                          fontSize: '0.72rem',
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 5: Per-Client AI Telemetry & Usage Ledger */}
+          <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Per-Client AI Usage & FinOps Telemetry
+                </h3>
+                <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Transparent metering of centrally funded AI inferences per client workspace. No client is ever billed directly by external LLM vendors.
+                </div>
+              </div>
+            </div>
+
+            {/* Workspace Telemetry Aggregation Table */}
+            <div style={{ overflowX: 'auto', marginBottom: '16px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#94A3B8', textAlign: 'left' }}>
+                    <th style={{ padding: '8px 10px' }}>WORKSPACE</th>
+                    <th style={{ padding: '8px 10px' }}>TOTAL CALLS</th>
+                    <th style={{ padding: '8px 10px' }}>EST. TOKENS</th>
+                    <th style={{ padding: '8px 10px' }}>AVG LATENCY</th>
+                    <th style={{ padding: '8px 10px' }}>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {llmWorkspaceBreakdown.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '20px', color: '#64748B' }}>
+                        No workspace usage logged yet. Inferences appear here automatically.
+                      </td>
+                    </tr>
+                  ) : (
+                    llmWorkspaceBreakdown.map((row) => (
+                      <tr key={row.workspaceId || 'system'} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                        <td style={{ padding: '8px 10px', fontWeight: '700', color: '#F8FAFC' }}>
+                          {row.workspaceName || row.workspaceSlug || 'Global Platform Engine'}
+                        </td>
+                        <td className="tabular-nums" style={{ padding: '8px 10px', color: '#38BDF8' }}>
+                          {row.totalCalls}
+                        </td>
+                        <td className="tabular-nums" style={{ padding: '8px 10px', color: '#CBD5E1' }}>
+                          {row.totalTokens?.toLocaleString() || 0}
+                        </td>
+                        <td className="tabular-nums" style={{ padding: '8px 10px', color: '#10B981' }}>
+                          {row.avgLatencyMs || 0}ms
+                        </td>
+                        <td style={{ padding: '8px 10px' }}>
+                          <span style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', fontWeight: '700' }}>
+                            Zero-Key Active
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Recent Live Call Stream */}
+            <div style={{ marginTop: '12px' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '8px' }}>
+                Recent AI Gateway Telemetry Stream (Last 40 Calls)
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '240px', overflowY: 'auto' }}>
+                {llmUsageLogs.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '16px', color: '#64748B', fontSize: '0.75rem' }}>
+                    No telemetry records logged yet.
+                  </div>
+                ) : (
+                  llmUsageLogs.map((log) => (
+                    <div
+                      key={log._id}
+                      style={{
+                        background: '#0F172A',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(255, 255, 255, 0.04)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '0.74rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span
+                          style={{
+                            padding: '2px 6px',
+                            borderRadius: '4px',
+                            fontSize: '0.65rem',
+                            fontWeight: '700',
+                            background: log.status === 'SUCCESS' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+                            color: log.status === 'SUCCESS' ? '#10B981' : '#EF4444',
+                          }}
+                        >
+                          {log.status}
+                        </span>
+                        <span style={{ fontWeight: '700', color: '#F8FAFC' }}>
+                          {log.module}
+                        </span>
+                        <span style={{ color: '#64748B' }}>
+                          {log.provider?.toUpperCase()} • <span style={{ fontFamily: 'monospace' }}>{log.model}</span>
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span className="tabular-nums" style={{ color: '#38BDF8' }}>
+                          {log.latencyMs}ms
+                        </span>
+                        <span style={{ color: '#64748B', fontSize: '0.68rem' }}>
+                          {new Date(log.createdAt).toLocaleTimeString()}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

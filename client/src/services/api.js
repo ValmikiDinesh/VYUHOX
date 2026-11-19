@@ -1235,6 +1235,41 @@ export const api = {
     return res.json();
   },
 
+  // AI LLM Control Plane (Super Admin)
+  getLlmConfig: async () => {
+    const res = await authedFetch(`${API_BASE}/billing/llm-config`);
+    return res.json();
+  },
+  updateLlmConfig: async (data) => {
+    const res = await authedFetch(`${API_BASE}/billing/llm-config`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
+  discoverLlmModels: async (provider) => {
+    const res = await authedFetch(`${API_BASE}/billing/llm-config/discover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider }),
+    });
+    return res.json();
+  },
+  testLlmConnection: async (data) => {
+    const res = await authedFetch(`${API_BASE}/billing/llm-config/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
+  getLlmUsageTelemetry: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    const res = await authedFetch(`${API_BASE}/billing/llm-usage${query ? `?${query}` : ''}`);
+    return res.json();
+  },
+
   // Strategy & Website Scanner
   getStrategy: async (workspaceId) => {
     const token = authStorage.getToken();

@@ -137,6 +137,9 @@ YOUR MISSION:
     let healedData = null;
     try {
       const llmResult = await LlmGatewayService.execute({
+        workspaceId: creative?.workspaceId,
+        module: 'paidAds',
+        tier: 'balanced',
         prompt,
         systemInstruction: 'You are an expert advertising compliance officer and copywriter. Output strictly valid JSON.',
         jsonResponse: true,

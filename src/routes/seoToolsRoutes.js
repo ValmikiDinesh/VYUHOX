@@ -136,6 +136,9 @@ OUTPUT STRICT JSON:
     let resultJson = null;
     try {
       const llmRes = await LlmGatewayService.execute({
+        workspaceId: req.user?.workspaceId || req.body?.workspaceId || null,
+        module: 'seoAeo',
+        tier: 'balanced',
         prompt,
         systemInstruction: 'You are an elite B2B enterprise sales strategist. Output strictly valid JSON.',
         jsonResponse: true,

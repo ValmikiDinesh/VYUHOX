@@ -877,6 +877,9 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
 
     try {
       const llmRes = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'sanjaya',
+        tier: intentCategory === 'CHECK_STATS' || intentCategory === 'GREETING' ? 'fast' : 'balanced',
         prompt: rawText,
         systemInstruction,
         history,
@@ -981,6 +984,9 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
 
     try {
       const llmRes = await LlmGatewayService.execute({
+        workspaceId: context?.workspaceId,
+        module: 'sanjaya',
+        tier: 'fast',
         prompt: `Spoken command: "${commandText}". Context: Company "${context.companyName}", Mode: ${context.operatingMode}`,
         systemInstruction: systemPrompt,
         jsonResponse: true,
@@ -1591,6 +1597,9 @@ Format: Return JSON with:
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"]
 }`;
           const llmRes = await LlmGatewayService.execute({
+            workspaceId: effectiveWsId,
+            module: 'socialStudio',
+            tier: 'balanced',
             prompt: postPrompt,
             jsonResponse: true,
             temperature: 0.4,
@@ -1691,6 +1700,9 @@ Return JSON:
   "targetingAudience": "Summary of targeted ICP and interests"
 }`;
           const llmRes = await LlmGatewayService.execute({
+            workspaceId: effectiveWsId,
+            module: 'paidAds',
+            tier: 'balanced',
             prompt: adPrompt,
             jsonResponse: true,
             temperature: 0.3,

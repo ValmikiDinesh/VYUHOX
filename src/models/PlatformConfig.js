@@ -248,6 +248,159 @@ const platformConfigSchema = new mongoose.Schema(
       },
     },
 
+    // Dynamic Super Admin AI LLM Control Plane
+    llmConfig: {
+      providers: {
+        gemini: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'gemini-3.5-flash-lite' },
+            balanced: { type: String, default: 'gemini-4-hydrogen' },
+            deep: { type: String, default: 'gemini-4-carbon' },
+          },
+          customModels: [{ type: String }],
+        },
+        openai: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'gpt-6-luna' },
+            balanced: { type: String, default: 'gpt-6.1-terra' },
+            deep: { type: String, default: 'gpt-6.1-sol' },
+          },
+          customModels: [{ type: String }],
+        },
+        anthropic: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'claude-haiku-5-5' },
+            balanced: { type: String, default: 'claude-sonnet-5-5' },
+            deep: { type: String, default: 'claude-opus-5-5' },
+          },
+          customModels: [{ type: String }],
+        },
+        groq: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'llama-3.3-70b-versatile' },
+            balanced: { type: String, default: 'llama-3.3-70b-versatile' },
+            deep: { type: String, default: 'llama-3.3-70b-versatile' },
+          },
+          customModels: [{ type: String }],
+        },
+        deepseek: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'deepseek-chat' },
+            balanced: { type: String, default: 'deepseek-chat' },
+            deep: { type: String, default: 'deepseek-reasoner' },
+          },
+          customModels: [{ type: String }],
+        },
+        openrouter: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://openrouter.ai/api/v1' },
+          defaultModels: {
+            fast: { type: String, default: 'google/gemini-2.5-flash' },
+            balanced: { type: String, default: 'anthropic/claude-3.5-sonnet' },
+            deep: { type: String, default: 'openai/o3-mini' },
+          },
+          customModels: [{ type: String }],
+        },
+        custom: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: '' },
+            balanced: { type: String, default: '' },
+            deep: { type: String, default: '' },
+          },
+          customModels: [{ type: String }],
+        },
+      },
+      routing: {
+        failoverOrder: {
+          type: [String],
+          default: ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
+        },
+        tierDefaults: {
+          fast: {
+            provider: { type: String, default: 'gemini' },
+            model: { type: String, default: 'gemini-3.5-flash-lite' },
+          },
+          balanced: {
+            provider: { type: String, default: 'gemini' },
+            model: { type: String, default: 'gemini-4-hydrogen' },
+          },
+          deep: {
+            provider: { type: String, default: 'gemini' },
+            model: { type: String, default: 'gemini-4-carbon' },
+          },
+        },
+        moduleOverrides: {
+          sanjaya: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          onboardingStrategy: {
+            tier: { type: String, default: 'deep' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          crmOutreach: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          socialStudio: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          paidAds: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          voiceCloser: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          seoAeo: {
+            tier: { type: String, default: 'balanced' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          evolutionAgents: {
+            tier: { type: String, default: 'deep' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+          executiveBriefing: {
+            tier: { type: String, default: 'deep' },
+            provider: { type: String, default: '' },
+            model: { type: String, default: '' },
+          },
+        },
+      },
+      customModels: { type: Array, default: [] },
+      updatedAt: { type: Date, default: Date.now },
+      updatedBy: { type: String, default: 'SUPER_ADMIN' },
+    },
+
     // Autonomous FinOps & Cost-Plus Dynamic Margin Engine
     finOpsConfig: {
       autoMarginPricingEnabled: { type: Boolean, default: false },

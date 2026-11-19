@@ -870,6 +870,9 @@ CRITICAL RULES:
 }`;
 
       const llmResult = await LlmGatewayService.execute({
+        workspaceId: workspaceContext?.workspaceId || workspaceContext?._id,
+        module: 'onboardingStrategy',
+        tier: 'deep',
         prompt: gtmPrompt,
         systemInstruction: 'You are an elite Autonomous Chief Revenue Officer and Agency Partner. Output strictly valid JSON.',
         jsonResponse: true,
@@ -1342,82 +1345,4 @@ CRITICAL RULES:
     };
   }
 
-  /**
-   * OpenAI API Call implementation with strict JSON schema parsing.
-   */
-  static async callOpenAI(extractedData, workspaceContext, apiKey) {
-    const systemPrompt = `You are VYUHOX AI GTM Strategist, the world's most sophisticated autonomous B2B and D2C Go-To-Market architect.
-Analyze the target business metadata extracted from multi-page crawling and return ONLY a valid JSON object matching the requested schema.`;
-
-    const userPrompt = `Analyze this target business metadata crawled end-to-end:
-Business Name: ${extractedData.businessName}
-URL: ${extractedData.url}
-Domain: ${extractedData.domainName}
-Title: ${extractedData.title}
-Meta Description: ${extractedData.metaDescription}
-Headings: ${(extractedData.h1List || []).join(' | ')}
-Subheadings: ${(extractedData.h2List || []).slice(0, 10).join(' | ')}
-Detected Features: ${(extractedData.detectedFeatures || []).slice(0, 12).join('; ')}
-Pricing Signals: ${(extractedData.detectedPricing || []).join(', ')}
-Technologies: ${(extractedData.detectedTech || []).join(', ')}
-
-Generate a bespoke, deeply customized GTM strategy and comprehensive Business Plan document tailored specifically to this business. Return strictly JSON.`;
-
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        response_format: { type: 'json_object' },
-        temperature: 0.7,
-      }),
-    });
-
-    const json = await res.json();
-    const content = json.choices[0].message.content;
-    const parsed = JSON.parse(content);
-    // Ensure all critical structures exist
-    if (!parsed.businessPlanDocument) {
-      throw new Error('AI Service Unavailable: OpenAI response was incomplete. Please check your API key or model.');
-    }
-    return parsed;
-  }
-
-  /**
-   * Google Gemini API Call implementation
-   */
-  static async callGemini(extractedData, workspaceContext, apiKey) {
-    const prompt = `You are VYUHOX AI GTM Strategist. Analyze this crawled company and return a valid JSON object with GTM Strategy, ICP, AI Team, and 30-Day Launch Roadmap.
-Company: ${extractedData.businessName} (${extractedData.url})
-Title: ${extractedData.title}
-Description: ${extractedData.metaDescription}
-Headings: ${(extractedData.h1List || []).join(' | ')}
-Features: ${(extractedData.detectedFeatures || []).slice(0, 10).join('; ')}
-Pricing: ${(extractedData.detectedPricing || []).join(', ')}`;
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' },
-      }),
-    });
-
-    const json = await res.json();
-    const text = json.candidates[0].content.parts[0].text;
-    const parsed = JSON.parse(text);
-    if (!parsed.businessPlanDocument) {
-      throw new Error('AI Service Unavailable: Gemini response was incomplete. Please check your API key or model.');
-    }
-    return parsed;
-  }
 }

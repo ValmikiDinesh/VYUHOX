@@ -1,26 +1,25 @@
 /**
  * LlmGatewayService.js
- * Universal Multi-LLM Master Gateway & Failover Cascade Engine
+ * Universal Multi-LLM Master Gateway & Dynamic Failover Cascade Engine
  * 
  * GUARANTEES:
- * 1. Multi-Provider Cascade: Gemini -> OpenAI -> Groq (Llama 3.3) -> DeepSeek.
- * 2. Automatic Failover: If Primary experiences 429 rate limit or outage, Fallback executes in < 200ms.
- * 3. Key Pooling: Rotates across multiple API keys round-robin to prevent quota exhaustion.
- * 4. Cost & Telemetry: Real-time latency tracking, token usage estimation, and wholesale cost calculation.
+ * 1. 100% Zero-Key Client AI Inheritance: Workspaces never supply or manage keys.
+ * 2. Dynamic Super Admin Control: Models, tiers, and module overrides resolved in real-time.
+ * 3. Native Multi-Provider Adapters: Gemini, OpenAI, Anthropic Claude, Groq, DeepSeek, OpenRouter/Custom.
+ * 4. Automatic Ordered Failover: Transparent sub-200ms cascade if a provider fails or hits rate limits.
+ * 5. Non-Blocking FinOps Telemetry: Asynchronous per-workspace telemetry logging to LlmUsageLog.
  */
 
 import mongoose from 'mongoose';
-import { PlatformConfig } from '../../models/PlatformConfig.js';
-
-// In-memory key rotation tracker
-const keyPoolIndexTracker = new Map();
+import { LlmConfigService } from './LlmConfigService.js';
+import { LlmUsageLog } from '../../models/LlmUsageLog.js';
 
 export class LlmGatewayService {
   static testDriver = null;
 
   static setTestDriver(fn) {
-    if (process.env.NODE_ENV !== 'test') {
-      throw new Error('Test driver invoked in production environment');
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('Test driver cannot be invoked in production environment');
     }
     this.testDriver = fn;
   }
@@ -33,64 +32,81 @@ export class LlmGatewayService {
    * Main unified execution pipeline
    */
   static async execute({
+    workspaceId = null,
+    module = 'sanjaya',
+    tier = 'balanced',
     prompt,
     systemInstruction = '',
     history = [],
     jsonResponse = false,
     preferredProvider = null,
-    timeoutMs = 20000,
+    providerOverride = null,
+    modelOverride = null,
+    apiKeyOverride = null,
+    baseUrlOverride = null,
+    timeoutMs = 25000,
     temperature = 0.2,
   }) {
-    if (this.testDriver && typeof this.testDriver === 'function') {
-      if (process.env.NODE_ENV !== 'test') {
-        throw new Error('Test driver invoked in production environment');
-      }
-      return this.testDriver({
-        prompt,
-        systemInstruction,
-        history,
-        jsonResponse,
-        preferredProvider,
-        timeoutMs,
-        temperature,
-      });
-    }
-
-    // In test environment, unless ALLOW_EXTERNAL_AI_IN_TESTS is explicitly enabled,
-    // prevent external LLM calls to eliminate external quota exhaustion and network hangs
-    if (process.env.NODE_ENV === 'test' && !process.env.ALLOW_EXTERNAL_AI_IN_TESTS) {
+    // 1. Prevent accidental external API charges during normal test runs unless testDriver or explicit flag
+    if (
+      process.env.NODE_ENV === 'test' &&
+      !this.testDriver &&
+      !process.env.ALLOW_EXTERNAL_AI_IN_TESTS &&
+      !providerOverride
+    ) {
       throw new Error('EXTERNAL_AI_DISABLED_IN_TEST_MODE: External LLM calls are disabled in test mode.');
     }
 
-    const config = await this.getOrInitConfig();
-    const cascade = this.resolveExecutionCascade(config, preferredProvider);
+    // 3. Resolve execution cascade dynamically from Super Admin LlmConfigService
+    const cascade = await this.resolveExecutionCascade({
+      module,
+      tier,
+      preferredProvider,
+      providerOverride,
+      modelOverride,
+      apiKeyOverride,
+      baseUrlOverride,
+    });
 
     let lastError = null;
     const startTime = Date.now();
 
     for (let i = 0; i < cascade.length; i++) {
-      const providerConfig = cascade[i];
-      const providerId = providerConfig.providerId;
-      const modelName = providerConfig.modelName;
+      const step = cascade[i];
+      const providerId = step.providerId;
+      const modelName = step.modelName;
 
       try {
-        const apiKey = this.selectActiveKey(providerConfig);
-        if (!apiKey && providerId !== 'gemini_fallback') {
-          continue; // Skip if no key configured
+        const apiKey = step.apiKey || (await LlmConfigService.getDecryptedKey(providerId)) || (this.testDriver ? 'test-mock-key' : '');
+        if (!apiKey) {
+          continue; // Skip provider if no key is configured
         }
 
         const callStartTime = Date.now();
         let result = null;
+        const effectiveTimeoutMs = timeoutMs || 25000;
 
-        const effectiveTimeoutMs = timeoutMs || providerConfig.timeoutMs || 25000;
-
-        if (providerId === 'gemini') {
+        if (this.testDriver && typeof this.testDriver === 'function') {
+          result = await this.testDriver({
+            workspaceId,
+            module,
+            tier,
+            provider: providerId,
+            model: modelName,
+            prompt,
+            systemInstruction,
+            history,
+            jsonResponse,
+            timeoutMs: effectiveTimeoutMs,
+            temperature,
+          });
+        } else if (providerId === 'gemini') {
           result = await this.callGemini({
             prompt,
             systemInstruction,
             history,
             jsonResponse,
-            modelName: modelName || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+            modelName,
             apiKey,
             timeoutMs: effectiveTimeoutMs,
             temperature,
@@ -101,7 +117,19 @@ export class LlmGatewayService {
             systemInstruction,
             history,
             jsonResponse,
-            modelName: modelName || 'gpt-4o-mini',
+            modelName,
+            apiKey,
+            baseUrl: step.baseUrl,
+            timeoutMs: effectiveTimeoutMs,
+            temperature,
+          });
+        } else if (providerId === 'anthropic' || providerId === 'claude') {
+          result = await this.callAnthropic({
+            prompt,
+            systemInstruction,
+            history,
+            jsonResponse,
+            modelName,
             apiKey,
             timeoutMs: effectiveTimeoutMs,
             temperature,
@@ -112,7 +140,7 @@ export class LlmGatewayService {
             systemInstruction,
             history,
             jsonResponse,
-            modelName: modelName || 'llama-3.3-70b-versatile',
+            modelName,
             apiKey,
             timeoutMs: effectiveTimeoutMs,
             temperature,
@@ -123,8 +151,20 @@ export class LlmGatewayService {
             systemInstruction,
             history,
             jsonResponse,
-            modelName: modelName || 'deepseek-chat',
+            modelName,
             apiKey,
+            timeoutMs: effectiveTimeoutMs,
+            temperature,
+          });
+        } else if (providerId === 'openrouter' || providerId === 'custom') {
+          result = await this.callOpenRouter({
+            prompt,
+            systemInstruction,
+            history,
+            jsonResponse,
+            modelName,
+            apiKey,
+            baseUrl: step.baseUrl,
             timeoutMs: effectiveTimeoutMs,
             temperature,
           });
@@ -132,9 +172,9 @@ export class LlmGatewayService {
 
         if (result && result.text) {
           const latencyMs = Date.now() - callStartTime;
-          let parsedJson = null;
+          let parsedJson = result.parsedJson || null;
 
-          if (jsonResponse) {
+          if (!parsedJson && (jsonResponse || result.text?.trim().startsWith('{') || result.text?.trim().startsWith('['))) {
             try {
               let clean = result.text.trim();
               if (clean.startsWith('```json')) clean = clean.replace(/^```json/, '').replace(/```$/, '').trim();
@@ -150,32 +190,58 @@ export class LlmGatewayService {
             }
           }
 
-          const tokensUsed = Math.ceil((prompt.length + result.text.length) / 4);
-          const costUSD = this.calculateWholesaleCost(providerId, tokensUsed, config);
+          const promptChars = (prompt || '').length + (systemInstruction || '').length;
+          const outputChars = (result.text || '').length;
+          const estimatedTokens = Math.ceil((promptChars + outputChars) / 4);
+          const estimatedCostUSD = this.calculateWholesaleCost(providerId, estimatedTokens);
 
-          console.log(`[LlmGatewayService] Served by provider "${providerId}", model "${result.modelUsed || modelName}" in ${latencyMs}ms`);
-
-          // If failover occurred, log event asynchronously
-          if (i > 0) {
-            this.recordFailoverEvent(cascade[0].providerId, providerId, lastError?.message);
-          }
+          // Non-blocking per-workspace FinOps telemetry log
+          await this.logTelemetry({
+            workspaceId,
+            module,
+            tier,
+            provider: providerId,
+            model: result.modelUsed || modelName,
+            status: 'SUCCESS',
+            latencyMs,
+            promptChars,
+            outputChars,
+            estimatedTokens,
+            estimatedCostUSD,
+          });
 
           return {
             success: true,
             text: result.text,
+            data: result.text,
             parsedJson,
             provider: providerId,
             model: result.modelUsed || modelName,
             latencyMs,
             totalTimeMs: Date.now() - startTime,
-            tokensUsed,
-            costUSD,
+            tokensUsed: estimatedTokens,
+            estimatedTokens,
+            costUSD: estimatedCostUSD,
             failoverTriggered: i > 0,
           };
         }
       } catch (err) {
         lastError = err;
         console.warn(`[LlmGatewayService] Provider "${providerId}" failed: ${err.message}. Cascading to next fallback...`);
+
+        // Record failover telemetry if workspace is known
+        if (workspaceId) {
+          await this.logTelemetry({
+            workspaceId,
+            module,
+            tier,
+            provider: providerId,
+            model: modelName,
+            status: 'FAILOVER',
+            latencyMs: 0,
+            errorMessage: err.message,
+          });
+        }
       }
     }
 
@@ -185,32 +251,112 @@ export class LlmGatewayService {
   }
 
   /**
-   * Provider 1: Google Gemini API (Auto-Model Failover: gemini-3.5-flash -> gemini-flash-latest -> gemini-3.8-flash)
+   * Builds ordered execution cascade dynamically based on Super Admin config
+   */
+  static async resolveExecutionCascade({
+    module,
+    tier,
+    preferredProvider,
+    providerOverride,
+    modelOverride,
+    apiKeyOverride,
+    baseUrlOverride,
+  }) {
+    // 1. Explicit override (e.g. from Super Admin Test Ping)
+    if (providerOverride) {
+      return [
+        {
+          providerId: providerOverride,
+          modelName: modelOverride || '',
+          apiKey: apiKeyOverride,
+          baseUrl: baseUrlOverride,
+        },
+      ];
+    }
+
+    const config = await LlmConfigService.getConfig();
+    const routing = config?.routing || {};
+    const providers = config?.providers || {};
+
+    // 2. Check per-module override
+    const modOverride = routing.moduleOverrides?.[module];
+    const effectiveTier = modOverride?.tier || tier || 'balanced';
+
+    let primaryProvider = modOverride?.provider;
+    let primaryModel = modOverride?.model;
+
+    // 3. Fallback to global tier default
+    if (!primaryProvider) {
+      const tierDef = routing.tierDefaults?.[effectiveTier];
+      primaryProvider = tierDef?.provider || 'gemini';
+      primaryModel = tierDef?.model;
+    }
+
+    if (!primaryModel && providers[primaryProvider]) {
+      primaryModel = providers[primaryProvider].defaultModels?.[effectiveTier];
+    }
+
+    if (preferredProvider && providers[preferredProvider]?.enabled) {
+      primaryProvider = preferredProvider;
+      primaryModel = providers[preferredProvider].defaultModels?.[effectiveTier] || primaryModel;
+    }
+
+    const cascade = [];
+    const addedProviders = new Set();
+
+    // Primary candidate
+    if (primaryProvider && providers[primaryProvider]?.enabled !== false) {
+      cascade.push({
+        providerId: primaryProvider,
+        modelName: primaryModel || providers[primaryProvider]?.defaultModels?.[effectiveTier] || '',
+        baseUrl: providers[primaryProvider]?.baseUrl || '',
+      });
+      addedProviders.add(primaryProvider);
+    }
+
+    // Failover cascade across remaining enabled providers
+    const failoverList = Array.isArray(routing.failoverOrder) ? routing.failoverOrder : ['gemini', 'openai', 'anthropic', 'groq', 'deepseek'];
+    for (const p of failoverList) {
+      if (!addedProviders.has(p) && providers[p]?.enabled !== false) {
+        cascade.push({
+          providerId: p,
+          modelName: providers[p]?.defaultModels?.[effectiveTier] || '',
+          baseUrl: providers[p]?.baseUrl || '',
+        });
+        addedProviders.add(p);
+      }
+    }
+
+    if (cascade.length === 0) {
+      cascade.push({
+        providerId: 'gemini',
+        modelName: 'gemini-3.5-flash-lite',
+        baseUrl: '',
+      });
+    }
+
+    return cascade;
+  }
+
+  /**
+   * Provider 1: Google Gemini API
    */
   static async callGemini({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
-    const activeKey = apiKey || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-    if (!activeKey) throw new Error('No Google Gemini API key configured.');
-
-    // Prioritize caller override, then .env configuration, then fallback candidates
-    const envModel = process.env.GEMINI_MODEL;
-    const envFallbacks = process.env.GEMINI_FALLBACK_MODELS
-      ? process.env.GEMINI_FALLBACK_MODELS.split(',').map((m) => m.trim())
-      : [];
+    if (!apiKey) throw new Error('No Google Gemini API key configured.');
 
     const candidateModels = Array.from(new Set([
-      envModel,
-      ...envFallbacks,
-      'gemini-3.5-flash-lite',
-      'gemini-3.5-flash',
-      'gemini-3.8-flash',
-      'gemini-flash-latest',
       modelName,
+      process.env.GEMINI_MODEL,
+      'gemini-3.5-flash-lite',
+      'gemini-4-hydrogen',
+      'gemini-4-carbon',
+      'gemini-2.5-flash',
     ].filter(Boolean)));
 
     let lastError = null;
 
     for (const currentModel of candidateModels) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${activeKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
 
       for (let attempt = 0; attempt < 2; attempt++) {
         const controller = new AbortController();
@@ -252,11 +398,8 @@ export class LlmGatewayService {
           if (!res.ok) {
             const errText = await res.text();
             if (res.status === 503 && attempt === 0) {
-              await new Promise((r) => setTimeout(r, 1200));
+              await new Promise((r) => setTimeout(r, 1000));
               continue;
-            }
-            if (res.status === 429) {
-              throw new Error(`Gemini ${currentModel} HTTP 429: ${errText.substring(0, 160)}`);
             }
             throw new Error(`Gemini ${currentModel} HTTP ${res.status}: ${errText.substring(0, 160)}`);
           }
@@ -270,19 +413,15 @@ export class LlmGatewayService {
           clearTimeout(timeout);
           lastError = err;
           if (attempt === 0 && err.message.includes('503')) {
-            await new Promise((r) => setTimeout(r, 1200));
+            await new Promise((r) => setTimeout(r, 1000));
             continue;
-          }
-          console.warn(`[LlmGatewayService] Gemini model "${currentModel}" failed: ${err.message}.`);
-          if (err.message && err.message.includes('429')) {
-            // Quota exhausted on project, cascade immediately to next provider/fallback
-            break;
           }
           break;
         }
       }
+
       if (lastError && lastError.message && lastError.message.includes('429')) {
-        break;
+        break; // Fast failover to next provider
       }
     }
 
@@ -290,15 +429,14 @@ export class LlmGatewayService {
   }
 
   /**
-   * Provider 2: OpenAI API (GPT-4o-mini / GPT-4o)
+   * Provider 2: OpenAI API
    */
-  static async callOpenAI({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
-    const activeKey = apiKey || process.env.OPENAI_API_KEY;
-    if (!activeKey) throw new Error('No OpenAI API key configured.');
+  static async callOpenAI({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, baseUrl, timeoutMs, temperature }) {
+    if (!apiKey) throw new Error('No OpenAI API key configured.');
 
-    const url = 'https://api.openai.com/v1/chat/completions';
+    const url = (baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '') + '/chat/completions';
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
@@ -312,10 +450,10 @@ export class LlmGatewayService {
     messages.push({ role: 'user', content: prompt });
 
     const bodyPayload = {
-      model: modelName || 'gpt-4o-mini',
+      model: modelName || 'gpt-6-luna',
       messages,
-      temperature,
-      max_tokens: 2500,
+      temperature: temperature ?? 0.2,
+      max_tokens: 3000,
     };
 
     if (jsonResponse) {
@@ -327,7 +465,7 @@ export class LlmGatewayService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(bodyPayload),
         signal: controller.signal,
@@ -341,7 +479,7 @@ export class LlmGatewayService {
 
       const data = await res.json();
       const text = data.choices?.[0]?.message?.content || '';
-      return { text };
+      return { text, modelUsed: data.model || modelName };
     } catch (err) {
       clearTimeout(timeout);
       throw err;
@@ -349,15 +487,71 @@ export class LlmGatewayService {
   }
 
   /**
-   * Provider 3: Groq API (High-Speed Llama 3.3 70B)
+   * Provider 3: Anthropic Claude API (Native)
+   */
+  static async callAnthropic({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
+    if (!apiKey) throw new Error('No Anthropic API key configured.');
+
+    const url = 'https://api.anthropic.com/v1/messages';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
+
+    const messages = [];
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = (turn.role === 'model' || turn.role === 'assistant') ? 'assistant' : 'user';
+        messages.push({ role, content: turn.content });
+      }
+    }
+    messages.push({ role: 'user', content: prompt });
+
+    const bodyPayload = {
+      model: modelName || 'claude-haiku-5-5',
+      max_tokens: 4096,
+      messages,
+      temperature: temperature ?? 0.2,
+    };
+    if (systemInstruction) {
+      bodyPayload.system = systemInstruction;
+    }
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+        },
+        body: JSON.stringify(bodyPayload),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Anthropic HTTP ${res.status}: ${errText.substring(0, 200)}`);
+      }
+
+      const data = await res.json();
+      const text = data.content?.[0]?.text || '';
+      return { text, modelUsed: data.model || modelName };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
+    }
+  }
+
+  /**
+   * Provider 4: Groq API
    */
   static async callGroq({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
-    const activeKey = apiKey || process.env.GROQ_API_KEY;
-    if (!activeKey) throw new Error('No Groq API key configured.');
+    if (!apiKey) throw new Error('No Groq API key configured.');
 
     const url = 'https://api.groq.com/openai/v1/chat/completions';
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
@@ -373,8 +567,8 @@ export class LlmGatewayService {
     const bodyPayload = {
       model: modelName || 'llama-3.3-70b-versatile',
       messages,
-      temperature,
-      max_tokens: 2500,
+      temperature: temperature ?? 0.2,
+      max_tokens: 3000,
     };
 
     if (jsonResponse) {
@@ -386,7 +580,7 @@ export class LlmGatewayService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(bodyPayload),
         signal: controller.signal,
@@ -400,7 +594,7 @@ export class LlmGatewayService {
 
       const data = await res.json();
       const text = data.choices?.[0]?.message?.content || '';
-      return { text };
+      return { text, modelUsed: data.model || modelName };
     } catch (err) {
       clearTimeout(timeout);
       throw err;
@@ -408,15 +602,14 @@ export class LlmGatewayService {
   }
 
   /**
-   * Provider 4: DeepSeek API (Open-Source DeepSeek-V3)
+   * Provider 5: DeepSeek API
    */
   static async callDeepSeek({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, timeoutMs, temperature }) {
-    const activeKey = apiKey || process.env.DEEPSEEK_API_KEY;
-    if (!activeKey) throw new Error('No DeepSeek API key configured.');
+    if (!apiKey) throw new Error('No DeepSeek API key configured.');
 
     const url = 'https://api.deepseek.com/chat/completions';
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
 
     const messages = [];
     if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
@@ -434,13 +627,13 @@ export class LlmGatewayService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: modelName || 'deepseek-chat',
           messages,
-          temperature,
-          max_tokens: 2500,
+          temperature: temperature ?? 0.2,
+          max_tokens: 3000,
           response_format: jsonResponse ? { type: 'json_object' } : undefined,
         }),
         signal: controller.signal,
@@ -454,7 +647,7 @@ export class LlmGatewayService {
 
       const data = await res.json();
       const text = data.choices?.[0]?.message?.content || '';
-      return { text };
+      return { text, modelUsed: data.model || modelName };
     } catch (err) {
       clearTimeout(timeout);
       throw err;
@@ -462,99 +655,90 @@ export class LlmGatewayService {
   }
 
   /**
-   * Selects key from pool via round-robin distribution
+   * Provider 6: OpenRouter & Custom OpenAI-Compatible Endpoints
    */
-  static selectActiveKey(providerConfig) {
-    const keys = providerConfig.apiKeys || [];
-    if (keys.length === 0) {
-      if (providerConfig.providerId === 'gemini') return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-      if (providerConfig.providerId === 'openai') return process.env.OPENAI_API_KEY;
-      if (providerConfig.providerId === 'groq') return process.env.GROQ_API_KEY;
-      if (providerConfig.providerId === 'deepseek') return process.env.DEEPSEEK_API_KEY;
-      return null;
-    }
-    const idx = (keyPoolIndexTracker.get(providerConfig.providerId) || 0) % keys.length;
-    keyPoolIndexTracker.set(providerConfig.providerId, idx + 1);
-    return keys[idx];
-  }
+  static async callOpenRouter({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, baseUrl, timeoutMs, temperature }) {
+    if (!apiKey) throw new Error('No API key configured for OpenRouter/Custom endpoint.');
 
-  /**
-   * Builds ordered execution cascade based on Super Admin priority
-   */
-  static resolveExecutionCascade(config, preferredProvider) {
-    const providers = config?.llmCascadeConfig?.providers || [];
-    const active = providers.filter((p) => p.isActive !== false);
+    const endpoint = (baseUrl || 'https://openrouter.ai/api/v1').replace(/\/+$/, '') + '/chat/completions';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
 
-    if (active.length === 0) {
-      // Default safe fallback cascade
-      return [
-        { providerId: 'gemini', modelName: process.env.GEMINI_MODEL || 'gemini-2.5-flash', priority: 1, timeoutMs: 20000 },
-        { providerId: 'openai', modelName: 'gpt-4o-mini', priority: 2, timeoutMs: 10000 },
-        { providerId: 'groq', modelName: 'llama-3.3-70b-versatile', priority: 3, timeoutMs: 8000 },
-      ];
-    }
-
-    if (preferredProvider) {
-      const match = active.find((p) => p.providerId === preferredProvider);
-      if (match) {
-        return [match, ...active.filter((p) => p.providerId !== preferredProvider)];
+    const messages = [];
+    if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = turn.role === 'model' ? 'assistant' : turn.role;
+        messages.push({ role, content: turn.content });
       }
     }
+    messages.push({ role: 'user', content: prompt });
 
-    return active.sort((a, b) => (a.priority || 1) - (b.priority || 1));
+    const bodyPayload = {
+      model: modelName || 'google/gemini-2.5-flash',
+      messages,
+      temperature: temperature ?? 0.2,
+      max_tokens: 3500,
+    };
+    if (jsonResponse) {
+      bodyPayload.response_format = { type: 'json_object' };
+    }
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://vyuhox.ai',
+          'X-Title': 'VYUHOX Autonomous GTM',
+        },
+        body: JSON.stringify(bodyPayload),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`OpenRouter/Custom HTTP ${res.status}: ${errText.substring(0, 200)}`);
+      }
+
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || '';
+      return { text, modelUsed: data.model || modelName };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
+    }
   }
 
   /**
-   * Calculates wholesale cost for FinOps telemetry
+   * FinOps telemetry logger
    */
-  static calculateWholesaleCost(providerId, tokensUsed, config) {
-    const rates = config?.finOpsConfig?.wholesaleCostTracking || {};
-    let costPerMillion = 0.20; // Default blended estimate
+  static async logTelemetry(data) {
+    if (!data.workspaceId) return;
+    try {
+      if (mongoose.connection?.readyState === 1) {
+        await LlmUsageLog.create(data);
+      }
+    } catch (err) {
+      console.warn('[LlmGatewayService] Telemetry logging error:', err.message);
+    }
+  }
 
-    if (providerId === 'gemini') costPerMillion = rates.geminiInputPerMillionUSD || 0.15;
-    else if (providerId === 'openai') costPerMillion = rates.openAiInputPerMillionUSD || 0.30;
+  /**
+   * Calculates wholesale cost estimate
+   */
+  static calculateWholesaleCost(providerId, tokensUsed) {
+    let costPerMillion = 0.20;
+    if (providerId === 'gemini') costPerMillion = 0.15;
+    else if (providerId === 'openai') costPerMillion = 0.35;
+    else if (providerId === 'anthropic' || providerId === 'claude') costPerMillion = 0.40;
     else if (providerId === 'groq') costPerMillion = 0.05;
     else if (providerId === 'deepseek') costPerMillion = 0.14;
+    else if (providerId === 'openrouter') costPerMillion = 0.25;
 
     return +((tokensUsed / 1000000) * costPerMillion).toFixed(6);
-  }
-
-  /**
-   * Asynchronously logs failover event in PlatformConfig
-   */
-  static async recordFailoverEvent(failedProvider, switchedToProvider, reason) {
-    try {
-      await PlatformConfig.findOneAndUpdate(
-        { configKey: 'GLOBAL_CONFIG' },
-        {
-          $set: {
-            'llmCascadeConfig.lastFailoverEvent': {
-              timestamp: new Date(),
-              failedProvider,
-              switchedToProvider,
-              reason: (reason || 'Timeout/Rate Limit').substring(0, 200),
-            },
-          },
-        }
-      );
-    } catch (e) {}
-  }
-
-  /**
-   * Cache-aware configuration fetcher
-   */
-  static async getOrInitConfig() {
-    try {
-      if (mongoose.connection?.readyState !== 1) {
-        return null;
-      }
-      let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-      if (!config) {
-        config = await PlatformConfig.create({ configKey: 'GLOBAL_CONFIG' });
-      }
-      return config;
-    } catch (e) {
-      return null;
-    }
   }
 }

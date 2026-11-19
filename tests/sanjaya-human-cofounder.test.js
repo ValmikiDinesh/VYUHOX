@@ -27,6 +27,8 @@ import { SanjayaTurn } from '../src/models/SanjayaTurn.js';
 import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
 
 dotenv.config();
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'vyuhox_super_secure_jwt_secret_minimum_32_characters_long!';
 
 const TEST_MONGODB_URI =
   process.env.TEST_MONGODB_URI ||

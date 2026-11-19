@@ -33,6 +33,8 @@ import {
 } from '../client/src/utils/sanjayaSpeechUtils.js';
 
 dotenv.config();
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'vyuhox_super_secure_jwt_secret_minimum_32_characters_long!';
 
 const TEST_MONGODB_URI =
   process.env.TEST_MONGODB_URI ||

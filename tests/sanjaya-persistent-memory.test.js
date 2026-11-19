@@ -30,6 +30,8 @@ import express from 'express';
 import sanjayaRoutes from '../src/routes/sanjayaRoutes.js';
 
 dotenv.config();
+process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = 'vyuhox_super_secure_jwt_secret_minimum_32_characters_long!';
 
 let API_BASE = process.env.API_BASE_URL || null;
 let serverInstance = null;

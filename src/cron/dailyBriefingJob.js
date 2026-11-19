@@ -89,6 +89,9 @@ OUTPUT JSON:
     let briefingContent = null;
     try {
       const llmResult = await LlmGatewayService.execute({
+        workspaceId: ws?._id || ws?.id,
+        module: 'executiveBriefing',
+        tier: 'deep',
         prompt,
         systemInstruction: 'You are an elite Autonomous Chief Revenue Officer. Output strictly valid JSON.',
         jsonResponse: true,

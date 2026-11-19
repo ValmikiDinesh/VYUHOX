@@ -29,6 +29,7 @@ const auditLogSchema = new mongoose.Schema(
         'GLOBAL_DNC_ADDED',
         'ANNOUNCEMENT_BROADCAST',
         'INTEGRATION_KEY_UPDATED',
+        'LLM_CONFIG_UPDATED',
         'SUPPORT_TICKET_RESOLVED',
         'GOVERNANCE_UPDATED',
       ],

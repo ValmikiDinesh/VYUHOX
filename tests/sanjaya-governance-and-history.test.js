@@ -27,12 +27,15 @@ import { AgentActivityLog } from '../src/models/AgentActivityLog.js';
 import { signToken } from '../src/config/jwt.js';
 import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
 import { AutonomyGovernanceService } from '../src/services/governance/AutonomyGovernanceService.js';
+import express from 'express';
+import sanjayaRoutes from '../src/routes/sanjayaRoutes.js';
 
 dotenv.config();
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'vyuhox_super_secure_jwt_secret_minimum_32_characters_long!';
 
-const API_BASE = process.env.API_BASE_URL || 'http://127.0.0.1:5000';
+let API_BASE = null;
+let serverInstance = null;
 const TEST_MONGODB_URI = 'mongodb://127.0.0.1:27018/vyuhox_test?replicaSet=rsTest&directConnection=true';
 process.env.TEST_MONGODB_URI = TEST_MONGODB_URI;
 
@@ -53,6 +56,15 @@ describe('WP-03.2: Sanjaya History Rehydration & 5-Level Autonomy Governance', (
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(TEST_MONGODB_URI);
     }
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/sanjaya', sanjayaRoutes);
+
+    serverInstance = await new Promise((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    API_BASE = `http://127.0.0.1:${serverInstance.address().port}`;
 
     const nonce = Date.now();
     testWorkspace = await Workspace.create({
@@ -133,6 +145,9 @@ describe('WP-03.2: Sanjaya History Rehydration & 5-Level Autonomy Governance', (
     } catch (err) {
       console.warn('[Cleanup Warning]:', err.message);
     } finally {
+      if (serverInstance) {
+        await new Promise((resolve) => serverInstance.close(resolve));
+      }
       if (mongoose.connection.readyState !== 0) {
         await mongoose.disconnect();
       }

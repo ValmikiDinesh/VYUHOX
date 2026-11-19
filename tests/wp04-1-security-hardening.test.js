@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
+import express from 'express';
 import { Workspace } from '../src/models/Workspace.js';
 import { User } from '../src/models/User.js';
 import { Wallet } from '../src/models/Wallet.js';
@@ -22,12 +23,18 @@ import { Conversation } from '../src/models/Conversation.js';
 import { Lead } from '../src/models/Lead.js';
 import { scraperJobs } from '../src/services/LeadScraperService.js';
 import { signToken } from '../src/config/jwt.js';
+import workspaceRoutes from '../src/routes/workspaceRoutes.js';
+import scraperRoutes from '../src/routes/scraperRoutes.js';
+import billingRoutes from '../src/routes/billingRoutes.js';
+import adsRoutes from '../src/routes/adsRoutes.js';
+import { messagingRoutes } from '../src/routes/messagingRoutes.js';
 
 dotenv.config();
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'vyuhox_super_secure_jwt_secret_minimum_32_characters_long!';
 
-const API_BASE = process.env.API_BASE_URL || 'http://127.0.0.1:5000';
+let API_BASE = null;
+let serverInstance = null;
 const TEST_MONGODB_URI = 'mongodb://127.0.0.1:27018/vyuhox_test?replicaSet=rsTest&directConnection=true';
 process.env.TEST_MONGODB_URI = TEST_MONGODB_URI;
 
@@ -64,6 +71,19 @@ describe('WP-04.1: Multi-Tenant Security & Route Hardening', () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(TEST_MONGODB_URI);
     }
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/workspaces', workspaceRoutes);
+    app.use('/api/scraper', scraperRoutes);
+    app.use('/api/billing', billingRoutes);
+    app.use('/api/ads', adsRoutes);
+    app.use('/api/messaging', messagingRoutes);
+
+    serverInstance = await new Promise((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    API_BASE = `http://127.0.0.1:${serverInstance.address().port}`;
 
     const nonce = Date.now();
     const salt = await bcrypt.genSalt(10);
@@ -260,6 +280,9 @@ describe('WP-04.1: Multi-Tenant Security & Route Hardening', () => {
     } catch (err) {
       console.warn('Cleanup error in after hook:', err.message);
     } finally {
+      if (serverInstance) {
+        await new Promise((resolve) => serverInstance.close(resolve));
+      }
       if (mongoose.connection.readyState !== 0) {
         await mongoose.disconnect();
       }

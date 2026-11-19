@@ -79,12 +79,12 @@ export default function SettingsWalletView({
   };
 
   const integrations = [
-    { name: 'Bland.ai (Voice Engine)', status: 'Connected', key: 'Live WebRTC' },
-    { name: 'Twilio (Telecom Gateway)', status: 'Connected', key: 'A2P 10DLC' },
-    { name: 'OpenAI (Reasoning Core)', status: 'Active', key: 'GPT-4o & Mini' },
-    { name: 'Resend (Email Gateway)', status: 'Active', key: 'Dedicated IP' },
-    { name: 'Meta Ads Manager API', status: 'Standby', key: 'Pixel & CAPI' },
-    { name: 'Google Ads API', status: 'Standby', key: 'Search & PMax' },
+    { name: 'VYUHOX Managed AI Engine', status: 'Active', key: 'Zero-Key Enterprise Gateway (Gemini, Claude, GPT, DeepSeek, Groq)' },
+    { name: 'Bland.ai (Voice Engine)', status: 'Connected', key: 'Live WebRTC Maya Voice' },
+    { name: 'Twilio (Telecom Gateway)', status: 'Connected', key: 'A2P 10DLC Carrier Rail' },
+    { name: 'Resend (Email Gateway)', status: 'Active', key: 'Dedicated IP & SPF/DKIM' },
+    { name: 'Meta Ads Manager API', status: 'Standby', key: 'Pixel & CAPI Synced' },
+    { name: 'Google Ads API', status: 'Standby', key: 'Search & PMax Synced' },
   ];
 
   return (

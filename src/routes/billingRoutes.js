@@ -3,6 +3,8 @@ import { pricingCalculator } from '../services/billing/PricingCalculator.js';
 import { PricingPlan } from '../models/PricingPlan.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
+import { LlmConfigService } from '../services/ai/LlmConfigService.js';
+import { LlmUsageLog } from '../models/LlmUsageLog.js';
 import { AiCfoService } from '../services/finops/AiCfoService.js';
 import { Workspace } from '../models/Workspace.js';
 import { Wallet } from '../models/Wallet.js';
@@ -413,6 +415,189 @@ router.post('/wholesale-telemetry/refresh', authMiddleware, requireSuperAdmin, a
     return res.json({ success: true, message: 'Wholesale telemetry refreshed successfully', telemetry });
   } catch (error) {
     console.error('[BillingRoutes] Error refreshing wholesale telemetry:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/billing/llm-config
+ * Super Admin: Retrieve multi-provider AI control plane configuration with masked API keys.
+ */
+router.get('/llm-config', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const config = await LlmConfigService.getSanitizedConfig();
+    const totalCalls = await LlmUsageLog.countDocuments();
+    const recentErrors = await LlmUsageLog.countDocuments({
+      status: 'ERROR',
+      createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    });
+    return res.json({
+      success: true,
+      config,
+      telemetrySummary: { totalCalls, recentErrors },
+    });
+  } catch (error) {
+    console.error('[BillingRoutes] Error fetching LLM config:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * PUT /api/billing/llm-config
+ * Super Admin: Save multi-provider AI control plane configuration with AES-256-GCM encryption.
+ */
+router.put('/llm-config', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const updatedBy = req.user?.email || 'superadmin@vyuhox.ai';
+    const config = await LlmConfigService.updateConfig(req.body, updatedBy);
+
+    await AuditLog.create({
+      adminEmail: updatedBy,
+      adminName: req.user?.name || 'Super Admin',
+      actionType: 'LLM_CONFIG_UPDATED',
+      details: 'Super Admin updated multi-provider LLM control plane routing, models, or credentials.',
+      metadata: {
+        providersUpdated: req.body?.providers ? Object.keys(req.body.providers) : [],
+        hasCustomModels: Boolean(req.body?.customModels),
+        hasModuleOverrides: Boolean(req.body?.moduleOverrides),
+      },
+    }).catch(err => console.warn('[AuditLog] LLM Config audit log warning:', err.message));
+
+    return res.json({
+      success: true,
+      config,
+      message: 'Multi-provider AI LLM Control Plane saved and invalidated across cache successfully.',
+    });
+  } catch (error) {
+    console.error('[BillingRoutes] Error updating LLM config:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/billing/llm-config/discover
+ * Super Admin: Live fetch provider model catalog (8s timeout, with fallback defaults).
+ */
+router.post('/llm-config/discover', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const { provider } = req.body;
+    if (!provider) {
+      return res.status(400).json({ success: false, message: 'Provider is required.' });
+    }
+    const result = await LlmConfigService.discoverProviderModels(provider);
+    return res.json({ success: true, ...result });
+  } catch (error) {
+    console.error('[BillingRoutes] Error discovering provider models:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/billing/llm-config/test
+ * Super Admin: Real-time latency & authentication ping test against any LLM provider/model.
+ */
+router.post('/llm-config/test', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const { provider, model, apiKeyOverride, baseUrlOverride } = req.body;
+    if (!provider) {
+      return res.status(400).json({ success: false, message: 'Provider is required for ping test.' });
+    }
+    const result = await LlmConfigService.testProviderModel({
+      provider,
+      model,
+      apiKeyOverride,
+      baseUrlOverride,
+    });
+    return res.json({ success: result.ok, ...result });
+  } catch (error) {
+    console.error('[BillingRoutes] Error testing LLM provider:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/billing/llm-usage
+ * Super Admin: Paginated and aggregated LLM telemetry for FinOps & tenant inspection.
+ */
+router.get('/llm-usage', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const {
+      limit = 50,
+      page = 1,
+      workspaceId,
+      module: mod,
+      provider,
+      status,
+    } = req.query;
+
+    const filter = {};
+    if (workspaceId) filter.workspaceId = workspaceId;
+    if (mod) filter.module = mod;
+    if (provider) filter.provider = provider;
+    if (status) filter.status = status;
+
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const skip = (pageNum - 1) * limitNum;
+
+    const [logs, total] = await Promise.all([
+      LlmUsageLog.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .populate('workspaceId', 'name slug')
+        .lean(),
+      LlmUsageLog.countDocuments(filter),
+    ]);
+
+    // Aggregate telemetry by workspace (last 30 days)
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const workspaceBreakdown = await LlmUsageLog.aggregate([
+      { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+      {
+        $group: {
+          _id: '$workspaceId',
+          totalCalls: { $sum: 1 },
+          totalTokens: { $sum: '$estimatedTokens' },
+          totalCostUSD: { $sum: '$estimatedCostUSD' },
+          avgLatencyMs: { $avg: '$latencyMs' },
+          errorCount: { $sum: { $cond: [{ $eq: ['$status', 'ERROR'] }, 1, 0] } },
+        },
+      },
+      { $sort: { totalCalls: -1 } },
+      { $limit: 25 },
+      {
+        $lookup: {
+          from: 'workspaces',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workspace',
+        },
+      },
+      {
+        $project: {
+          workspaceId: '$_id',
+          workspaceName: { $arrayElemAt: ['$workspace.name', 0] },
+          workspaceSlug: { $arrayElemAt: ['$workspace.slug', 0] },
+          totalCalls: 1,
+          totalTokens: 1,
+          totalCostUSD: { $round: ['$totalCostUSD', 4] },
+          avgLatencyMs: { $round: ['$avgLatencyMs', 1] },
+          errorCount: 1,
+        },
+      },
+    ]);
+
+    return res.json({
+      success: true,
+      logs,
+      total,
+      page: pageNum,
+      pages: Math.ceil(total / limitNum) || 1,
+      workspaceBreakdown,
+    });
+  } catch (error) {
+    console.error('[BillingRoutes] Error fetching LLM usage telemetry:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

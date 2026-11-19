@@ -80,7 +80,11 @@ STRICT INSTRUCTIONS:
 
 Respond STRICTLY with valid JSON.`;
 
+      const effectiveWsId = workspace?._id || workspace?.id || cumulativeContext?.workspaceId || strategy?.workspaceId;
       const llmRes = await LlmGatewayService.execute({
+        workspaceId: effectiveWsId,
+        module: 'socialStudio',
+        tier: 'balanced',
         prompt: llmPrompt,
         systemInstruction: 'You are an elite creative director. Always return clean valid JSON.',
         jsonResponse: true,

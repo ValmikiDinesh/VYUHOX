@@ -182,17 +182,22 @@ Output STRICT JSON only:
 }`;
 
       const llmRes = await LlmGatewayService.execute({
+        workspaceId: lead?.workspaceId,
+        module: 'crmOutreach',
+        tier: 'balanced',
         prompt,
         systemInstruction: `You are an elite enterprise B2B sales strategist for ${bizName}. Every message you draft must be deeply tailored to the recipient's role, company, and our exact service capabilities. Respond with valid JSON only.`,
         jsonResponse: true,
         timeoutMs: 4500,
       });
 
-      if (llmRes && llmRes.data) {
-        let parsed = null;
-        try {
-          parsed = typeof llmRes.data === 'string' ? JSON.parse(llmRes.data) : llmRes.data;
-        } catch {}
+      if (llmRes && (llmRes.parsedJson || llmRes.data || llmRes.text)) {
+        let parsed = llmRes.parsedJson;
+        if (!parsed) {
+          try {
+            parsed = typeof llmRes.data === 'string' ? JSON.parse(llmRes.data) : (llmRes.data || JSON.parse(llmRes.text));
+          } catch {}
+        }
 
         if (parsed && (parsed.emailBody || parsed.whatsapp)) {
           return {

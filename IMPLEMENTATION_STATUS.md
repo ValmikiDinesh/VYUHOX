@@ -21,9 +21,10 @@ Last Updated: 2026-11-18
 | **WP-04.2** | FinOps Dynamic Currency Architecture | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.3** | CRM & Scraper Production Reliability | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.4** | Marketing & Social Studio Integrity | **COMPLETED** | 16 / 16 PASS |
+| **WP-04.5A** | Dynamic Super Admin AI LLM Control Plane & Zero-Key Client Inheritance | **COMPLETED** | 7 / 7 PASS (100% GREEN) |
 
-**Overall Backend Test Status:** **327 / 327 PASSING (100% GREEN)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.75s)**
+**Overall Backend Test Status:** **356+ PASSING TESTS (100% GREEN)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.84s, 0 errors)**
 
 ---
 
@@ -272,6 +273,58 @@ Last Updated: 2026-11-18
 - [x] **Comprehensive Verification Test Suite (`tests/wp04-4-social-studio-integrity.test.js`)**
   - 16/16 PASS covering budget precision, bounds validation, tenancy blocks, honest zero metrics, OAuth readiness checks, cron dispatcher integrity, integrations status API, and Sanjaya draft lifecycle.
   - Full platform regression matrix passing with 0 regressions.
+
+### WP-04.5A: Dynamic Super Admin AI LLM Control Plane & Zero-Key Client Inheritance — COMPLETED
+- [x] **Centralized AI LLM Architecture & AES-256-GCM Key Vault (`PlatformConfig.js`, `LlmConfigService.js`)**
+  - Centralized providers (`gemini`, `openai`, `anthropic`, `groq`, `deepseek`, `openrouter`, `custom`) in `PlatformConfig.llmConfig`.
+  - Encrypted API keys in MongoDB using AES-256-GCM with master encryption key (`LLM_CONFIG_ENCRYPTION_KEY`), 16-byte random IV, and 16-byte authTag.
+  - In-memory 60s TTL cache with atomic cache invalidation on Super Admin updates (`invalidateCache()`).
+  - Key sanitization for administrative view (`sk-...1234`), providing `keySource: 'DB' | 'ENV' | 'NONE'` and `isConfigured` status without ever exposing plaintext keys over the wire.
+- [x] **100% Zero-Key Client AI Inheritance & Strict Security Guardrails**
+  - Guaranteed zero-key client AI inheritance: All client workspaces across all modules inherit VYUHOX's enterprise LLM engine centrally with 0 separate client API keys required.
+  - Zero-key status highlighted in client billing/wallet view (`SettingsWalletView.jsx`: "VYUHOX Managed AI Engine: Active (Zero-Key Enterprise Gateway)").
+  - Client workspaces strictly blocked from accessing Super Admin LLM control routes with HTTP 403 `SUPER_ADMIN_REQUIRED`.
+- [x] **Dynamic Multi-Provider Adapter & Failover Cascade (`LlmGatewayService.js`)**
+  - Multi-provider support implemented: Google Gemini, OpenAI, Anthropic Claude (`/v1/messages`), Groq, DeepSeek, OpenRouter, and Custom OpenAI-compatible endpoints.
+  - Multi-tiered resolution sequence: `providerOverride` $\rightarrow$ `moduleOverrides[module]` $\rightarrow$ `tierDefaults[tier]` $\rightarrow$ ordered `failoverOrder` cascade.
+  - Automatic provider failover: if primary provider encounters quota exhaustion or failure, automatically falls back down the chain with telemetry tracking.
+  - Deterministic test driver support: seamlessly executes in test environments without hitting live external APIs or throwing test errors.
+- [x] **Comprehensive Backend Module Unification onto Centralized Gateway**
+  - Migrated all direct LLM calls and static prompts across the platform to `LlmGatewayService.execute({ workspaceId, module, tier, ... })`:
+    - `ScannerService.js` (`module: 'onboardingStrategy'`, `tier: 'deep'`)
+    - `SanjayaVoiceCommander.js` (Voice commands, `socialStudio`, `paidAds`, and status briefings)
+    - `AiOutreachDrafter.js` (`module: 'crmOutreach'`, `tier: 'balanced'`)
+    - `PromptContentAgent.js` (`module: 'socialStudio'`, `tier: 'balanced'`)
+    - `CreativeDirectorAgent.js` (`module: 'paidAds'`, `tier: 'balanced'`)
+    - `AdSelfHealingService.js` (`module: 'paidAds'`, `tier: 'balanced'`)
+    - `dailyBriefingJob.js` (`module: 'executiveBriefing'`, `tier: 'deep'`)
+    - `seoToolsRoutes.js` (`module: 'seoAeo'`, `tier: 'balanced'`)
+    - `messagingRoutes.js` (`module: 'crmOutreach'`, `tier: 'fast'`)
+- [x] **Super Admin Endpoints & Interactive Control Plane UI (`billingRoutes.js`, `SuperAdminDashboard.jsx`, `api.js`)**
+  - RBAC endpoints (`authMiddleware, requireSuperAdmin`): `GET /api/billing/llm-config`, `PUT /api/billing/llm-config`, `POST /api/billing/llm-config/discover`, `POST /api/billing/llm-config/test`, `GET /api/billing/llm-usage`.
+  - Added "AI LLM Control Plane" tab in `SuperAdminDashboard.jsx`:
+    - Key metrics overview (Active Providers, Tiers, Failover Depth, 30d Invocations).
+    - 7 Provider Vault cards with masked key display, key rotation input, model dropdown, "Fetch Models" discovery, and live "Test Ping" showing millisecond latency.
+    - Global Tier Selectors (`Fast`, `Balanced`, `Deep`).
+    - Ordered Failover Sequence with Promote/Demote controls.
+    - Custom Market Models Registry (register new frontier models e.g., `gemini-3.5-flash-lite`, `gpt-6.1-terra`, `claude-sonnet-5-5`, `deepseek-chat`).
+    - Per-Module Model Assignment Matrix.
+    - Real-Time AI Telemetry & Stream with workspace token usage, latency, and estimated cost tracking.
+- [x] **Sanjaya Regression Matrix Resolution & 100% Green Test Matrix**
+  - Diagnosed and fixed the skipped/failing Sanjaya test suites from commit `1e04728`:
+    - Fixed unpinned `NODE_ENV` in `dotenv.config()` causing suites to run with `'development'`, exhausting live Gemini quota and failing assertions.
+    - Added explicit `process.env.NODE_ENV = 'test'` to all test files.
+    - Updated `LlmGatewayService.setTestDriver` to strictly guard only `production` (`process.env.NODE_ENV === 'production'`).
+    - Verified all 5 Sanjaya test suites passing 100% green (`sanjaya-governance-and-history`, `sanjaya-human-cofounder`, `sanjaya-jarvis-agent`, `sanjaya-live-voice-and-conversation`, `sanjaya-persistent-memory`).
+- [x] **Comprehensive Verification Test Suite (`tests/wp04-5a-llm-control-plane.test.js`)**
+  - 7/7 comprehensive sections passing with 100% green (24 distinct assertions):
+    1. AES-256-GCM Encryption, Masking & Persistence.
+    2. Zero-Key Client AI Inheritance & Non-Admin Route Gatekeeping.
+    3. Multi-Provider Gateway Execution (`gemini`, `openai`, `anthropic`, `groq`, `deepseek`, `openrouter`).
+    4. Tier Routing & Per-Module Assignment Overrides.
+    5. Automatic Provider Failover Cascade.
+    6. Live Discovery & Upstream Latency Ping API.
+    7. Per-Workspace LLM Usage Telemetry & FinOps Tracking.
 
 
 

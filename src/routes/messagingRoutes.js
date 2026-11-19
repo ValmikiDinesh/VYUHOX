@@ -750,6 +750,9 @@ router.post('/templates/generate-custom', authMiddleware, verifyWorkspaceAccess(
 
     try {
       const llmRes = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'crmOutreach',
+        tier: 'fast',
         prompt: `You are an expert Meta WhatsApp Business Template Copywriter.
 Create a Meta Graph API compliant template for ${bizName}.
 Prompt: "${prompt}"
@@ -772,11 +775,12 @@ Return strictly JSON:
         timeoutMs: 8000,
       });
 
-      if (llmRes?.parsed) {
+      const parsedData = llmRes?.parsedJson || llmRes?.parsed || (typeof llmRes?.text === 'string' ? JSON.parse(llmRes.text) : null);
+      if (parsedData) {
         generated = {
           ...generated,
-          ...llmRes.parsed,
-          templateName: `${cleanSlug}_${(llmRes.parsed.templateName || 'custom').replace(/[^a-z0-9_]/g, '_')}`.slice(0, 30),
+          ...parsedData,
+          templateName: `${cleanSlug}_${(parsedData.templateName || 'custom').replace(/[^a-z0-9_]/g, '_')}`.slice(0, 30),
         };
       }
     } catch (e) {

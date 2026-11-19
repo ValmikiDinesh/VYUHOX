@@ -189,6 +189,9 @@ Return STRICTLY a JSON object with this exact structure:
     let strategyResult = null;
     try {
       const llmOutput = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'paidAds',
+        tier: 'balanced',
         prompt: strategyPrompt,
         systemInstruction: 'You are an elite CMO and Ad Creative Strategist. Always respond with valid JSON.',
         jsonResponse: true,
