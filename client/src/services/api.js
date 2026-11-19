@@ -180,6 +180,62 @@ export const api = {
     });
     return res.json();
   },
+  exportLeadsCsv: async (workspaceId, filters = {}) => {
+    const params = new URLSearchParams();
+    if (workspaceId) params.append('workspaceId', workspaceId);
+    if (filters.stage && filters.stage !== 'ALL') params.append('stage', filters.stage);
+    if (filters.source && filters.source !== 'ALL') params.append('source', filters.source);
+    if (filters.verificationStatus && filters.verificationStatus !== 'ALL') {
+      params.append('verificationStatus', filters.verificationStatus);
+    }
+    if (filters.status && filters.status !== 'ALL') params.append('status', filters.status);
+    if (filters.search) params.append('search', filters.search);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    const res = await authedFetch(`${API_BASE}/leads/export${queryString}`, {
+      method: 'GET',
+      headers: getAuthHeaders({ 'x-workspace-id': workspaceId }),
+    });
+
+    if (!res.ok) {
+      let errorMsg = `CSV export failed (HTTP ${res.status})`;
+      try {
+        const errorJson = await res.json();
+        if (errorJson && errorJson.message) errorMsg = errorJson.message;
+      } catch (_) {
+        const errorText = await res.text();
+        if (errorText) errorMsg = errorText.slice(0, 150);
+      }
+      throw new Error(errorMsg);
+    }
+
+    const blob = await res.blob();
+
+    let filename = `vyuhox-leads-${workspaceId || 'export'}.csv`;
+    const disposition = res.headers.get('Content-Disposition') || res.headers.get('content-disposition');
+    if (disposition && disposition.includes('filename=')) {
+      const match = disposition.match(/filename="?([^";]+)"?/i);
+      if (match && match[1]) {
+        filename = match[1].trim();
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }, 100);
+    }
+
+    return { success: true, filename };
+  },
   bulkImportLeads: async (workspaceId, leads) => {
     const res = await authedFetch(`${API_BASE}/leads/bulk-import`, {
       method: 'POST',

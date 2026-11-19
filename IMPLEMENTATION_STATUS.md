@@ -19,9 +19,10 @@ Last Updated: 2026-11-18
 | **Sanjaya Live LLM & Voice** | Live Gemini 3.5 Intelligence, Multilingual (Tinglish/Hinglish) & Speech Defenses | **COMPLETED** | 9 / 9 PASS |
 | **WP-04.1** | Multi-Tenant Security & Route Hardening | **COMPLETED** | 38 / 38 PASS |
 | **WP-04.2** | FinOps Dynamic Currency Architecture | **COMPLETED** | 16 / 16 PASS |
+| **WP-04.3** | CRM & Scraper Production Reliability | **COMPLETED** | 16 / 16 PASS |
 
-**Overall Backend Test Status:** **295 / 295 PASSING (100% GREEN)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.14s)**
+**Overall Backend Test Status:** **311 / 311 PASSING (100% GREEN)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 3.46s)**
 
 ---
 
@@ -196,7 +197,7 @@ Last Updated: 2026-11-18
   - Bound in-process ephemeral Express instances on dynamic ports (`port 0`) in `wp02-0-1-execution-idempotency.test.js`, `execution-idempotency-recovery.test.js`, and `sanjaya-persistent-memory.test.js`.
   - Guarantees `LeadScraperService.testDriver` and `LlmGatewayService.testDriver` mocks operate in the exact same process memory as Express, eliminating external API calls, DNS waterfalls, and Gemini 429 quota exhaustion.
   - Added clean `mongoose.disconnect()` calls across all test suites, eliminating event-loop socket holds and process hangs.
-  - Full 9-suite regression matrix (`node --test --test-concurrency=1 tests/*.test.js`) executes in ~40s with 77/77 test suites passing 100% green.
+  - Full 10-suite regression matrix (`node --test --test-concurrency=1 tests/*.test.js`) executes in ~40s with 93/93 test suites passing 100% green.
 
 ### WP-04.2: FinOps Dynamic Currency Architecture — COMPLETED
 - [x] **PlatformConfig Exchange Rate Schema (`PlatformConfig.js`)**
@@ -221,6 +222,32 @@ Last Updated: 2026-11-18
 - [x] **Comprehensive Test Verification (`tests/wp04-2-finops-currency-exchange.test.js`)**
   - 16/16 passing tests covering default fallback, in-memory caching, dynamic mutations, bounds validation, currency conversions, test isolation overrides, public/authenticated GET endpoint, dynamic recharge orders, Razorpay settlement validation, and Super Admin RBAC gatekeeping.
   - Zero regression in `tests/financial-security-ledger.test.js` (25/25 PASS).
+
+### WP-04.3: CRM & Scraper Production Reliability — COMPLETED
+- [x] **Backend CSV Export Hardening & Harmonization (`src/routes/leadRoutes.js`)**
+  - Registered dual routes `GET /api/leads/export` and `GET /api/leads/export/csv` sharing a unified, secure handler.
+  - Positioned export routes prior to parameterized `/:id` route, eliminating `CastError` and 404 path collisions.
+  - Bound both endpoints with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')`, rejecting unauthenticated requests (HTTP 401) and cross-tenant export requests (HTTP 403).
+  - Enforced OWASP CSV formula injection mitigation (`sanitizeCsvCell`): cells starting with dangerous trigger characters (`=`, `+`, `-`, `@`, `\t`, `\r`) are automatically single-quote prefixed, and quotes are RFC 4180 escaped.
+  - Implemented dynamic query filtering (`stage`, `source`, `verificationStatus`, `status`, `search`) within authorized workspace scope.
+  - Emitted standard RFC 4180 headers: `Content-Type: text/csv; charset=utf-8` and `Content-Disposition: attachment; filename="vyuhox-leads-<workspaceId>.csv"`.
+- [x] **Authenticated Programmatic Blob Download (`client/src/services/api.js`)**
+  - Added `api.exportLeadsCsv(workspaceId, filters)` using authenticated `fetch` with JWT and `x-workspace-id`.
+  - Non-2xx responses parsed for error JSON/text and thrown cleanly instead of generating corrupt JSON-error file downloads.
+  - Response transformed to `Blob`, parsed for `Content-Disposition` filename, downloaded via programmatic URL revocation.
+- [x] **Frontend Lead Views Hardening (`LeadFinder.jsx` & `LeadsView.jsx`)**
+  - Replaced unauthenticated `<a href="/api/leads/export">` tags in `LeadFinder.jsx` and raw `window.open('/api/leads/export/csv', '_blank')` in `LeadsView.jsx` with authenticated button handlers wired to `api.exportLeadsCsv`.
+  - Added live loading spinners, disabled states during export, and error alerts.
+  - Normalized lead state synchronization in `LeadFinder.jsx` (`setInternalLeads(leads)`), ensuring zero-lead empty states display cleanly without stale fallbacks.
+- [x] **Workspace-Scoped Lead Deduplication (`src/routes/leadRoutes.js`)**
+  - Single lead creation (`POST /api/leads`) checks normalized email/phone within the caller's workspace, updating existing records and returning `{ deduplicated: true }` rather than inserting duplicate records.
+  - Bulk import (`POST /api/leads/bulk-import` and `POST /api/leads/import`) normalizes emails and phones, deduplicating within the batch and updating existing workspace leads.
+  - Multi-tenant isolation verified: the same lead email/phone can exist independently across distinct workspaces without collisions or data leaks.
+- [x] **Scraper Job Tenancy & Status Reliability (`src/routes/scraperRoutes.js`)**
+  - Verified `GET /api/scraper/status/:jobId` returns HTTP 404 for nonexistent jobs, HTTP 403 for cross-tenant jobs, and HTTP 200 with lead data for the owning workspace.
+- [x] **Comprehensive Verification Test Suite (`tests/wp04-3-crm-scraper-reliability.test.js`)**
+  - 16/16 PASS covering unauthenticated/cross-tenant rejections, RFC 4180 CSV export, CSV injection neutralization, query filtering, workspace-scoped deduplication, cross-tenant isolation, and scraper job status security.
+  - Full 10-suite regression matrix passing 93/93 (100% green) + 25/25 financial security ledger checks.
 
 
 

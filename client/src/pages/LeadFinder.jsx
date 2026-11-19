@@ -91,9 +91,27 @@ export default function LeadFinder({
 
   // Self-healing internal leads state
   const [internalLeads, setInternalLeads] = useState(Array.isArray(leads) ? leads : []);
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
+
+  const handleExportCsv = async () => {
+    const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+    if (!wsId) return;
+    setIsExportingCsv(true);
+    try {
+      await api.exportLeadsCsv(wsId, {
+        stage: stageFilter !== 'ALL' ? stageFilter : undefined,
+        search: searchTerm || undefined,
+      });
+    } catch (err) {
+      console.error('Failed to export leads CSV:', err);
+      alert(err.message || 'Failed to export leads CSV');
+    } finally {
+      setIsExportingCsv(false);
+    }
+  };
 
   useEffect(() => {
-    if (Array.isArray(leads) && leads.length > 0) {
+    if (Array.isArray(leads)) {
       setInternalLeads(leads);
     }
   }, [leads]);
@@ -714,7 +732,7 @@ export default function LeadFinder({
   };
 
   // 8. Filter & Paginate Leads
-  const allCurrentLeads = internalLeads && internalLeads.length > 0 ? internalLeads : (Array.isArray(leads) ? leads : []);
+  const allCurrentLeads = Array.isArray(internalLeads) ? internalLeads : (Array.isArray(leads) ? leads : []);
   const filteredLeads = (allCurrentLeads || []).filter((lead) => {
     if (!lead || typeof lead !== 'object') return false;
     const matchesStage = stageFilter === 'ALL' || lead.stage === stageFilter;
@@ -818,8 +836,9 @@ export default function LeadFinder({
 
         {/* Global Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <a
-            href="/api/leads/export"
+          <button
+            onClick={handleExportCsv}
+            disabled={isExportingCsv}
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
@@ -828,15 +847,17 @@ export default function LeadFinder({
               color: '#CBD5E1',
               fontSize: '0.8rem',
               fontWeight: '600',
-              textDecoration: 'none',
+              cursor: isExportingCsv ? 'wait' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
               transition: 'all 0.15s ease',
+              opacity: isExportingCsv ? 0.7 : 1,
             }}
           >
-            <Download size={14} /> Export CSV
-          </a>
+            {isExportingCsv ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}
+            {isExportingCsv ? 'Exporting...' : 'Export CSV'}
+          </button>
           <button
             onClick={onOpenBulkImportModal}
             style={{
@@ -1601,8 +1622,9 @@ export default function LeadFinder({
             >
               <RefreshCw size={13} /> Sync CRM
             </button>
-            <a
-              href="/api/leads/export"
+            <button
+              onClick={handleExportCsv}
+              disabled={isExportingCsv}
               style={{
                 padding: '6px 12px',
                 borderRadius: '7px',
@@ -1611,14 +1633,16 @@ export default function LeadFinder({
                 color: '#CBD5E1',
                 fontSize: '0.74rem',
                 fontWeight: '600',
-                textDecoration: 'none',
+                cursor: isExportingCsv ? 'wait' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '5px',
+                opacity: isExportingCsv ? 0.7 : 1,
               }}
             >
-              <Download size={13} /> Export CSV
-            </a>
+              {isExportingCsv ? <RefreshCw size={13} className="animate-spin" /> : <Download size={13} />}
+              {isExportingCsv ? 'Exporting...' : 'Export CSV'}
+            </button>
             <button
               onClick={onOpenNewLeadModal}
               style={{

@@ -14,7 +14,9 @@ import {
   ChevronDown,
   Filter,
   Sparkles,
+  RefreshCw,
 } from 'lucide-react';
+import { api } from '../services/api';
 
 export default function LeadsView({
   leads = [],
@@ -52,8 +54,24 @@ export default function LeadsView({
     return matchesStage && matchesSource && matchesSearch;
   });
 
-  const handleExportCSV = () => {
-    window.open(`/api/leads/export/csv`, '_blank');
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportCSV = async () => {
+    const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+    if (!wsId) return;
+    setIsExporting(true);
+    try {
+      await api.exportLeadsCsv(wsId, {
+        stage: activeStageFilter !== 'ALL' ? activeStageFilter : undefined,
+        source: activeSourceFilter !== 'ALL' ? activeSourceFilter : undefined,
+        search: searchTerm || undefined,
+      });
+    } catch (err) {
+      console.error('Failed to export leads CSV:', err);
+      alert(err.message || 'Failed to export leads CSV');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -74,8 +92,14 @@ export default function LeadsView({
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button onClick={handleExportCSV} className="btn-secondary" style={{ padding: '8px 14px' }}>
-            <Download size={15} /> Export CSV
+          <button
+            onClick={handleExportCSV}
+            disabled={isExporting}
+            className="btn-secondary"
+            style={{ padding: '8px 14px', opacity: isExporting ? 0.7 : 1, cursor: isExporting ? 'wait' : 'pointer' }}
+          >
+            {isExporting ? <RefreshCw size={15} className="animate-spin" /> : <Download size={15} />}
+            {isExporting ? 'Exporting...' : 'Export CSV'}
           </button>
           <button onClick={onOpenBulkImportModal} className="btn-secondary" style={{ padding: '8px 14px' }}>
             <Upload size={15} /> Bulk Import
