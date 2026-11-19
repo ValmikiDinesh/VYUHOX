@@ -259,6 +259,10 @@ describe('WP-04.1: Multi-Tenant Security & Route Hardening', () => {
       }
     } catch (err) {
       console.warn('Cleanup error in after hook:', err.message);
+    } finally {
+      if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+      }
     }
   });
 

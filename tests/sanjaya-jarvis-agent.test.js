@@ -384,9 +384,8 @@ async function runJarvisTests() {
   await mongoose.disconnect();
 
   if (failed > 0) {
-    process.exit(1);
+    process.exitCode = 1;
   }
-  process.exit(0);
 }
 
 runJarvisTests().catch((err) => {

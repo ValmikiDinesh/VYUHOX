@@ -129,6 +129,9 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
     }
     // Restore any mocked test driver on LlmGatewayService
     LlmGatewayService.testDriver = null;
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
   });
 
   it('1. Phonetic Normalization correctly cleans speech-to-text transcript errors', () => {

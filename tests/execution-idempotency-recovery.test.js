@@ -41,10 +41,13 @@ import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.
 import { WalletLedgerService } from '../src/services/billing/WalletLedgerService.js';
 import { LeadScraperService } from '../src/services/LeadScraperService.js';
 import { LlmGatewayService } from '../src/services/ai/LlmGatewayService.js';
+import express from 'express';
+import sanjayaRoutes from '../src/routes/sanjayaRoutes.js';
 
 dotenv.config();
 
-const API_BASE = process.env.API_BASE_URL || 'http://localhost:5000';
+let API_BASE = process.env.API_BASE_URL || null;
+let serverInstance = null;
 const TEST_MONGODB_URI =
   process.env.TEST_MONGODB_URI ||
   'mongodb://127.0.0.1:27018/vyuhox_test?replicaSet=rsTest&directConnection=true';
@@ -130,6 +133,17 @@ async function runTests() {
     await mongoose.connect(TEST_MONGODB_URI);
   }
 
+  if (!API_BASE) {
+    const app = express();
+    app.use(express.json());
+    app.use('/api/sanjaya', sanjayaRoutes);
+
+    serverInstance = await new Promise((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    API_BASE = `http://127.0.0.1:${serverInstance.address().port}`;
+  }
+
   // Setup test tenant
   const ws = await createTestWorkspace();
   const user = await createTestUser({ workspaceId: ws._id });
@@ -152,6 +166,39 @@ async function runTests() {
     gateway: 'INTERNAL',
     actorType: 'SYSTEM',
     actorId: 'TEST_RUNNER',
+  });
+
+  // Setup default mock driver for deterministic test isolation
+  LeadScraperService.setTestDriver(({ limit, location, industry }) => {
+    if (location && location.toLowerCase().includes('miami')) {
+      return {
+        success: true,
+        enrichedCount: 0,
+        leads: [],
+      };
+    }
+    if (location && location.toLowerCase().includes('chicago')) {
+      const mockCount = 10;
+      return {
+        success: true,
+        enrichedCount: mockCount,
+        leads: Array.from({ length: mockCount }, (_, i) => ({
+          name: `Lead ${i + 1}`,
+          email: `lead${i + 1}@contractors.com`,
+          phone: `+1555010${100 + i}`,
+        })),
+      };
+    }
+    const mockCount = Math.min(limit || 25, 25);
+    return {
+      success: true,
+      enrichedCount: mockCount,
+      leads: Array.from({ length: mockCount }, (_, i) => ({
+        name: `Lead ${i + 1}`,
+        email: `lead${i + 1}@${industry || 'test'}.com`,
+        phone: `+1555010${100 + i}`,
+      })),
+    };
   });
 
   console.log('--- SECTION 1: CRASH RECOVERY & FENCING TOKENS ---');
@@ -723,16 +770,21 @@ async function runTests() {
   console.log(`TEST SUMMARY: ${passed} PASSED, ${failed} FAILED (TOTAL: ${passed + failed})`);
   console.log('================================================================');
 
+  // Teardown
   LeadScraperService.clearTestDriver();
   LlmGatewayService.clearTestDriver();
 
+  if (serverInstance) {
+    await new Promise((resolve) => serverInstance.close(resolve));
+  }
+
   await cleanupTestData();
-  await mongoose.connection.close();
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
 
   if (failed > 0) {
-    process.exit(1);
-  } else {
-    process.exit(0);
+    process.exitCode = 1;
   }
 }
 
@@ -740,7 +792,12 @@ runTests().catch(async (err) => {
   console.error('[UNHANDLED FATAL TEST ERROR]:', err);
   LeadScraperService.clearTestDriver();
   LlmGatewayService.clearTestDriver();
+  if (serverInstance) {
+    await new Promise((resolve) => serverInstance.close(resolve));
+  }
   await cleanupTestData();
-  await mongoose.connection.close();
-  process.exit(1);
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+  process.exitCode = 1;
 });

@@ -132,6 +132,10 @@ describe('WP-03.2: Sanjaya History Rehydration & 5-Level Autonomy Governance', (
       }
     } catch (err) {
       console.warn('[Cleanup Warning]:', err.message);
+    } finally {
+      if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+      }
     }
   });
 
