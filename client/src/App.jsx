@@ -22,6 +22,16 @@ import ComplianceSettings from './pages/ComplianceSettings';
 import AICompanyHQ from './pages/AICompanyHQ';
 import AgentStore from './pages/AgentStore';
 import LandingPage from './pages/LandingPage';
+import PublicLayout from './components/ui/PublicLayout';
+import HomePage from './pages/public/HomePage';
+import PlatformPage from './pages/public/PlatformPage';
+import SanjayaWorkforcePage from './pages/public/SanjayaWorkforcePage';
+import SolutionsPage from './pages/public/SolutionsPage';
+import PricingPage from './pages/public/PricingPage';
+import SecurityPage from './pages/public/SecurityPage';
+import AboutPage from './pages/public/AboutPage';
+import ContactPage from './pages/public/ContactPage';
+import LegalPage from './pages/public/LegalPage';
 import ClientAuthPage from './pages/ClientAuthPage';
 import AdminAuthPage from './pages/AdminAuthPage';
 import SetupPassword from './pages/auth/SetupPassword';
@@ -84,6 +94,15 @@ export default function App() {
       else if (hash.startsWith('#signup') || hash.startsWith('#register')) path = '/signup';
       else if (hash.startsWith('#setup-password')) path = '/setup-password';
       else if (hash.startsWith('#app')) path = '/app';
+      else if (hash.startsWith('#platform')) path = '/platform';
+      else if (hash.startsWith('#sanjaya') || hash.startsWith('#agents')) path = '/sanjaya';
+      else if (hash.startsWith('#solutions')) path = '/solutions';
+      else if (hash.startsWith('#pricing')) path = '/pricing';
+      else if (hash.startsWith('#security')) path = '/security';
+      else if (hash.startsWith('#about')) path = '/about';
+      else if (hash.startsWith('#contact')) path = '/contact';
+      else if (hash.startsWith('#privacy')) path = '/privacy';
+      else if (hash.startsWith('#terms')) path = '/terms';
       else if (hash.includes('spam-checker')) path = '/tools/spam-checker';
       else if (hash.includes('icp-calculator')) path = '/tools/icp-calculator';
       else if (hash.includes('dns')) path = '/tools/dns-lookup';
@@ -140,6 +159,34 @@ export default function App() {
     }
     if (path === '/app' || path === '/admin/app') {
       return 'app';
+    }
+    // Public Marketing & Architecture Pages
+    if (path === '/platform' || path.startsWith('/platform')) {
+      return 'platform';
+    }
+    if (path === '/sanjaya' || path === '/agents' || path.startsWith('/sanjaya') || path.startsWith('/agents')) {
+      return 'sanjaya_workforce';
+    }
+    if (path === '/solutions' || path.startsWith('/solutions')) {
+      return 'solutions';
+    }
+    if (path === '/pricing' || path.startsWith('/pricing')) {
+      return 'pricing';
+    }
+    if (path === '/security' || path.startsWith('/security')) {
+      return 'security';
+    }
+    if (path === '/about' || path.startsWith('/about')) {
+      return 'about';
+    }
+    if (path === '/contact' || path.startsWith('/contact')) {
+      return 'contact';
+    }
+    if (path === '/privacy' || path.startsWith('/privacy')) {
+      return 'privacy';
+    }
+    if (path === '/terms' || path.startsWith('/terms')) {
+      return 'terms';
     }
     // If super admin is active, keep in console
     if (storedToken && isSuperAdmin) {
@@ -768,25 +815,89 @@ export default function App() {
     );
   }
 
-  // 4. Public Landing Page
-  if (currentView === 'landing') {
+  // 4. Public Pages (Unified Executive Design System)
+  const isPublicView = [
+    'landing',
+    'platform',
+    'sanjaya_workforce',
+    'solutions',
+    'pricing',
+    'security',
+    'about',
+    'contact',
+    'privacy',
+    'terms',
+  ].includes(currentView);
+
+  if (isPublicView) {
+    let PageComponent = HomePage;
+    let initialLegalTab = undefined;
+
+    switch (currentView) {
+      case 'platform':
+        PageComponent = PlatformPage;
+        break;
+      case 'sanjaya_workforce':
+        PageComponent = SanjayaWorkforcePage;
+        break;
+      case 'solutions':
+        PageComponent = SolutionsPage;
+        break;
+      case 'pricing':
+        PageComponent = PricingPage;
+        break;
+      case 'security':
+        PageComponent = SecurityPage;
+        break;
+      case 'about':
+        PageComponent = AboutPage;
+        break;
+      case 'contact':
+        PageComponent = ContactPage;
+        break;
+      case 'privacy':
+        PageComponent = LegalPage;
+        initialLegalTab = 'privacy';
+        break;
+      case 'terms':
+        PageComponent = LegalPage;
+        initialLegalTab = 'terms';
+        break;
+      case 'landing':
+      default:
+        PageComponent = HomePage;
+        break;
+    }
+
     return (
-      <LandingPage
-        initialCurrency={currency}
+      <PublicLayout
+        currency={currency}
+        setCurrency={setCurrency}
         exchangeRate={exchangeRate}
-        onEnterApp={handleEnterApp}
-        onNavigateAuth={(mode) => {
-          if (mode === 'signup') {
+        onNavigate={navigateTo}
+        onAuthNavigate={(mode) => {
+          if (mode === 'signup') navigateTo('/signup');
+          else navigateTo('/login');
+        }}
+        activePath={typeof window !== 'undefined' ? (window.location.pathname || '/') : '/'}
+      >
+        <PageComponent
+          currency={currency}
+          setCurrency={setCurrency}
+          exchangeRate={exchangeRate}
+          onNavigate={navigateTo}
+          onAuthNavigate={(mode) => {
+            if (mode === 'signup') navigateTo('/signup');
+            else navigateTo('/login');
+          }}
+          initialTab={initialLegalTab}
+          onEnterApp={handleEnterApp}
+          onSelectPlan={(plan) => {
+            if (plan === 'AI_COMPANY') setOperatingMode('AI_COMPANY');
             navigateTo('/signup');
-          } else {
-            navigateTo('/login');
-          }
-        }}
-        onSelectPlan={(plan) => {
-          if (plan === 'AI_COMPANY') setOperatingMode('AI_COMPANY');
-          navigateTo('/signup');
-        }}
-      />
+          }}
+        />
+      </PublicLayout>
     );
   }
 

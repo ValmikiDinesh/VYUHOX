@@ -1,0 +1,376 @@
+import React, { useState } from 'react';
+import {
+  Mail,
+  Building,
+  Phone,
+  MessageSquare,
+  ShieldCheck,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  Globe,
+  Sparkles,
+} from 'lucide-react';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import SurfaceCard from '../../components/ui/SurfaceCard';
+import SectionHeader from '../../components/ui/SectionHeader';
+import SeoHead from '../../components/ui/SeoHead';
+
+export default function ContactPage({
+  onNavigate,
+  onAuthNavigate,
+}) {
+  const handleNav = (path) => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (onNavigate) onNavigate(path);
+  };
+
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    company: '',
+    teamSize: '6-25',
+    primaryInterest: 'Multi-Agent Autonomous Team',
+    message: '',
+  });
+
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const validate = () => {
+    const errs = {};
+    if (!formData.fullName.trim()) errs.fullName = 'Full name is required';
+    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
+      errs.email = 'Valid business email is required';
+    }
+    if (!formData.company.trim()) errs.company = 'Company name is required';
+    return errs;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const errs = validate();
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    setSubmitting(true);
+
+    // Simulate submission
+    setTimeout(() => {
+      setSubmitting(false);
+      setSubmitted(true);
+    }, 800);
+  };
+
+  return (
+    <div>
+      <SeoHead
+        title="Contact Sales & Schedule Executive Demo | VYUHOX"
+        description="Connect with VYUHOX enterprise architects to schedule an autonomous GTM platform demonstration, agency partnership, or custom deployment."
+        canonicalUrl="https://vyuhox.com/contact"
+      />
+
+      {/* Header */}
+      <section
+        style={{
+          padding: '80px 24px 40px 24px',
+          textAlign: 'center',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+        }}
+      >
+        <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+            ENTERPRISE ARCHITECTURE TEAM
+          </Badge>
+
+          <h1
+            style={{
+              fontFamily: 'var(--font-display, var(--font-sans))',
+              fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
+              fontWeight: '800',
+              lineHeight: 1.1,
+              letterSpacing: '-0.03em',
+              color: '#FFFFFF',
+              margin: '0 0 16px 0',
+            }}
+          >
+            Schedule an{' '}
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              Executive Demo
+            </span>
+          </h1>
+
+          <p style={{ fontSize: '1.05rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto' }}>
+            Speak with an enterprise solutions architect about migrating your GTM operations to an autonomous multi-agent workforce.
+          </p>
+        </div>
+      </section>
+
+      {/* Split Form & Details Grid */}
+      <section style={{ padding: '20px 24px 80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '36px' }}>
+          {/* Left: Contact / Demo Form */}
+          <SurfaceCard variant="elevated" padding="36px" glow>
+            {submitted ? (
+              <div style={{ textAlign: 'center', padding: '40px 10px' }}>
+                <div
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    borderRadius: '50%',
+                    background: 'rgba(16, 185, 129, 0.15)',
+                    border: '1px solid rgba(16, 185, 129, 0.3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 20px auto',
+                  }}
+                >
+                  <CheckCircle2 size={32} color="#10B981" />
+                </div>
+
+                <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '12px' }}>
+                  Demo Request Received
+                </h3>
+
+                <p style={{ fontSize: '0.95rem', color: '#CBD5E1', lineHeight: 1.6, marginBottom: '24px' }}>
+                  Thank you, <strong>{formData.fullName}</strong>. An enterprise solutions architect will review your company requirements and contact you at <strong>{formData.email}</strong> within 4 business hours.
+                </p>
+
+                <Button variant="secondary" size="md" onClick={() => setSubmitted(false)}>
+                  Send Another Inquiry
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', margin: 0 }}>
+                  Tell us about your organization
+                </h3>
+
+                {/* Full Name */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder="e.g. Sarah Connor"
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: errors.fullName ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      color: '#F8FAFC',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                    }}
+                  />
+                  {errors.fullName && <span style={{ fontSize: '0.75rem', color: '#EF4444', marginTop: '4px', display: 'block' }}>{errors.fullName}</span>}
+                </div>
+
+                {/* Work Email */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    Work Email *
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="sarah@company.com"
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: errors.email ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      color: '#F8FAFC',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                    }}
+                  />
+                  {errors.email && <span style={{ fontSize: '0.75rem', color: '#EF4444', marginTop: '4px', display: 'block' }}>{errors.email}</span>}
+                </div>
+
+                {/* Company Name & Team Size */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                      Company Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.company}
+                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                      placeholder="Acme Corp"
+                      style={{
+                        width: '100%',
+                        background: 'rgba(255, 255, 255, 0.04)',
+                        border: errors.company ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: '8px',
+                        padding: '10px 14px',
+                        color: '#F8FAFC',
+                        fontSize: '0.875rem',
+                        outline: 'none',
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                      Team Size
+                    </label>
+                    <select
+                      value={formData.teamSize}
+                      onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
+                      style={{
+                        width: '100%',
+                        background: '#0D1119',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: '8px',
+                        padding: '10px 14px',
+                        color: '#F8FAFC',
+                        fontSize: '0.875rem',
+                        outline: 'none',
+                      }}
+                    >
+                      <option value="1-5">1-5 Employees</option>
+                      <option value="6-25">6-25 Employees</option>
+                      <option value="26-100">26-100 Employees</option>
+                      <option value="100+">100+ Employees</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Primary Interest */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    Primary Objective
+                  </label>
+                  <select
+                    value={formData.primaryInterest}
+                    onChange={(e) => setFormData({ ...formData, primaryInterest: e.target.value })}
+                    style={{
+                      width: '100%',
+                      background: '#0D1119',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      color: '#F8FAFC',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="Multi-Agent Autonomous Team">Full Multi-Agent Autonomous Team</option>
+                    <option value="Sanjaya Multilingual Voice">Sanjaya Multilingual Voice Co-Founder</option>
+                    <option value="Agency Reseller">Agency Reseller / Multi-Client Workspaces</option>
+                    <option value="Enterprise Custom Deployment">Custom On-Prem / Enterprise VPC</option>
+                  </select>
+                </div>
+
+                {/* Message */}
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    Notes or Questions (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Tell us about your current monthly lead volume or sales hurdles..."
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      borderRadius: '8px',
+                      padding: '10px 14px',
+                      color: '#F8FAFC',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                      resize: 'vertical',
+                    }}
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={submitting}
+                  style={{ width: '100%', marginTop: '8px' }}
+                >
+                  Request Executive Architecture Demo
+                </Button>
+              </form>
+            )}
+          </SurfaceCard>
+
+          {/* Right: Direct Contact & SLA Badges */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <SurfaceCard variant="base" padding="28px">
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '16px' }}>
+                Direct Communication Channels
+              </h3>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <Mail size={18} color="#818CF8" style={{ marginTop: '2px' }} />
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Enterprise Sales</div>
+                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>enterprise@vyuhox.com</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <ShieldCheck size={18} color="#10B981" style={{ marginTop: '2px' }} />
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Security & Audit</div>
+                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>security@vyuhox.com</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <Clock size={18} color="#F59E0B" style={{ marginTop: '2px' }} />
+                  <div>
+                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Guaranteed SLA Response</div>
+                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>&lt; 4 Hours for Enterprise Inquiries</div>
+                  </div>
+                </div>
+              </div>
+            </SurfaceCard>
+
+            <SurfaceCard variant="base" padding="28px">
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                Corporate Presence
+              </h3>
+              <p style={{ fontSize: '0.875rem', color: '#CBD5E1', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+                Operating globally with development and enterprise delivery hubs in Bangalore, India and San Francisco, California.
+              </p>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <Badge variant="neutral" size="sm">
+                  Global Cloud Infrastructure
+                </Badge>
+                <Badge variant="neutral" size="sm">
+                  24/7 Monitoring
+                </Badge>
+              </div>
+            </SurfaceCard>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -49,8 +49,17 @@
   --text-main: var(--text-primary);
   --text-muted: var(--text-secondary);
 
+  /* Executive Obsidian & Restrained Accent Tokens */
+  --surface-obsidian: #06080D;           /* Deep Obsidian Base Canvas */
+  --surface-base: #0D1119;               /* Primary Executive Surface */
+  --surface-elevated: #141A26;           /* Elevated Floating Modules */
+  --surface-overlay: #1B2232;            /* Top Flyouts & Popovers */
+  --accent-indigo: #6366F1;              /* Restrained Electric Indigo */
+  --accent-indigo-light: #818CF8;
+  --accent-indigo-glow: rgba(99, 102, 241, 0.25);
+
   /* Typographic Scales */
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -541,4 +550,24 @@ html, body {
 .card-tilt-hover:active {
   transform: scale(0.985);
 }
+
+/* ==========================================================================
+   Executive Design System Mobile & Navigation Breakpoints
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .hidden-on-mobile {
+    display: none !important;
+  }
+  .show-on-mobile {
+    display: flex !important;
+  }
+}
+
+@media (min-width: 901px) {
+  .show-on-mobile {
+    display: none !important;
+  }
+}
+
 

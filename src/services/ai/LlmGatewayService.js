@@ -192,7 +192,7 @@ export class LlmGatewayService {
               if (jsonMatch) {
                 try {
                   parsedJson = JSON.parse(jsonMatch[0]);
-                } catch (e) {}
+                } catch (e) { }
               }
             }
           }

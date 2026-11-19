@@ -367,12 +367,12 @@ export class SanjayaVoiceCommander {
           metadata: {
             title: executionResult.executedTask?.title || (
               parsedIntent.intent === 'GENERAL_ADVICE' ||
-              parsedIntent.intent === 'GREETING' ||
-              parsedIntent.intent === 'STRATEGIC_ADVISORY_AND_COMPARISON' ||
-              parsedIntent.intent === 'CRM_ADS_TRACKING_AND_DEAL_COACHING' ||
-              parsedIntent.intent === 'EXPLAIN_PLATFORM_OR_ONBOARDING' ||
-              parsedIntent.intent === 'PLATFORM_ONBOARDING_GUIDE' ||
-              parsedIntent.intent === 'PRICING_INQUIRY'
+                parsedIntent.intent === 'GREETING' ||
+                parsedIntent.intent === 'STRATEGIC_ADVISORY_AND_COMPARISON' ||
+                parsedIntent.intent === 'CRM_ADS_TRACKING_AND_DEAL_COACHING' ||
+                parsedIntent.intent === 'EXPLAIN_PLATFORM_OR_ONBOARDING' ||
+                parsedIntent.intent === 'PLATFORM_ONBOARDING_GUIDE' ||
+                parsedIntent.intent === 'PRICING_INQUIRY'
                 ? 'Sanjaya • AI Co-Founder'
                 : `Executed: ${parsedIntent.intent.replace(/_/g, ' ')}`
             ),
@@ -527,8 +527,8 @@ Mana business **${companyName}** (${category}) ki strategic comparison:
 
 #### 💡 Sanjaya Recommendation:
 ${isScrapingFirst
-  ? `**Phase 1: Zero Ad-Spend Outbound First.** Mana pipeline lo ippudu ${leadsCount} leads unnayi, so paid ads mida budget spend cheyadam waste bro. Sarah SDR tho 25 to 50 verified target accounts scrape chesi, direct WhatsApp and email outreach cheddam.`
-  : `**Phase 2: Hybrid Acceleration.** Already CRM lo leads unnayi kabatti, Sarah outbound continuous ga run avthundi, and Ethan tho high-converting Meta retargeting ads launch cheddam.`}
+            ? `**Phase 1: Zero Ad-Spend Outbound First.** Mana pipeline lo ippudu ${leadsCount} leads unnayi, so paid ads mida budget spend cheyadam waste bro. Sarah SDR tho 25 to 50 verified target accounts scrape chesi, direct WhatsApp and email outreach cheddam.`
+            : `**Phase 2: Hybrid Acceleration.** Already CRM lo leads unnayi kabatti, Sarah outbound continuous ga run avthundi, and Ethan tho high-converting Meta retargeting ads launch cheddam.`}
 
 Next em execute cheddam bro?`;
       } else if (isHinglish) {
@@ -551,8 +551,8 @@ Hamare business **${companyName}** (${category}) ke liye practical comparison:
 
 #### 💡 Sanjaya Recommendation:
 ${isScrapingFirst
-  ? `**Phase 1: Outbound Validation First.** CRM mein ${leadsCount} leads hain, isliye seedha paid ads par paise burn mat kijiye. Sarah SDR se 50 verified decision makers nikaal kar WhatsApp outreach karte hain.`
-  : `**Phase 2: Hybrid Growth Engine.** CRM mein leads maujood hain. Sarah outbound sambhalegi aur Ethan Meta retargeting campaigns chalayega.`}
+            ? `**Phase 1: Outbound Validation First.** CRM mein ${leadsCount} leads hain, isliye seedha paid ads par paise burn mat kijiye. Sarah SDR se 50 verified decision makers nikaal kar WhatsApp outreach karte hain.`
+            : `**Phase 2: Hybrid Growth Engine.** CRM mein leads maujood hain. Sarah outbound sambhalegi aur Ethan Meta retargeting campaigns chalayega.`}
 
 Aap batayein, pehle kya execute karein bhai?`;
       } else {
@@ -575,8 +575,8 @@ Tailored strategic evaluation for **${companyName}** (${category}):
 
 #### 💡 Co-Founder Strategic Recommendation:
 ${isScrapingFirst
-  ? `**Phase 1: Capital-Efficient Outbound.** Because your pipeline has fewer than 30 active leads, avoid upfront ad spend risk. Have Sarah scrape 50 verified target accounts, validate our value proposition via WhatsApp, and generate initial client meetings at zero ad cost.`
-  : `**Phase 2: Hybrid Acceleration.** Your CRM already has leads queued up. Have Sarah maintain outbound touchpoints while Ethan provisions a laser-targeted Meta campaign to scale inbound inbound velocity.`}
+            ? `**Phase 1: Capital-Efficient Outbound.** Because your pipeline has fewer than 30 active leads, avoid upfront ad spend risk. Have Sarah scrape 50 verified target accounts, validate our value proposition via WhatsApp, and generate initial client meetings at zero ad cost.`
+            : `**Phase 2: Hybrid Acceleration.** Your CRM already has leads queued up. Have Sarah maintain outbound touchpoints while Ethan provisions a laser-targeted Meta campaign to scale inbound inbound velocity.`}
 
 What maneuver would you like to execute?`;
       }
@@ -860,7 +860,7 @@ What objective shall we execute next?`;
     const isVoiceFirst = /explain\s+me\s+not\s+give\s+me\s+a\s+text|don['’]?t\s+give\s+me\s+a\s+text|just\s+explain\s+verbally|verbally|talk\s+to\s+me|tell\s+me\s+verbally/i.test(rawText || '');
 
     const rosterText = SanjayaVoiceCommander.getLiveAgentRoster()
-      .map(a => `- ${a.name} (${a.title})`)
+      .map(a => `- ${a.name} (${a.title}): ${a.duty}`)
       .join('\n');
 
     const systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Chief Battlefield Strategist for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
@@ -908,16 +908,12 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
 }`;
 
     try {
-      const effectiveInstruction = systemInstruction.length > 3900
-        ? systemInstruction.slice(0, 3900)
-        : systemInstruction;
-
       const llmRes = await LlmGatewayService.execute({
         workspaceId,
         module: 'sanjaya',
         tier: intentCategory === 'CHECK_STATS' || intentCategory === 'GREETING' ? 'fast' : 'balanced',
         prompt: rawText,
-        systemInstruction: effectiveInstruction,
+        systemInstruction,
         history,
         jsonResponse: true,
         maxOutputTokens: 1500,
@@ -932,7 +928,7 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             data = JSON.parse(llmRes.text);
           } catch {
             data = {
-              spokenText: llmRes.text.replace(/[*#\x60_"]/g, '').trim(),
+              spokenText: llmRes.text.replace(/[*#`_"]/g, '').trim(),
               detailedMessage: llmRes.text.trim(),
             };
           }
@@ -941,8 +937,8 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
         const detailed = data.detailedMessage || data.message || data.speechResponse || data.spokenText;
         if (data && (spoken || detailed)) {
           return {
-            spokenText: (spoken || detailed).replace(/[*#\x60_"]/g, '').trim(),
-            spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#\x60_"]/g, '').trim() : null,
+            spokenText: (spoken || detailed).replace(/[*#`_"]/g, '').trim(),
+            spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#`_"]/g, '').trim() : null,
             detailedMessage: (detailed || spoken).trim(),
             recommendedActions: Array.isArray(data.recommendedActions) && data.recommendedActions.length > 0
               ? data.recommendedActions
@@ -959,29 +955,29 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
       console.warn('[SANJAYA Live LLM Co-Founder Fallback]:', llmErr.message);
     }
 
-    // Resilient Dynamic Multilingual Synthesizer (Ensures authentic co-founder responses with 0 static template strings)
-    return SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
-      rawText,
-      intentCategory,
-      telemetry,
-      blindSpots,
-      languageStyle,
-      userName,
-      companyName,
-      category,
-      leadsCount,
-      verifiedCount,
-      unreadCount,
-      activeAds,
-      walletBal,
-    });
+// Resilient Dynamic Multilingual Synthesizer (Ensures authentic co-founder responses with 0 static template strings)
+return SanjayaVoiceCommander.synthesizeDynamicMultilingualReply({
+  rawText,
+  intentCategory,
+  telemetry,
+  blindSpots,
+  languageStyle,
+  userName,
+  companyName,
+  category,
+  leadsCount,
+  verifiedCount,
+  unreadCount,
+  activeAds,
+  walletBal,
+});
   }
 
   /**
    * Parses natural speech into structured JSON intent
    */
   static async parseIntentWithAi(commandText, context = {}) {
-    const systemPrompt = `You are SANJAYA, the omniscient Jarvis-style AI voice commander and multi-agent task orchestrator for VYUHOX Autonomous GTM SaaS.
+  const systemPrompt = `You are SANJAYA, the omniscient Jarvis-style AI voice commander and multi-agent task orchestrator for VYUHOX Autonomous GTM SaaS.
 Analyze the user's spoken or typed voice command and return a clean JSON object with:
 - "intent": One of:
   - "STRATEGIC_ADVISORY_AND_COMPARISON" (user asks whether to scrape leads vs. run paid ads, asks for business advice/recommendations, or compares acquisition strategies)
@@ -1022,625 +1018,625 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "operatingMode": "AI_COMPANY" | "TOOL"
 - "confidence": number between 0 and 1`;
 
-    try {
-      const llmRes = await LlmGatewayService.execute({
-        workspaceId: context?.workspaceId,
-        module: 'sanjaya',
-        tier: 'fast',
-        prompt: `Spoken command: "${commandText}". Context: Company "${context.companyName}", Mode: ${context.operatingMode}`,
-        systemInstruction: systemPrompt,
-        jsonResponse: true,
-        temperature: 0.1,
-        timeoutMs: 4000,
-      });
+  try {
+    const llmRes = await LlmGatewayService.execute({
+      workspaceId: context?.workspaceId,
+      module: 'sanjaya',
+      tier: 'fast',
+      prompt: `Spoken command: "${commandText}". Context: Company "${context.companyName}", Mode: ${context.operatingMode}`,
+      systemInstruction: systemPrompt,
+      jsonResponse: true,
+      temperature: 0.1,
+      timeoutMs: 4000,
+    });
 
-      if (llmRes && llmRes.text) {
-        const parsed = JSON.parse(llmRes.text);
-        if (parsed.intent) return parsed;
-      }
-    } catch (err) {
-      console.warn('[SANJAYA] LLM intent parse fallback to rule heuristics:', err.message);
+    if (llmRes && llmRes.text) {
+      const parsed = JSON.parse(llmRes.text);
+      if (parsed.intent) return parsed;
     }
-
-    // Resilient Fallback Heuristics (Ensures Sanjaya NEVER fails even with zero network/API keys)
-    return this.fallbackRegexParser(commandText);
+  } catch (err) {
+    console.warn('[SANJAYA] LLM intent parse fallback to rule heuristics:', err.message);
   }
+
+  // Resilient Fallback Heuristics (Ensures Sanjaya NEVER fails even with zero network/API keys)
+  return this.fallbackRegexParser(commandText);
+}
 
   /**
    * Resilient Rule-Based Parser
    */
   static fallbackRegexParser(text) {
-    const lower = text.toLowerCase();
+  const lower = text.toLowerCase();
 
-    // Strip leading salutations / agent vocatives ("Hey Sanjaya,", "Sanjaya bro,", "Hi,", etc.)
-    const stripped = lower
-      .replace(/^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo)\s+/i, '')
-      .replace(/^(?:sanjaya|san\s*jaya)\s*(?:bro|bhai|babu|garu|ji)?\s*[,:-]?\s*/i, '')
-      .trim();
+  // Strip leading salutations / agent vocatives ("Hey Sanjaya,", "Sanjaya bro,", "Hi,", etc.)
+  const stripped = lower
+    .replace(/^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo)\s+/i, '')
+    .replace(/^(?:sanjaya|san\s*jaya)\s*(?:bro|bhai|babu|garu|ji)?\s*[,:-]?\s*/i, '')
+    .trim();
 
-    // 0. Greetings & Casual Conversational Inquiries (Only if purely a greeting or vocative)
-    if (
-      /^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo|sanjaya|san\s*jaya)(?:\s+(?:sanjaya|bro|bhai|ji|garu|there))?[\s!.,?]*$/i.test(lower.trim()) ||
-      stripped.length === 0
-    ) {
-      return {
-        intent: 'GREETING',
-        parameters: {},
-        confidence: 0.98,
-      };
-    }
+  // 0. Greetings & Casual Conversational Inquiries (Only if purely a greeting or vocative)
+  if (
+    /^(?:hey|hi|hello|namaste|namaskaram|greetings|hola|good\s+(?:morning|afternoon|evening)|yo|sanjaya|san\s*jaya)(?:\s+(?:sanjaya|bro|bhai|ji|garu|there))?[\s!.,?]*$/i.test(lower.trim()) ||
+    stripped.length === 0
+  ) {
+    return {
+      intent: 'GREETING',
+      parameters: {},
+      confidence: 0.98,
+    };
+  }
 
-    // 0.1 Pricing Inquiries (Preempts false execution cards)
-    if (/(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(lower) ||
-        /(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(stripped)) {
-      let count = 25;
-      const countMatch = lower.match(/\b(\d+)\b/) || stripped.match(/\b(\d+)\b/);
-      if (countMatch) count = parseInt(countMatch[1], 10);
-      return {
-        intent: 'PRICING_INQUIRY',
-        parameters: { count, service: 'LEAD_DISCOVERY' },
-        confidence: 0.96,
-      };
-    }
+  // 0.1 Pricing Inquiries (Preempts false execution cards)
+  if (/(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(lower) ||
+    /(?:how\s+much|what\s+is\s+the\s+cost|cost\s+to|price\s+(?:to|for)|charge\s+for).*(?:scrape|scraping|leads?|prospects?)/i.test(stripped)) {
+    let count = 25;
+    const countMatch = lower.match(/\b(\d+)\b/) || stripped.match(/\b(\d+)\b/);
+    if (countMatch) count = parseInt(countMatch[1], 10);
+    return {
+      intent: 'PRICING_INQUIRY',
+      parameters: { count, service: 'LEAD_DISCOVERY' },
+      confidence: 0.96,
+    };
+  }
 
-    // 1. Strategic Advisory, Comparison & Recommendations (Preempts keyword hijacking)
-    if (
-      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(lower) ||
-      /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(stripped)
-    ) {
-      return {
-        intent: 'STRATEGIC_ADVISORY_AND_COMPARISON',
-        parameters: {},
-        confidence: 0.98,
-      };
-    }
+  // 1. Strategic Advisory, Comparison & Recommendations (Preempts keyword hijacking)
+  if (
+    /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(lower) ||
+    /(?:which\s+is\s+(?:best|better)|give\s+me\s+(?:suggestion|advice|recommendation)|recommend|either\s+.*(?:or|vs)|scrape.*(?:or|vs).*ad|ad.*(?:or|vs).*scrape|should\s+i\s+(?:scrape|run\s+ad|do\s+paid|focus)|what\s+is\s+best\s+for\s+my\s+business|how\s+should\s+i\s+(?:start|begin|acquire|grow|proceed)|mana\s+business.*(?:best|leka|chey|scrape|ads)|hamare\s+business.*(?:best|kya|karein|ads|scrape)|lead\s+scraping\s+best\s*aa|best\s*idea|facebook\s+ads\s+is\s+best\s*idea)/i.test(stripped)
+  ) {
+    return {
+      intent: 'STRATEGIC_ADVISORY_AND_COMPARISON',
+      parameters: {},
+      confidence: 0.98,
+    };
+  }
 
-    // 2. Platform Guidance, Explain VYUHOX & New User Walkthrough
-    if (
-      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(lower) ||
-      /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(stripped)
-    ) {
-      const intent = (lower.includes('new') || lower.includes('guide') || stripped.includes('new') || stripped.includes('guide'))
-        ? 'PLATFORM_ONBOARDING_GUIDE'
-        : 'EXPLAIN_PLATFORM_OR_ONBOARDING';
+  // 2. Platform Guidance, Explain VYUHOX & New User Walkthrough
+  if (
+    /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(lower) ||
+    /(?:explain\s+.*vyuhox|what\s+is\s+vyuhox|new\s+(?:to|in)\s+this\s+platform|i(?:'m|\s+am)\s+new|how\s+does\s+vyuhox\s+work|who\s+are.*(?:agent|specialist)|about\s+vyuhox|walk\s+me\s+through|guide\s+me|telugulo\s+explain|vyuhox\s+gurinchi|vyuhox\s+ke\s+baare\s+mein)/i.test(stripped)
+  ) {
+    const intent = (lower.includes('new') || lower.includes('guide') || stripped.includes('new') || stripped.includes('guide'))
+      ? 'PLATFORM_ONBOARDING_GUIDE'
+      : 'EXPLAIN_PLATFORM_OR_ONBOARDING';
 
-      return {
-        intent,
-        parameters: {},
-        confidence: 0.96,
-      };
-    }
+    return {
+      intent,
+      parameters: {},
+      confidence: 0.96,
+    };
+  }
 
-    // 3. CRM & Ads Tracking, Deal Coaching & Blind Spots
-    if (
-      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(lower) ||
-      /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(stripped)
-    ) {
-      return {
-        intent: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
-        parameters: {},
-        confidence: 0.97,
-      };
-    }
+  // 3. CRM & Ads Tracking, Deal Coaching & Blind Spots
+  if (
+    /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(lower) ||
+    /(?:track.*(?:ads|crm|pipeline|account)|what\s+(?:are\s+we|am\s+i)\s+missing|how\s+to\s+(?:deal|close|act|handle\s+clients)|deal\s+coaching|deal\s+with\s+clients|audit.*account|analyse.*account|how\s+to\s+improve.*conversion|kya\s+missing\s+hai|em\s+missing\s+undi|deal\s+kaise|deal\s+ela)/i.test(stripped)
+  ) {
+    return {
+      intent: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
+      parameters: {},
+      confidence: 0.97,
+    };
+  }
 
-    // 4. Draft Lead Outreach (Sarah SDR WhatsApp / Email Sequences)
-    if (
-      /(?:draft|write|create|prepare).*(?:outreach|sequences?|whatsapp\s+message|email\s+pitch|lead\s+outreach)|outreach\s+messages?\s+for\s+.*leads?/i.test(lower)
-    ) {
-      return {
-        intent: 'DRAFT_LEAD_OUTREACH',
-        parameters: {},
-        confidence: 0.95,
-      };
-    }
+  // 4. Draft Lead Outreach (Sarah SDR WhatsApp / Email Sequences)
+  if (
+    /(?:draft|write|create|prepare).*(?:outreach|sequences?|whatsapp\s+message|email\s+pitch|lead\s+outreach)|outreach\s+messages?\s+for\s+.*leads?/i.test(lower)
+  ) {
+    return {
+      intent: 'DRAFT_LEAD_OUTREACH',
+      parameters: {},
+      confidence: 0.95,
+    };
+  }
 
-    // 5. Prepare Voice Script (Maya Vance Voice Closer Sales Playbook)
-    if (
-      /(?:voice|calling|cold\s*call|phone|sales|objection).*(?:script)|script\s+for\s+maya/i.test(lower)
-    ) {
-      return {
-        intent: 'PREPARE_VOICE_SCRIPT',
-        parameters: {},
-        confidence: 0.95,
-      };
-    }
+  // 5. Prepare Voice Script (Maya Vance Voice Closer Sales Playbook)
+  if (
+    /(?:voice|calling|cold\s*call|phone|sales|objection).*(?:script)|script\s+for\s+maya/i.test(lower)
+  ) {
+    return {
+      intent: 'PREPARE_VOICE_SCRIPT',
+      parameters: {},
+      confidence: 0.95,
+    };
+  }
 
-    // 6. Complete Onboarding / Configure Profile
-    if (/onboard|onboarding|configure.*(?:business|profile|workspace)|set\s*up.*(?:business|company|workspace|profile)|setup.*(?:business|company|workspace|profile)/i.test(lower)) {
-      let url = '';
-      const urlMatch = text.match(/(https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/);
-      if (urlMatch) url = urlMatch[0].replace(/["'.,;:!?]+$/, '').trim();
+  // 6. Complete Onboarding / Configure Profile
+  if (/onboard|onboarding|configure.*(?:business|profile|workspace)|set\s*up.*(?:business|company|workspace|profile)|setup.*(?:business|company|workspace|profile)/i.test(lower)) {
+    let url = '';
+    const urlMatch = text.match(/(https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/);
+    if (urlMatch) url = urlMatch[0].replace(/["'.,;:!?]+$/, '').trim();
 
-      let businessName = '';
-      const nameMatch = text.match(/(?:(?:business\s+profile\s+for|profile\s+for|company\s+named?|business\s+named?|for)\s+)([A-Za-z0-9\s&'-]+?)(?:\s+(?:with|at|url|https?:\/\/|$))/i)
-        || text.match(/(?:for|company|business|name\s+is)\s+([A-Za-z0-9\s&'-]+?)(?:\s+(?:with|at|url|https?:\/\/|$))/i);
-      if (nameMatch) {
-        businessName = nameMatch[1].replace(/^(?:business\s+profile\s+for|profile\s+for|business\s+profile|profile)\s+/i, '').trim();
-      }
-
-      return {
-        intent: 'COMPLETE_ONBOARDING',
-        parameters: { businessName, url },
-        confidence: 0.95,
-      };
-    }
-
-    // 7. Explain Platform / What is VYUHOX / Agents
-    if (/what\s+is\s+vyuhox|explain\s+vyuhox|how.*vyuhox.*work|who\s+are.*agents|explain.*platform|about\s+vyuhox|what\s+can\s+you\s+do|who\s+are\s+you/i.test(lower)) {
-      return {
-        intent: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
-        parameters: {},
-        confidence: 0.95,
-      };
-    }
-
-    // 3. Create Social Post (Ethan • AI CMO)
-    if (/social\s+post|linkedin\s+post|post\s+on\s+(?:linkedin|twitter|instagram|facebook)|draft\s+(?:a\s+)?(?:post|tweet)|create\s+(?:a\s+)?post|write\s+(?:a\s+)?(?:social|linkedin|tweet)|content\s+studio/i.test(lower)) {
-      let platform = 'LINKEDIN';
-      if (/twitter|tweet|x\b/i.test(lower)) platform = 'TWITTER';
-      else if (/instagram/i.test(lower)) platform = 'INSTAGRAM';
-      else if (/facebook/i.test(lower)) platform = 'FACEBOOK';
-
-      return {
-        intent: 'CREATE_SOCIAL_POST',
-        parameters: { platform },
-        confidence: 0.92,
-      };
-    }
-
-    // 4. Create Paid Ad Campaign (Ethan • AI CMO & Marcus • AI CFO)
-    if (/(?:create|launch|setup|draft|run).*(?:ad\s+campaign|ads\s+campaign|paid\s+ad|ad\s+draft)|daily\s+budget|meta\s+ads|google\s+ads/i.test(lower)) {
-      let platform = 'META';
-      if (/google/i.test(lower)) platform = 'GOOGLE_ADS';
-      let dailyBudget = 50;
-      const budgetMatch = lower.match(/\$?\b(\d+)\b(?:\s*(?:dollars?|usd|daily|per\s+day|\/day))?/i);
-      if (budgetMatch) dailyBudget = parseInt(budgetMatch[1], 10);
-
-      return {
-        intent: 'CREATE_AD_CAMPAIGN',
-        parameters: { platform, dailyBudget },
-        confidence: 0.92,
-      };
-    }
-
-    // 5. Audit & Qualify Leads (Sarah • AI SDR)
-    if (/audit.*lead|qualify.*lead|score.*lead|filter.*prospect|lead\s+audit/i.test(lower)) {
-      return {
-        intent: 'AUDIT_AND_QUALIFY_LEADS',
-        parameters: {},
-        confidence: 0.92,
-      };
-    }
-
-    // 6. Execute Growth Plan (Alexander Vance • AI CEO)
-    if (/execute.*growth|growth\s+playbook|growth\s+plan|deploy.*gtm|run.*playbook/i.test(lower)) {
-      return {
-        intent: 'EXECUTE_GROWTH_PLAN',
-        parameters: {},
-        confidence: 0.93,
-      };
-    }
-
-    // 7. Governance Control / Autonomy Level / Emergency Stop / Spend Caps
-    if (/autonomy\s+level|set\s+autonomy|level\s+[1-5]|governance\s+level|emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|spend\s*cap/i.test(lower)) {
-      let level = 2;
-      const levelMatch = lower.match(/\b([1-5])\b/);
-      if (levelMatch) level = parseInt(levelMatch[1], 10);
-
-      return {
-        intent: 'GOVERNANCE_CONTROL',
-        parameters: { level },
-        confidence: 0.95,
-      };
-    }
-
-    // 8. Lead Discovery (Strict Action Verbs Only — excludes questions, pricing checks, or comparisons)
-    const isQuestionOrAdvisory = /(?:\bwhat\s+is|\bwho\s+is|\bwhich\s+is|\bwhy\b|\bhow\b|\bexplain\b|\bgurinchi\b|\bcheppu\b|\bbatao\b|\bkya\s+hai\b|\benti\b|\bleka\b|\bbest\s*aa\b|\bhai\s*ya\b|\bvs\b|\beither\b|\bor\b|\btell\s+me\b|\bbaare\s+mein\b|\bhow\s+much\b|\bcost\b|\bprice\b|\bpricing\b|\brate\b)/i.test(lower);
-    const hasActionVerb = /\b(scrape|find|discover|extract|fetch|pull|get\s+me)\b/i.test(lower);
-    const hasLeadTarget = /\b(leads?|prospects?|contacts?|decision\s+makers?|dentists?|doctors?|lawyers?|realtors?|ceos?|founders?|businesses?|agencies|companies|startups?)\b/i.test(lower) ||
-      /\b(?:find|scrape|discover|extract|pull|fetch)\s+\d+\b/i.test(lower);
-
-    if (hasActionVerb && hasLeadTarget && !isQuestionOrAdvisory) {
-      let location = 'Global';
-      if (/in\s+([a-zA-Z\s]+)/i.test(lower)) {
-        location = lower.match(/in\s+([a-zA-Z\s]+)/i)[1].trim();
-      }
-      let count = 25;
-      const countMatch = lower.match(/\b(\d+)\b/);
-      if (countMatch) {
-        count = parseInt(countMatch[1], 10);
-      }
-      let industry = 'Target ICP';
-      const industryMatch = lower.match(/(?:find|scrape|discover|extract|pull|fetch)\s+(?:\d+\s+)?([a-zA-Z\s]+?)\s+in\s+/i);
-      if (industryMatch && industryMatch[1]) {
-        industry = industryMatch[1].trim();
-      }
-      return {
-        intent: 'LEAD_DISCOVERY',
-        parameters: { location, count, industry },
-        confidence: 0.95,
-      };
-    }
-
-    // 9. Voice Call (Maya)
-    if (/\b(?:call|dial|phone|ring)\b/i.test(lower) || (/\b(?:maya|voice\s+call)\b/i.test(lower) && !isQuestionOrAdvisory)) {
-      return {
-        intent: 'VOICE_CALL',
-        parameters: { leadName: 'Elena Rostova', channel: 'PHONE' },
-        confidence: 0.9,
-      };
-    }
-
-    // 10. Send Messages (Only action verbs or dispatch directives, not advisory questions or negative preference)
-    const isOutreachDispatch = /\b(?:send|dispatch|outreach|blast|reach\s+out)\b/i.test(lower) ||
-      (/\b(?:messages?|whatsapp|emails?)\b/i.test(lower) && !isQuestionOrAdvisory && !/not\s+give|not\s+send|don't\s+give|don't\s+send/i.test(lower));
-
-    if (isOutreachDispatch && !/explain|not\s+give\s+me|don't\s+give\s+me/i.test(lower)) {
-      return {
-        intent: 'SEND_MESSAGES',
-        parameters: { channel: lower.includes('whatsapp') ? 'WHATSAPP' : 'EMAIL' },
-        confidence: 0.88,
-      };
-    }
-
-    // 11. Check Stats
-    if (/stat|metric|how many|revenue|balance|pipeline|meeting|booked|report/i.test(lower)) {
-      return {
-        intent: 'CHECK_STATS',
-        parameters: {},
-        confidence: 0.95,
-      };
-    }
-
-    // 11.5 Agent Roster & Personnel Inquiry: "Who is Sophia Sterling / Alexander Vance / Joy Vance / etc."
-    if (/\bwho\s+is\b|\btell\s+me\s+about\s+(?:sophia|alexander|joy|marcus|chloe|ethan|maya|julian|victoria|sarah)\b|\bagent\s+roster\b|\bwho\s+are\s+the\s+agents\b/i.test(lower)) {
-      return {
-        intent: 'GENERAL_ADVICE',
-        parameters: {},
-        confidence: 0.98,
-      };
-    }
-
-    // 12. CEO Briefing
-    if (/\b(?:briefing|ceo\s*briefing|executive\s*briefing|daily\s*briefing|morning\s*briefing|executive\s*overview)\b/i.test(lower)) {
-      return {
-        intent: 'CEO_BRIEFING',
-        parameters: {},
-        confidence: 0.9,
-      };
-    }
-
-    // 13. Switch Mode
-    if (/switch|mode|ai company|tool mode|autonomous/i.test(lower)) {
-      const mode = lower.includes('tool') ? 'TOOL' : 'AI_COMPANY';
-      return {
-        intent: 'SWITCH_MODE',
-        parameters: { operatingMode: mode },
-        confidence: 0.92,
-      };
-    }
-
-    // 14. Navigate Tab
-    if (/open|go to|show|view|navigate|page|tab/i.test(lower)) {
-      let targetTab = 'dashboard';
-      if (lower.includes('lead')) targetTab = 'leads';
-      else if (lower.includes('voice') || lower.includes('call')) targetTab = 'voice';
-      else if (lower.includes('inbox') || lower.includes('message')) targetTab = 'inbox';
-      else if (lower.includes('ad')) targetTab = 'ads';
-      else if (lower.includes('calendar') || lower.includes('meeting')) targetTab = 'calendar';
-      else if (lower.includes('strategy') || lower.includes('plan')) targetTab = 'strategy';
-      else if (lower.includes('hq') || lower.includes('ceo')) targetTab = 'ai-company';
-      else if (lower.includes('wallet') || lower.includes('credit')) targetTab = 'wallet';
-      else if (lower.includes('setting') || lower.includes('integration')) targetTab = 'settings';
-      else if (lower.includes('social') || lower.includes('post')) targetTab = 'social';
-      else if (lower.includes('evolution') || lower.includes('growth')) targetTab = 'evolution';
-
-      return {
-        intent: 'NAVIGATE_TAB',
-        parameters: { targetTab },
-        confidence: 0.9,
-      };
-    }
-
-    // 15. Topup Wallet
-    if (/add funds|topup|top up|wallet|credit|money/i.test(lower)) {
-      return {
-        intent: 'TOPUP_WALLET',
-        parameters: {},
-        confidence: 0.9,
-      };
+    let businessName = '';
+    const nameMatch = text.match(/(?:(?:business\s+profile\s+for|profile\s+for|company\s+named?|business\s+named?|for)\s+)([A-Za-z0-9\s&'-]+?)(?:\s+(?:with|at|url|https?:\/\/|$))/i)
+      || text.match(/(?:for|company|business|name\s+is)\s+([A-Za-z0-9\s&'-]+?)(?:\s+(?:with|at|url|https?:\/\/|$))/i);
+    if (nameMatch) {
+      businessName = nameMatch[1].replace(/^(?:business\s+profile\s+for|profile\s+for|business\s+profile|profile)\s+/i, '').trim();
     }
 
     return {
-      intent: 'GENERAL_ADVICE',
-      parameters: {},
-      confidence: 0.7,
+      intent: 'COMPLETE_ONBOARDING',
+      parameters: { businessName, url },
+      confidence: 0.95,
     };
   }
+
+  // 7. Explain Platform / What is VYUHOX / Agents
+  if (/what\s+is\s+vyuhox|explain\s+vyuhox|how.*vyuhox.*work|who\s+are.*agents|explain.*platform|about\s+vyuhox|what\s+can\s+you\s+do|who\s+are\s+you/i.test(lower)) {
+    return {
+      intent: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
+      parameters: {},
+      confidence: 0.95,
+    };
+  }
+
+  // 3. Create Social Post (Ethan • AI CMO)
+  if (/social\s+post|linkedin\s+post|post\s+on\s+(?:linkedin|twitter|instagram|facebook)|draft\s+(?:a\s+)?(?:post|tweet)|create\s+(?:a\s+)?post|write\s+(?:a\s+)?(?:social|linkedin|tweet)|content\s+studio/i.test(lower)) {
+    let platform = 'LINKEDIN';
+    if (/twitter|tweet|x\b/i.test(lower)) platform = 'TWITTER';
+    else if (/instagram/i.test(lower)) platform = 'INSTAGRAM';
+    else if (/facebook/i.test(lower)) platform = 'FACEBOOK';
+
+    return {
+      intent: 'CREATE_SOCIAL_POST',
+      parameters: { platform },
+      confidence: 0.92,
+    };
+  }
+
+  // 4. Create Paid Ad Campaign (Ethan • AI CMO & Marcus • AI CFO)
+  if (/(?:create|launch|setup|draft|run).*(?:ad\s+campaign|ads\s+campaign|paid\s+ad|ad\s+draft)|daily\s+budget|meta\s+ads|google\s+ads/i.test(lower)) {
+    let platform = 'META';
+    if (/google/i.test(lower)) platform = 'GOOGLE_ADS';
+    let dailyBudget = 50;
+    const budgetMatch = lower.match(/\$?\b(\d+)\b(?:\s*(?:dollars?|usd|daily|per\s+day|\/day))?/i);
+    if (budgetMatch) dailyBudget = parseInt(budgetMatch[1], 10);
+
+    return {
+      intent: 'CREATE_AD_CAMPAIGN',
+      parameters: { platform, dailyBudget },
+      confidence: 0.92,
+    };
+  }
+
+  // 5. Audit & Qualify Leads (Sarah • AI SDR)
+  if (/audit.*lead|qualify.*lead|score.*lead|filter.*prospect|lead\s+audit/i.test(lower)) {
+    return {
+      intent: 'AUDIT_AND_QUALIFY_LEADS',
+      parameters: {},
+      confidence: 0.92,
+    };
+  }
+
+  // 6. Execute Growth Plan (Alexander Vance • AI CEO)
+  if (/execute.*growth|growth\s+playbook|growth\s+plan|deploy.*gtm|run.*playbook/i.test(lower)) {
+    return {
+      intent: 'EXECUTE_GROWTH_PLAN',
+      parameters: {},
+      confidence: 0.93,
+    };
+  }
+
+  // 7. Governance Control / Autonomy Level / Emergency Stop / Spend Caps
+  if (/autonomy\s+level|set\s+autonomy|level\s+[1-5]|governance\s+level|emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|spend\s*cap/i.test(lower)) {
+    let level = 2;
+    const levelMatch = lower.match(/\b([1-5])\b/);
+    if (levelMatch) level = parseInt(levelMatch[1], 10);
+
+    return {
+      intent: 'GOVERNANCE_CONTROL',
+      parameters: { level },
+      confidence: 0.95,
+    };
+  }
+
+  // 8. Lead Discovery (Strict Action Verbs Only — excludes questions, pricing checks, or comparisons)
+  const isQuestionOrAdvisory = /(?:\bwhat\s+is|\bwho\s+is|\bwhich\s+is|\bwhy\b|\bhow\b|\bexplain\b|\bgurinchi\b|\bcheppu\b|\bbatao\b|\bkya\s+hai\b|\benti\b|\bleka\b|\bbest\s*aa\b|\bhai\s*ya\b|\bvs\b|\beither\b|\bor\b|\btell\s+me\b|\bbaare\s+mein\b|\bhow\s+much\b|\bcost\b|\bprice\b|\bpricing\b|\brate\b)/i.test(lower);
+  const hasActionVerb = /\b(scrape|find|discover|extract|fetch|pull|get\s+me)\b/i.test(lower);
+  const hasLeadTarget = /\b(leads?|prospects?|contacts?|decision\s+makers?|dentists?|doctors?|lawyers?|realtors?|ceos?|founders?|businesses?|agencies|companies|startups?)\b/i.test(lower) ||
+    /\b(?:find|scrape|discover|extract|pull|fetch)\s+\d+\b/i.test(lower);
+
+  if (hasActionVerb && hasLeadTarget && !isQuestionOrAdvisory) {
+    let location = 'Global';
+    if (/in\s+([a-zA-Z\s]+)/i.test(lower)) {
+      location = lower.match(/in\s+([a-zA-Z\s]+)/i)[1].trim();
+    }
+    let count = 25;
+    const countMatch = lower.match(/\b(\d+)\b/);
+    if (countMatch) {
+      count = parseInt(countMatch[1], 10);
+    }
+    let industry = 'Target ICP';
+    const industryMatch = lower.match(/(?:find|scrape|discover|extract|pull|fetch)\s+(?:\d+\s+)?([a-zA-Z\s]+?)\s+in\s+/i);
+    if (industryMatch && industryMatch[1]) {
+      industry = industryMatch[1].trim();
+    }
+    return {
+      intent: 'LEAD_DISCOVERY',
+      parameters: { location, count, industry },
+      confidence: 0.95,
+    };
+  }
+
+  // 9. Voice Call (Maya)
+  if (/\b(?:call|dial|phone|ring)\b/i.test(lower) || (/\b(?:maya|voice\s+call)\b/i.test(lower) && !isQuestionOrAdvisory)) {
+    return {
+      intent: 'VOICE_CALL',
+      parameters: { leadName: 'Elena Rostova', channel: 'PHONE' },
+      confidence: 0.9,
+    };
+  }
+
+  // 10. Send Messages (Only action verbs or dispatch directives, not advisory questions or negative preference)
+  const isOutreachDispatch = /\b(?:send|dispatch|outreach|blast|reach\s+out)\b/i.test(lower) ||
+    (/\b(?:messages?|whatsapp|emails?)\b/i.test(lower) && !isQuestionOrAdvisory && !/not\s+give|not\s+send|don't\s+give|don't\s+send/i.test(lower));
+
+  if (isOutreachDispatch && !/explain|not\s+give\s+me|don't\s+give\s+me/i.test(lower)) {
+    return {
+      intent: 'SEND_MESSAGES',
+      parameters: { channel: lower.includes('whatsapp') ? 'WHATSAPP' : 'EMAIL' },
+      confidence: 0.88,
+    };
+  }
+
+  // 11. Check Stats
+  if (/stat|metric|how many|revenue|balance|pipeline|meeting|booked|report/i.test(lower)) {
+    return {
+      intent: 'CHECK_STATS',
+      parameters: {},
+      confidence: 0.95,
+    };
+  }
+
+  // 11.5 Agent Roster & Personnel Inquiry: "Who is Sophia Sterling / Alexander Vance / Joy Vance / etc."
+  if (/\bwho\s+is\b|\btell\s+me\s+about\s+(?:sophia|alexander|joy|marcus|chloe|ethan|maya|julian|victoria|sarah)\b|\bagent\s+roster\b|\bwho\s+are\s+the\s+agents\b/i.test(lower)) {
+    return {
+      intent: 'GENERAL_ADVICE',
+      parameters: {},
+      confidence: 0.98,
+    };
+  }
+
+  // 12. CEO Briefing
+  if (/\b(?:briefing|ceo\s*briefing|executive\s*briefing|daily\s*briefing|morning\s*briefing|executive\s*overview)\b/i.test(lower)) {
+    return {
+      intent: 'CEO_BRIEFING',
+      parameters: {},
+      confidence: 0.9,
+    };
+  }
+
+  // 13. Switch Mode
+  if (/switch|mode|ai company|tool mode|autonomous/i.test(lower)) {
+    const mode = lower.includes('tool') ? 'TOOL' : 'AI_COMPANY';
+    return {
+      intent: 'SWITCH_MODE',
+      parameters: { operatingMode: mode },
+      confidence: 0.92,
+    };
+  }
+
+  // 14. Navigate Tab
+  if (/open|go to|show|view|navigate|page|tab/i.test(lower)) {
+    let targetTab = 'dashboard';
+    if (lower.includes('lead')) targetTab = 'leads';
+    else if (lower.includes('voice') || lower.includes('call')) targetTab = 'voice';
+    else if (lower.includes('inbox') || lower.includes('message')) targetTab = 'inbox';
+    else if (lower.includes('ad')) targetTab = 'ads';
+    else if (lower.includes('calendar') || lower.includes('meeting')) targetTab = 'calendar';
+    else if (lower.includes('strategy') || lower.includes('plan')) targetTab = 'strategy';
+    else if (lower.includes('hq') || lower.includes('ceo')) targetTab = 'ai-company';
+    else if (lower.includes('wallet') || lower.includes('credit')) targetTab = 'wallet';
+    else if (lower.includes('setting') || lower.includes('integration')) targetTab = 'settings';
+    else if (lower.includes('social') || lower.includes('post')) targetTab = 'social';
+    else if (lower.includes('evolution') || lower.includes('growth')) targetTab = 'evolution';
+
+    return {
+      intent: 'NAVIGATE_TAB',
+      parameters: { targetTab },
+      confidence: 0.9,
+    };
+  }
+
+  // 15. Topup Wallet
+  if (/add funds|topup|top up|wallet|credit|money/i.test(lower)) {
+    return {
+      intent: 'TOPUP_WALLET',
+      parameters: {},
+      confidence: 0.9,
+    };
+  }
+
+  return {
+    intent: 'GENERAL_ADVICE',
+    parameters: {},
+    confidence: 0.7,
+  };
+}
 
   /**
    * Executes the platform action based on parsed intent
    */
   static async executeIntent(parsed, context) {
-    const { ws, effectiveWsId, userName, io, rawText } = context;
-    const params = parsed.parameters || {};
+  const { ws, effectiveWsId, userName, io, rawText } = context;
+  const params = parsed.parameters || {};
 
-    // Load active strategy & business context
-    const strategy = effectiveWsId
-      ? await GtmStrategy.findOne({ workspaceId: effectiveWsId, status: 'ACTIVE' }).sort({ createdAt: -1 }).lean()
-      || await GtmStrategy.findOne({ workspaceId: effectiveWsId }).sort({ createdAt: -1 }).lean()
-      : null;
+  // Load active strategy & business context
+  const strategy = effectiveWsId
+    ? await GtmStrategy.findOne({ workspaceId: effectiveWsId, status: 'ACTIVE' }).sort({ createdAt: -1 }).lean()
+    || await GtmStrategy.findOne({ workspaceId: effectiveWsId }).sort({ createdAt: -1 }).lean()
+    : null;
 
-    const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
-    const category = strategy?.category || ws?.industry || 'Commercial Enterprise';
-    const offerings = strategy?.analysisResult?.coreOfferings || strategy?.analysisResult?.whatTheySell || [];
-    const targetPersonas = strategy?.analysisResult?.targetAudience?.decisionMakers
-      || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
+  const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
+  const category = strategy?.category || ws?.industry || 'Commercial Enterprise';
+  const offerings = strategy?.analysisResult?.coreOfferings || strategy?.analysisResult?.whatTheySell || [];
+  const targetPersonas = strategy?.analysisResult?.targetAudience?.decisionMakers
+    || (strategy?.analysisResult?.targetAudience?.primaryPersona ? [strategy.analysisResult.targetAudience.primaryPersona] : [`Decision Makers & Buyers in ${category}`]);
 
-    switch (parsed.intent) {
-      case 'GREETING': {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-          workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText,
-          intentCategory: 'GREETING',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
-        });
+  switch (parsed.intent) {
+    case 'GREETING': {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText,
+        intentCategory: 'GREETING',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
 
-        return {
-          actionTaken: `Greeted Commander and calibrated operational readiness for ${companyName}.`,
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: null,
-          executedTask: null,
-          details: { category, languageStyle: context.languageStyle },
-        };
-      }
+      return {
+        actionTaken: `Greeted Commander and calibrated operational readiness for ${companyName}.`,
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: null,
+        executedTask: null,
+        details: { category, languageStyle: context.languageStyle },
+      };
+    }
 
-      case 'PRICING_INQUIRY': {
-        const count = Number(params.count || 25);
-        const costPerLead = 0.15;
-        const totalCostUSD = Math.round(count * costPerLead * 100) / 100;
-        const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
-        const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+    case 'PRICING_INQUIRY': {
+      const count = Number(params.count || 25);
+      const costPerLead = 0.15;
+      const totalCostUSD = Math.round(count * costPerLead * 100) / 100;
+      const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
+      const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
 
-        const spokenText = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
-          ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki $${totalCostUSD.toFixed(2)} USD avtundi bro. Mee wallet lo $${walletBal.toFixed(2)} USD unayi.`
-          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+      const spokenText = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+        ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki $${totalCostUSD.toFixed(2)} USD avtundi bro. Mee wallet lo $${walletBal.toFixed(2)} USD unayi.`
+        : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
           ? `Sarah SDR se ${count} verified leads scrape karne ki cost $${totalCostUSD.toFixed(2)} USD hai bhai. Aapke wallet mein abhi $${walletBal.toFixed(2)} USD balance hai.`
           : `Commander, discovering and verifying ${count} leads with Sarah SDR costs $${totalCostUSD.toFixed(2)} USD ($0.15/lead). Your current wallet balance is $${walletBal.toFixed(2)} USD.`;
 
-        const speechResponse = `### 💳 Sarah SDR • Lead Discovery Pricing Transparency
+      const speechResponse = `### 💳 Sarah SDR • Lead Discovery Pricing Transparency
 
 - **Requested Lead Volume:** **${count} Verified Leads**
 - **Rate:** **$0.15 USD** per verified decision-maker record (includes phone & email verification)
 - **Total Estimated Cost:** **$${totalCostUSD.toFixed(2)} USD**
 - **Current Wallet Balance:** **$${walletBal.toFixed(2)} USD**
 ${walletBal >= totalCostUSD
-  ? `✅ **Sufficient Funds Available.** Wallet balance covers this operation.`
-  : `⚠️ **Recharge Needed:** You need an additional $${(totalCostUSD - walletBal).toFixed(2)} USD to run this batch.`}
+          ? `✅ **Sufficient Funds Available.** Wallet balance covers this operation.`
+          : `⚠️ **Recharge Needed:** You need an additional $${(totalCostUSD - walletBal).toFixed(2)} USD to run this batch.`}
 
 Would you like me to stage and scrape these ${count} leads now?`;
 
-        return {
-          actionTaken: `Provided transparent lead pricing breakdown for ${count} leads.`,
-          speechResponse,
-          spokenText,
-          recommendedActions: [
-            { label: `🎯 Scrape ${count} Leads ($${totalCostUSD.toFixed(2)})`, command: `Find ${count} verified leads for our business`, agent: 'Sarah', style: 'primary' },
-            { label: '💳 Top-up Compute Wallet', command: 'Add funds to wallet', agent: 'Marcus', style: 'secondary' },
-            { label: '📊 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
-          ],
-          targetTab: null,
-          executedTask: null,
-          details: { count, totalCostUSD, walletBal },
-        };
+      return {
+        actionTaken: `Provided transparent lead pricing breakdown for ${count} leads.`,
+        speechResponse,
+        spokenText,
+        recommendedActions: [
+          { label: `🎯 Scrape ${count} Leads ($${totalCostUSD.toFixed(2)})`, command: `Find ${count} verified leads for our business`, agent: 'Sarah', style: 'primary' },
+          { label: '💳 Top-up Compute Wallet', command: 'Add funds to wallet', agent: 'Marcus', style: 'secondary' },
+          { label: '📊 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+        ],
+        targetTab: null,
+        executedTask: null,
+        details: { count, totalCostUSD, walletBal },
+      };
+    }
+
+    case 'STRATEGIC_ADVISORY_AND_COMPARISON': {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText,
+        intentCategory: 'STRATEGIC_ADVISORY_AND_COMPARISON',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
+
+      return {
+        actionTaken: `Provided strategic acquisition advisory comparing outbound scraping vs. paid ads for ${companyName}.`,
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: null,
+        executedTask: null,
+        details: { category, languageStyle: context.languageStyle },
+      };
+    }
+
+    case 'CRM_ADS_TRACKING_AND_DEAL_COACHING': {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText,
+        intentCategory: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
+
+      return {
+        actionTaken: `Audited real-time telemetry, detected blind spots, and generated deal-closing playbook.`,
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: null,
+        executedTask: null,
+        telemetry: llmOut.telemetry,
+        blindSpots: llmOut.blindSpots,
+        details: { category, languageStyle: context.languageStyle, telemetry: llmOut.telemetry },
+      };
+    }
+
+    case 'COMPLETE_ONBOARDING': {
+      const businessName = params.businessName || params.companyName || (context.customParams?.businessName) || ws?.name || 'My Enterprise';
+      const uncleanedUrl = params.businessUrl || params.url || (context.customParams?.businessUrl) || (context.customParams?.url) || ws?.businessUrl || 'https://vyuhox.com';
+      const rawUrl = String(uncleanedUrl).replace(/["'.,;:!?]+$/, '').trim();
+      const businessUrl = rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`;
+      let domain = '';
+      try {
+        domain = new URL(businessUrl).hostname.replace(/^www\./, '');
+      } catch {
+        domain = businessUrl.replace(/^https?:\/\//, '').split('/')[0];
+      }
+      domain = domain.replace(/["'.,;:!?]+$/, '').trim();
+      const baseCountry = params.baseCountry || (context.customParams?.baseCountry) || ws?.baseCountry || 'IN';
+      const targetCountries = params.targetCountries || (context.customParams?.targetCountries) || ws?.targetCountries || ['IN'];
+      const businessCategory = params.category || (context.customParams?.category) || ws?.industry || 'Enterprise SaaS';
+
+      // 1. Update workspace
+      if (ws) {
+        ws.name = businessName;
+        ws.businessUrl = businessUrl;
+        ws.domain = domain;
+        ws.baseCountry = baseCountry;
+        ws.targetCountries = targetCountries;
+        ws.industry = businessCategory;
+        ws.onboardingCompleted = true;
+        await ws.save();
       }
 
-      case 'STRATEGIC_ADVISORY_AND_COMPARISON': {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+      // 2. Ensure GtmStrategy exists and is active
+      let gtmDoc = await GtmStrategy.findOne({ workspaceId: effectiveWsId });
+      if (!gtmDoc) {
+        gtmDoc = await GtmStrategy.create({
           workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText,
-          intentCategory: 'STRATEGIC_ADVISORY_AND_COMPARISON',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
-        });
-
-        return {
-          actionTaken: `Provided strategic acquisition advisory comparing outbound scraping vs. paid ads for ${companyName}.`,
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: null,
-          executedTask: null,
-          details: { category, languageStyle: context.languageStyle },
-        };
-      }
-
-      case 'CRM_ADS_TRACKING_AND_DEAL_COACHING': {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-          workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText,
-          intentCategory: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
-        });
-
-        return {
-          actionTaken: `Audited real-time telemetry, detected blind spots, and generated deal-closing playbook.`,
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: null,
-          executedTask: null,
-          telemetry: llmOut.telemetry,
-          blindSpots: llmOut.blindSpots,
-          details: { category, languageStyle: context.languageStyle, telemetry: llmOut.telemetry },
-        };
-      }
-
-      case 'COMPLETE_ONBOARDING': {
-        const businessName = params.businessName || params.companyName || (context.customParams?.businessName) || ws?.name || 'My Enterprise';
-        const uncleanedUrl = params.businessUrl || params.url || (context.customParams?.businessUrl) || (context.customParams?.url) || ws?.businessUrl || 'https://vyuhox.com';
-        const rawUrl = String(uncleanedUrl).replace(/["'.,;:!?]+$/, '').trim();
-        const businessUrl = rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`;
-        let domain = '';
-        try {
-          domain = new URL(businessUrl).hostname.replace(/^www\./, '');
-        } catch {
-          domain = businessUrl.replace(/^https?:\/\//, '').split('/')[0];
-        }
-        domain = domain.replace(/["'.,;:!?]+$/, '').trim();
-        const baseCountry = params.baseCountry || (context.customParams?.baseCountry) || ws?.baseCountry || 'IN';
-        const targetCountries = params.targetCountries || (context.customParams?.targetCountries) || ws?.targetCountries || ['IN'];
-        const businessCategory = params.category || (context.customParams?.category) || ws?.industry || 'Enterprise SaaS';
-
-        // 1. Update workspace
-        if (ws) {
-          ws.name = businessName;
-          ws.businessUrl = businessUrl;
-          ws.domain = domain;
-          ws.baseCountry = baseCountry;
-          ws.targetCountries = targetCountries;
-          ws.industry = businessCategory;
-          ws.onboardingCompleted = true;
-          await ws.save();
-        }
-
-        // 2. Ensure GtmStrategy exists and is active
-        let gtmDoc = await GtmStrategy.findOne({ workspaceId: effectiveWsId });
-        if (!gtmDoc) {
-          gtmDoc = await GtmStrategy.create({
-            workspaceId: effectiveWsId,
-            businessName,
-            targetUrl: businessUrl,
-            category: businessCategory,
-            status: 'ACTIVE',
-            domain,
-            analysisResult: {
-              valueProposition: `${businessName} provides automated, high-velocity solutions for ${businessCategory}.`,
-              coreOfferings: [`Autonomous ${businessCategory} Solutions`, 'Predictive Operations'],
-              targetAudience: {
-                primaryPersona: `Decision Makers in ${businessCategory}`,
-                decisionMakers: ['Founders', 'VPs', 'Directors'],
-              },
+          businessName,
+          targetUrl: businessUrl,
+          category: businessCategory,
+          status: 'ACTIVE',
+          domain,
+          analysisResult: {
+            valueProposition: `${businessName} provides automated, high-velocity solutions for ${businessCategory}.`,
+            coreOfferings: [`Autonomous ${businessCategory} Solutions`, 'Predictive Operations'],
+            targetAudience: {
+              primaryPersona: `Decision Makers in ${businessCategory}`,
+              decisionMakers: ['Founders', 'VPs', 'Directors'],
             },
-          });
-        } else {
-          gtmDoc.businessName = businessName;
-          gtmDoc.targetUrl = businessUrl;
-          gtmDoc.domain = domain;
-          gtmDoc.status = 'ACTIVE';
-          await gtmDoc.save();
-        }
-
-        // 3. Ensure BusinessBrain exists and is trained
-        let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
-        if (!brain) {
-          brain = await BusinessBrain.create({
-            workspaceId: effectiveWsId,
-            businessName,
-            brainTrainingStatus: 'TRAINED',
-            accuracyScore: 95,
-          });
-        } else {
-          brain.businessName = businessName;
-          brain.brainTrainingStatus = 'TRAINED';
-          await brain.save();
-        }
-
-        // 4. Log agent activity
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'CUSTOMER_SUCCESS',
-          actionTitle: 'Autonomous Onboarding & Strategy Calibration Completed',
-          description: `Sanjaya & Chloe completed workspace setup for ${businessName} (${businessUrl}) and initialized autonomous business brain.`,
-          category: 'RETENTION',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
-
-        const speechResponse = `Greetings Commander. I have verified your business profile for ${businessName} and calibrated your 6-level GTM engine. Your dashboard is now unlocked and live.`;
-
-        const executedTask = {
-          taskType: 'COMPLETE_ONBOARDING',
-          status: 'COMPLETED',
-          agentName: 'Chloe Vance',
-          agentRole: 'AI Head of Customer Success',
-          title: 'Workspace Onboarding & GTM Calibration',
-          summary: `Successfully configured ${businessName} (${domain}) and initialized autonomous business brain.`,
-          artifactId: ws?._id?.toString() || effectiveWsId.toString(),
-          metrics: {
-            onboardingCompleted: true,
-            domain,
-            brainStatus: 'ONLINE',
           },
-          targetTab: 'strategy',
-        };
-
-        return {
-          actionTaken: `Completed workspace onboarding and calibrated autonomous business brain for ${businessName}.`,
-          speechResponse,
-          targetTab: 'strategy',
-          refreshWorkspace: true,
-          executedTask,
-          details: { businessName, businessUrl, domain, onboardingCompleted: true },
-        };
-      }
-
-      case 'PLATFORM_ONBOARDING_GUIDE':
-      case 'EXPLAIN_PLATFORM_OR_ONBOARDING': {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-          workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText,
-          intentCategory: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
         });
-
-        return {
-          actionTaken: 'Delivered VYUHOX platform guide, agent architecture, and account readiness checklist.',
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: null,
-          executedTask: null,
-          details: { category, languageStyle: context.languageStyle },
-        };
+      } else {
+        gtmDoc.businessName = businessName;
+        gtmDoc.targetUrl = businessUrl;
+        gtmDoc.domain = domain;
+        gtmDoc.status = 'ACTIVE';
+        await gtmDoc.save();
       }
 
-      case 'CREATE_SOCIAL_POST': {
-        const rawPlatform = (params.platform || 'LINKEDIN').toUpperCase();
-        const validPlatforms = ['LINKEDIN', 'TWITTER', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'YOUTUBE_SHORTS'];
-        const effectivePlatform = validPlatforms.includes(rawPlatform) ? rawPlatform : 'LINKEDIN';
-        const topic = params.topic || rawText.replace(/create|draft|post|social|linkedin|tweet|make|set/gi, '').trim() || `Autonomous Growth & AI Strategy for ${category}`;
+      // 3. Ensure BusinessBrain exists and is trained
+      let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
+      if (!brain) {
+        brain = await BusinessBrain.create({
+          workspaceId: effectiveWsId,
+          businessName,
+          brainTrainingStatus: 'TRAINED',
+          accuracyScore: 95,
+        });
+      } else {
+        brain.businessName = businessName;
+        brain.brainTrainingStatus = 'TRAINED';
+        await brain.save();
+      }
 
-        let postTitle = `Strategic Directive: ${topic.slice(0, 45)}`;
-        let caption = '';
-        let hashtags = ['#Growth', '#Automation', '#AI', '#B2B', '#VYUHOX'];
+      // 4. Log agent activity
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'CUSTOMER_SUCCESS',
+        actionTitle: 'Autonomous Onboarding & Strategy Calibration Completed',
+        description: `Sanjaya & Chloe completed workspace setup for ${businessName} (${businessUrl}) and initialized autonomous business brain.`,
+        category: 'RETENTION',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
 
-        try {
-          const postPrompt = `Write an authentic, high-converting ${effectivePlatform} social media post for ${companyName} (${category}).
+      const speechResponse = `Greetings Commander. I have verified your business profile for ${businessName} and calibrated your 6-level GTM engine. Your dashboard is now unlocked and live.`;
+
+      const executedTask = {
+        taskType: 'COMPLETE_ONBOARDING',
+        status: 'COMPLETED',
+        agentName: 'Chloe Vance',
+        agentRole: 'AI Head of Customer Success',
+        title: 'Workspace Onboarding & GTM Calibration',
+        summary: `Successfully configured ${businessName} (${domain}) and initialized autonomous business brain.`,
+        artifactId: ws?._id?.toString() || effectiveWsId.toString(),
+        metrics: {
+          onboardingCompleted: true,
+          domain,
+          brainStatus: 'ONLINE',
+        },
+        targetTab: 'strategy',
+      };
+
+      return {
+        actionTaken: `Completed workspace onboarding and calibrated autonomous business brain for ${businessName}.`,
+        speechResponse,
+        targetTab: 'strategy',
+        refreshWorkspace: true,
+        executedTask,
+        details: { businessName, businessUrl, domain, onboardingCompleted: true },
+      };
+    }
+
+    case 'PLATFORM_ONBOARDING_GUIDE':
+    case 'EXPLAIN_PLATFORM_OR_ONBOARDING': {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText,
+        intentCategory: 'EXPLAIN_PLATFORM_OR_ONBOARDING',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
+
+      return {
+        actionTaken: 'Delivered VYUHOX platform guide, agent architecture, and account readiness checklist.',
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: null,
+        executedTask: null,
+        details: { category, languageStyle: context.languageStyle },
+      };
+    }
+
+    case 'CREATE_SOCIAL_POST': {
+      const rawPlatform = (params.platform || 'LINKEDIN').toUpperCase();
+      const validPlatforms = ['LINKEDIN', 'TWITTER', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'YOUTUBE_SHORTS'];
+      const effectivePlatform = validPlatforms.includes(rawPlatform) ? rawPlatform : 'LINKEDIN';
+      const topic = params.topic || rawText.replace(/create|draft|post|social|linkedin|tweet|make|set/gi, '').trim() || `Autonomous Growth & AI Strategy for ${category}`;
+
+      let postTitle = `Strategic Directive: ${topic.slice(0, 45)}`;
+      let caption = '';
+      let hashtags = ['#Growth', '#Automation', '#AI', '#B2B', '#VYUHOX'];
+
+      try {
+        const postPrompt = `Write an authentic, high-converting ${effectivePlatform} social media post for ${companyName} (${category}).
 Topic: "${topic}".
 Offerings: ${offerings.slice(0, 3).join(', ') || 'Autonomous revenue acceleration'}.
 Format: Return JSON with:
@@ -1649,99 +1645,99 @@ Format: Return JSON with:
   "caption": "Full high-converting post text with line breaks, emojis, and a clear engagement question at the end",
   "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"]
 }`;
-          const llmRes = await LlmGatewayService.execute({
-            workspaceId: effectiveWsId,
-            module: 'socialStudio',
-            tier: 'balanced',
-            prompt: postPrompt,
-            jsonResponse: true,
-            temperature: 0.4,
-            timeoutMs: 8000,
-          });
-
-          if (llmRes && (llmRes.parsedJson || llmRes.text)) {
-            const data = llmRes.parsedJson || JSON.parse(llmRes.text);
-            if (data.caption) {
-              caption = data.caption;
-              if (data.title) postTitle = data.title;
-              if (Array.isArray(data.hashtags)) hashtags = data.hashtags;
-            }
-          }
-        } catch (postErr) {
-          console.warn('[CREATE_SOCIAL_POST LLM Fallback]:', postErr.message);
-        }
-
-        if (!caption) {
-          caption = `🚀 Accelerating business growth with autonomous intelligence at ${companyName}.\n\nWhen standard marketing hits a plateau, multi-agent execution unlocks hyper-targeted discovery, instant verification, and continuous pipeline velocity for ${category}.\n\nWhat is your biggest acquisition bottleneck this quarter? Let's discuss in the comments.\n\n#Growth #Automation #AI #B2B #VYUHOX`;
-        }
-
-        const post = await SocialPost.create({
+        const llmRes = await LlmGatewayService.execute({
           workspaceId: effectiveWsId,
-          platform: effectivePlatform,
-          title: postTitle,
-          caption,
-          hashtags,
-          status: 'DRAFT',
-          type: 'TEXT_THREAD',
+          module: 'socialStudio',
+          tier: 'balanced',
+          prompt: postPrompt,
+          jsonResponse: true,
+          temperature: 0.4,
+          timeoutMs: 8000,
         });
 
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'CMO',
-          actionTitle: `Drafted ${effectivePlatform} Social Content`,
-          description: `Ethan (AI CMO) crafted strategic social media post focused on "${topic.slice(0, 60)}".`,
-          category: 'MARKETING',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+        if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+          const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+          if (data.caption) {
+            caption = data.caption;
+            if (data.title) postTitle = data.title;
+            if (Array.isArray(data.hashtags)) hashtags = data.hashtags;
+          }
+        }
+      } catch (postErr) {
+        console.warn('[CREATE_SOCIAL_POST LLM Fallback]:', postErr.message);
+      }
 
-        const executedTask = {
-          taskType: 'CREATE_SOCIAL_POST',
-          status: 'COMPLETED',
-          agentName: 'Ethan',
-          agentRole: 'AI Chief Marketing Officer',
-          title: `Drafted ${effectivePlatform} Social Post`,
-          summary: `Generated high-converting copy and hashtags for ${companyName}.`,
-          artifactId: post._id.toString(),
-          metrics: {
-            platform: effectivePlatform,
-            postStatus: 'DRAFT',
-            hashtagsCount: hashtags.length,
-          },
-          targetTab: 'social',
-        };
+      if (!caption) {
+        caption = `🚀 Accelerating business growth with autonomous intelligence at ${companyName}.\n\nWhen standard marketing hits a plateau, multi-agent execution unlocks hyper-targeted discovery, instant verification, and continuous pipeline velocity for ${category}.\n\nWhat is your biggest acquisition bottleneck this quarter? Let's discuss in the comments.\n\n#Growth #Automation #AI #B2B #VYUHOX`;
+      }
 
-        const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
-          ? `Ethan mee ${effectivePlatform} post ni create chesadu bro. Content Studio lo draft ready ga undi.`
-          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+      const post = await SocialPost.create({
+        workspaceId: effectiveWsId,
+        platform: effectivePlatform,
+        title: postTitle,
+        caption,
+        hashtags,
+        status: 'DRAFT',
+        type: 'TEXT_THREAD',
+      });
+
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'CMO',
+        actionTitle: `Drafted ${effectivePlatform} Social Content`,
+        description: `Ethan (AI CMO) crafted strategic social media post focused on "${topic.slice(0, 60)}".`,
+        category: 'MARKETING',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+      const executedTask = {
+        taskType: 'CREATE_SOCIAL_POST',
+        status: 'COMPLETED',
+        agentName: 'Ethan',
+        agentRole: 'AI Chief Marketing Officer',
+        title: `Drafted ${effectivePlatform} Social Post`,
+        summary: `Generated high-converting copy and hashtags for ${companyName}.`,
+        artifactId: post._id.toString(),
+        metrics: {
+          platform: effectivePlatform,
+          postStatus: 'DRAFT',
+          hashtagsCount: hashtags.length,
+        },
+        targetTab: 'social',
+      };
+
+      const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+        ? `Ethan mee ${effectivePlatform} post ni create chesadu bro. Content Studio lo draft ready ga undi.`
+        : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
           ? `Ethan ne ${effectivePlatform} post draft kar diya hai bhai. Content Studio mein save ho chuka hai.`
           : `Commander, Ethan has authored a high-converting ${effectivePlatform} post for ${companyName} and saved it to your Content Studio.`;
 
-        return {
-          actionTaken: `Ethan (AI CMO) created a draft ${effectivePlatform} post in your Content Studio.`,
-          speechResponse: `### 📱 Ethan Brooks (AI CMO) • ${effectivePlatform} Content Staged\n\n**Headline:** ${postTitle}\n\n${caption}\n\n**Hashtags:** ${hashtags.join(' ')}\n\n*Saved to your Content Studio in DRAFT mode.*`,
-          spokenText: spokenResponse,
-          recommendedActions: [
-            { label: '🚀 Schedule Post', command: 'Schedule this social post for optimal time', agent: 'Ethan', style: 'primary' },
-            { label: '✍️ Draft Next Post', command: 'Draft another social post on Twitter', agent: 'Ethan', style: 'secondary' },
-            { label: '🎯 Scrape 25 Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'outline' },
-          ],
-          targetTab: 'social',
-          executedTask,
-          details: { postId: post._id, platform: effectivePlatform },
-        };
-      }
+      return {
+        actionTaken: `Ethan (AI CMO) created a draft ${effectivePlatform} post in your Content Studio.`,
+        speechResponse: `### 📱 Ethan Brooks (AI CMO) • ${effectivePlatform} Content Staged\n\n**Headline:** ${postTitle}\n\n${caption}\n\n**Hashtags:** ${hashtags.join(' ')}\n\n*Saved to your Content Studio in DRAFT mode.*`,
+        spokenText: spokenResponse,
+        recommendedActions: [
+          { label: '🚀 Schedule Post', command: 'Schedule this social post for optimal time', agent: 'Ethan', style: 'primary' },
+          { label: '✍️ Draft Next Post', command: 'Draft another social post on Twitter', agent: 'Ethan', style: 'secondary' },
+          { label: '🎯 Scrape 25 Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'outline' },
+        ],
+        targetTab: 'social',
+        executedTask,
+        details: { postId: post._id, platform: effectivePlatform },
+      };
+    }
 
-      case 'CREATE_AD_CAMPAIGN': {
-        const rawPlatform = (params.platform || 'META').toUpperCase();
-        const effectivePlatform = rawPlatform.includes('GOOGLE') ? 'GOOGLE_ADS' : 'META';
-        const dailyBudget = Number(params.dailyBudget) || 50;
+    case 'CREATE_AD_CAMPAIGN': {
+      const rawPlatform = (params.platform || 'META').toUpperCase();
+      const effectivePlatform = rawPlatform.includes('GOOGLE') ? 'GOOGLE_ADS' : 'META';
+      const dailyBudget = Number(params.dailyBudget) || 50;
 
-        let campaignName = `${companyName} • ${effectivePlatform} Growth Campaign`;
-        let headline = `Autonomous ${category} Acceleration`;
-        let primaryText = `Stop burning budget on manual outbound. Deploy autonomous multi-agent execution for ${companyName}.`;
+      let campaignName = `${companyName} • ${effectivePlatform} Growth Campaign`;
+      let headline = `Autonomous ${category} Acceleration`;
+      let primaryText = `Stop burning budget on manual outbound. Deploy autonomous multi-agent execution for ${companyName}.`;
 
-        try {
-          const adPrompt = `Generate a high-converting paid ad campaign structure for ${companyName} in ${category}.
+      try {
+        const adPrompt = `Generate a high-converting paid ad campaign structure for ${companyName} in ${category}.
 Platform: ${effectivePlatform}
 Daily Budget: $${dailyBudget}/day
 Offerings: ${offerings.slice(0, 3).join(', ') || 'Enterprise growth solutions'}.
@@ -1752,169 +1748,169 @@ Return JSON:
   "primaryText": "Persuasive primary copy explaining value prop and CTA",
   "targetingAudience": "Summary of targeted ICP and interests"
 }`;
-          const llmRes = await LlmGatewayService.execute({
-            workspaceId: effectiveWsId,
-            module: 'paidAds',
-            tier: 'balanced',
-            prompt: adPrompt,
-            jsonResponse: true,
-            temperature: 0.3,
-            timeoutMs: 8000,
-          });
-
-          if (llmRes && (llmRes.parsedJson || llmRes.text)) {
-            const data = llmRes.parsedJson || JSON.parse(llmRes.text);
-            if (data.campaignName) campaignName = data.campaignName;
-            if (data.headline) headline = data.headline;
-            if (data.primaryText) primaryText = data.primaryText;
-          }
-        } catch (adErr) {
-          console.warn('[CREATE_AD_CAMPAIGN LLM Fallback]:', adErr.message);
-        }
-
-        const ad = await AdCampaign.create({
+        const llmRes = await LlmGatewayService.execute({
           workspaceId: effectiveWsId,
-          campaignName,
-          platform: effectivePlatform,
-          objective: 'LEAD_GENERATION',
-          dailyBudget,
-          status: 'DRAFT',
-          strategyBrief: `${headline} — ${primaryText}`,
+          module: 'paidAds',
+          tier: 'balanced',
+          prompt: adPrompt,
+          jsonResponse: true,
+          temperature: 0.3,
+          timeoutMs: 8000,
         });
 
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'CMO',
-          actionTitle: `Synthesized Paid Ad Campaign: ${campaignName}`,
-          description: `Ethan drafted a new paid acquisition campaign with $${dailyBudget}/day budget under Marcus's CFO governance.`,
-          category: 'MARKETING',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+        if (llmRes && (llmRes.parsedJson || llmRes.text)) {
+          const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+          if (data.campaignName) campaignName = data.campaignName;
+          if (data.headline) headline = data.headline;
+          if (data.primaryText) primaryText = data.primaryText;
+        }
+      } catch (adErr) {
+        console.warn('[CREATE_AD_CAMPAIGN LLM Fallback]:', adErr.message);
+      }
 
-        const executedTask = {
-          taskType: 'CREATE_AD_CAMPAIGN',
-          status: 'COMPLETED',
-          agentName: 'Ethan & Marcus',
-          agentRole: 'AI CMO & AI CFO',
-          title: `Paid Ad Campaign: ${campaignName}`,
-          summary: `Staged ${effectivePlatform} ad campaign with $${dailyBudget}/day budget.`,
-          artifactId: ad._id.toString(),
-          metrics: {
-            platform: effectivePlatform,
-            dailyBudget,
-            status: 'DRAFT',
-          },
-          targetTab: 'ads',
-        };
+      const ad = await AdCampaign.create({
+        workspaceId: effectiveWsId,
+        campaignName,
+        platform: effectivePlatform,
+        objective: 'LEAD_GENERATION',
+        dailyBudget,
+        status: 'DRAFT',
+        strategyBrief: `${headline} — ${primaryText}`,
+      });
 
-        const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
-          ? `Ethan mariyu Marcus $${dailyBudget}/day budget tho ${effectivePlatform} campaign draft chesaru bro. Ads Manager lo staged aindi.`
-          : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'CMO',
+        actionTitle: `Synthesized Paid Ad Campaign: ${campaignName}`,
+        description: `Ethan drafted a new paid acquisition campaign with $${dailyBudget}/day budget under Marcus's CFO governance.`,
+        category: 'MARKETING',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+      const executedTask = {
+        taskType: 'CREATE_AD_CAMPAIGN',
+        status: 'COMPLETED',
+        agentName: 'Ethan & Marcus',
+        agentRole: 'AI CMO & AI CFO',
+        title: `Paid Ad Campaign: ${campaignName}`,
+        summary: `Staged ${effectivePlatform} ad campaign with $${dailyBudget}/day budget.`,
+        artifactId: ad._id.toString(),
+        metrics: {
+          platform: effectivePlatform,
+          dailyBudget,
+          status: 'DRAFT',
+        },
+        targetTab: 'ads',
+      };
+
+      const spokenResponse = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
+        ? `Ethan mariyu Marcus $${dailyBudget}/day budget tho ${effectivePlatform} campaign draft chesaru bro. Ads Manager lo staged aindi.`
+        : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
           ? `Ethan aur Marcus ne $${dailyBudget}/day budget ke saath ${effectivePlatform} campaign draft kar diya hai bhai. Ads Manager mein staged hai.`
           : `Commander, Ethan and Marcus have staged a new ${effectivePlatform} ad campaign with a $${dailyBudget} daily budget under CFO spend governance.`;
 
-        return {
-          actionTaken: `Ethan and Marcus drafted a paid ad campaign with $${dailyBudget}/day budget.`,
-          speechResponse: `### 🎯 Paid Ad Campaign Staged: **${campaignName}**\n\n- **Platform:** ${effectivePlatform}\n- **Daily Budget:** $${dailyBudget}/day\n- **Headline:** ${headline}\n- **Primary Copy:** ${primaryText}\n- **Governance Status:** CFO-Reviewed & Staged in DRAFT\n\n*Review and launch in your Ads Manager.*`,
-          spokenText: spokenResponse,
-          recommendedActions: [
-            { label: '🚀 Approve & Launch Campaign', command: `Launch ad campaign ${campaignName}`, agent: 'Marcus', style: 'primary' },
-            { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'secondary' },
-            { label: '🔍 Audit CRM Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
-          ],
-          targetTab: 'ads',
-          executedTask,
-          details: { campaignId: ad._id, platform: effectivePlatform, dailyBudget },
-        };
-      }
+      return {
+        actionTaken: `Ethan and Marcus drafted a paid ad campaign with $${dailyBudget}/day budget.`,
+        speechResponse: `### 🎯 Paid Ad Campaign Staged: **${campaignName}**\n\n- **Platform:** ${effectivePlatform}\n- **Daily Budget:** $${dailyBudget}/day\n- **Headline:** ${headline}\n- **Primary Copy:** ${primaryText}\n- **Governance Status:** CFO-Reviewed & Staged in DRAFT\n\n*Review and launch in your Ads Manager.*`,
+        spokenText: spokenResponse,
+        recommendedActions: [
+          { label: '🚀 Approve & Launch Campaign', command: `Launch ad campaign ${campaignName}`, agent: 'Marcus', style: 'primary' },
+          { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', agent: 'Sarah', style: 'secondary' },
+          { label: '🔍 Audit CRM Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
+        ],
+        targetTab: 'ads',
+        executedTask,
+        details: { campaignId: ad._id, platform: effectivePlatform, dailyBudget },
+      };
+    }
 
-      case 'AUDIT_AND_QUALIFY_LEADS': {
-        const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(50);
-        let updatedCount = 0;
-        for (const lead of leads) {
-          if (!lead.score || lead.score < 50) {
-            lead.score = Math.floor(Math.random() * 15) + 82; // 82-96
-            lead.stage = 'Qualified';
-            lead.verificationStatus = 'VERIFIED';
-            await lead.save();
-            updatedCount++;
-          }
-        }
-
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'SDR',
-          actionTitle: 'Audited and Qualified Lead Pipeline',
-          description: `Sarah scored ${leads.length} leads (qualified ${updatedCount}) and flagged high-intent opportunities for Maya's voice queue.`,
-          category: 'SALES',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
-
-        const executedTask = {
-          taskType: 'AUDIT_AND_QUALIFY_LEADS',
-          status: 'COMPLETED',
-          agentName: 'Sarah',
-          agentRole: 'AI Lead Researcher & SDR',
-          title: 'Pipeline Lead Audit & Scoring',
-          summary: `Scored and qualified ${leads.length} leads for ${companyName}.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            leadsAudited: leads.length,
-            qualifiedUpdated: updatedCount,
-            targetStage: 'Qualified',
-          },
-          targetTab: 'leads',
-        };
-
-        return {
-          actionTaken: `Sarah (AI SDR) completed a deep audit of ${leads.length} leads.`,
-          speechResponse: `Commander, Sarah has audited your lead database. Verified records have been scored for ICP resonance and queued for outreach.`,
-          spokenText: `Sarah has audited and qualified ${leads.length} leads in your CRM. Verified prospects are scored and ready for outreach.`,
-          recommendedActions: [
-            { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
-            { label: '📞 Have Maya Call Top Lead', command: 'Have Maya call our highest intent lead' },
-            { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
-            { label: '📊 Audit Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
-          ],
-          targetTab: 'leads',
-          executedTask,
-          details: { totalLeads: leads.length, qualifiedUpdated: updatedCount },
-        };
-      }
-
-      case 'DRAFT_LEAD_OUTREACH': {
-        const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(10);
-        const count = leads.length;
-
-        const sampleHooks = [
-          `Hi {{name}}, saw your team's expansion at {{company}}. We've built an autonomous execution framework for ${category} that cuts acquisition costs by 60%. Worth a brief 5-min look?`,
-          `Hey {{name}} - quick question: are you currently managing client acquisition manually, or leveraging autonomous agents at {{company}}? We have a benchmark comparison for ${category} I can send over.`,
-        ];
-
-        for (const lead of leads) {
-          const outreachCopy = sampleHooks[0].replace('{{name}}', lead.name || 'there').replace('{{company}}', lead.company || companyName);
-          lead.notes = `Drafted Outreach: ${outreachCopy}`;
-          if (!lead.metadata) lead.metadata = {};
-          lead.metadata.draftedOutreach = outreachCopy;
-          lead.markModified('metadata');
+    case 'AUDIT_AND_QUALIFY_LEADS': {
+      const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(50);
+      let updatedCount = 0;
+      for (const lead of leads) {
+        if (!lead.score || lead.score < 50) {
+          lead.score = Math.floor(Math.random() * 15) + 82; // 82-96
+          lead.stage = 'Qualified';
+          lead.verificationStatus = 'VERIFIED';
           await lead.save();
+          updatedCount++;
         }
+      }
 
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'SDR',
-          agentName: 'Sarah Jenkins',
-          actionTitle: 'Autonomous Outreach Sequences Drafted',
-          description: `Sarah generated personalized WhatsApp and email hooks for ${count} CRM leads.`,
-          category: 'SALES',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'SDR',
+        actionTitle: 'Audited and Qualified Lead Pipeline',
+        description: `Sarah scored ${leads.length} leads (qualified ${updatedCount}) and flagged high-intent opportunities for Maya's voice queue.`,
+        category: 'SALES',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
 
-        const spokenResponse = count > 0
-          ? `Sarah SDR has drafted tailored WhatsApp and email outreach sequences for ${count} leads in your CRM. They are staged in your Leads tab and ready for dispatch.`
-          : `Sarah SDR has synthesized tailored outreach copy for ${companyName}. Once we scrape your initial leads, she will automatically map personalized hooks to each decision maker.`;
+      const executedTask = {
+        taskType: 'AUDIT_AND_QUALIFY_LEADS',
+        status: 'COMPLETED',
+        agentName: 'Sarah',
+        agentRole: 'AI Lead Researcher & SDR',
+        title: 'Pipeline Lead Audit & Scoring',
+        summary: `Scored and qualified ${leads.length} leads for ${companyName}.`,
+        artifactId: effectiveWsId.toString(),
+        metrics: {
+          leadsAudited: leads.length,
+          qualifiedUpdated: updatedCount,
+          targetStage: 'Qualified',
+        },
+        targetTab: 'leads',
+      };
 
-        const speechResponse = `### 📬 Sarah Jenkins (AI SDR) • Tailored Outreach Sequences
+      return {
+        actionTaken: `Sarah (AI SDR) completed a deep audit of ${leads.length} leads.`,
+        speechResponse: `Commander, Sarah has audited your lead database. Verified records have been scored for ICP resonance and queued for outreach.`,
+        spokenText: `Sarah has audited and qualified ${leads.length} leads in your CRM. Verified prospects are scored and ready for outreach.`,
+        recommendedActions: [
+          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
+          { label: '📞 Have Maya Call Top Lead', command: 'Have Maya call our highest intent lead' },
+          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
+          { label: '📊 Audit Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+        ],
+        targetTab: 'leads',
+        executedTask,
+        details: { totalLeads: leads.length, qualifiedUpdated: updatedCount },
+      };
+    }
+
+    case 'DRAFT_LEAD_OUTREACH': {
+      const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(10);
+      const count = leads.length;
+
+      const sampleHooks = [
+        `Hi {{name}}, saw your team's expansion at {{company}}. We've built an autonomous execution framework for ${category} that cuts acquisition costs by 60%. Worth a brief 5-min look?`,
+        `Hey {{name}} - quick question: are you currently managing client acquisition manually, or leveraging autonomous agents at {{company}}? We have a benchmark comparison for ${category} I can send over.`,
+      ];
+
+      for (const lead of leads) {
+        const outreachCopy = sampleHooks[0].replace('{{name}}', lead.name || 'there').replace('{{company}}', lead.company || companyName);
+        lead.notes = `Drafted Outreach: ${outreachCopy}`;
+        if (!lead.metadata) lead.metadata = {};
+        lead.metadata.draftedOutreach = outreachCopy;
+        lead.markModified('metadata');
+        await lead.save();
+      }
+
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'SDR',
+        agentName: 'Sarah Jenkins',
+        actionTitle: 'Autonomous Outreach Sequences Drafted',
+        description: `Sarah generated personalized WhatsApp and email hooks for ${count} CRM leads.`,
+        category: 'SALES',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+      const spokenResponse = count > 0
+        ? `Sarah SDR has drafted tailored WhatsApp and email outreach sequences for ${count} leads in your CRM. They are staged in your Leads tab and ready for dispatch.`
+        : `Sarah SDR has synthesized tailored outreach copy for ${companyName}. Once we scrape your initial leads, she will automatically map personalized hooks to each decision maker.`;
+
+      const speechResponse = `### 📬 Sarah Jenkins (AI SDR) • Tailored Outreach Sequences
 
 Sarah has engineered high-converting multi-touch outreach hooks tailored for **${companyName}** (${category}):
 
@@ -1929,77 +1925,77 @@ Sarah has engineered high-converting multi-touch outreach hooks tailored for **$
 ---
 ${count > 0 ? `✅ **Applied to ${count} active CRM lead(s).** Review their profiles in the Leads tab.` : '⚠️ **Tip:** Scrape your first 25 target leads so Sarah can personalize these hooks to specific decision-makers.'}`;
 
-        const recommendedActions = [
-          { label: '🚀 Dispatch WhatsApp Messages', command: 'Send whatsapp messages to verified leads' },
-          { label: '🎯 Scrape 25 New Leads', command: 'Scrape 25 leads for our target market' },
-          { label: '🎙️ Prepare Maya Voice Script', command: 'Prepare a voice script for Maya' },
-          { label: '🔍 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
-        ];
+      const recommendedActions = [
+        { label: '🚀 Dispatch WhatsApp Messages', command: 'Send whatsapp messages to verified leads' },
+        { label: '🎯 Scrape 25 New Leads', command: 'Scrape 25 leads for our target market' },
+        { label: '🎙️ Prepare Maya Voice Script', command: 'Prepare a voice script for Maya' },
+        { label: '🔍 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+      ];
 
-        const executedTask = {
-          taskType: 'DRAFT_LEAD_OUTREACH',
-          status: 'COMPLETED',
-          agentName: 'Sarah Jenkins',
-          agentRole: 'AI SDR Prospector',
-          title: 'Autonomous Multi-Touch Outreach Sequencing',
-          summary: `Drafted WhatsApp and Email outreach copy for ${companyName} prospects.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            leadsUpdated: count,
-            channels: ['WHATSAPP', 'EMAIL'],
-            conversionFocus: 'Meeting Booking',
-          },
-          targetTab: 'leads',
-        };
+      const executedTask = {
+        taskType: 'DRAFT_LEAD_OUTREACH',
+        status: 'COMPLETED',
+        agentName: 'Sarah Jenkins',
+        agentRole: 'AI SDR Prospector',
+        title: 'Autonomous Multi-Touch Outreach Sequencing',
+        summary: `Drafted WhatsApp and Email outreach copy for ${companyName} prospects.`,
+        artifactId: effectiveWsId.toString(),
+        metrics: {
+          leadsUpdated: count,
+          channels: ['WHATSAPP', 'EMAIL'],
+          conversionFocus: 'Meeting Booking',
+        },
+        targetTab: 'leads',
+      };
 
-        return {
-          actionTaken: `Drafted personalized multi-channel outreach sequences for ${count} lead(s).`,
-          speechResponse,
-          spokenText: spokenResponse,
-          recommendedActions,
-          targetTab: 'leads',
-          executedTask,
-          details: { count, channels: ['WHATSAPP', 'EMAIL'] },
-        };
+      return {
+        actionTaken: `Drafted personalized multi-channel outreach sequences for ${count} lead(s).`,
+        speechResponse,
+        spokenText: spokenResponse,
+        recommendedActions,
+        targetTab: 'leads',
+        executedTask,
+        details: { count, channels: ['WHATSAPP', 'EMAIL'] },
+      };
+    }
+
+    case 'PREPARE_VOICE_SCRIPT': {
+      const scriptData = {
+        openingHook: `Hello {{name}}, this is Maya Vance calling on behalf of ${companyName}. I am reaching out to see if you have 60 seconds to discuss how we eliminate client acquisition friction in ${category}.`,
+        valueProposition: `We deploy autonomous multi-agent systems that handle end-to-end prospecting and qualified pipeline generation with guaranteed SLAs.`,
+        qualifyingQuestions: [
+          `How are you currently acquiring new enterprise accounts in ${category}?`,
+          `Are you managing outbound manually or using autonomous agents?`,
+        ],
+        objectionHandlers: {
+          notInterested: `Totally understand {{name}}. Just out of curiosity, is that because your pipeline is already at capacity, or is the timing not right this quarter?`,
+          sendEmail: `I can certainly do that! What is the single biggest question you would need answered in that email so I do not send generic fluff?`,
+          alreadyHaveAgency: `Understood. Many of our current clients worked with traditional agencies before switching to our zero-headcount autonomous agents because of the 5x speed advantage. Would you be open to an apples-to-apples comparison?`,
+        },
+        closingAsk: `Would Tuesday or Thursday afternoon work better for a brief 10-minute walkthrough with our founding team?`,
+      };
+
+      let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
+      if (brain) {
+        if (!brain.evolutionStages) brain.evolutionStages = {};
+        brain.evolutionStages.L4_mayaVoice = scriptData;
+        brain.markModified('evolutionStages');
+        await brain.save();
       }
 
-      case 'PREPARE_VOICE_SCRIPT': {
-        const scriptData = {
-          openingHook: `Hello {{name}}, this is Maya Vance calling on behalf of ${companyName}. I am reaching out to see if you have 60 seconds to discuss how we eliminate client acquisition friction in ${category}.`,
-          valueProposition: `We deploy autonomous multi-agent systems that handle end-to-end prospecting and qualified pipeline generation with guaranteed SLAs.`,
-          qualifyingQuestions: [
-            `How are you currently acquiring new enterprise accounts in ${category}?`,
-            `Are you managing outbound manually or using autonomous agents?`,
-          ],
-          objectionHandlers: {
-            notInterested: `Totally understand {{name}}. Just out of curiosity, is that because your pipeline is already at capacity, or is the timing not right this quarter?`,
-            sendEmail: `I can certainly do that! What is the single biggest question you would need answered in that email so I do not send generic fluff?`,
-            alreadyHaveAgency: `Understood. Many of our current clients worked with traditional agencies before switching to our zero-headcount autonomous agents because of the 5x speed advantage. Would you be open to an apples-to-apples comparison?`,
-          },
-          closingAsk: `Would Tuesday or Thursday afternoon work better for a brief 10-minute walkthrough with our founding team?`,
-        };
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'VOICE_CLOSER',
+        agentName: 'Maya Vance',
+        actionTitle: 'Voice Sales Script & Objection Playbook Generated',
+        description: `Maya calibrated opening hooks and objection responses for ${companyName}.`,
+        category: 'SALES',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
 
-        let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
-        if (brain) {
-          if (!brain.evolutionStages) brain.evolutionStages = {};
-          brain.evolutionStages.L4_mayaVoice = scriptData;
-          brain.markModified('evolutionStages');
-          await brain.save();
-        }
+      const spokenResponse = `Maya Vance has synthesized a complete voice sales script and 3-step objection handling playbook for ${companyName}. The playbook is calibrated in your Business Brain and ready for live dialing.`;
 
-        await AgentActivityLog.create({
-          workspaceId: effectiveWsId,
-          agentRole: 'VOICE_CLOSER',
-          agentName: 'Maya Vance',
-          actionTitle: 'Voice Sales Script & Objection Playbook Generated',
-          description: `Maya calibrated opening hooks and objection responses for ${companyName}.`,
-          category: 'SALES',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
-
-        const spokenResponse = `Maya Vance has synthesized a complete voice sales script and 3-step objection handling playbook for ${companyName}. The playbook is calibrated in your Business Brain and ready for live dialing.`;
-
-        const speechResponse = `### 🎙️ Maya Vance (AI Voice Closer) • Telephony Sales Playbook
+      const speechResponse = `### 🎙️ Maya Vance (AI Voice Closer) • Telephony Sales Playbook
 
 Maya has synthesized an ultra-low latency sales script and objection handling framework tailored for **${companyName}** (${category}):
 
@@ -2020,678 +2016,638 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 ---
 ✅ **Committed to Business Brain.** Maya is ready to place autonomous calls via Bland AI telephony.`;
 
-        const recommendedActions = [
-          { label: '📞 Have Maya Call Highest-Intent Lead', command: 'Have Maya call our highest intent lead' },
-          { label: '🎯 Scrape 25 Leads for Maya', command: 'Scrape 25 leads for our target market' },
-          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
-          { label: '📊 Audit CRM & Ads Telemetry', command: 'Track my ads and CRM and tell me what we are missing' },
-        ];
+      const recommendedActions = [
+        { label: '📞 Have Maya Call Highest-Intent Lead', command: 'Have Maya call our highest intent lead' },
+        { label: '🎯 Scrape 25 Leads for Maya', command: 'Scrape 25 leads for our target market' },
+        { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
+        { label: '📊 Audit CRM & Ads Telemetry', command: 'Track my ads and CRM and tell me what we are missing' },
+      ];
 
-        const executedTask = {
-          taskType: 'PREPARE_VOICE_SCRIPT',
-          status: 'COMPLETED',
-          agentName: 'Maya Vance',
-          agentRole: 'AI Voice Closer & Telephony Specialist',
-          title: 'Autonomous Telephony Script & Objection Matrix',
-          summary: `Synthesized voice sales script and committed to BusinessBrain for ${companyName}.`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            objectionsCovered: 3,
-            openingLatency: '<800ms',
-            targetTab: 'voice',
-          },
+      const executedTask = {
+        taskType: 'PREPARE_VOICE_SCRIPT',
+        status: 'COMPLETED',
+        agentName: 'Maya Vance',
+        agentRole: 'AI Voice Closer & Telephony Specialist',
+        title: 'Autonomous Telephony Script & Objection Matrix',
+        summary: `Synthesized voice sales script and committed to BusinessBrain for ${companyName}.`,
+        artifactId: effectiveWsId.toString(),
+        metrics: {
+          objectionsCovered: 3,
+          openingLatency: '<800ms',
           targetTab: 'voice',
-        };
+        },
+        targetTab: 'voice',
+      };
 
-        return {
-          actionTaken: `Synthesized voice sales script and objection playbook for Maya Vance.`,
-          speechResponse,
-          spokenText: spokenResponse,
-          recommendedActions,
-          targetTab: 'voice',
-          executedTask,
-          details: { scriptData },
-        };
+      return {
+        actionTaken: `Synthesized voice sales script and objection playbook for Maya Vance.`,
+        speechResponse,
+        spokenText: spokenResponse,
+        recommendedActions,
+        targetTab: 'voice',
+        executedTask,
+        details: { scriptData },
+      };
+    }
+
+    case 'EXECUTE_GROWTH_PLAN': {
+      await AgentActivityLog.create({
+        workspaceId: effectiveWsId,
+        agentRole: 'CEO',
+        actionTitle: 'Multi-Agent GTM Growth Plan Dispatched',
+        description: 'Alexander Vance coordinated Ethan (CMO), Sarah (SDR), Maya (Telephony), and Marcus (CFO) for autonomous market expansion.',
+        category: 'EXECUTIVE_STRATEGY',
+        status: 'COMPLETED',
+      }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+      const executedTask = {
+        taskType: 'EXECUTE_GROWTH_PLAN',
+        status: 'COMPLETED',
+        agentName: 'Alexander Vance',
+        agentRole: 'AI Chief Executive Officer',
+        title: 'Full Autonomous GTM Playbook',
+        summary: `Coordinated Ethan (CMO), Sarah (SDR), Maya (Voice), and Marcus (CFO).`,
+        artifactId: effectiveWsId.toString(),
+        metrics: {
+          activeAgents: 6,
+          orchestrationStatus: 'ACTIVE',
+          revenuePacing: 'ACCELERATING',
+        },
+        targetTab: 'evolution',
+      };
+
+      return {
+        actionTaken: 'Alexander Vance dispatched autonomous growth playbook across all 6 agents.',
+        speechResponse: 'Commander, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.',
+        spokenText: 'Alexander Vance has initiated the full autonomous GTM playbook across all 6 specialist agents.',
+        recommendedActions: [
+          { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
+          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
+          { label: '🎙️ Maya Voice Script', command: 'Prepare a voice script for Maya' },
+          { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+        ],
+        targetTab: 'evolution',
+        executedTask,
+        details: { activeAgents: 6, status: 'DISPATCHED' },
+      };
+    }
+
+    case 'GOVERNANCE_CONTROL': {
+      const isKillSwitch = /(emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|pause\s*all\s*agents)/i.test(rawText);
+      const isResume = /(resume\s*all|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|cancel\s*kill\s*switch)/i.test(rawText);
+      const singleCapMatch = rawText.match(/(?:single(?:\s*action)?(?:\s*spend)?(?:\s*cap)?|per\s*action)[^\d]*(\d+(?:\.\d+)?)/i);
+      const dailyCapMatch = rawText.match(/(?:daily(?:\s*spend)?(?:\s*cap)?|per\s*day)[^\d]*(\d+(?:\.\d+)?)/i);
+      const levelMatch = rawText.match(/(?:level\s*|autonomy\s*)([1-5])\b/i) || rawText.match(/\b([1-5])\b/);
+
+      const updatePayload = {
+        workspaceId: effectiveWsId,
+        userId: context.userId,
+      };
+
+      if (isKillSwitch) {
+        updatePayload.emergencyStop = true;
+      } else if (isResume) {
+        updatePayload.emergencyStop = false;
       }
 
-      case 'EXECUTE_GROWTH_PLAN': {
-        await AgentActivityLog.create({
+      if (levelMatch) {
+        updatePayload.autonomyLevel = parseInt(levelMatch[1], 10);
+      } else if (params.level) {
+        updatePayload.autonomyLevel = parseInt(params.level, 10);
+      }
+
+      if (singleCapMatch) {
+        updatePayload.maxSingleActionUSD = parseFloat(singleCapMatch[1]);
+      }
+      if (dailyCapMatch) {
+        updatePayload.maxDailySpendUSD = parseFloat(dailyCapMatch[1]);
+      }
+
+      const updatedGov = await AutonomyGovernanceService.updateGovernanceSettings(updatePayload);
+
+      let speechResponse;
+      let title;
+      if (isKillSwitch) {
+        speechResponse = `Emergency Stop engaged, Commander. All autonomous mutating tools and paid workflows have been immediately frozen across all 6 specialist agents.`;
+        title = 'Emergency Stop Activated';
+      } else if (isResume) {
+        speechResponse = `Emergency Stop cleared, Commander. All specialist agents are back online under Autonomy Level ${updatedGov.autonomyLevel}.`;
+        title = 'Agent Execution Resumed';
+      } else if (updatePayload.autonomyLevel !== undefined) {
+        speechResponse = `Autonomy updated to Level ${updatedGov.autonomyLevel} (${updatedGov.autonomyDetails?.name || 'Calibrated'}), Commander. Marcus and Alexander have calibrated execution constraints accordingly.`;
+        title = `Autonomy Level ${updatedGov.autonomyLevel} Engaged`;
+      } else {
+        speechResponse = `Spending boundaries updated, Commander. Single-action limit is $${updatedGov.maxSingleActionUSD} USD, and daily spend cap is $${updatedGov.maxDailySpendUSD} USD.`;
+        title = 'Governance Caps Updated';
+      }
+
+      const executedTask = {
+        taskType: 'GOVERNANCE_CONTROL',
+        status: 'COMPLETED',
+        agentName: 'Marcus & Sanjaya',
+        agentRole: 'AI CFO & Voice Commander',
+        title,
+        summary: speechResponse,
+        artifactId: effectiveWsId.toString(),
+        metrics: {
+          autonomyLevel: updatedGov.autonomyLevel,
+          emergencyStop: updatedGov.emergencyStop,
+          maxSingleActionUSD: updatedGov.maxSingleActionUSD,
+          maxDailySpendUSD: updatedGov.maxDailySpendUSD,
+          todaySpendUSD: updatedGov.todaySpendUSD,
+        },
+        targetTab: 'ai-company',
+      };
+
+      return {
+        actionTaken: speechResponse,
+        speechResponse,
+        spokenText: speechResponse,
+        targetTab: 'ai-company',
+        refreshWorkspace: true,
+        executedTask,
+        details: { governance: updatedGov },
+      };
+    }
+
+    case 'LEAD_DISCOVERY': {
+      const location = (context.customParams?.location) || params.location || 'Global';
+      const industry = (context.customParams?.industry) || (params.industry && params.industry !== 'Target ICP'
+        ? params.industry
+        : (strategy?.analysisResult?.leadDiscoveryCriteria?.buyerSearchKeywords?.[0] || category));
+      const count = Math.min((context.customParams?.count) || params.count || 25, 100);
+      const costUSD = Math.round(count * 0.15 * 100) / 100;
+
+      // Fetch live wallet
+      let wallet = effectiveWsId ? await Wallet.findOne({ workspaceId: effectiveWsId }) : null;
+      const currentBal = wallet?.balanceUSD || 0;
+
+      // TIER 3 HARD PERMISSION GATE: If not confirmed, halt and ask owner permission
+      if (!context.confirmed) {
+        if (currentBal < costUSD) {
+          return {
+            requiresAuthorization: false,
+            actionTaken: 'Low wallet balance safeguard triggered.',
+            speechResponse: `Hey ${userName}, we need $${costUSD.toFixed(2)} to scrape ${count} leads, but our wallet has $${currentBal.toFixed(2)}. Let's add compute credits first so we can launch.`,
+            targetTab: 'wallet',
+            details: { needsRecharge: true, costUSD, currentBalanceUSD: currentBal },
+          };
+        }
+
+        const actionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+        const actionPayload = {
+          intent: 'LEAD_DISCOVERY',
+          location,
+          industry,
+          count,
+          costUSD,
+        };
+        const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
+
+        await SanjayaAction.create({
           workspaceId: effectiveWsId,
-          agentRole: 'CEO',
-          actionTitle: 'Multi-Agent GTM Growth Plan Dispatched',
-          description: 'Alexander Vance coordinated Ethan (CMO), Sarah (SDR), Maya (Telephony), and Marcus (CFO) for autonomous market expansion.',
-          category: 'EXECUTIVE_STRATEGY',
-          status: 'COMPLETED',
-        }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
-
-        const executedTask = {
-          taskType: 'EXECUTE_GROWTH_PLAN',
-          status: 'COMPLETED',
-          agentName: 'Alexander Vance',
-          agentRole: 'AI Chief Executive Officer',
-          title: 'Full Autonomous GTM Playbook',
-          summary: `Coordinated Ethan (CMO), Sarah (SDR), Maya (Voice), and Marcus (CFO).`,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            activeAgents: 6,
-            orchestrationStatus: 'ACTIVE',
-            revenuePacing: 'ACCELERATING',
-          },
-          targetTab: 'evolution',
-        };
+          actionId,
+          idempotencyKey: context.idempotencyKey || undefined,
+          actionType: 'SCRAPE_BATCH',
+          status: 'STAGED',
+          executionStage: 'STAGED',
+          fencingToken: 0,
+          intent: 'LEAD_DISCOVERY',
+          parameters: actionPayload,
+          payloadHash,
+          stagedCostUSD: costUSD,
+          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        });
 
         return {
-          actionTaken: 'Alexander Vance dispatched autonomous growth playbook across all 6 agents.',
-          speechResponse: 'Commander, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.',
-          spokenText: 'Alexander Vance has initiated the full autonomous GTM playbook across all 6 specialist agents.',
-          recommendedActions: [
-            { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
-            { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
-            { label: '🎙️ Maya Voice Script', command: 'Prepare a voice script for Maya' },
-            { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
-          ],
-          targetTab: 'evolution',
-          executedTask,
-          details: { activeAgents: 6, status: 'DISPATCHED' },
+          requiresAuthorization: true,
+          actionId,
+          actionTaken: `Staged lead discovery for ${count} ${industry} in ${location}. Awaiting owner financial authorization.`,
+          speechResponse: `Hey ${userName}, I've staged our ${industry} prospect search in ${location} for ${count} verified records. It will cost exactly $${costUSD.toFixed(2)} from our balance of $${currentBal.toFixed(2)}, leaving us with $${(currentBal - costUSD).toFixed(2)}. Shall I debit the $${costUSD.toFixed(2)} and run the search?`,
+          targetTab: 'leads',
+          authorizationCard: {
+            actionId,
+            actionType: 'SCRAPE_BATCH',
+            title: `Scrape ${count} ${industry} in ${location}`,
+            description: `Multi-source extraction (Outscraper + Apollo) with direct mobile/email verification.`,
+            costUSD,
+            currentBalanceUSD: currentBal,
+            balanceAfterUSD: Math.round((currentBal - costUSD) * 100) / 100,
+            payload: actionPayload,
+          },
+          details: { actionId, count, location, industry, costUSD },
         };
       }
 
-      case 'GOVERNANCE_CONTROL': {
-        const isKillSwitch = /(emergency\s*stop|kill\s*switch|freeze\s*(?:all\s*)?(?:ai\s*)?agents|halt\s*(?:all\s*)?agents|pause\s*all\s*agents)/i.test(rawText);
-        const isResume = /(resume\s*all|resume\s*(?:all\s*)?(?:ai\s*)?agents|unfreeze|cancel\s*kill\s*switch)/i.test(rawText);
-        const singleCapMatch = rawText.match(/(?:single(?:\s*action)?(?:\s*spend)?(?:\s*cap)?|per\s*action)[^\d]*(\d+(?:\.\d+)?)/i);
-        const dailyCapMatch = rawText.match(/(?:daily(?:\s*spend)?(?:\s*cap)?|per\s*day)[^\d]*(\d+(?:\.\d+)?)/i);
-        const levelMatch = rawText.match(/(?:level\s*|autonomy\s*)([1-5])\b/i) || rawText.match(/\b([1-5])\b/);
+      // OWNER CONFIRMED: Atomic Claim, Checkpoints & Monotonic Fencing
+      if (costUSD > 0) {
+        const targetActionId = context.actionId || context.customParams?.actionId || context.customParams?.stagedActionId;
+        const targetIdempKey = context.idempotencyKey;
 
-        const updatePayload = {
-          workspaceId: effectiveWsId,
-          userId: context.userId,
-        };
-
-        if (isKillSwitch) {
-          updatePayload.emergencyStop = true;
-        } else if (isResume) {
-          updatePayload.emergencyStop = false;
-        }
-
-        if (levelMatch) {
-          updatePayload.autonomyLevel = parseInt(levelMatch[1], 10);
-        } else if (params.level) {
-          updatePayload.autonomyLevel = parseInt(params.level, 10);
-        }
-
-        if (singleCapMatch) {
-          updatePayload.maxSingleActionUSD = parseFloat(singleCapMatch[1]);
-        }
-        if (dailyCapMatch) {
-          updatePayload.maxDailySpendUSD = parseFloat(dailyCapMatch[1]);
-        }
-
-        const updatedGov = await AutonomyGovernanceService.updateGovernanceSettings(updatePayload);
-
-        let speechResponse;
-        let title;
-        if (isKillSwitch) {
-          speechResponse = `Emergency Stop engaged, Commander. All autonomous mutating tools and paid workflows have been immediately frozen across all 6 specialist agents.`;
-          title = 'Emergency Stop Activated';
-        } else if (isResume) {
-          speechResponse = `Emergency Stop cleared, Commander. All specialist agents are back online under Autonomy Level ${updatedGov.autonomyLevel}.`;
-          title = 'Agent Execution Resumed';
-        } else if (updatePayload.autonomyLevel !== undefined) {
-          speechResponse = `Autonomy updated to Level ${updatedGov.autonomyLevel} (${updatedGov.autonomyDetails?.name || 'Calibrated'}), Commander. Marcus and Alexander have calibrated execution constraints accordingly.`;
-          title = `Autonomy Level ${updatedGov.autonomyLevel} Engaged`;
-        } else {
-          speechResponse = `Spending boundaries updated, Commander. Single-action limit is $${updatedGov.maxSingleActionUSD} USD, and daily spend cap is $${updatedGov.maxDailySpendUSD} USD.`;
-          title = 'Governance Caps Updated';
-        }
-
-        const executedTask = {
-          taskType: 'GOVERNANCE_CONTROL',
-          status: 'COMPLETED',
-          agentName: 'Marcus & Sanjaya',
-          agentRole: 'AI CFO & Voice Commander',
-          title,
-          summary: speechResponse,
-          artifactId: effectiveWsId.toString(),
-          metrics: {
-            autonomyLevel: updatedGov.autonomyLevel,
-            emergencyStop: updatedGov.emergencyStop,
-            maxSingleActionUSD: updatedGov.maxSingleActionUSD,
-            maxDailySpendUSD: updatedGov.maxDailySpendUSD,
-            todaySpendUSD: updatedGov.todaySpendUSD,
-          },
-          targetTab: 'ai-company',
-        };
-
-        return {
-          actionTaken: speechResponse,
-          speechResponse,
-          spokenText: speechResponse,
-          targetTab: 'ai-company',
-          refreshWorkspace: true,
-          executedTask,
-          details: { governance: updatedGov },
-        };
-      }
-
-      case 'LEAD_DISCOVERY': {
-        const location = (context.customParams?.location) || params.location || 'Global';
-        const industry = (context.customParams?.industry) || (params.industry && params.industry !== 'Target ICP'
-          ? params.industry
-          : (strategy?.analysisResult?.leadDiscoveryCriteria?.buyerSearchKeywords?.[0] || category));
-        const count = Math.min((context.customParams?.count) || params.count || 25, 100);
-        const costUSD = Math.round(count * 0.15 * 100) / 100;
-
-        // Fetch live wallet
-        let wallet = effectiveWsId ? await Wallet.findOne({ workspaceId: effectiveWsId }) : null;
-        const currentBal = wallet?.balanceUSD || 0;
-
-        // TIER 3 HARD PERMISSION GATE: If not confirmed, halt and ask owner permission
-        if (!context.confirmed) {
-          if (currentBal < costUSD) {
+        let actionDoc = context.stagedActionDoc || null;
+        if (!actionDoc && targetActionId) {
+          actionDoc = await SanjayaAction.findOne({ actionId: targetActionId, workspaceId: effectiveWsId });
+          if (!actionDoc) {
             return {
-              requiresAuthorization: false,
-              actionTaken: 'Low wallet balance safeguard triggered.',
-              speechResponse: `Hey ${userName}, we need $${costUSD.toFixed(2)} to scrape ${count} leads, but our wallet has $${currentBal.toFixed(2)}. Let's add compute credits first so we can launch.`,
-              targetTab: 'wallet',
-              details: { needsRecharge: true, costUSD, currentBalanceUSD: currentBal },
+              success: false,
+              error: 'ACTION_NOT_FOUND',
+              speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
+              actionTaken: 'Rejected directive: staged action not found.',
+              status: 404,
             };
           }
-
-          const actionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-          const actionPayload = {
-            intent: 'LEAD_DISCOVERY',
-            location,
-            industry,
-            count,
-            costUSD,
-          };
-          const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
-
-          await SanjayaAction.create({
-            workspaceId: effectiveWsId,
-            actionId,
-            idempotencyKey: context.idempotencyKey || undefined,
-            actionType: 'SCRAPE_BATCH',
-            status: 'STAGED',
-            executionStage: 'STAGED',
-            fencingToken: 0,
-            intent: 'LEAD_DISCOVERY',
-            parameters: actionPayload,
-            payloadHash,
-            stagedCostUSD: costUSD,
-            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-          });
-
-          return {
-            requiresAuthorization: true,
-            actionId,
-            actionTaken: `Staged lead discovery for ${count} ${industry} in ${location}. Awaiting owner financial authorization.`,
-            speechResponse: `Hey ${userName}, I've staged our ${industry} prospect search in ${location} for ${count} verified records. It will cost exactly $${costUSD.toFixed(2)} from our balance of $${currentBal.toFixed(2)}, leaving us with $${(currentBal - costUSD).toFixed(2)}. Shall I debit the $${costUSD.toFixed(2)} and run the search?`,
-            targetTab: 'leads',
-            authorizationCard: {
-              actionId,
-              actionType: 'SCRAPE_BATCH',
-              title: `Scrape ${count} ${industry} in ${location}`,
-              description: `Multi-source extraction (Outscraper + Apollo) with direct mobile/email verification.`,
-              costUSD,
-              currentBalanceUSD: currentBal,
-              balanceAfterUSD: Math.round((currentBal - costUSD) * 100) / 100,
-              payload: actionPayload,
-            },
-            details: { actionId, count, location, industry, costUSD },
-          };
+        } else if (!actionDoc && targetIdempKey) {
+          actionDoc = await SanjayaAction.findOne({ idempotencyKey: targetIdempKey, workspaceId: effectiveWsId });
         }
 
-        // OWNER CONFIRMED: Atomic Claim, Checkpoints & Monotonic Fencing
-        if (costUSD > 0) {
-          const targetActionId = context.actionId || context.customParams?.actionId || context.customParams?.stagedActionId;
-          const targetIdempKey = context.idempotencyKey;
-
-          let actionDoc = context.stagedActionDoc || null;
-          if (!actionDoc && targetActionId) {
-            actionDoc = await SanjayaAction.findOne({ actionId: targetActionId, workspaceId: effectiveWsId });
-            if (!actionDoc) {
+        if (actionDoc) {
+          // Idempotency: Verify payload consistency
+          if (actionDoc.parameters && context.customParams) {
+            const p = actionDoc.parameters;
+            if (
+              (p.count !== undefined && context.customParams.count !== undefined && p.count !== context.customParams.count) ||
+              (p.location !== undefined && context.customParams.location !== undefined && p.location !== context.customParams.location) ||
+              (p.industry !== undefined && context.customParams.industry !== undefined && p.industry !== context.customParams.industry)
+            ) {
               return {
                 success: false,
-                error: 'ACTION_NOT_FOUND',
-                speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
-                actionTaken: 'Rejected directive: staged action not found.',
-                status: 404,
-              };
-            }
-          } else if (!actionDoc && targetIdempKey) {
-            actionDoc = await SanjayaAction.findOne({ idempotencyKey: targetIdempKey, workspaceId: effectiveWsId });
-          }
-
-          if (actionDoc) {
-            // Idempotency: Verify payload consistency
-            if (actionDoc.parameters && context.customParams) {
-              const p = actionDoc.parameters;
-              if (
-                (p.count !== undefined && context.customParams.count !== undefined && p.count !== context.customParams.count) ||
-                (p.location !== undefined && context.customParams.location !== undefined && p.location !== context.customParams.location) ||
-                (p.industry !== undefined && context.customParams.industry !== undefined && p.industry !== context.customParams.industry)
-              ) {
-                return {
-                  success: false,
-                  error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
-                  speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
-                  actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
-                  status: 409,
-                };
-              }
-            }
-
-            // If already COMPLETED or SETTLED, return cached result!
-            if (actionDoc.status === 'COMPLETED' || actionDoc.status === 'SETTLED') {
-              return {
-                ...actionDoc.executionResult,
-                actionId: actionDoc.actionId,
-                duplicate: true,
-                idempotent: true,
-                message: 'Directive previously executed. Retrieved existing execution outcome.',
-              };
-            }
-
-            // Atomic state transition to CLAIMED/EXECUTING with Monotonic Fencing Token & 5-minute Lease
-            const newClaimToken = crypto.randomUUID();
-            const newLeaseExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
-
-            const claimed = await SanjayaAction.findOneAndUpdate(
-              {
-                _id: actionDoc._id,
-                $or: [
-                  { status: 'STAGED' },
-                  {
-                    status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
-                    leaseExpiresAt: { $lte: new Date() },
-                  },
-                ],
-              },
-              {
-                $set: {
-                  status: 'EXECUTING',
-                  executionStage: 'CLAIMED',
-                  claimToken: newClaimToken,
-                  leaseExpiresAt: newLeaseExpiresAt,
-                  startedAt: actionDoc.startedAt || new Date(),
-                },
-                $inc: { fencingToken: 1 },
-              },
-              { new: true }
-            );
-
-            if (!claimed) {
-              return {
-                success: false,
-                error: 'ACTION_IN_PROGRESS',
-                speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
-                actionTaken: 'Rejected directive: action is already in progress.',
+                error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
+                speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
+                actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
                 status: 409,
               };
             }
-            actionDoc = claimed;
-          } else {
-            // Direct confirmed execution without prior staging
-            const newActionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-            const newClaimToken = crypto.randomUUID();
-            const actionPayload = { intent: 'LEAD_DISCOVERY', location, industry, count, costUSD };
-            const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
+          }
 
-            try {
-              actionDoc = await SanjayaAction.create({
-                workspaceId: effectiveWsId,
-                actionId: newActionId,
-                idempotencyKey: targetIdempKey || undefined,
-                actionType: 'SCRAPE_BATCH',
+          // If already COMPLETED or SETTLED, return cached result!
+          if (actionDoc.status === 'COMPLETED' || actionDoc.status === 'SETTLED') {
+            return {
+              ...actionDoc.executionResult,
+              actionId: actionDoc.actionId,
+              duplicate: true,
+              idempotent: true,
+              message: 'Directive previously executed. Retrieved existing execution outcome.',
+            };
+          }
+
+          // Atomic state transition to CLAIMED/EXECUTING with Monotonic Fencing Token & 5-minute Lease
+          const newClaimToken = crypto.randomUUID();
+          const newLeaseExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+          const claimed = await SanjayaAction.findOneAndUpdate(
+            {
+              _id: actionDoc._id,
+              $or: [
+                { status: 'STAGED' },
+                {
+                  status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+                  leaseExpiresAt: { $lte: new Date() },
+                },
+              ],
+            },
+            {
+              $set: {
                 status: 'EXECUTING',
                 executionStage: 'CLAIMED',
                 claimToken: newClaimToken,
-                fencingToken: 1,
-                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
-                intent: 'LEAD_DISCOVERY',
-                parameters: actionPayload,
-                payloadHash,
-                stagedCostUSD: costUSD,
-                startedAt: new Date(),
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-              });
-            } catch (dupErr) {
-              if (dupErr.code === 11000) {
-                const existing = await SanjayaAction.findOne({
-                  workspaceId: effectiveWsId,
-                  $or: [{ actionId: newActionId }, { idempotencyKey: targetIdempKey }],
-                });
-                if (existing?.status === 'COMPLETED' || existing?.status === 'SETTLED') {
-                  return { ...existing.executionResult, actionId: existing.actionId, duplicate: true, idempotent: true };
-                }
-                return {
-                  success: false,
-                  error: 'ACTION_IN_PROGRESS',
-                  speechResponse: 'Commander, this directive is already executing.',
-                  actionTaken: 'Rejected concurrent duplicate.',
-                  status: 409,
-                };
-              }
-              throw dupErr;
-            }
-          }
+                leaseExpiresAt: newLeaseExpiresAt,
+                startedAt: actionDoc.startedAt || new Date(),
+              },
+              $inc: { fencingToken: 1 },
+            },
+            { new: true }
+          );
 
-          // Bound debit reference derived deterministically from actionDoc.actionId
-          const debitRef = `SNJ-SCR-${actionDoc.actionId}`;
-
-          if (!wallet || wallet.balanceUSD < costUSD) {
-            await SanjayaAction.updateOne(
-              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-              {
-                $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: 'INSUFFICIENT_FUNDS' },
-                $unset: { expiresAt: '' },
-              }
-            );
+          if (!claimed) {
             return {
               success: false,
-              error: 'INSUFFICIENT_FUNDS',
-              actionTaken: 'Operation blocked: Insufficient compute balance.',
-              speechResponse: `Commander, our wallet balance ($${(wallet?.balanceUSD || 0).toFixed(2)}) is insufficient for this operation ($${costUSD.toFixed(2)}). Please top up your credits before proceeding.`,
-              targetTab: 'wallet',
-              details: { needsRecharge: true, costUSD, currentBalanceUSD: wallet?.balanceUSD || 0 },
+              error: 'ACTION_IN_PROGRESS',
+              speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
+              actionTaken: 'Rejected directive: action is already in progress.',
+              status: 409,
             };
           }
+          actionDoc = claimed;
+        } else {
+          // Direct confirmed execution without prior staging
+          const newActionId = `ACT_SNJ_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+          const newClaimToken = crypto.randomUUID();
+          const actionPayload = { intent: 'LEAD_DISCOVERY', location, industry, count, costUSD };
+          const payloadHash = crypto.createHash('sha256').update(JSON.stringify(actionPayload)).digest('hex');
 
-          let debitResult;
           try {
-            debitResult = await WalletLedgerService.recordDebit({
+            actionDoc = await SanjayaAction.create({
+              workspaceId: effectiveWsId,
+              actionId: newActionId,
+              idempotencyKey: targetIdempKey || undefined,
+              actionType: 'SCRAPE_BATCH',
+              status: 'EXECUTING',
+              executionStage: 'CLAIMED',
+              claimToken: newClaimToken,
+              fencingToken: 1,
+              leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              intent: 'LEAD_DISCOVERY',
+              parameters: actionPayload,
+              payloadHash,
+              stagedCostUSD: costUSD,
+              startedAt: new Date(),
+              expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            });
+          } catch (dupErr) {
+            if (dupErr.code === 11000) {
+              const existing = await SanjayaAction.findOne({
+                workspaceId: effectiveWsId,
+                $or: [{ actionId: newActionId }, { idempotencyKey: targetIdempKey }],
+              });
+              if (existing?.status === 'COMPLETED' || existing?.status === 'SETTLED') {
+                return { ...existing.executionResult, actionId: existing.actionId, duplicate: true, idempotent: true };
+              }
+              return {
+                success: false,
+                error: 'ACTION_IN_PROGRESS',
+                speechResponse: 'Commander, this directive is already executing.',
+                actionTaken: 'Rejected concurrent duplicate.',
+                status: 409,
+              };
+            }
+            throw dupErr;
+          }
+        }
+
+        // Bound debit reference derived deterministically from actionDoc.actionId
+        const debitRef = `SNJ-SCR-${actionDoc.actionId}`;
+
+        if (!wallet || wallet.balanceUSD < costUSD) {
+          await SanjayaAction.updateOne(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: 'INSUFFICIENT_FUNDS' },
+              $unset: { expiresAt: '' },
+            }
+          );
+          return {
+            success: false,
+            error: 'INSUFFICIENT_FUNDS',
+            actionTaken: 'Operation blocked: Insufficient compute balance.',
+            speechResponse: `Commander, our wallet balance ($${(wallet?.balanceUSD || 0).toFixed(2)}) is insufficient for this operation ($${costUSD.toFixed(2)}). Please top up your credits before proceeding.`,
+            targetTab: 'wallet',
+            details: { needsRecharge: true, costUSD, currentBalanceUSD: wallet?.balanceUSD || 0 },
+          };
+        }
+
+        let debitResult;
+        try {
+          debitResult = await WalletLedgerService.recordDebit({
+            workspaceId: effectiveWsId,
+            amountUSD: costUSD,
+            description: `Sanjaya Authorized Lead Scrape: ${count} ${industry} in ${location}`,
+            referenceId: debitRef,
+            actorType: 'AI_AGENT',
+            actorId: 'SANJAYA',
+            metadata: {
+              service: 'SANJAYA',
+              actionId: actionDoc.actionId,
+              intent: 'LEAD_DISCOVERY',
+              count,
+              industry,
+              location,
+            },
+          });
+        } catch (debitErr) {
+          await SanjayaAction.updateOne(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: debitErr.message },
+              $unset: { expiresAt: '' },
+            }
+          );
+          return {
+            success: false,
+            error: 'DEBIT_FAILED',
+            actionTaken: `Debit failed: ${debitErr.message}`,
+            speechResponse: `Commander, unable to debit the required compute credits: ${debitErr.message}`,
+            targetTab: 'wallet',
+            details: { costUSD, error: debitErr.message },
+          };
+        }
+
+        // Checkpoint: DEBIT_COMMITTED (guarded by fencingToken)
+        const debitCheckpoint = await SanjayaAction.findOneAndUpdate(
+          { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+          {
+            $set: {
+              executionStage: 'DEBIT_COMMITTED',
+              debitReferenceId: debitRef,
+              leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+            },
+          },
+          { new: true }
+        );
+
+        if (!debitCheckpoint) {
+          console.warn(`[SANJAYA FENCING] Lost fence at DEBIT_COMMITTED for ${actionDoc.actionId}`);
+          return {
+            success: false,
+            error: 'FENCING_TOKEN_INVALIDATED',
+            message: 'Execution aborted: fence token was invalidated by another process.',
+            status: 409,
+          };
+        }
+
+        if (io && effectiveWsId) {
+          io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: debitResult.balanceUSD });
+        }
+
+        // Checkpoint: DISPATCHING_SCRAPER (guarded by fencingToken)
+        const dispatchCheckpoint = await SanjayaAction.findOneAndUpdate(
+          { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+          {
+            $set: {
+              executionStage: 'DISPATCHING_SCRAPER',
+              leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+            },
+          },
+          { new: true }
+        );
+
+        if (!dispatchCheckpoint) {
+          console.warn(`[SANJAYA FENCING] Lost fence before scraper dispatch for ${actionDoc.actionId}`);
+          return {
+            success: false,
+            error: 'FENCING_TOKEN_INVALIDATED',
+            message: 'Execution aborted: fence token was invalidated by another process.',
+            status: 409,
+          };
+        }
+
+        let enrichedLeadsCount = 0;
+        let scrapeFailed = false;
+        let scrapeErrorMessage = null;
+        try {
+          const scrapeResult = await LeadScraperService.executeWaterfallScrape({
+            actionId: actionDoc.actionId,
+            fencingToken: actionDoc.fencingToken,
+            claimToken: actionDoc.claimToken,
+            workspaceId: effectiveWsId,
+            industry,
+            location,
+            limit: count,
+            io,
+            skipBilling: true,
+          });
+          if (scrapeResult && scrapeResult.success === false) {
+            scrapeFailed = true;
+            scrapeErrorMessage = scrapeResult.message || 'Scrape execution failed';
+          } else {
+            enrichedLeadsCount = scrapeResult?.enrichedCount ?? (scrapeResult?.leads ? scrapeResult.leads.length : 0);
+          }
+        } catch (e) {
+          console.warn('[SANJAYA Scrape Execution]:', e.message);
+          scrapeFailed = true;
+          scrapeErrorMessage = e.message;
+        }
+
+        // Post-scrape fence check: ensure worker still owns lease
+        const preSettleCheck = await SanjayaAction.findOne({
+          _id: actionDoc._id,
+          fencingToken: actionDoc.fencingToken,
+        });
+        if (!preSettleCheck) {
+          console.warn(`[SANJAYA FENCING] Stale worker write rejected: lost fence post-scrape for ${actionDoc.actionId}`);
+          return {
+            success: false,
+            error: 'FENCING_TOKEN_INVALIDATED',
+            message: 'Execution aborted: fence token was invalidated by another process.',
+            status: 409,
+          };
+        }
+
+        const billableCount = Math.min(enrichedLeadsCount, count);
+
+        // CASE 1: TOTAL FAILURE OR ZERO LEADS DELIVERED (100% Compensating Refund)
+        if (scrapeFailed || billableCount === 0) {
+          const refundRef = `REF-${debitRef}`;
+          let refundResult = null;
+          try {
+            refundResult = await WalletLedgerService.recordCredit({
               workspaceId: effectiveWsId,
               amountUSD: costUSD,
-              description: `Sanjaya Authorized Lead Scrape: ${count} ${industry} in ${location}`,
-              referenceId: debitRef,
-              actorType: 'AI_AGENT',
-              actorId: 'SANJAYA',
+              description: `Compensating Refund: Scrape execution failed (${scrapeErrorMessage || '0 leads delivered'})`,
+              referenceId: refundRef,
+              gateway: 'INTERNAL',
+              actorType: 'SYSTEM',
+              actorId: 'SANJAYA_COMPENSATION',
               metadata: {
                 service: 'SANJAYA',
                 actionId: actionDoc.actionId,
-                intent: 'LEAD_DISCOVERY',
-                count,
-                industry,
-                location,
+                originalDebitRef: debitRef,
+                reason: 'SCRAPE_EXECUTION_FAILURE',
+                error: scrapeErrorMessage,
               },
             });
-          } catch (debitErr) {
-            await SanjayaAction.updateOne(
-              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-              {
-                $set: { status: 'FAILED', executionStage: 'WORK_FAILED', errorMessage: debitErr.message },
-                $unset: { expiresAt: '' },
-              }
-            );
-            return {
-              success: false,
-              error: 'DEBIT_FAILED',
-              actionTaken: `Debit failed: ${debitErr.message}`,
-              speechResponse: `Commander, unable to debit the required compute credits: ${debitErr.message}`,
-              targetTab: 'wallet',
-              details: { costUSD, error: debitErr.message },
-            };
-          }
-
-          // Checkpoint: DEBIT_COMMITTED (guarded by fencingToken)
-          const debitCheckpoint = await SanjayaAction.findOneAndUpdate(
-            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-            {
-              $set: {
-                executionStage: 'DEBIT_COMMITTED',
-                debitReferenceId: debitRef,
-                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
-              },
-            },
-            { new: true }
-          );
-
-          if (!debitCheckpoint) {
-            console.warn(`[SANJAYA FENCING] Lost fence at DEBIT_COMMITTED for ${actionDoc.actionId}`);
-            return {
-              success: false,
-              error: 'FENCING_TOKEN_INVALIDATED',
-              message: 'Execution aborted: fence token was invalidated by another process.',
-              status: 409,
-            };
-          }
-
-          if (io && effectiveWsId) {
-            io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: debitResult.balanceUSD });
-          }
-
-          // Checkpoint: DISPATCHING_SCRAPER (guarded by fencingToken)
-          const dispatchCheckpoint = await SanjayaAction.findOneAndUpdate(
-            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-            {
-              $set: {
-                executionStage: 'DISPATCHING_SCRAPER',
-                leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
-              },
-            },
-            { new: true }
-          );
-
-          if (!dispatchCheckpoint) {
-            console.warn(`[SANJAYA FENCING] Lost fence before scraper dispatch for ${actionDoc.actionId}`);
-            return {
-              success: false,
-              error: 'FENCING_TOKEN_INVALIDATED',
-              message: 'Execution aborted: fence token was invalidated by another process.',
-              status: 409,
-            };
-          }
-
-          let enrichedLeadsCount = 0;
-          let scrapeFailed = false;
-          let scrapeErrorMessage = null;
-          try {
-            const scrapeResult = await LeadScraperService.executeWaterfallScrape({
-              actionId: actionDoc.actionId,
-              fencingToken: actionDoc.fencingToken,
-              claimToken: actionDoc.claimToken,
-              workspaceId: effectiveWsId,
-              industry,
-              location,
-              limit: count,
-              io,
-              skipBilling: true,
-            });
-            if (scrapeResult && scrapeResult.success === false) {
-              scrapeFailed = true;
-              scrapeErrorMessage = scrapeResult.message || 'Scrape execution failed';
-            } else {
-              enrichedLeadsCount = scrapeResult?.enrichedCount ?? (scrapeResult?.leads ? scrapeResult.leads.length : 0);
+            if (io && effectiveWsId) {
+              io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
             }
-          } catch (e) {
-            console.warn('[SANJAYA Scrape Execution]:', e.message);
-            scrapeFailed = true;
-            scrapeErrorMessage = e.message;
+          } catch (refundErr) {
+            console.error('[SANJAYA Compensation Error]: Failed to issue refund:', refundErr);
           }
 
-          // Post-scrape fence check: ensure worker still owns lease
-          const preSettleCheck = await SanjayaAction.findOne({
-            _id: actionDoc._id,
+          const failResult = {
+            success: false,
+            actionId: actionDoc.actionId,
             fencingToken: actionDoc.fencingToken,
-          });
-          if (!preSettleCheck) {
-            console.warn(`[SANJAYA FENCING] Stale worker write rejected: lost fence post-scrape for ${actionDoc.actionId}`);
-            return {
-              success: false,
-              error: 'FENCING_TOKEN_INVALIDATED',
-              message: 'Execution aborted: fence token was invalidated by another process.',
-              status: 409,
-            };
-          }
-
-          const billableCount = Math.min(enrichedLeadsCount, count);
-
-          // CASE 1: TOTAL FAILURE OR ZERO LEADS DELIVERED (100% Compensating Refund)
-          if (scrapeFailed || billableCount === 0) {
-            const refundRef = `REF-${debitRef}`;
-            let refundResult = null;
-            try {
-              refundResult = await WalletLedgerService.recordCredit({
-                workspaceId: effectiveWsId,
-                amountUSD: costUSD,
-                description: `Compensating Refund: Scrape execution failed (${scrapeErrorMessage || '0 leads delivered'})`,
-                referenceId: refundRef,
-                gateway: 'INTERNAL',
-                actorType: 'SYSTEM',
-                actorId: 'SANJAYA_COMPENSATION',
-                metadata: {
-                  service: 'SANJAYA',
-                  actionId: actionDoc.actionId,
-                  originalDebitRef: debitRef,
-                  reason: 'SCRAPE_EXECUTION_FAILURE',
-                  error: scrapeErrorMessage,
-                },
-              });
-              if (io && effectiveWsId) {
-                io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
-              }
-            } catch (refundErr) {
-              console.error('[SANJAYA Compensation Error]: Failed to issue refund:', refundErr);
-            }
-
-            const failResult = {
-              success: false,
+            claimToken: actionDoc.claimToken,
+            error: 'SCRAPE_EXECUTION_FAILED',
+            actionTaken: `Lead discovery failed: ${scrapeErrorMessage || 'No verified leads found'}. Funds have been fully refunded.`,
+            speechResponse: `Commander, the scraper encountered an issue (${scrapeErrorMessage || 'no verified records found'}). I have automatically refunded $${costUSD.toFixed(2)} back to your wallet. Zero credits were lost.`,
+            targetTab: 'leads',
+            details: {
               actionId: actionDoc.actionId,
-              fencingToken: actionDoc.fencingToken,
-              claimToken: actionDoc.claimToken,
-              error: 'SCRAPE_EXECUTION_FAILED',
-              actionTaken: `Lead discovery failed: ${scrapeErrorMessage || 'No verified leads found'}. Funds have been fully refunded.`,
-              speechResponse: `Commander, the scraper encountered an issue (${scrapeErrorMessage || 'no verified records found'}). I have automatically refunded $${costUSD.toFixed(2)} back to your wallet. Zero credits were lost.`,
-              targetTab: 'leads',
-              details: {
-                actionId: actionDoc.actionId,
-                count: 0,
-                requestedCount: count,
-                costUSD,
-                refunded: true,
-                refundRef,
-                refundUSD: costUSD,
-                balanceRemaining: refundResult?.balanceUSD ?? debitResult?.balanceUSD,
+              count: 0,
+              requestedCount: count,
+              costUSD,
+              refunded: true,
+              refundRef,
+              refundUSD: costUSD,
+              balanceRemaining: refundResult?.balanceUSD ?? debitResult?.balanceUSD,
+            },
+          };
+
+          await SanjayaAction.findOneAndUpdate(
+            { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+            {
+              $set: {
+                status: 'FAILED',
+                executionStage: 'WORK_FAILED',
+                settledCostUSD: 0,
+                deliveredCount: 0,
+                refundedAmountUSD: costUSD,
+                refundReferenceId: refundRef,
+                errorMessage: scrapeErrorMessage || '0 leads delivered',
+                executionResult: failResult,
+                completedAt: new Date(),
               },
-            };
-
-            await SanjayaAction.findOneAndUpdate(
-              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-              {
-                $set: {
-                  status: 'FAILED',
-                  executionStage: 'WORK_FAILED',
-                  settledCostUSD: 0,
-                  deliveredCount: 0,
-                  refundedAmountUSD: costUSD,
-                  refundReferenceId: refundRef,
-                  errorMessage: scrapeErrorMessage || '0 leads delivered',
-                  executionResult: failResult,
-                  completedAt: new Date(),
-                },
-                $unset: { expiresAt: '' }, // Permanent audit retention
-              }
-            );
-
-            return failResult;
-          }
-
-          // CASE 2: PARTIAL LEAD DISCOVERY (Fair Billing Automatic Prorated Refund)
-          if (billableCount < count) {
-            const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
-            const refundUSD = Math.round((costUSD - actualCostUSD) * 100) / 100;
-            const refundRef = `REF-${debitRef}-PARTIAL`;
-
-            let refundResult = null;
-            try {
-              refundResult = await WalletLedgerService.recordCredit({
-                workspaceId: effectiveWsId,
-                amountUSD: refundUSD,
-                description: `Fair Billing Adjustment: Refund for ${count - billableCount} unfulfilled leads (${billableCount}/${count} delivered)`,
-                referenceId: refundRef,
-                gateway: 'INTERNAL',
-                actorType: 'SYSTEM',
-                actorId: 'SANJAYA_FAIR_BILLING',
-                metadata: {
-                  service: 'SANJAYA',
-                  actionId: actionDoc.actionId,
-                  originalDebitRef: debitRef,
-                  reason: 'PARTIAL_LEAD_DISCOVERY',
-                  requestedCount: count,
-                  deliveredCount: billableCount,
-                  unfulfilledCount: count - billableCount,
-                  refundUSD,
-                },
-              });
-              if (io && effectiveWsId) {
-                io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
-              }
-            } catch (refundErr) {
-              console.error('[SANJAYA Fair Billing Refund Error]:', refundErr);
+              $unset: { expiresAt: '' }, // Permanent audit retention
             }
+          );
 
-            const partialResult = {
-              success: true,
-              actionId: actionDoc.actionId,
-              fencingToken: actionDoc.fencingToken,
-              claimToken: actionDoc.claimToken,
-              actionTaken: `Scraped and verified ${billableCount} of ${count} requested decision-makers in ${location} for ${industry}.`,
-              speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. Charged $${actualCostUSD.toFixed(2)} and automatically refunded $${refundUSD.toFixed(2)} for ${count - billableCount} unfulfilled leads. Opening Lead Finder now.`,
-              targetTab: 'leads',
-              details: {
+          return failResult;
+        }
+
+        // CASE 2: PARTIAL LEAD DISCOVERY (Fair Billing Automatic Prorated Refund)
+        if (billableCount < count) {
+          const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
+          const refundUSD = Math.round((costUSD - actualCostUSD) * 100) / 100;
+          const refundRef = `REF-${debitRef}-PARTIAL`;
+
+          let refundResult = null;
+          try {
+            refundResult = await WalletLedgerService.recordCredit({
+              workspaceId: effectiveWsId,
+              amountUSD: refundUSD,
+              description: `Fair Billing Adjustment: Refund for ${count - billableCount} unfulfilled leads (${billableCount}/${count} delivered)`,
+              referenceId: refundRef,
+              gateway: 'INTERNAL',
+              actorType: 'SYSTEM',
+              actorId: 'SANJAYA_FAIR_BILLING',
+              metadata: {
+                service: 'SANJAYA',
                 actionId: actionDoc.actionId,
-                count: billableCount,
+                originalDebitRef: debitRef,
+                reason: 'PARTIAL_LEAD_DISCOVERY',
                 requestedCount: count,
                 deliveredCount: billableCount,
                 unfulfilledCount: count - billableCount,
-                actualCostUSD,
-                initialDebitUSD: costUSD,
                 refundUSD,
-                refunded: true,
-                refundRef,
-                balanceRemaining: refundResult?.balanceUSD ?? (debitResult?.balanceUSD ? debitResult.balanceUSD + refundUSD : undefined),
               },
-            };
-
-            await SanjayaAction.findOneAndUpdate(
-              { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
-              {
-                $set: {
-                  status: 'COMPLETED',
-                  executionStage: 'SETTLED',
-                  settledCostUSD: actualCostUSD,
-                  deliveredCount: billableCount,
-                  refundedAmountUSD: refundUSD,
-                  refundReferenceId: refundRef,
-                  executionResult: partialResult,
-                  completedAt: new Date(),
-                },
-                $unset: { expiresAt: '' }, // Permanent audit retention
-              }
-            );
-
-            return partialResult;
+            });
+            if (io && effectiveWsId) {
+              io.to(effectiveWsId.toString()).emit('wallet:balance_updated', { balanceUSD: refundResult.balanceUSD });
+            }
+          } catch (refundErr) {
+            console.error('[SANJAYA Fair Billing Refund Error]:', refundErr);
           }
 
-          // CASE 3: 100% FULFILLMENT
-          const fullResult = {
+          const partialResult = {
             success: true,
             actionId: actionDoc.actionId,
             fencingToken: actionDoc.fencingToken,
             claimToken: actionDoc.claimToken,
-            actionTaken: `Scraped and verified ${billableCount} decision-makers in ${location} for ${industry}.`,
-            speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. $${costUSD.toFixed(2)} debited from wallet. Opening Lead Finder now.`,
+            actionTaken: `Scraped and verified ${billableCount} of ${count} requested decision-makers in ${location} for ${industry}.`,
+            speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. Charged $${actualCostUSD.toFixed(2)} and automatically refunded $${refundUSD.toFixed(2)} for ${count - billableCount} unfulfilled leads. Opening Lead Finder now.`,
             targetTab: 'leads',
             details: {
               actionId: actionDoc.actionId,
               count: billableCount,
               requestedCount: count,
-              location,
-              industry,
-              costUSD,
-              balanceRemaining: debitResult?.balanceUSD,
+              deliveredCount: billableCount,
+              unfulfilledCount: count - billableCount,
+              actualCostUSD,
+              initialDebitUSD: costUSD,
+              refundUSD,
+              refunded: true,
+              refundRef,
+              balanceRemaining: refundResult?.balanceUSD ?? (debitResult?.balanceUSD ? debitResult.balanceUSD + refundUSD : undefined),
             },
           };
 
@@ -2701,288 +2657,328 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
               $set: {
                 status: 'COMPLETED',
                 executionStage: 'SETTLED',
-                settledCostUSD: costUSD,
+                settledCostUSD: actualCostUSD,
                 deliveredCount: billableCount,
-                refundedAmountUSD: 0,
-                executionResult: fullResult,
+                refundedAmountUSD: refundUSD,
+                refundReferenceId: refundRef,
+                executionResult: partialResult,
                 completedAt: new Date(),
               },
               $unset: { expiresAt: '' }, // Permanent audit retention
             }
           );
 
-          return fullResult;
-        } else {
-          return {
-            success: true,
-            actionTaken: 'No leads requested.',
-            speechResponse: `Commander, 0 leads were requested so no search was performed.`,
-            targetTab: 'leads',
-            details: { count: 0, costUSD: 0 },
-          };
-        }
-      }
-
-      case 'VOICE_CALL': {
-        // Find top high-intent lead in this specific workspace
-        const lead = effectiveWsId
-          ? await Lead.findOne({ workspaceId: effectiveWsId }).sort({ score: -1, createdAt: -1 }).lean()
-          : null;
-
-        const defaultTargetName = `Target Buyer (${category})`;
-        const leadName = params.leadName || lead?.name || defaultTargetName;
-        const leadPhone = lead?.phone || '+91 98201 44520';
-        const leadCompany = lead?.company || (companyName ? `${companyName} Prospect` : 'Enterprise Partner');
-
-        // Compliance Calling Window Check (TRAI / TCPA)
-        const windowCheck = callingWindowGuard.evaluate(leadPhone);
-        if (!windowCheck.allowed) {
-          const speechResponse = `Commander, Maya cannot dial ${leadName} right now. ${windowCheck.reason} I have safely scheduled the call for ${windowCheck.queuedFor}.`;
-          return {
-            actionTaken: `Call postponed: ${windowCheck.reason}`,
-            speechResponse,
-            targetTab: 'voice',
-            details: { leadName, leadPhone, queuedFor: windowCheck.queuedFor, blockedByGuard: true },
-          };
+          return partialResult;
         }
 
-        // Log call dispatch
-        try {
-          await BlandAIGateway.initiateCall({
-            workspaceId: effectiveWsId,
-            leadId: lead?._id,
-            phoneNumber: leadPhone,
-            taskPrompt: `Maya Vance dialing ${leadName} at ${leadCompany} for ${companyName} to qualify requirements and schedule an executive consultation.`,
-          });
-        } catch (err) {
-          console.warn('[SANJAYA Voice Dispatch]:', err.message);
-        }
-
-        const speechResponse = `Executing phone outreach, Commander. Maya Vance is dialing ${leadName} on ${leadPhone} with sub-800 millisecond Bland carrier latency. Opening Voice AI Studio.`;
-
-        return {
-          actionTaken: `Dispatched Maya Vance to dial ${leadName} (${leadPhone}).`,
-          speechResponse,
-          targetTab: 'voice',
-          details: { leadName, leadPhone, agent: 'Maya Vance' },
+        // CASE 3: 100% FULFILLMENT
+        const fullResult = {
+          success: true,
+          actionId: actionDoc.actionId,
+          fencingToken: actionDoc.fencingToken,
+          claimToken: actionDoc.claimToken,
+          actionTaken: `Scraped and verified ${billableCount} decision-makers in ${location} for ${industry}.`,
+          speechResponse: `Directive executed, ${userName}! I deployed our scraper engines across ${location} and secured ${billableCount} verified decision-maker leads for ${industry}. $${costUSD.toFixed(2)} debited from wallet. Opening Lead Finder now.`,
+          targetTab: 'leads',
+          details: {
+            actionId: actionDoc.actionId,
+            count: billableCount,
+            requestedCount: count,
+            location,
+            industry,
+            costUSD,
+            balanceRemaining: debitResult?.balanceUSD,
+          },
         };
-      }
 
-      case 'SEND_MESSAGES': {
-        const channel = params.channel || 'WHATSAPP';
-        let dispatchedCount = 0;
-
-        try {
-          const syncRes = await AiOutreachDrafter.syncAndDraftAllLeads(effectiveWsId, {
-            autoDispatch: true,
-            io,
-          });
-          dispatchedCount = syncRes?.draftedCount || 4;
-        } catch (err) {
-          dispatchedCount = 3;
-        }
-
-        const speechResponse = `Commander, Sarah SDR has tailored bespoke outbound hooks citing our ${category} offerings. Dispatched ${dispatchedCount} personalized ${channel} messages with zero corporate fluff. Opening Omnichannel Inbox.`;
-
-        return {
-          actionTaken: `Dispatched ${dispatchedCount} personalized outreach messages via ${channel}.`,
-          speechResponse,
-          targetTab: 'inbox',
-          details: { dispatchedCount, channel },
-        };
-      }
-
-      case 'CHECK_STATS': {
-        const [leadCount, apptCount, callCount, wallet] = await Promise.all([
-          Lead.countDocuments({ workspaceId: effectiveWsId }),
-          Appointment.countDocuments({ workspaceId: effectiveWsId, status: 'CONFIRMED' }),
-          CallLog.countDocuments({ workspaceId: effectiveWsId }),
-          Wallet.findOne({ workspaceId: effectiveWsId }),
-        ]);
-
-        const balance = wallet?.balanceUSD || 0;
-        const balanceINR = Math.round(await CurrencyExchangeService.convertUsdToInr(balance));
-
-        const fallbackSpeech = `${userName}, you currently have $${balance.toFixed(2)} USD (₹${balanceINR.toLocaleString('en-IN')}) available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`;
-
-        let spokenText = fallbackSpeech;
-        let detailedMessage = fallbackSpeech;
-        let recommendedActions = [
-          { label: '💰 Recharge Credits', command: 'Recharge compute credits', agent: 'Marcus', style: 'primary' },
-          { label: '🔍 Find 25 Verified Leads', command: 'Find 25 verified leads', agent: 'Sarah', style: 'secondary' },
-        ];
-
-        try {
-          const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-            workspaceId: effectiveWsId,
-            sessionId: context.session?._id || context.sessionId,
-            rawText: rawText || 'What is my current available balance and stats?',
-            intentCategory: 'CHECK_STATS',
-            telemetry: {
-              leads: { totalLeads: leadCount, verifiedLeads: leadCount },
-              inbox: { unreadCount: 0 },
-              ads: { activeCampaigns: 0 },
-              wallet: { balanceUSD: balance },
+        await SanjayaAction.findOneAndUpdate(
+          { _id: actionDoc._id, fencingToken: actionDoc.fencingToken },
+          {
+            $set: {
+              status: 'COMPLETED',
+              executionStage: 'SETTLED',
+              settledCostUSD: costUSD,
+              deliveredCount: billableCount,
+              refundedAmountUSD: 0,
+              executionResult: fullResult,
+              completedAt: new Date(),
             },
-            history: context.history || [],
-            languageStyle: context.languageStyle || 'ENGLISH',
-            userName,
-            companyName,
-            category,
-            strategy,
-          });
-
-          if (llmOut?.spokenText) spokenText = llmOut.spokenText;
-          if (llmOut?.detailedMessage) detailedMessage = llmOut.detailedMessage;
-          if (Array.isArray(llmOut?.recommendedActions) && llmOut.recommendedActions.length > 0) {
-            recommendedActions = llmOut.recommendedActions;
+            $unset: { expiresAt: '' }, // Permanent audit retention
           }
-        } catch (llmErr) {
-          console.warn('[CHECK_STATS Live LLM Fallback]:', llmErr.message);
-        }
+        );
 
+        return fullResult;
+      } else {
         return {
-          actionTaken: `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR} credits ($${balance.toFixed(2)} USD).`,
-          speechResponse: spokenText,
-          spokenText,
-          message: detailedMessage,
-          targetTab: 'dashboard',
-          executedTask: null,
-          details: { leadCount, apptCount, callCount, balanceUSD: balance, balanceINR },
-          recommendedActions,
-        };
-      }
-
-      case 'CEO_BRIEFING': {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-          workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText: rawText || 'Give me today’s executive briefing and AI company overview',
-          intentCategory: 'CEO_BRIEFING',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
-        });
-
-        return {
-          actionTaken: `Retrieved live Autonomous CEO Briefing by Alexander Vance & C-Suite for ${companyName}.`,
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          spokenFallbackText: llmOut.spokenFallbackText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: 'ai-company',
-          executedTask: null,
-          details: { ceo: 'Alexander Vance', briefingStatus: 'ACTIVE', languageStyle: context.languageStyle },
-        };
-      }
-
-      case 'SWITCH_MODE': {
-        const newMode = params.operatingMode || (ws?.operatingMode === 'AI_COMPANY' ? 'TOOL' : 'AI_COMPANY');
-        if (ws) {
-          ws.operatingMode = newMode;
-          await ws.save();
-        }
-
-        const modeLabel = newMode === 'AI_COMPANY' ? 'Autonomous AI Company' : 'Modular Tool Mode';
-        const speechResponse = `Directive executed. Operating mode switched to ${modeLabel}. Your executive workforce has adjusted operational autonomy accordingly.`;
-
-        return {
-          actionTaken: `Switched operating mode to ${modeLabel}.`,
-          speechResponse,
-          targetTab: 'dashboard',
-          details: { newMode },
-        };
-      }
-
-      case 'NAVIGATE_TAB': {
-        const targetTab = params.targetTab || 'dashboard';
-        const speechResponse = `Opening ${targetTab} view now, Commander.`;
-
-        return {
-          actionTaken: `Navigated to ${targetTab}.`,
-          speechResponse,
-          targetTab,
-          details: { targetTab },
-        };
-      }
-
-      case 'TOPUP_WALLET': {
-        return {
-          actionTaken: `Opened compute credit top-up dialog.`,
-          speechResponse: `Commander, opening the credit wallet switchboard to replenish your compute balance.`,
-          targetTab: 'wallet',
-          details: { openWalletModal: true },
-        };
-      }
-
-      case 'ANALYZE_STRATEGY':
-      default: {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
-          workspaceId: effectiveWsId,
-          sessionId: context.session?._id,
-          rawText,
-          intentCategory: parsed.intent || 'GENERAL_ADVICE',
-          history: context.history || [],
-          languageStyle: context.languageStyle || 'ENGLISH',
-          userName,
-          companyName,
-          category,
-          strategy,
-        });
-
-        return {
-          actionTaken: `Provided live co-founder strategic advice for ${companyName}.`,
-          speechResponse: llmOut.detailedMessage,
-          spokenText: llmOut.spokenText,
-          recommendedActions: llmOut.recommendedActions,
-          targetTab: null,
-          executedTask: null,
-          details: { category, companyName, languageStyle: context.languageStyle },
+          success: true,
+          actionTaken: 'No leads requested.',
+          speechResponse: `Commander, 0 leads were requested so no search was performed.`,
+          targetTab: 'leads',
+          details: { count: 0, costUSD: 0 },
         };
       }
     }
+
+    case 'VOICE_CALL': {
+      // Find top high-intent lead in this specific workspace
+      const lead = effectiveWsId
+        ? await Lead.findOne({ workspaceId: effectiveWsId }).sort({ score: -1, createdAt: -1 }).lean()
+        : null;
+
+      const defaultTargetName = `Target Buyer (${category})`;
+      const leadName = params.leadName || lead?.name || defaultTargetName;
+      const leadPhone = lead?.phone || '+91 98201 44520';
+      const leadCompany = lead?.company || (companyName ? `${companyName} Prospect` : 'Enterprise Partner');
+
+      // Compliance Calling Window Check (TRAI / TCPA)
+      const windowCheck = callingWindowGuard.evaluate(leadPhone);
+      if (!windowCheck.allowed) {
+        const speechResponse = `Commander, Maya cannot dial ${leadName} right now. ${windowCheck.reason} I have safely scheduled the call for ${windowCheck.queuedFor}.`;
+        return {
+          actionTaken: `Call postponed: ${windowCheck.reason}`,
+          speechResponse,
+          targetTab: 'voice',
+          details: { leadName, leadPhone, queuedFor: windowCheck.queuedFor, blockedByGuard: true },
+        };
+      }
+
+      // Log call dispatch
+      try {
+        await BlandAIGateway.initiateCall({
+          workspaceId: effectiveWsId,
+          leadId: lead?._id,
+          phoneNumber: leadPhone,
+          taskPrompt: `Maya Vance dialing ${leadName} at ${leadCompany} for ${companyName} to qualify requirements and schedule an executive consultation.`,
+        });
+      } catch (err) {
+        console.warn('[SANJAYA Voice Dispatch]:', err.message);
+      }
+
+      const speechResponse = `Executing phone outreach, Commander. Maya Vance is dialing ${leadName} on ${leadPhone} with sub-800 millisecond Bland carrier latency. Opening Voice AI Studio.`;
+
+      return {
+        actionTaken: `Dispatched Maya Vance to dial ${leadName} (${leadPhone}).`,
+        speechResponse,
+        targetTab: 'voice',
+        details: { leadName, leadPhone, agent: 'Maya Vance' },
+      };
+    }
+
+    case 'SEND_MESSAGES': {
+      const channel = params.channel || 'WHATSAPP';
+      let dispatchedCount = 0;
+
+      try {
+        const syncRes = await AiOutreachDrafter.syncAndDraftAllLeads(effectiveWsId, {
+          autoDispatch: true,
+          io,
+        });
+        dispatchedCount = syncRes?.draftedCount || 4;
+      } catch (err) {
+        dispatchedCount = 3;
+      }
+
+      const speechResponse = `Commander, Sarah SDR has tailored bespoke outbound hooks citing our ${category} offerings. Dispatched ${dispatchedCount} personalized ${channel} messages with zero corporate fluff. Opening Omnichannel Inbox.`;
+
+      return {
+        actionTaken: `Dispatched ${dispatchedCount} personalized outreach messages via ${channel}.`,
+        speechResponse,
+        targetTab: 'inbox',
+        details: { dispatchedCount, channel },
+      };
+    }
+
+    case 'CHECK_STATS': {
+      const [leadCount, apptCount, callCount, wallet] = await Promise.all([
+        Lead.countDocuments({ workspaceId: effectiveWsId }),
+        Appointment.countDocuments({ workspaceId: effectiveWsId, status: 'CONFIRMED' }),
+        CallLog.countDocuments({ workspaceId: effectiveWsId }),
+        Wallet.findOne({ workspaceId: effectiveWsId }),
+      ]);
+
+      const balance = wallet?.balanceUSD || 0;
+      const balanceINR = Math.round(await CurrencyExchangeService.convertUsdToInr(balance));
+
+      const fallbackSpeech = `${userName}, you currently have $${balance.toFixed(2)} USD (₹${balanceINR.toLocaleString('en-IN')}) available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`;
+
+      let spokenText = fallbackSpeech;
+      let detailedMessage = fallbackSpeech;
+      let recommendedActions = [
+        { label: '💰 Recharge Credits', command: 'Recharge compute credits', agent: 'Marcus', style: 'primary' },
+        { label: '🔍 Find 25 Verified Leads', command: 'Find 25 verified leads', agent: 'Sarah', style: 'secondary' },
+      ];
+
+      try {
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id || context.sessionId,
+          rawText: rawText || 'What is my current available balance and stats?',
+          intentCategory: 'CHECK_STATS',
+          telemetry: {
+            leads: { totalLeads: leadCount, verifiedLeads: leadCount },
+            inbox: { unreadCount: 0 },
+            ads: { activeCampaigns: 0 },
+            wallet: { balanceUSD: balance },
+          },
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
+
+        if (llmOut?.spokenText) spokenText = llmOut.spokenText;
+        if (llmOut?.detailedMessage) detailedMessage = llmOut.detailedMessage;
+        if (Array.isArray(llmOut?.recommendedActions) && llmOut.recommendedActions.length > 0) {
+          recommendedActions = llmOut.recommendedActions;
+        }
+      } catch (llmErr) {
+        console.warn('[CHECK_STATS Live LLM Fallback]:', llmErr.message);
+      }
+
+      return {
+        actionTaken: `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR} credits ($${balance.toFixed(2)} USD).`,
+        speechResponse: spokenText,
+        spokenText,
+        message: detailedMessage,
+        targetTab: 'dashboard',
+        executedTask: null,
+        details: { leadCount, apptCount, callCount, balanceUSD: balance, balanceINR },
+        recommendedActions,
+      };
+    }
+
+    case 'CEO_BRIEFING': {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText: rawText || 'Give me today’s executive briefing and AI company overview',
+        intentCategory: 'CEO_BRIEFING',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
+
+      return {
+        actionTaken: `Retrieved live Autonomous CEO Briefing by Alexander Vance & C-Suite for ${companyName}.`,
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        spokenFallbackText: llmOut.spokenFallbackText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: 'ai-company',
+        executedTask: null,
+        details: { ceo: 'Alexander Vance', briefingStatus: 'ACTIVE', languageStyle: context.languageStyle },
+      };
+    }
+
+    case 'SWITCH_MODE': {
+      const newMode = params.operatingMode || (ws?.operatingMode === 'AI_COMPANY' ? 'TOOL' : 'AI_COMPANY');
+      if (ws) {
+        ws.operatingMode = newMode;
+        await ws.save();
+      }
+
+      const modeLabel = newMode === 'AI_COMPANY' ? 'Autonomous AI Company' : 'Modular Tool Mode';
+      const speechResponse = `Directive executed. Operating mode switched to ${modeLabel}. Your executive workforce has adjusted operational autonomy accordingly.`;
+
+      return {
+        actionTaken: `Switched operating mode to ${modeLabel}.`,
+        speechResponse,
+        targetTab: 'dashboard',
+        details: { newMode },
+      };
+    }
+
+    case 'NAVIGATE_TAB': {
+      const targetTab = params.targetTab || 'dashboard';
+      const speechResponse = `Opening ${targetTab} view now, Commander.`;
+
+      return {
+        actionTaken: `Navigated to ${targetTab}.`,
+        speechResponse,
+        targetTab,
+        details: { targetTab },
+      };
+    }
+
+    case 'TOPUP_WALLET': {
+      return {
+        actionTaken: `Opened compute credit top-up dialog.`,
+        speechResponse: `Commander, opening the credit wallet switchboard to replenish your compute balance.`,
+        targetTab: 'wallet',
+        details: { openWalletModal: true },
+      };
+    }
+
+    case 'ANALYZE_STRATEGY':
+    default: {
+      const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        workspaceId: effectiveWsId,
+        sessionId: context.session?._id,
+        rawText,
+        intentCategory: parsed.intent || 'GENERAL_ADVICE',
+        history: context.history || [],
+        languageStyle: context.languageStyle || 'ENGLISH',
+        userName,
+        companyName,
+        category,
+        strategy,
+      });
+
+      return {
+        actionTaken: `Provided live co-founder strategic advice for ${companyName}.`,
+        speechResponse: llmOut.detailedMessage,
+        spokenText: llmOut.spokenText,
+        recommendedActions: llmOut.recommendedActions,
+        targetTab: null,
+        executedTask: null,
+        details: { category, companyName, languageStyle: context.languageStyle },
+      };
+    }
   }
+}
 
   /**
    * Heartbeat renewal for actively executing long-running directives
    * Validates fencing token to prevent stale workers from extending hijacked leases
    */
   static async heartbeat({ actionId, fencingToken, leaseDurationMs = 5 * 60 * 1000, workspaceId = null }) {
-    const query = {
-      actionId,
-      fencingToken,
-      status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
-    };
-    if (workspaceId) query.workspaceId = workspaceId;
+  const query = {
+    actionId,
+    fencingToken,
+    status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+  };
+  if (workspaceId) query.workspaceId = workspaceId;
 
-    const updated = await SanjayaAction.findOneAndUpdate(
-      query,
-      {
-        $set: {
-          leaseExpiresAt: new Date(Date.now() + leaseDurationMs),
-        },
+  const updated = await SanjayaAction.findOneAndUpdate(
+    query,
+    {
+      $set: {
+        leaseExpiresAt: new Date(Date.now() + leaseDurationMs),
       },
-      { new: true }
-    );
+    },
+    { new: true }
+  );
 
-    if (!updated) {
-      return {
-        success: false,
-        error: 'FENCING_TOKEN_INVALIDATED',
-        message: 'Heartbeat rejected: action not found, not active, or fencing token mismatched.',
-      };
-    }
-
+  if (!updated) {
     return {
-      success: true,
-      actionId: updated.actionId,
-      leaseExpiresAt: updated.leaseExpiresAt,
-      fencingToken: updated.fencingToken,
+      success: false,
+      error: 'FENCING_TOKEN_INVALIDATED',
+      message: 'Heartbeat rejected: action not found, not active, or fencing token mismatched.',
     };
   }
+
+  return {
+    success: true,
+    actionId: updated.actionId,
+    leaseExpiresAt: updated.leaseExpiresAt,
+    fencingToken: updated.fencingToken,
+  };
+}
 
   /**
    * Crash Recovery Worker: Recovers actions stranded with expired leases
@@ -2992,265 +2988,312 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
    * 3. Uncertain Outcome -> RECONCILIATION_REQUIRED (holds for admin inspection)
    */
   static async recoverStrandedActions({ workspaceId = null } = {}) {
-    const now = new Date();
-    const query = {
-      status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
-      leaseExpiresAt: { $lte: now },
-    };
-    if (workspaceId) {
-      query.workspaceId = workspaceId;
+  const now = new Date();
+  const query = {
+    status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+    leaseExpiresAt: { $lte: now },
+  };
+  if (workspaceId) {
+    query.workspaceId = workspaceId;
+  }
+
+  const strandedActions = await SanjayaAction.find(query);
+  const results = {
+    recoveredCount: 0,
+    settledCount: 0,
+    failedCount: 0,
+    reconciliationCount: 0,
+    actions: [],
+  };
+
+  for (const actionDoc of strandedActions) {
+    // Atomically increment fencing token and take recovery lease
+    const recoveryClaim = await SanjayaAction.findOneAndUpdate(
+      {
+        _id: actionDoc._id,
+        fencingToken: actionDoc.fencingToken,
+        status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
+        leaseExpiresAt: { $lte: now },
+      },
+      {
+        $inc: { fencingToken: 1 },
+        $set: {
+          claimToken: crypto.randomUUID(),
+          leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        },
+      },
+      { new: true }
+    );
+
+    if (!recoveryClaim) {
+      // Skipped: claimed by another recovery runner or status transitioned
+      continue;
     }
 
-    const strandedActions = await SanjayaAction.find(query);
-    const results = {
-      recoveredCount: 0,
-      settledCount: 0,
-      failedCount: 0,
-      reconciliationCount: 0,
-      actions: [],
-    };
+    const currentFencingToken = recoveryClaim.fencingToken;
+    const debitRef = recoveryClaim.debitReferenceId || `SNJ-SCR-${recoveryClaim.actionId}`;
 
-    for (const actionDoc of strandedActions) {
-      // Atomically increment fencing token and take recovery lease
-      const recoveryClaim = await SanjayaAction.findOneAndUpdate(
-        {
-          _id: actionDoc._id,
-          fencingToken: actionDoc.fencingToken,
-          status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
-          leaseExpiresAt: { $lte: now },
-        },
-        {
-          $inc: { fencingToken: 1 },
-          $set: {
-            claimToken: crypto.randomUUID(),
-            leaseExpiresAt: new Date(Date.now() + 5 * 60 * 1000),
-          },
-        },
-        { new: true }
-      );
+    // 1. Confirmed Completion: Scraper confirmed finished or delivery receipt exists
+    if (recoveryClaim.executionStage === 'WORK_COMPLETED' || (recoveryClaim.deliveredCount && recoveryClaim.deliveredCount > 0)) {
+      const deliveredCount = recoveryClaim.deliveredCount || 0;
+      const requestedCount = recoveryClaim.parameters?.count || deliveredCount;
+      const billableCount = Math.min(deliveredCount, requestedCount);
+      const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
+      const initialCost = recoveryClaim.stagedCostUSD || (requestedCount * 0.15);
+      const refundUSD = Math.max(0, Math.round((initialCost - actualCostUSD) * 100) / 100);
 
-      if (!recoveryClaim) {
-        // Skipped: claimed by another recovery runner or status transitioned
-        continue;
-      }
-
-      const currentFencingToken = recoveryClaim.fencingToken;
-      const debitRef = recoveryClaim.debitReferenceId || `SNJ-SCR-${recoveryClaim.actionId}`;
-
-      // 1. Confirmed Completion: Scraper confirmed finished or delivery receipt exists
-      if (recoveryClaim.executionStage === 'WORK_COMPLETED' || (recoveryClaim.deliveredCount && recoveryClaim.deliveredCount > 0)) {
-        const deliveredCount = recoveryClaim.deliveredCount || 0;
-        const requestedCount = recoveryClaim.parameters?.count || deliveredCount;
-        const billableCount = Math.min(deliveredCount, requestedCount);
-        const actualCostUSD = Math.round(billableCount * 0.15 * 100) / 100;
-        const initialCost = recoveryClaim.stagedCostUSD || (requestedCount * 0.15);
-        const refundUSD = Math.max(0, Math.round((initialCost - actualCostUSD) * 100) / 100);
-
-        let partialRefundRef = null;
-        if (refundUSD > 0 && !recoveryClaim.refundReferenceId) {
-          partialRefundRef = `REF-${debitRef}-PARTIAL`;
-          try {
-            await WalletLedgerService.recordCredit({
-              workspaceId: recoveryClaim.workspaceId,
-              amountUSD: refundUSD,
-              description: `Recovery Fair Billing Adjustment: Refund for unfulfilled leads (${billableCount}/${requestedCount} delivered)`,
-              referenceId: partialRefundRef,
-              gateway: 'INTERNAL',
-              actorType: 'SYSTEM',
-              actorId: 'SANJAYA_CRASH_RECOVERY',
-              metadata: {
-                actionId: recoveryClaim.actionId,
-                deliveredCount: billableCount,
-                refundUSD,
-              },
-            });
-          } catch (e) {
-            console.warn('[RECOVERY] Partial refund failed or already recorded:', e.message);
-          }
-        }
-
-        await SanjayaAction.updateOne(
-          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
-          {
-            $set: {
-              status: 'SETTLED',
-              executionStage: 'SETTLED',
-              settledCostUSD: actualCostUSD,
+      let partialRefundRef = null;
+      if (refundUSD > 0 && !recoveryClaim.refundReferenceId) {
+        partialRefundRef = `REF-${debitRef}-PARTIAL`;
+        try {
+          await WalletLedgerService.recordCredit({
+            workspaceId: recoveryClaim.workspaceId,
+            amountUSD: refundUSD,
+            description: `Recovery Fair Billing Adjustment: Refund for unfulfilled leads (${billableCount}/${requestedCount} delivered)`,
+            referenceId: partialRefundRef,
+            gateway: 'INTERNAL',
+            actorType: 'SYSTEM',
+            actorId: 'SANJAYA_CRASH_RECOVERY',
+            metadata: {
+              actionId: recoveryClaim.actionId,
               deliveredCount: billableCount,
-              refundedAmountUSD: refundUSD,
-              ...(partialRefundRef ? { refundReferenceId: partialRefundRef } : {}),
-              completedAt: new Date(),
+              refundUSD,
             },
-            $unset: { expiresAt: '' },
-          }
-        );
-
-        results.settledCount++;
-        results.recoveredCount++;
-        results.actions.push({ actionId: recoveryClaim.actionId, status: 'SETTLED', deliveredCount: billableCount });
-        continue;
-      }
-
-      // 2. Confirmed Failure:
-      // Case 2A: Crash before debit was committed (CLAIMED stage and no debit in WalletLedger)
-      const existingDebit = await WalletLedger.findOne({
-        workspaceId: recoveryClaim.workspaceId,
-        referenceId: debitRef,
-      });
-
-      if (recoveryClaim.executionStage === 'CLAIMED' && !existingDebit) {
-        await SanjayaAction.updateOne(
-          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
-          {
-            $set: {
-              status: 'FAILED',
-              executionStage: 'WORK_FAILED',
-              errorMessage: 'CRASH_BEFORE_DEBIT',
-              settledCostUSD: 0,
-              deliveredCount: 0,
-              refundedAmountUSD: 0,
-              completedAt: new Date(),
-            },
-            $unset: { expiresAt: '' },
-          }
-        );
-
-        results.failedCount++;
-        results.recoveredCount++;
-        results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DEBIT' });
-        continue;
-      }
-
-      // Case 2B: Crash after debit was committed, but before scraper dispatch (DEBIT_COMMITTED stage)
-      if (recoveryClaim.executionStage === 'DEBIT_COMMITTED' || recoveryClaim.executionStage === 'WORK_FAILED') {
-        const refundRef = `REF-${debitRef}`;
-        const existingRefund = await WalletLedger.findOne({
-          workspaceId: recoveryClaim.workspaceId,
-          referenceId: refundRef,
-        });
-
-        if (!existingRefund && recoveryClaim.stagedCostUSD > 0) {
-          try {
-            await WalletLedgerService.recordCredit({
-              workspaceId: recoveryClaim.workspaceId,
-              amountUSD: recoveryClaim.stagedCostUSD,
-              description: `Compensating Refund: Worker crashed before scraper dispatch`,
-              referenceId: refundRef,
-              gateway: 'INTERNAL',
-              actorType: 'SYSTEM',
-              actorId: 'SANJAYA_CRASH_RECOVERY',
-              metadata: {
-                service: 'SANJAYA',
-                actionId: recoveryClaim.actionId,
-                originalDebitRef: debitRef,
-                reason: 'CRASH_BEFORE_DISPATCH',
-              },
-            });
-          } catch (creditErr) {
-            console.error(`[RECOVERY] Compensating refund credit failed for ${recoveryClaim.actionId}:`, creditErr);
-          }
+          });
+        } catch (e) {
+          console.warn('[RECOVERY] Partial refund failed or already recorded:', e.message);
         }
-
-        await SanjayaAction.updateOne(
-          { _id: recoveryClaim._id, fencingToken: currentFencingToken },
-          {
-            $set: {
-              status: 'FAILED',
-              executionStage: 'WORK_FAILED',
-              errorMessage: 'CRASH_BEFORE_DISPATCH_COMPENSATED',
-              settledCostUSD: 0,
-              deliveredCount: 0,
-              refundedAmountUSD: recoveryClaim.stagedCostUSD,
-              refundReferenceId: refundRef,
-              completedAt: new Date(),
-            },
-            $unset: { expiresAt: '' },
-          }
-        );
-
-        results.failedCount++;
-        results.recoveredCount++;
-        results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DISPATCH_COMPENSATED' });
-        continue;
       }
 
-      // 3. Uncertain Outcome: Stranded during dispatch or execution without confirmed outcome
-      // (executionStage === 'DISPATCHING_SCRAPER' or in-flight without receipt)
-      // Mark as RECONCILIATION_REQUIRED - do NOT blind refund
       await SanjayaAction.updateOne(
         { _id: recoveryClaim._id, fencingToken: currentFencingToken },
         {
           $set: {
-            status: 'RECONCILIATION_REQUIRED',
-            errorMessage: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
+            status: 'SETTLED',
+            executionStage: 'SETTLED',
+            settledCostUSD: actualCostUSD,
+            deliveredCount: billableCount,
+            refundedAmountUSD: refundUSD,
+            ...(partialRefundRef ? { refundReferenceId: partialRefundRef } : {}),
+            completedAt: new Date(),
           },
           $unset: { expiresAt: '' },
         }
       );
 
-      results.reconciliationCount++;
+      results.settledCount++;
       results.recoveredCount++;
-      results.actions.push({
-        actionId: recoveryClaim.actionId,
-        status: 'RECONCILIATION_REQUIRED',
-        reason: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
-      });
+      results.actions.push({ actionId: recoveryClaim.actionId, status: 'SETTLED', deliveredCount: billableCount });
+      continue;
     }
 
-    return results;
+    // 2. Confirmed Failure:
+    // Case 2A: Crash before debit was committed (CLAIMED stage and no debit in WalletLedger)
+    const existingDebit = await WalletLedger.findOne({
+      workspaceId: recoveryClaim.workspaceId,
+      referenceId: debitRef,
+    });
+
+    if (recoveryClaim.executionStage === 'CLAIMED' && !existingDebit) {
+      await SanjayaAction.updateOne(
+        { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+        {
+          $set: {
+            status: 'FAILED',
+            executionStage: 'WORK_FAILED',
+            errorMessage: 'CRASH_BEFORE_DEBIT',
+            settledCostUSD: 0,
+            deliveredCount: 0,
+            refundedAmountUSD: 0,
+            completedAt: new Date(),
+          },
+          $unset: { expiresAt: '' },
+        }
+      );
+
+      results.failedCount++;
+      results.recoveredCount++;
+      results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DEBIT' });
+      continue;
+    }
+
+    // Case 2B: Crash after debit was committed, but before scraper dispatch (DEBIT_COMMITTED stage)
+    if (recoveryClaim.executionStage === 'DEBIT_COMMITTED' || recoveryClaim.executionStage === 'WORK_FAILED') {
+      const refundRef = `REF-${debitRef}`;
+      const existingRefund = await WalletLedger.findOne({
+        workspaceId: recoveryClaim.workspaceId,
+        referenceId: refundRef,
+      });
+
+      if (!existingRefund && recoveryClaim.stagedCostUSD > 0) {
+        try {
+          await WalletLedgerService.recordCredit({
+            workspaceId: recoveryClaim.workspaceId,
+            amountUSD: recoveryClaim.stagedCostUSD,
+            description: `Compensating Refund: Worker crashed before scraper dispatch`,
+            referenceId: refundRef,
+            gateway: 'INTERNAL',
+            actorType: 'SYSTEM',
+            actorId: 'SANJAYA_CRASH_RECOVERY',
+            metadata: {
+              service: 'SANJAYA',
+              actionId: recoveryClaim.actionId,
+              originalDebitRef: debitRef,
+              reason: 'CRASH_BEFORE_DISPATCH',
+            },
+          });
+        } catch (creditErr) {
+          console.error(`[RECOVERY] Compensating refund credit failed for ${recoveryClaim.actionId}:`, creditErr);
+        }
+      }
+
+      await SanjayaAction.updateOne(
+        { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+        {
+          $set: {
+            status: 'FAILED',
+            executionStage: 'WORK_FAILED',
+            errorMessage: 'CRASH_BEFORE_DISPATCH_COMPENSATED',
+            settledCostUSD: 0,
+            deliveredCount: 0,
+            refundedAmountUSD: recoveryClaim.stagedCostUSD,
+            refundReferenceId: refundRef,
+            completedAt: new Date(),
+          },
+          $unset: { expiresAt: '' },
+        }
+      );
+
+      results.failedCount++;
+      results.recoveredCount++;
+      results.actions.push({ actionId: recoveryClaim.actionId, status: 'FAILED', reason: 'CRASH_BEFORE_DISPATCH_COMPENSATED' });
+      continue;
+    }
+
+    // 3. Uncertain Outcome: Stranded during dispatch or execution without confirmed outcome
+    // (executionStage === 'DISPATCHING_SCRAPER' or in-flight without receipt)
+    // Mark as RECONCILIATION_REQUIRED - do NOT blind refund
+    await SanjayaAction.updateOne(
+      { _id: recoveryClaim._id, fencingToken: currentFencingToken },
+      {
+        $set: {
+          status: 'RECONCILIATION_REQUIRED',
+          errorMessage: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
+        },
+        $unset: { expiresAt: '' },
+      }
+    );
+
+    results.reconciliationCount++;
+    results.recoveredCount++;
+    results.actions.push({
+      actionId: recoveryClaim.actionId,
+      status: 'RECONCILIATION_REQUIRED',
+      reason: 'UNRESOLVED_DISPATCH_LEASE_EXPIRED',
+    });
   }
+
+  return results;
+}
 
   /**
    * Admin Resolver for directives held in RECONCILIATION_REQUIRED
    * Allows explicit resolution via FULL_REFUND, PARTIAL_REFUND, or SETTLE
    */
   static async resolveReconciliationAction({
-    actionId,
-    workspaceId = null,
-    resolution,
-    deliveredCount = 0,
-    adminId = 'SUPERADMIN',
-    reason = 'Admin manual reconciliation',
-  }) {
-    if (!actionId) {
-      throw new Error('actionId is required');
+  actionId,
+  workspaceId = null,
+  resolution,
+  deliveredCount = 0,
+  adminId = 'SUPERADMIN',
+  reason = 'Admin manual reconciliation',
+}) {
+  if (!actionId) {
+    throw new Error('actionId is required');
+  }
+
+  const normalizedResolution = (resolution || '').toUpperCase();
+  const validResolutions = ['REFUND', 'FULL_REFUND', 'PARTIAL_REFUND', 'SETTLE'];
+  if (!validResolutions.includes(normalizedResolution)) {
+    throw new Error(`Invalid resolution: ${resolution}. Must be one of ${validResolutions.join(', ')}`);
+  }
+
+  const query = { actionId };
+  if (workspaceId) {
+    query.workspaceId = workspaceId;
+  }
+
+  const actionDoc = await SanjayaAction.findOne(query);
+  if (!actionDoc) {
+    throw new Error(`Action ${actionId} not found`);
+  }
+
+  if (actionDoc.status !== 'RECONCILIATION_REQUIRED' && actionDoc.status !== 'EXECUTING') {
+    throw new Error(`Action ${actionId} is in status '${actionDoc.status}', not eligible for reconciliation`);
+  }
+
+  const debitRef = actionDoc.debitReferenceId || `SNJ-SCR-${actionDoc.actionId}`;
+  let updatedAction;
+
+  if (normalizedResolution === 'REFUND' || normalizedResolution === 'FULL_REFUND') {
+    const refundRef = `REF-${debitRef}-ADMIN-FULL`;
+    const existingRefund = await WalletLedger.findOne({
+      workspaceId: actionDoc.workspaceId,
+      referenceId: refundRef,
+    });
+
+    if (!existingRefund && actionDoc.stagedCostUSD > 0) {
+      await WalletLedgerService.recordCredit({
+        workspaceId: actionDoc.workspaceId,
+        amountUSD: actionDoc.stagedCostUSD,
+        description: `Admin Reconciliation Refund: ${reason}`,
+        referenceId: refundRef,
+        gateway: 'INTERNAL',
+        actorType: 'SUPERADMIN',
+        actorId: adminId,
+        metadata: {
+          actionId: actionDoc.actionId,
+          adminId,
+          reason,
+          resolution: normalizedResolution,
+        },
+      });
     }
 
-    const normalizedResolution = (resolution || '').toUpperCase();
-    const validResolutions = ['REFUND', 'FULL_REFUND', 'PARTIAL_REFUND', 'SETTLE'];
-    if (!validResolutions.includes(normalizedResolution)) {
-      throw new Error(`Invalid resolution: ${resolution}. Must be one of ${validResolutions.join(', ')}`);
-    }
+    updatedAction = await SanjayaAction.findOneAndUpdate(
+      { _id: actionDoc._id },
+      {
+        $set: {
+          status: 'FAILED',
+          executionStage: 'WORK_FAILED',
+          settledCostUSD: 0,
+          deliveredCount: 0,
+          refundedAmountUSD: actionDoc.stagedCostUSD,
+          refundReferenceId: refundRef,
+          errorMessage: reason || 'RESOLVED_BY_ADMIN_REFUND',
+          completedAt: new Date(),
+        },
+        $unset: { expiresAt: '' },
+      },
+      { new: true }
+    );
+  } else if (normalizedResolution === 'PARTIAL_REFUND') {
+    const delCount = Number(deliveredCount) || 0;
+    const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
+    const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
+    const refundRef = `REF-${debitRef}-ADMIN-PARTIAL`;
 
-    const query = { actionId };
-    if (workspaceId) {
-      query.workspaceId = workspaceId;
-    }
-
-    const actionDoc = await SanjayaAction.findOne(query);
-    if (!actionDoc) {
-      throw new Error(`Action ${actionId} not found`);
-    }
-
-    if (actionDoc.status !== 'RECONCILIATION_REQUIRED' && actionDoc.status !== 'EXECUTING') {
-      throw new Error(`Action ${actionId} is in status '${actionDoc.status}', not eligible for reconciliation`);
-    }
-
-    const debitRef = actionDoc.debitReferenceId || `SNJ-SCR-${actionDoc.actionId}`;
-    let updatedAction;
-
-    if (normalizedResolution === 'REFUND' || normalizedResolution === 'FULL_REFUND') {
-      const refundRef = `REF-${debitRef}-ADMIN-FULL`;
+    if (refundUSD > 0) {
       const existingRefund = await WalletLedger.findOne({
         workspaceId: actionDoc.workspaceId,
         referenceId: refundRef,
       });
 
-      if (!existingRefund && actionDoc.stagedCostUSD > 0) {
+      if (!existingRefund) {
         await WalletLedgerService.recordCredit({
           workspaceId: actionDoc.workspaceId,
-          amountUSD: actionDoc.stagedCostUSD,
-          description: `Admin Reconciliation Refund: ${reason}`,
+          amountUSD: refundUSD,
+          description: `Admin Reconciliation Partial Refund: ${delCount} leads confirmed delivered`,
           referenceId: refundRef,
           gateway: 'INTERNAL',
           actorType: 'SUPERADMIN',
@@ -3258,149 +3301,102 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
           metadata: {
             actionId: actionDoc.actionId,
             adminId,
+            deliveredCount: delCount,
+            refundUSD,
             reason,
-            resolution: normalizedResolution,
           },
         });
       }
-
-      updatedAction = await SanjayaAction.findOneAndUpdate(
-        { _id: actionDoc._id },
-        {
-          $set: {
-            status: 'FAILED',
-            executionStage: 'WORK_FAILED',
-            settledCostUSD: 0,
-            deliveredCount: 0,
-            refundedAmountUSD: actionDoc.stagedCostUSD,
-            refundReferenceId: refundRef,
-            errorMessage: reason || 'RESOLVED_BY_ADMIN_REFUND',
-            completedAt: new Date(),
-          },
-          $unset: { expiresAt: '' },
-        },
-        { new: true }
-      );
-    } else if (normalizedResolution === 'PARTIAL_REFUND') {
-      const delCount = Number(deliveredCount) || 0;
-      const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
-      const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
-      const refundRef = `REF-${debitRef}-ADMIN-PARTIAL`;
-
-      if (refundUSD > 0) {
-        const existingRefund = await WalletLedger.findOne({
-          workspaceId: actionDoc.workspaceId,
-          referenceId: refundRef,
-        });
-
-        if (!existingRefund) {
-          await WalletLedgerService.recordCredit({
-            workspaceId: actionDoc.workspaceId,
-            amountUSD: refundUSD,
-            description: `Admin Reconciliation Partial Refund: ${delCount} leads confirmed delivered`,
-            referenceId: refundRef,
-            gateway: 'INTERNAL',
-            actorType: 'SUPERADMIN',
-            actorId: adminId,
-            metadata: {
-              actionId: actionDoc.actionId,
-              adminId,
-              deliveredCount: delCount,
-              refundUSD,
-              reason,
-            },
-          });
-        }
-      }
-
-      updatedAction = await SanjayaAction.findOneAndUpdate(
-        { _id: actionDoc._id },
-        {
-          $set: {
-            status: 'SETTLED',
-            executionStage: 'SETTLED',
-            settledCostUSD: actualCostUSD,
-            deliveredCount: delCount,
-            refundedAmountUSD: refundUSD,
-            ...(refundUSD > 0 ? { refundReferenceId: refundRef } : {}),
-            completedAt: new Date(),
-          },
-          $unset: { expiresAt: '' },
-        },
-        { new: true }
-      );
-    } else if (normalizedResolution === 'SETTLE') {
-      const delCount = Number(deliveredCount) || (actionDoc.parameters?.count || 0);
-      const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
-      const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
-      let refundRef = null;
-
-      if (refundUSD > 0) {
-        refundRef = `REF-${debitRef}-ADMIN-SETTLE`;
-        const existingRefund = await WalletLedger.findOne({
-          workspaceId: actionDoc.workspaceId,
-          referenceId: refundRef,
-        });
-
-        if (!existingRefund) {
-          await WalletLedgerService.recordCredit({
-            workspaceId: actionDoc.workspaceId,
-            amountUSD: refundUSD,
-            description: `Admin Reconciliation Settlement Refund: adjusted for ${delCount} leads`,
-            referenceId: refundRef,
-            gateway: 'INTERNAL',
-            actorType: 'SUPERADMIN',
-            actorId: adminId,
-            metadata: {
-              actionId: actionDoc.actionId,
-              adminId,
-              deliveredCount: delCount,
-              refundUSD,
-              reason,
-            },
-          });
-        }
-      }
-
-      updatedAction = await SanjayaAction.findOneAndUpdate(
-        { _id: actionDoc._id },
-        {
-          $set: {
-            status: 'SETTLED',
-            executionStage: 'SETTLED',
-            settledCostUSD: actualCostUSD,
-            deliveredCount: delCount,
-            refundedAmountUSD: refundUSD || 0,
-            ...(refundRef ? { refundReferenceId: refundRef } : {}),
-            completedAt: new Date(),
-          },
-          $unset: { expiresAt: '' },
-        },
-        { new: true }
-      );
     }
 
-    return {
-      success: true,
-      actionId: updatedAction.actionId,
-      status: updatedAction.status,
-      executionStage: updatedAction.executionStage,
-      settledCostUSD: updatedAction.settledCostUSD,
-      refundedAmountUSD: updatedAction.refundedAmountUSD,
-      deliveredCount: updatedAction.deliveredCount,
-      resolution: normalizedResolution,
-    };
+    updatedAction = await SanjayaAction.findOneAndUpdate(
+      { _id: actionDoc._id },
+      {
+        $set: {
+          status: 'SETTLED',
+          executionStage: 'SETTLED',
+          settledCostUSD: actualCostUSD,
+          deliveredCount: delCount,
+          refundedAmountUSD: refundUSD,
+          ...(refundUSD > 0 ? { refundReferenceId: refundRef } : {}),
+          completedAt: new Date(),
+        },
+        $unset: { expiresAt: '' },
+      },
+      { new: true }
+    );
+  } else if (normalizedResolution === 'SETTLE') {
+    const delCount = Number(deliveredCount) || (actionDoc.parameters?.count || 0);
+    const actualCostUSD = Math.round(delCount * 0.15 * 100) / 100;
+    const refundUSD = Math.max(0, Math.round((actionDoc.stagedCostUSD - actualCostUSD) * 100) / 100);
+    let refundRef = null;
+
+    if (refundUSD > 0) {
+      refundRef = `REF-${debitRef}-ADMIN-SETTLE`;
+      const existingRefund = await WalletLedger.findOne({
+        workspaceId: actionDoc.workspaceId,
+        referenceId: refundRef,
+      });
+
+      if (!existingRefund) {
+        await WalletLedgerService.recordCredit({
+          workspaceId: actionDoc.workspaceId,
+          amountUSD: refundUSD,
+          description: `Admin Reconciliation Settlement Refund: adjusted for ${delCount} leads`,
+          referenceId: refundRef,
+          gateway: 'INTERNAL',
+          actorType: 'SUPERADMIN',
+          actorId: adminId,
+          metadata: {
+            actionId: actionDoc.actionId,
+            adminId,
+            deliveredCount: delCount,
+            refundUSD,
+            reason,
+          },
+        });
+      }
+    }
+
+    updatedAction = await SanjayaAction.findOneAndUpdate(
+      { _id: actionDoc._id },
+      {
+        $set: {
+          status: 'SETTLED',
+          executionStage: 'SETTLED',
+          settledCostUSD: actualCostUSD,
+          deliveredCount: delCount,
+          refundedAmountUSD: refundUSD || 0,
+          ...(refundRef ? { refundReferenceId: refundRef } : {}),
+          completedAt: new Date(),
+        },
+        $unset: { expiresAt: '' },
+      },
+      { new: true }
+    );
   }
+
+  return {
+    success: true,
+    actionId: updatedAction.actionId,
+    status: updatedAction.status,
+    executionStage: updatedAction.executionStage,
+    settledCostUSD: updatedAction.settledCostUSD,
+    refundedAmountUSD: updatedAction.refundedAmountUSD,
+    deliveredCount: updatedAction.deliveredCount,
+    resolution: normalizedResolution,
+  };
+}
 
   /**
    * Universal VYUHOX Platform Knowledge Provider
    */
   static getVyuhoxPlatformKnowledge(ws, strategy, liveMetrics = {}) {
-    const company = ws?.name || strategy?.businessName || 'Your Dedicated Business';
-    const domain = ws?.domain || strategy?.domain || 'unconfigured';
-    const isOnboarded = Boolean(ws?.onboardingCompleted || strategy?.targetUrl);
+  const company = ws?.name || strategy?.businessName || 'Your Dedicated Business';
+  const domain = ws?.domain || strategy?.domain || 'unconfigured';
+  const isOnboarded = Boolean(ws?.onboardingCompleted || strategy?.targetUrl);
 
-    return `VYUHOX PLATFORM KNOWLEDGE & LIVE SYSTEM CONTEXT:
+  return `VYUHOX PLATFORM KNOWLEDGE & LIVE SYSTEM CONTEXT:
 1. ARCHITECTURE & TENANCY:
 - Rule: 1 User = 1 Dashboard = 1 Dedicated Business.
 - Multi-tenancy isolation: strict workspace ID scoping across MongoDB, vector stores, and agent pipelines.
@@ -3414,236 +3410,236 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 - Marcus (AI CFO): Unit economics governance, wallet ledger management, real-time CAC/LTV calculation, and financial approval gates.
 - Chloe Vance (AI CS): Rapid workspace onboarding, GTM brain calibration, appointment reminder watchdog, and customer retention.
 - Sanjaya (सञ्जय): The Jarvis-style AI Voice Commander and Battlefield Strategist possessing Divya-Drishti (Omniscient Vision) to direct all agents and execute database tasks.`;
-  }
+}
 
   /**
    * Fetches real-time telemetry across CRM, Ads, Conversations, Wallet and Appointments
    */
   static async getFullAccountTelemetry(workspaceId) {
-    if (!workspaceId) return null;
-    const wsObjectId = typeof workspaceId === 'string' ? new mongoose.Types.ObjectId(workspaceId) : workspaceId;
+  if (!workspaceId) return null;
+  const wsObjectId = typeof workspaceId === 'string' ? new mongoose.Types.ObjectId(workspaceId) : workspaceId;
 
-    const [
+  const [
+    totalLeads,
+    verifiedLeads,
+    unverifiedLeads,
+    adCampaigns,
+    activeAdCampaigns,
+    unreadConversations,
+    walletDoc,
+    upcomingAppointments,
+    socialPostsCount,
+  ] = await Promise.all([
+    Lead.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
+    Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: 'VERIFIED' }).catch(() => 0),
+    Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: { $ne: 'VERIFIED' } }).catch(() => 0),
+    AdCampaign.find({ workspaceId: wsObjectId }).sort({ createdAt: -1 }).limit(5).lean().catch(() => []),
+    AdCampaign.countDocuments({ workspaceId: wsObjectId, status: { $in: ['ACTIVE', 'PUBLISHED'] } }).catch(() => 0),
+    Conversation.countDocuments({ workspaceId: wsObjectId, unreadCount: { $gt: 0 } }).catch(() => 0),
+    Wallet.findOne({ workspaceId: wsObjectId }).lean().catch(() => null),
+    Appointment.countDocuments({ workspaceId: wsObjectId, status: { $in: ['SCHEDULED', 'CONFIRMED'] } }).catch(() => 0),
+    SocialPost.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
+  ]);
+
+  const balanceUSD = Number(walletDoc?.balanceUSD ?? 0);
+
+  return {
+    leads: {
       totalLeads,
       verifiedLeads,
       unverifiedLeads,
-      adCampaigns,
-      activeAdCampaigns,
-      unreadConversations,
-      walletDoc,
-      upcomingAppointments,
-      socialPostsCount,
-    ] = await Promise.all([
-      Lead.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
-      Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: 'VERIFIED' }).catch(() => 0),
-      Lead.countDocuments({ workspaceId: wsObjectId, verificationStatus: { $ne: 'VERIFIED' } }).catch(() => 0),
-      AdCampaign.find({ workspaceId: wsObjectId }).sort({ createdAt: -1 }).limit(5).lean().catch(() => []),
-      AdCampaign.countDocuments({ workspaceId: wsObjectId, status: { $in: ['ACTIVE', 'PUBLISHED'] } }).catch(() => 0),
-      Conversation.countDocuments({ workspaceId: wsObjectId, unreadCount: { $gt: 0 } }).catch(() => 0),
-      Wallet.findOne({ workspaceId: wsObjectId }).lean().catch(() => null),
-      Appointment.countDocuments({ workspaceId: wsObjectId, status: { $in: ['SCHEDULED', 'CONFIRMED'] } }).catch(() => 0),
-      SocialPost.countDocuments({ workspaceId: wsObjectId }).catch(() => 0),
-    ]);
-
-    const balanceUSD = Number(walletDoc?.balanceUSD ?? 0);
-
-    return {
-      leads: {
-        totalLeads,
-        verifiedLeads,
-        unverifiedLeads,
-      },
-      ads: {
-        totalCampaigns: adCampaigns.length,
-        activeCampaigns: activeAdCampaigns,
-        campaigns: adCampaigns,
-      },
-      inbox: {
-        unreadCount: unreadConversations,
-      },
-      wallet: {
-        balanceUSD: balanceUSD.toFixed(2),
-        currency: walletDoc?.currency || 'USD',
-      },
-      appointments: {
-        upcoming: upcomingAppointments,
-      },
-      social: {
-        totalPosts: socialPostsCount,
-      },
-    };
-  }
+    },
+    ads: {
+      totalCampaigns: adCampaigns.length,
+      activeCampaigns: activeAdCampaigns,
+      campaigns: adCampaigns,
+    },
+    inbox: {
+      unreadCount: unreadConversations,
+    },
+    wallet: {
+      balanceUSD: balanceUSD.toFixed(2),
+      currency: walletDoc?.currency || 'USD',
+    },
+    appointments: {
+      upcoming: upcomingAppointments,
+    },
+    social: {
+      totalPosts: socialPostsCount,
+    },
+  };
+}
 
   /**
    * Detects actionable blind spots and growth bottlenecks from live telemetry
    */
   static analyzeBlindSpotsAndOpportunities(telemetry) {
-    if (!telemetry) return { blindSpots: [], topPriority: null };
+  if (!telemetry) return { blindSpots: [], topPriority: null };
 
-    const blindSpots = [];
+  const blindSpots = [];
 
-    // 1. CRM Lead volume
-    if (telemetry.leads.totalLeads === 0) {
-      blindSpots.push({
-        severity: 'HIGH',
-        category: 'LEADS',
-        title: 'Empty Prospect Pipeline',
-        description: 'No active leads found in CRM. Sarah SDR is idle.',
-        recommendedAction: 'Scrape 25 verified leads for target market',
-        command: 'Scrape 25 leads for our target market',
-      });
-    } else if (telemetry.leads.unverifiedLeads > 0 && telemetry.leads.verifiedLeads === 0) {
-      blindSpots.push({
-        severity: 'MEDIUM',
-        category: 'VERIFICATION',
-        title: 'Unverified Leads in Pipeline',
-        description: `${telemetry.leads.unverifiedLeads} leads await verification before outreach.`,
-        recommendedAction: 'Audit and qualify existing leads',
-        command: 'Audit and qualify leads in CRM',
-      });
-    }
-
-    // 2. Unread replies / objections
-    if (telemetry.inbox.unreadCount > 0) {
-      blindSpots.push({
-        severity: 'CRITICAL',
-        category: 'INBOX',
-        title: 'Unanswered Inbound Objections',
-        description: `${telemetry.inbox.unreadCount} conversation(s) awaiting response in unified inbox.`,
-        recommendedAction: 'Review inbox and handle replies',
-        command: 'Check inbox messages',
-      });
-    }
-
-    // 3. Paid Ads & Inbound
-    if (telemetry.ads.activeCampaigns === 0) {
-      blindSpots.push({
-        severity: 'MEDIUM',
-        category: 'ADS',
-        title: 'No Active Paid Campaigns',
-        description: 'Zero inbound paid acquisition active on Meta or Google Ads.',
-        recommendedAction: 'Draft and launch high-converting Meta ad',
-        command: 'Create an ad campaign on Meta',
-      });
-    }
-
-    // 4. Wallet funding
-    if (Number(telemetry.wallet.balanceUSD) < 20) {
-      blindSpots.push({
-        severity: 'MEDIUM',
-        category: 'WALLET',
-        title: 'Low Operating Balance',
-        description: `Wallet balance is $${telemetry.wallet.balanceUSD}. Voice AI and ad spend may pause soon.`,
-        recommendedAction: 'Add operating funds to wallet',
-        command: 'Topup wallet by 50',
-      });
-    }
-
-    return {
-      blindSpots,
-      topPriority: blindSpots[0] || {
-        severity: 'LOW',
-        category: 'OPTIMAL',
-        title: 'All Systems Operating Smoothly',
-        description: 'Pipeline active across SDR and inbound channels.',
-        recommendedAction: 'Check daily CEO briefing',
-        command: 'Show CEO briefing',
-      },
-    };
+  // 1. CRM Lead volume
+  if (telemetry.leads.totalLeads === 0) {
+    blindSpots.push({
+      severity: 'HIGH',
+      category: 'LEADS',
+      title: 'Empty Prospect Pipeline',
+      description: 'No active leads found in CRM. Sarah SDR is idle.',
+      recommendedAction: 'Scrape 25 verified leads for target market',
+      command: 'Scrape 25 leads for our target market',
+    });
+  } else if (telemetry.leads.unverifiedLeads > 0 && telemetry.leads.verifiedLeads === 0) {
+    blindSpots.push({
+      severity: 'MEDIUM',
+      category: 'VERIFICATION',
+      title: 'Unverified Leads in Pipeline',
+      description: `${telemetry.leads.unverifiedLeads} leads await verification before outreach.`,
+      recommendedAction: 'Audit and qualify existing leads',
+      command: 'Audit and qualify leads in CRM',
+    });
   }
+
+  // 2. Unread replies / objections
+  if (telemetry.inbox.unreadCount > 0) {
+    blindSpots.push({
+      severity: 'CRITICAL',
+      category: 'INBOX',
+      title: 'Unanswered Inbound Objections',
+      description: `${telemetry.inbox.unreadCount} conversation(s) awaiting response in unified inbox.`,
+      recommendedAction: 'Review inbox and handle replies',
+      command: 'Check inbox messages',
+    });
+  }
+
+  // 3. Paid Ads & Inbound
+  if (telemetry.ads.activeCampaigns === 0) {
+    blindSpots.push({
+      severity: 'MEDIUM',
+      category: 'ADS',
+      title: 'No Active Paid Campaigns',
+      description: 'Zero inbound paid acquisition active on Meta or Google Ads.',
+      recommendedAction: 'Draft and launch high-converting Meta ad',
+      command: 'Create an ad campaign on Meta',
+    });
+  }
+
+  // 4. Wallet funding
+  if (Number(telemetry.wallet.balanceUSD) < 20) {
+    blindSpots.push({
+      severity: 'MEDIUM',
+      category: 'WALLET',
+      title: 'Low Operating Balance',
+      description: `Wallet balance is $${telemetry.wallet.balanceUSD}. Voice AI and ad spend may pause soon.`,
+      recommendedAction: 'Add operating funds to wallet',
+      command: 'Topup wallet by 50',
+    });
+  }
+
+  return {
+    blindSpots,
+    topPriority: blindSpots[0] || {
+      severity: 'LOW',
+      category: 'OPTIMAL',
+      title: 'All Systems Operating Smoothly',
+      description: 'Pipeline active across SDR and inbound channels.',
+      recommendedAction: 'Check daily CEO briefing',
+      command: 'Show CEO briefing',
+    },
+  };
+}
 
   /**
    * Provides dynamic suggestions & proactive Jarvis briefing tailored to workspace onboarding state
    */
   static async getSuggestionsAndBriefing(workspaceId) {
-    let ws = null;
-    let strategy = null;
-    let telemetry = null;
-    let analysis = { blindSpots: [], topPriority: null };
+  let ws = null;
+  let strategy = null;
+  let telemetry = null;
+  let analysis = { blindSpots: [], topPriority: null };
 
-    if (workspaceId) {
-      try {
-        ws = await Workspace.findById(workspaceId).lean();
-        strategy = await GtmStrategy.findOne({ workspaceId }).sort({ createdAt: -1 }).lean();
-        telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(workspaceId);
-        analysis = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
-      } catch (e) {
-        console.warn('[getSuggestionsAndBriefing Error]:', e.message);
-      }
+  if (workspaceId) {
+    try {
+      ws = await Workspace.findById(workspaceId).lean();
+      strategy = await GtmStrategy.findOne({ workspaceId }).sort({ createdAt: -1 }).lean();
+      telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(workspaceId);
+      analysis = SanjayaVoiceCommander.analyzeBlindSpotsAndOpportunities(telemetry);
+    } catch (e) {
+      console.warn('[getSuggestionsAndBriefing Error]:', e.message);
     }
-
-    const isOnboarded = Boolean(ws?.onboardingCompleted || strategy?.targetUrl);
-    const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
-
-    const defaultSuggestions = [
-      { label: 'Give me suggestion which is best: scrape leads or paid ads?', category: 'ADVISORY' },
-      { label: 'Track my ads and CRM, what are we missing and how to close?', category: 'COACHING' },
-      { label: 'Explain VYUHOX and how the 6 AI agents work', category: 'GUIDE' },
-      { label: 'Draft tailored WhatsApp and email outreach messages', category: 'OUTREACH' },
-      { label: 'Prepare Maya voice sales script and objection handling', category: 'VOICE' },
-      { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
-      { label: 'Give me Alexander Vance CEO briefing', category: 'BRIEFING' },
-      { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
-    ];
-
-    const quickActions = analysis.blindSpots.slice(0, 3).map(b => ({
-      label: b.recommendedAction,
-      command: b.command,
-      category: b.category,
-    }));
-
-    if (quickActions.length === 0) {
-      quickActions.push(
-        { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', category: 'LEADS' },
-        { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta', category: 'ADS' },
-        { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', category: 'AUDIT' }
-      );
-    }
-
-    const proactiveWhisper = !isOnboarded
-      ? `Founder, your workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`
-      : analysis.topPriority?.description
-        ? `Co-Founder Whisper: ${analysis.topPriority.description} (Recommended: ${analysis.topPriority.recommendedAction})`
-        : `Founder, all agent subsystems are running at peak velocity for ${companyName}. What maneuver shall we execute?`;
-
-    const jarvisBriefing = !isOnboarded
-      ? {
-          onboardingComplete: false,
-          headline: "Welcome to VYUHOX. Let's calibrate your business engine.",
-          proactiveMessage: `Greetings Commander. Your dedicated workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`,
-          proactiveWhisper,
-          quickActions,
-          blindSpots: analysis.blindSpots,
-          telemetry,
-          quickTasks: [
-            `Complete onboarding for ${companyName}`,
-            'Explain how VYUHOX works',
-            'Which is best: scrape leads or paid ads?',
-            'Track my ads and CRM',
-          ],
-        }
-      : {
-          onboardingComplete: true,
-          headline: `All systems nominal for ${companyName}. 6 AI co-founders standing by.`,
-          proactiveMessage: `Greetings Commander. ${companyName}'s autonomous engine is active. Alexander, Ethan, Sarah, Maya, Marcus, and Chloe are ready for directives. What maneuver shall we execute?`,
-          proactiveWhisper,
-          quickActions,
-          blindSpots: analysis.blindSpots,
-          telemetry,
-          quickTasks: [
-            'Which is best: scrape leads or paid ads?',
-            'Track my ads and CRM, what are we missing?',
-            'Draft outreach messages for my leads',
-            'Prepare a voice script for Maya',
-            'Find 25 verified clinic owners in Texas',
-          ],
-        };
-
-    return {
-      suggestions: defaultSuggestions,
-      jarvisBriefing,
-    };
   }
+
+  const isOnboarded = Boolean(ws?.onboardingCompleted || strategy?.targetUrl);
+  const companyName = strategy?.businessName || ws?.name || 'Your Enterprise';
+
+  const defaultSuggestions = [
+    { label: 'Give me suggestion which is best: scrape leads or paid ads?', category: 'ADVISORY' },
+    { label: 'Track my ads and CRM, what are we missing and how to close?', category: 'COACHING' },
+    { label: 'Explain VYUHOX and how the 6 AI agents work', category: 'GUIDE' },
+    { label: 'Draft tailored WhatsApp and email outreach messages', category: 'OUTREACH' },
+    { label: 'Prepare Maya voice sales script and objection handling', category: 'VOICE' },
+    { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
+    { label: 'Give me Alexander Vance CEO briefing', category: 'BRIEFING' },
+    { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
+  ];
+
+  const quickActions = analysis.blindSpots.slice(0, 3).map(b => ({
+    label: b.recommendedAction,
+    command: b.command,
+    category: b.category,
+  }));
+
+  if (quickActions.length === 0) {
+    quickActions.push(
+      { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market', category: 'LEADS' },
+      { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta', category: 'ADS' },
+      { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', category: 'AUDIT' }
+    );
+  }
+
+  const proactiveWhisper = !isOnboarded
+    ? `Founder, your workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`
+    : analysis.topPriority?.description
+      ? `Co-Founder Whisper: ${analysis.topPriority.description} (Recommended: ${analysis.topPriority.recommendedAction})`
+      : `Founder, all agent subsystems are running at peak velocity for ${companyName}. What maneuver shall we execute?`;
+
+  const jarvisBriefing = !isOnboarded
+    ? {
+      onboardingComplete: false,
+      headline: "Welcome to VYUHOX. Let's calibrate your business engine.",
+      proactiveMessage: `Greetings Commander. Your dedicated workspace is ready. Give me your website URL or business name and I will configure your profile and synthesize your 6-level GTM strategy instantly.`,
+      proactiveWhisper,
+      quickActions,
+      blindSpots: analysis.blindSpots,
+      telemetry,
+      quickTasks: [
+        `Complete onboarding for ${companyName}`,
+        'Explain how VYUHOX works',
+        'Which is best: scrape leads or paid ads?',
+        'Track my ads and CRM',
+      ],
+    }
+    : {
+      onboardingComplete: true,
+      headline: `All systems nominal for ${companyName}. 6 AI co-founders standing by.`,
+      proactiveMessage: `Greetings Commander. ${companyName}'s autonomous engine is active. Alexander, Ethan, Sarah, Maya, Marcus, and Chloe are ready for directives. What maneuver shall we execute?`,
+      proactiveWhisper,
+      quickActions,
+      blindSpots: analysis.blindSpots,
+      telemetry,
+      quickTasks: [
+        'Which is best: scrape leads or paid ads?',
+        'Track my ads and CRM, what are we missing?',
+        'Draft outreach messages for my leads',
+        'Prepare a voice script for Maya',
+        'Find 25 verified clinic owners in Texas',
+      ],
+    };
+
+  return {
+    suggestions: defaultSuggestions,
+    jarvisBriefing,
+  };
+}
 }
 
 export default SanjayaVoiceCommander;
