@@ -734,6 +734,53 @@ VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring frag
       };
     }
 
+    if (intentCategory === 'CHECK_STATS') {
+      let spokenText = '';
+      let detailedMessage = '';
+      const inrBal = Math.round(walletBal * 86.5);
+
+      if (isTinglish) {
+        spokenText = `${userName}, mee growth wallet lo ippudu $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')}) available balance undi bro. Mana ${companyName} CRM lo ${leadsCount} active leads unnayi.`;
+        detailedMessage = `### 📊 Live Account Telemetry & Balance — **${companyName}**
+
+- **Available Wallet Balance:** $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')})
+- **Active CRM Leads:** ${leadsCount} leads (${verifiedCount} verified)
+- **Active Ad Campaigns:** ${activeAds}
+- **Pending Conversations:** ${unreadCount} unread
+
+Mana next move em execute cheddam bro?`;
+      } else if (isHinglish) {
+        spokenText = `${userName}, aapke growth wallet mein abhi $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')}) available balance hai bhai. Hamare CRM mein ${leadsCount} active leads hain.`;
+        detailedMessage = `### 📊 Live Account Telemetry & Balance — **${companyName}**
+
+- **Available Wallet Balance:** $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')})
+- **Active CRM Leads:** ${leadsCount} leads (${verifiedCount} verified)
+- **Active Ad Campaigns:** ${activeAds}
+- **Pending Conversations:** ${unreadCount} unread
+
+Bataiye bhai, pehle kya execute karein?`;
+      } else {
+        spokenText = `${userName}, you currently have $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')}) available in your growth wallet. Across ${companyName}, you have ${leadsCount} active leads in your CRM.`;
+        detailedMessage = `### 📊 Live Account Telemetry & Balance — **${companyName}**
+
+- **Available Wallet Balance:** $${walletBal.toFixed(2)} USD (₹${inrBal.toLocaleString('en-IN')})
+- **Active CRM Leads:** ${leadsCount} leads (${verifiedCount} verified)
+- **Active Ad Campaigns:** ${activeAds}
+- **Pending Conversations:** ${unreadCount} unread
+
+What objective shall we execute next?`;
+      }
+
+      return {
+        spokenText,
+        detailedMessage,
+        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        telemetry,
+        blindSpots,
+        source: 'DYNAMIC_COFOUNDER_ENGINE',
+      };
+    }
+
     // Default / Greeting / General Advice
     let spokenText = '';
     let detailedMessage = '';
@@ -2691,13 +2738,53 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         const balance = wallet?.balanceUSD || 0;
         const balanceINR = Math.round(await CurrencyExchangeService.convertUsdToInr(balance));
 
-        const speechResponse = `Here is your battlefield intelligence, Commander. ${companyName} has ${leadCount} active leads, ${apptCount} confirmed meetings booked, and ${callCount} voice calls executed. Your available compute balance is ₹${balanceINR.toLocaleString('en-IN')}. All systems operational.`;
+        const fallbackSpeech = `${userName}, you currently have $${balance.toFixed(2)} USD (₹${balanceINR.toLocaleString('en-IN')}) available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`;
+
+        let spokenText = fallbackSpeech;
+        let detailedMessage = fallbackSpeech;
+        let recommendedActions = [
+          { label: '💰 Recharge Credits', command: 'Recharge compute credits', agent: 'Marcus', style: 'primary' },
+          { label: '🔍 Find 25 Verified Leads', command: 'Find 25 verified leads', agent: 'Sarah', style: 'secondary' },
+        ];
+
+        try {
+          const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+            workspaceId: effectiveWsId,
+            sessionId: context.session?._id || context.sessionId,
+            rawText: rawText || 'What is my current available balance and stats?',
+            intentCategory: 'CHECK_STATS',
+            telemetry: {
+              leads: { totalLeads: leadCount, verifiedLeads: leadCount },
+              inbox: { unreadCount: 0 },
+              ads: { activeCampaigns: 0 },
+              wallet: { balanceUSD: balance },
+            },
+            history: context.history || [],
+            languageStyle: context.languageStyle || 'ENGLISH',
+            userName,
+            companyName,
+            category,
+            strategy,
+          });
+
+          if (llmOut?.spokenText) spokenText = llmOut.spokenText;
+          if (llmOut?.detailedMessage) detailedMessage = llmOut.detailedMessage;
+          if (Array.isArray(llmOut?.recommendedActions) && llmOut.recommendedActions.length > 0) {
+            recommendedActions = llmOut.recommendedActions;
+          }
+        } catch (llmErr) {
+          console.warn('[CHECK_STATS Live LLM Fallback]:', llmErr.message);
+        }
 
         return {
-          actionTaken: `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR} credits.`,
-          speechResponse,
+          actionTaken: `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR} credits ($${balance.toFixed(2)} USD).`,
+          speechResponse: spokenText,
+          spokenText,
+          message: detailedMessage,
           targetTab: 'dashboard',
+          executedTask: null,
           details: { leadCount, apptCount, callCount, balanceUSD: balance, balanceINR },
+          recommendedActions,
         };
       }
 

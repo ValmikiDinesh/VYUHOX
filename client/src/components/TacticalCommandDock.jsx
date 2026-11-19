@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Send, Sparkles, X, LifeBuoy, Zap, ChevronRight, Volume2 } from 'lucide-react';
 import { api } from '../services/api';
-import { normalizeSanjayaTranscript } from '../utils/sanjayaSpeechUtils';
+import { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand } from '../utils/sanjayaSpeechUtils';
 
 export default function TacticalCommandDock({
   isSanjayaOpen,
@@ -22,6 +22,8 @@ export default function TacticalCommandDock({
   const [isWhisperDismissed, setIsWhisperDismissed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const recognitionRef = useRef(null);
+  const lastDispatchedRef = useRef({ text: '', ts: 0 });
+  const inFlightRef = useRef(false);
 
   // Load proactive Jarvis whisper & telemetry when workspace is active
   useEffect(() => {
@@ -58,9 +60,20 @@ export default function TacticalCommandDock({
       };
 
       recognizer.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        if (!transcript && event.results[0] && event.results[0].isFinal) {
+          transcript = event.results[0][0].transcript;
+        }
         if (transcript && transcript.trim()) {
-          handleSendCommand(normalizeSanjayaTranscript(transcript.trim()));
+          const cleaned = normalizeSanjayaTranscript(transcript.trim());
+          if (cleaned) {
+            handleSendCommand(cleaned);
+          }
         }
       };
 
@@ -99,27 +112,51 @@ export default function TacticalCommandDock({
 
   const handleSendCommand = async (commandToSend) => {
     const text = normalizeSanjayaTranscript((commandToSend || quickInput).trim());
-    if (!text || isSubmitting) return;
+    if (!text || isSubmitting || inFlightRef.current) return;
+    if (isDuplicateCommand(text, lastDispatchedRef.current, 4000)) {
+      console.warn('[TacticalDock Guard] Duplicate command throttled within 4000ms cooldown:', text);
+      return;
+    }
+
+    inFlightRef.current = true;
+    lastDispatchedRef.current = { text, ts: Date.now() };
 
     setQuickInput('');
     setIsSubmitting(true);
 
-    // Open Sanjaya Side HUD if not already open
-    if (!isSanjayaOpen) {
-      setIsSupportOpen(false);
-      setIsSanjayaOpen(true);
-    }
+    try {
+      // Abort active dock speech recognition immediately
+      if (recognitionRef.current) {
+        try {
+          if (typeof recognitionRef.current.abort === 'function') {
+            recognitionRef.current.abort();
+          } else {
+            recognitionRef.current.stop();
+          }
+        } catch (e) {}
+      }
+      setIsListening(false);
 
-    // If external execution handler is provided, pass directly
-    if (onExecuteExternalCommand) {
-      onExecuteExternalCommand(text);
+      // Open Sanjaya Side HUD if not already open
+      if (!isSanjayaOpen) {
+        setIsSupportOpen(false);
+        setIsSanjayaOpen(true);
+      }
+
+      // If external execution handler is provided, pass directly
+      if (onExecuteExternalCommand) {
+        await onExecuteExternalCommand(text);
+        return;
+      }
+
+      // Default: Dispatch custom event so SanjayaVoiceCommander catches it
+      window.dispatchEvent(new CustomEvent('vyuhox:sanjaya-quick-command', { detail: { command: text } }));
+    } finally {
       setIsSubmitting(false);
-      return;
+      setTimeout(() => {
+        inFlightRef.current = false;
+      }, 500);
     }
-
-    // Default: Dispatch custom event so SanjayaVoiceCommander catches it
-    window.dispatchEvent(new CustomEvent('vyuhox:sanjaya-quick-command', { detail: { command: text } }));
-    setIsSubmitting(false);
   };
 
   const toggleSanjaya = () => {

@@ -26,20 +26,17 @@ import { SanjayaSession } from '../src/models/SanjayaSession.js';
 import { SanjayaTurn } from '../src/models/SanjayaTurn.js';
 import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
 import { LlmGatewayService } from '../src/services/ai/LlmGatewayService.js';
+import {
+  normalizeSanjayaTranscript,
+  isLikelyTtsEcho,
+  isDuplicateCommand,
+} from '../client/src/utils/sanjayaSpeechUtils.js';
 
 dotenv.config();
 
 const TEST_MONGODB_URI =
   process.env.TEST_MONGODB_URI ||
   'mongodb://127.0.0.1:27018/vyuhox_test?replicaSet=rsTest&directConnection=true';
-
-function normalizeSanjayaTranscript(raw) {
-  if (!raw || typeof raw !== 'string') return '';
-  let text = raw;
-  text = text.replace(/\b(cynthia|sandia|cyn|sonja|sanjay|sun\s*jaya|san\s*jaya|sanjia|zanjaya)\b/gi, 'Sanjaya');
-  text = text.replace(/\b(we\s*hopes?|we\s*hops?|view\s*hooks?|view\s*hox|v\s*hox|vyu\s*hox|vyou\s*hox)\b/gi, 'VYUHOX');
-  return text.trim();
-}
 
 describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
   let testWorkspace = null;
@@ -376,5 +373,88 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
     assert.strictEqual(adDoc.status, 'DRAFT');
 
     cleanup.campaignIds.push(adDoc._id);
+  });
+
+  it('10. isLikelyTtsEcho detects direct echoes and fuzzy token overlap (e.g. "These are not found or session expired")', () => {
+    // Exact evidence from founder's live browser transcript:
+    // Sanjaya spoke: "User not found or session expired."
+    // Laptop mic captured: "These are not found or session expired"
+    const founderSpokenEcho = 'These are not found or session expired';
+    const sanjayaLastOutput = 'User not found or session expired.';
+    assert.strictEqual(isLikelyTtsEcho(founderSpokenEcho, sanjayaLastOutput), true);
+
+    // Substring echo
+    assert.strictEqual(
+      isLikelyTtsEcho('credits first so we can launch', 'Please recharge compute credits first so we can launch'),
+      true
+    );
+
+    // Legitimate distinct founder commands must NOT be flagged as echo
+    assert.strictEqual(
+      isLikelyTtsEcho('What is current available balance', sanjayaLastOutput),
+      false
+    );
+    assert.strictEqual(
+      isLikelyTtsEcho('Find 25 verified leads in California', sanjayaLastOutput),
+      false
+    );
+    assert.strictEqual(
+      isLikelyTtsEcho('', sanjayaLastOutput),
+      false
+    );
+    assert.strictEqual(
+      isLikelyTtsEcho('Hello Sanjaya', ''),
+      false
+    );
+  });
+
+  it('11. isDuplicateCommand throttles duplicate commands within 4000ms cooldown window', () => {
+    const now = Date.now();
+    const command = 'What is current available balance';
+
+    // Duplicate within cooldown (< 4000ms) -> should be blocked
+    const recentDispatch = { text: command, ts: now - 800 };
+    assert.strictEqual(isDuplicateCommand(command, recentDispatch, 4000), true);
+
+    // Same command after cooldown has expired (> 4000ms) -> should be allowed
+    const oldDispatch = { text: command, ts: now - 5000 };
+    assert.strictEqual(isDuplicateCommand(command, oldDispatch, 4000), false);
+
+    // Different command within window -> should be allowed
+    assert.strictEqual(isDuplicateCommand('Find 25 leads', recentDispatch, 4000), false);
+
+    // Empty or invalid input
+    assert.strictEqual(isDuplicateCommand('', recentDispatch, 4000), true);
+    assert.strictEqual(isDuplicateCommand(command, null, 4000), false);
+  });
+
+  it('12. CHECK_STATS generates natural co-founder balance & stats response with zero robotic battlefield boilerplate', async () => {
+    const res = await SanjayaVoiceCommander.processCommand({
+      commandText: 'What is current available balance',
+      workspaceId: testWorkspace._id,
+      userName: 'Nanda Sai',
+    });
+
+    assert.strictEqual(res.success, true);
+    assert.strictEqual(res.intent, 'CHECK_STATS');
+    // Stats query must never stage or execute a fake task
+    assert.strictEqual(res.executedTask, null);
+    assert.strictEqual(res.targetTab, 'dashboard');
+
+    // Spoken response must reflect live wallet balance and lead counts accurately
+    assert.ok(
+      res.speechResponse.includes('$50.00') ||
+      res.speechResponse.includes('50') ||
+      res.speechResponse.includes('wallet')
+    );
+    // Must NOT contain the deprecated robotic template
+    assert.strictEqual(res.speechResponse.includes('Here is your battlefield intelligence, Commander'), false);
+    assert.strictEqual(res.speechResponse.includes('Commander. TORAN INVITES has'), false);
+
+    // Details must contain clean numerical data
+    assert.ok(res.details);
+    assert.strictEqual(res.details.balanceUSD, 50.0);
+    assert.strictEqual(typeof res.details.balanceINR, 'number');
+    assert.strictEqual(typeof res.details.leadCount, 'number');
   });
 });

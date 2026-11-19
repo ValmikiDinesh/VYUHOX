@@ -28,9 +28,9 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
-import { normalizeSanjayaTranscript } from '../utils/sanjayaSpeechUtils';
+import { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand } from '../utils/sanjayaSpeechUtils';
 
-export { normalizeSanjayaTranscript };
+export { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand };
 
 /**
  * SANJAYA (सञ्जय) • Divya-Drishti Celestial Voice Commander
@@ -81,6 +81,9 @@ export default function SanjayaVoiceCommander({
   const inputRef = useRef(null);
   const speechDebounceTimerRef = useRef(null);
   const speechAccumulatorRef = useRef('');
+  const pendingFinalTranscriptRef = useRef('');
+  const inFlightRef = useRef(false);
+  const lastDispatchedRef = useRef({ text: '', ts: 0 });
   const isSpeakingRef = useRef(false);
   const lastSpokenTextRef = useRef('');
 
@@ -216,6 +219,7 @@ export default function SanjayaVoiceCommander({
     recognition.onstart = () => {
       setIsListening(true);
       setInterimTranscript('');
+      pendingFinalTranscriptRef.current = '';
     };
 
     recognition.onresult = (event) => {
@@ -225,56 +229,64 @@ export default function SanjayaVoiceCommander({
       }
 
       let interim = '';
-      let final = '';
+      let newFinal = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
-          final += event.results[i][0].transcript;
+          newFinal += event.results[i][0].transcript;
         } else {
           interim += event.results[i][0].transcript;
         }
       }
 
-      const rawChunk = final || interim;
-      const normalizedChunk = normalizeSanjayaTranscript(rawChunk);
-
-      // Echo suppression: reject if transcript is a subphrase of Sanjaya's own speech
-      const lastSpoken = (lastSpokenTextRef.current || '').toLowerCase();
-      if (lastSpoken && normalizedChunk.length > 3) {
-        const lowerNorm = normalizedChunk.toLowerCase();
-        if (lastSpoken.includes(lowerNorm) || lowerNorm.includes('credits first') || lowerNorm.includes('compute credits') || lowerNorm.includes('so we can launch')) {
-          console.log('[Sanjaya Echo Guard] Suppressed mic loop hearing own speech:', normalizedChunk);
+      // If no new final text, only update the interim preview caption. NEVER trigger timers or dispatch on partial syllables.
+      if (!newFinal && interim) {
+        if (isLikelyTtsEcho(interim, lastSpokenTextRef.current)) {
           return;
         }
-      }
-
-      if (final) {
-        speechAccumulatorRef.current = speechAccumulatorRef.current
-          ? `${speechAccumulatorRef.current} ${final.trim()}`
-          : final.trim();
-      } else {
         setInterimTranscript(interim);
+        return;
       }
 
-      // 1400ms Silence Debounce: wait for founder to finish speaking full thought
-      if (speechDebounceTimerRef.current) {
-        clearTimeout(speechDebounceTimerRef.current);
-      }
-
-      speechDebounceTimerRef.current = setTimeout(() => {
-        const fullUtterance = speechAccumulatorRef.current || final;
-        speechAccumulatorRef.current = '';
-        if (fullUtterance && fullUtterance.trim()) {
-          const cleaned = normalizeSanjayaTranscript(fullUtterance.trim());
-          setTranscript(cleaned);
-          setInterimTranscript('');
-          handleExecuteCommand(cleaned);
+      if (newFinal) {
+        const cleanedFinal = normalizeSanjayaTranscript(newFinal);
+        if (!cleanedFinal || isLikelyTtsEcho(cleanedFinal, lastSpokenTextRef.current)) {
+          console.log('[Sanjaya Echo Guard] Suppressed likely TTS echo:', cleanedFinal);
+          return;
         }
-      }, 1400);
+
+        pendingFinalTranscriptRef.current = pendingFinalTranscriptRef.current
+          ? `${pendingFinalTranscriptRef.current} ${cleanedFinal}`
+          : cleanedFinal;
+        setInterimTranscript('');
+        setTranscript(pendingFinalTranscriptRef.current);
+
+        // Single-shot command commit: debounce on finalized chunks only
+        if (speechDebounceTimerRef.current) {
+          clearTimeout(speechDebounceTimerRef.current);
+        }
+
+        speechDebounceTimerRef.current = setTimeout(() => {
+          const commandText = pendingFinalTranscriptRef.current ? pendingFinalTranscriptRef.current.trim() : '';
+          pendingFinalTranscriptRef.current = '';
+          if (!commandText || inFlightRef.current || isDuplicateCommand(commandText, lastDispatchedRef.current, 4000)) {
+            return;
+          }
+          try {
+            recognition.stop();
+          } catch (e) {}
+          setIsListening(false);
+          setTranscript(commandText);
+          handleExecuteCommand(commandText);
+        }, 1200);
+      }
     };
 
     recognition.onerror = (event) => {
       console.warn('[Sanjaya Speech Error]:', event.error);
       setIsListening(false);
+      if (speechDebounceTimerRef.current) {
+        clearTimeout(speechDebounceTimerRef.current);
+      }
     };
 
     recognition.onend = () => {
@@ -320,10 +332,17 @@ export default function SanjayaVoiceCommander({
     if (voiceMuted || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      // Strict TTS Echo Lock: Pause recognition while speaking
+      // Hard TTS Echo Lock: abort active recognition so microphone cannot hear laptop speakers
       if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch (e) {}
+        try {
+          if (typeof recognitionRef.current.abort === 'function') {
+            recognitionRef.current.abort();
+          } else {
+            recognitionRef.current.stop();
+          }
+        } catch (e) {}
       }
+      setIsListening(false);
       isSpeakingRef.current = true;
       setIsSpeaking(true);
 
@@ -350,10 +369,10 @@ export default function SanjayaVoiceCommander({
 
       const handleSpeechEnd = () => {
         setIsSpeaking(false);
-        // Wait 500ms cooldown after speech ends before clearing echo lock
+        // Wait 600ms cooldown after speech ends before clearing echo lock
         setTimeout(() => {
           isSpeakingRef.current = false;
-        }, 500);
+        }, 600);
       };
 
       utterance.onend = handleSpeechEnd;
@@ -484,6 +503,18 @@ export default function SanjayaVoiceCommander({
     const text = (commandToRun || transcript).trim();
     if (!text) return;
 
+    if (inFlightRef.current) {
+      console.warn('[Sanjaya Guard] Command already in flight, dropping duplicate:', text);
+      return;
+    }
+    if (isDuplicateCommand(text, lastDispatchedRef.current, 4000)) {
+      console.warn('[Sanjaya Guard] Duplicate command throttled within 4000ms cooldown:', text);
+      return;
+    }
+
+    inFlightRef.current = true;
+    lastDispatchedRef.current = { text, ts: Date.now() };
+
     stopListening();
     setProcessing(true);
 
@@ -555,7 +586,7 @@ export default function SanjayaVoiceCommander({
           role: 'sanjaya',
           title: 'Perception Obscured',
           message: result?.message || 'Could not execute the voice command. Please check your instructions.',
-          action: 'ERROR',
+          action: null,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
         setResponseLog((prev) => [...prev, errMsg]);
@@ -567,11 +598,12 @@ export default function SanjayaVoiceCommander({
         role: 'sanjaya',
         title: 'Communication Disrupted',
         message: err.message || 'Network error communicating with Sanjaya voice commander.',
-        action: 'ERROR',
+        action: null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setResponseLog((prev) => [...prev, errMsg]);
     } finally {
+      inFlightRef.current = false;
       setProcessing(false);
     }
   };
@@ -645,7 +677,7 @@ export default function SanjayaVoiceCommander({
           role: 'sanjaya',
           title: 'Authorization Rejected',
           message: result?.message || 'Could not authorize and execute action.',
-          action: 'ERROR',
+          action: null,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
         setResponseLog((prev) => [...prev, errMsg]);
@@ -658,7 +690,7 @@ export default function SanjayaVoiceCommander({
         role: 'sanjaya',
         title: 'Communication Disrupted',
         message: err.message || 'Network error authorizing action.',
-        action: 'ERROR',
+        action: null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setResponseLog((prev) => [...prev, errMsg]);
@@ -1349,7 +1381,7 @@ export default function SanjayaVoiceCommander({
                     >
                       {item.title}
                     </span>
-                    {item.action && (
+                    {item.action && item.action !== 'ERROR' && item.action !== 'EXECUTING' && item.title !== 'Perception Obscured' && item.title !== 'Communication Disrupted' && item.title !== 'Authorization Rejected' && (
                       <span
                         style={{
                           fontSize: '0.7rem',
@@ -1550,36 +1582,7 @@ export default function SanjayaVoiceCommander({
                   </div>
                 )}
 
-                {item.summary && (() => {
-                  const debugBlacklist = ['rawtext', 'costusd', 'openwalletmodal', 'needsrecharge', 'companyname', 'category', 'status', 'sessionid', 'actionid', 'idempotencykey', 'totalcostusd', 'walletbal'];
-                  const cleanEntries = Object.entries(item.summary).filter(([k]) => !debugBlacklist.includes(k.toLowerCase()));
-                  if (cleanEntries.length === 0) return null;
-                  return (
-                    <div
-                      style={{
-                        marginTop: '12px',
-                        padding: '10px 14px',
-                        borderRadius: '10px',
-                        background: 'rgba(0, 0, 0, 0.35)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                        gap: '10px',
-                      }}
-                    >
-                      {cleanEntries.map(([key, val]) => (
-                        <div key={key}>
-                          <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase' }}>
-                            {key.replace(/([A-Z])/g, ' $1')}
-                          </div>
-                          <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#38BDF8' }}>
-                            {String(val)}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
+
 
                 {/* Interactive Clickable Recommended Action Pills */}
                 {item.recommendedActions && item.recommendedActions.length > 0 && (
