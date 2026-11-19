@@ -1,5 +1,7 @@
 import express from 'express';
+import multer from 'multer';
 import { SanjayaVoiceCommander } from '../services/ai/SanjayaVoiceCommander.js';
+import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { Workspace } from '../models/Workspace.js';
 import { SanjayaSession } from '../models/SanjayaSession.js';
@@ -9,6 +11,71 @@ import { AgentActivityLog } from '../models/AgentActivityLog.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 
 const router = express.Router();
+
+const uploadAudio = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('audio/') || file.mimetype === 'video/webm' || file.mimetype === 'application/octet-stream') {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid audio file type. Supported types: audio/webm, audio/mp4, audio/ogg, audio/wav, audio/mpeg.'));
+    }
+  },
+});
+
+/**
+ * POST /api/sanjaya/transcribe-audio
+ * Multilingual speech-to-text audio transcription via Centralized Enterprise AI Gateway
+ * Guaranteed Zero-Key Client Inheritance
+ */
+router.post(
+  '/transcribe-audio',
+  authMiddleware,
+  (req, res, next) => {
+    uploadAudio.single('audio')(req, res, (err) => {
+      if (err) {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+      next();
+    });
+  },
+  verifyWorkspaceAccess('workspaceId'),
+  async (req, res) => {
+    try {
+      const workspaceId = req.workspaceId;
+      if (!workspaceId) {
+        return res.status(400).json({ success: false, message: 'workspaceId is required' });
+      }
+
+      if (!req.file || !req.file.buffer) {
+        return res.status(400).json({ success: false, message: 'Audio file is required.' });
+      }
+
+      const mimeType = req.file.mimetype || 'audio/webm';
+      const languageHint = req.body.languageHint || 'auto';
+
+      const result = await LlmGatewayService.transcribeAudio({
+        workspaceId,
+        audioBuffer: req.file.buffer,
+        mimeType,
+        languageHint,
+      });
+
+      return res.json({
+        success: true,
+        transcript: result.transcript,
+        detectedLanguage: result.detectedLanguage,
+        languageStyle: result.languageStyle,
+        provider: result.provider,
+        model: result.model,
+      });
+    } catch (error) {
+      console.error('[POST /api/sanjaya/transcribe-audio Error]:', error);
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  }
+);
 
 /**
  * POST /api/sanjaya/command
@@ -176,7 +243,7 @@ router.get('/suggestions', authMiddleware, verifyWorkspaceAccess('workspaceId'),
       { label: 'Have Maya call our highest intent lead', category: 'CALL' },
       { label: 'Show my revenue and pipeline stats', category: 'METRICS' },
       { label: 'Dispatch WhatsApp outreach sequence', category: 'OUTREACH' },
-      { label: 'Give me Alexander Rivers CEO briefing', category: 'BRIEFING' },
+      { label: 'Give me Alexander Vance CEO briefing', category: 'BRIEFING' },
       { label: 'Switch to Autonomous AI Company mode', category: 'MODE' },
       { label: 'Open Google & Meta Ads Manager', category: 'NAVIGATE' },
       { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },

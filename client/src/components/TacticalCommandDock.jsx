@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, Send, Sparkles, X, LifeBuoy, Zap, ChevronRight, Volume2 } from 'lucide-react';
+import { Mic, MicOff, Send, Sparkles, X, LifeBuoy, Zap, ChevronRight, Volume2, Languages } from 'lucide-react';
 import { api } from '../services/api';
 import { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand } from '../utils/sanjayaSpeechUtils';
+import { SUPPORTED_LANGUAGES } from './SanjayaVoiceCommander';
 
 export default function TacticalCommandDock({
   isSanjayaOpen,
@@ -21,9 +22,41 @@ export default function TacticalCommandDock({
   const [whisperData, setWhisperData] = useState(null);
   const [isWhisperDismissed, setIsWhisperDismissed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedLang, setSelectedLang] = useState(() => {
+    try {
+      return localStorage.getItem('vyuhox_voice_lang') || 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  });
+
   const recognitionRef = useRef(null);
   const lastDispatchedRef = useRef({ text: '', ts: 0 });
   const inFlightRef = useRef(false);
+
+  const handleSelectLanguage = (langCode) => {
+    setSelectedLang(langCode);
+    try {
+      localStorage.setItem('vyuhox_voice_lang', langCode);
+      window.dispatchEvent(new CustomEvent('vyuhox:voice-lang-changed', { detail: { lang: langCode } }));
+    } catch (e) {}
+    if (recognitionRef.current && langCode !== 'auto') {
+      recognitionRef.current.lang = langCode;
+    }
+  };
+
+  useEffect(() => {
+    const handleSyncLang = (e) => {
+      if (e.detail?.lang) {
+        setSelectedLang(e.detail.lang);
+        if (recognitionRef.current && e.detail.lang !== 'auto') {
+          recognitionRef.current.lang = e.detail.lang;
+        }
+      }
+    };
+    window.addEventListener('vyuhox:voice-lang-changed', handleSyncLang);
+    return () => window.removeEventListener('vyuhox:voice-lang-changed', handleSyncLang);
+  }, []);
 
   // Load proactive Jarvis whisper & telemetry when workspace is active
   useEffect(() => {
@@ -92,6 +125,14 @@ export default function TacticalCommandDock({
 
   const toggleListening = (e) => {
     e.stopPropagation();
+    if (selectedLang === 'auto' || ['te-IN', 'ta-IN', 'kn-IN', 'ml-IN', 'mr-IN'].includes(selectedLang)) {
+      if (!isSanjayaOpen) {
+        setIsSupportOpen(false);
+        setIsSanjayaOpen(true);
+      }
+      return;
+    }
+
     if (!speechSupported || !recognitionRef.current) {
       // Fallback: open Sanjaya modal
       setIsSanjayaOpen(true);
@@ -103,6 +144,9 @@ export default function TacticalCommandDock({
       setIsListening(false);
     } else {
       try {
+        if (recognitionRef.current && selectedLang !== 'auto') {
+          recognitionRef.current.lang = selectedLang;
+        }
         recognitionRef.current.start();
       } catch (err) {
         console.warn('Speech start error:', err);
@@ -353,6 +397,43 @@ export default function TacticalCommandDock({
             />
           )}
         </button>
+
+        {/* Compact Voice AI Language Pill */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2px',
+            background: 'rgba(56, 189, 248, 0.08)',
+            border: '1px solid rgba(56, 189, 248, 0.25)',
+            borderRadius: '16px',
+            padding: '2px 6px',
+            flexShrink: 0,
+          }}
+          title="Voice AI Language"
+        >
+          <Languages size={11} color="#38BDF8" />
+          <select
+            value={selectedLang}
+            onChange={(e) => handleSelectLanguage(e.target.value)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#38BDF8',
+              fontSize: '0.68rem',
+              fontWeight: '700',
+              outline: 'none',
+              cursor: 'pointer',
+              maxWidth: '85px',
+            }}
+          >
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <option key={lang.code} value={lang.code} style={{ background: '#0F172A', color: '#F8FAFC' }}>
+                {lang.label.split(' ')[0]} {lang.code}
+              </option>
+            ))}
+          </select>
+        </div>
 
         {/* Inline Quick-Command Input Bar */}
         <form

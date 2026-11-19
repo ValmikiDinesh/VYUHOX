@@ -26,11 +26,183 @@ import {
   RefreshCw,
   ChevronDown,
   ChevronUp,
+  Languages,
+  Globe,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
-import { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand } from '../utils/sanjayaSpeechUtils';
+import {
+  normalizeSanjayaTranscript,
+  normalizeForComparison,
+  detectSpeechLocale,
+  isLikelyTtsEcho,
+  isDuplicateCommand,
+} from '../utils/sanjayaSpeechUtils';
 
-export { normalizeSanjayaTranscript, isLikelyTtsEcho, isDuplicateCommand };
+export {
+  normalizeSanjayaTranscript,
+  normalizeForComparison,
+  detectSpeechLocale,
+  isLikelyTtsEcho,
+  isDuplicateCommand,
+};
+
+export const SUPPORTED_LANGUAGES = [
+  { code: 'auto', label: 'Auto • Any Language AI' },
+  { code: 'en-IN', label: 'English / Tinglish / Hinglish (en-IN)' },
+  { code: 'te-IN', label: 'తెలుగు • Telugu (te-IN)' },
+  { code: 'hi-IN', label: 'हिन्दी • Hindi (hi-IN)' },
+  { code: 'ta-IN', label: 'தமிழ் • Tamil (ta-IN)' },
+  { code: 'kn-IN', label: 'ಕನ್ನಡ • Kannada (kn-IN)' },
+  { code: 'ml-IN', label: 'മലയാളം • Malayalam (ml-IN)' },
+  { code: 'mr-IN', label: 'मराठी • Marathi (mr-IN)' },
+  { code: 'es-ES', label: 'Español (es-ES)' },
+  { code: 'fr-FR', label: 'Français (fr-FR)' },
+  { code: 'ar-SA', label: 'العربية (ar-SA)' },
+];
+
+/**
+ * SafeMarkdownRenderer
+ * Renders Markdown headings, bold, italic, code spans, lists, and dividers cleanly
+ * as native React JSX elements with 0 dangerouslySetInnerHTML and 100% XSS immunity.
+ */
+export function SafeMarkdownRenderer({ text }) {
+  if (!text || typeof text !== 'string') return null;
+
+  const lines = text.split('\n');
+  const elements = [];
+  let currentList = null; // { type: 'ul' | 'ol', items: [] }
+
+  const flushList = () => {
+    if (!currentList) return;
+    if (currentList.type === 'ul') {
+      elements.push(
+        <ul key={`ul-${elements.length}`} style={{ margin: '6px 0', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          {currentList.items.map((item, idx) => (
+            <li key={idx} style={{ color: '#E2E8F0', fontSize: '0.85rem', lineHeight: '1.45' }}>
+              {renderInlineSpans(item)}
+            </li>
+          ))}
+        </ul>
+      );
+    } else {
+      elements.push(
+        <ol key={`ol-${elements.length}`} style={{ margin: '6px 0', paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          {currentList.items.map((item, idx) => (
+            <li key={idx} style={{ color: '#E2E8F0', fontSize: '0.85rem', lineHeight: '1.45' }}>
+              {renderInlineSpans(item)}
+            </li>
+          ))}
+        </ol>
+      );
+    }
+    currentList = null;
+  };
+
+  const renderInlineSpans = (str) => {
+    if (!str) return null;
+    const parts = str.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return parts.map((part, pIdx) => {
+      if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+        return (
+          <code key={pIdx} style={{ background: 'rgba(0, 0, 0, 0.45)', color: '#38BDF8', padding: '1px 5px', borderRadius: '4px', fontSize: '0.82em', fontFamily: 'monospace' }}>
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+        return <strong key={pIdx} style={{ color: '#F8FAFC', fontWeight: '800' }}>{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
+        return <em key={pIdx} style={{ color: '#CBD5E1', fontStyle: 'italic' }}>{part.slice(1, -1)}</em>;
+      }
+      return part;
+    });
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const line = rawLine.trim();
+
+    if (!line) {
+      flushList();
+      continue;
+    }
+
+    // Horizontal Rule
+    if (/^[-*_]{3,}$/.test(line)) {
+      flushList();
+      elements.push(<hr key={`hr-${i}`} style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.12)', margin: '10px 0' }} />);
+      continue;
+    }
+
+    // Heading 1 (# ...)
+    if (line.startsWith('# ')) {
+      flushList();
+      elements.push(
+        <h3 key={`h1-${i}`} style={{ fontSize: '1.02rem', fontWeight: '800', color: '#38BDF8', margin: '10px 0 4px 0' }}>
+          {renderInlineSpans(line.slice(2))}
+        </h3>
+      );
+      continue;
+    }
+
+    // Heading 2 (## ...)
+    if (line.startsWith('## ')) {
+      flushList();
+      elements.push(
+        <h4 key={`h2-${i}`} style={{ fontSize: '0.94rem', fontWeight: '800', color: '#F1F5F9', margin: '8px 0 4px 0' }}>
+          {renderInlineSpans(line.slice(3))}
+        </h4>
+      );
+      continue;
+    }
+
+    // Heading 3 or 4 (### ... or #### ...)
+    if (line.startsWith('### ') || line.startsWith('#### ')) {
+      flushList();
+      const content = line.replace(/^#{3,4}\s+/, '');
+      elements.push(
+        <h5 key={`h3-${i}`} style={{ fontSize: '0.88rem', fontWeight: '700', color: '#06B6D4', margin: '6px 0 3px 0' }}>
+          {renderInlineSpans(content)}
+        </h5>
+      );
+      continue;
+    }
+
+    // Bullet list item
+    const bulletMatch = line.match(/^[-*•]\s+(.*)$/);
+    if (bulletMatch) {
+      if (!currentList || currentList.type !== 'ul') {
+        flushList();
+        currentList = { type: 'ul', items: [] };
+      }
+      currentList.items.push(bulletMatch[1]);
+      continue;
+    }
+
+    // Numbered list item
+    const numMatch = line.match(/^\d+[.)]\s+(.*)$/);
+    if (numMatch) {
+      if (!currentList || currentList.type !== 'ol') {
+        flushList();
+        currentList = { type: 'ol', items: [] };
+      }
+      currentList.items.push(numMatch[1]);
+      continue;
+    }
+
+    // Standard paragraph line
+    flushList();
+    elements.push(
+      <p key={`p-${i}`} style={{ margin: '4px 0', fontSize: '0.85rem', lineHeight: '1.5', color: '#E2E8F0' }}>
+        {renderInlineSpans(line)}
+      </p>
+    );
+  }
+
+  flushList();
+  return <div style={{ display: 'flex', flexDirection: 'column' }}>{elements}</div>;
+}
 
 /**
  * SANJAYA (सञ्जय) • Divya-Drishti Celestial Voice Commander
@@ -75,6 +247,13 @@ export default function SanjayaVoiceCommander({
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   const [isGovModalOpen, setIsGovModalOpen] = useState(false);
   const [govUpdating, setGovUpdating] = useState(false);
+  const [selectedLang, setSelectedLang] = useState(() => {
+    try {
+      return localStorage.getItem('vyuhox_voice_lang') || 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  });
 
   const recognitionRef = useRef(null);
   const logEndRef = useRef(null);
@@ -86,6 +265,26 @@ export default function SanjayaVoiceCommander({
   const lastDispatchedRef = useRef({ text: '', ts: 0 });
   const isSpeakingRef = useRef(false);
   const lastSpokenTextRef = useRef('');
+
+  // MediaRecorder & Web Audio VAD Refs for Any-Language Transcription
+  const mediaRecorderRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const silenceTimerRef = useRef(null);
+  const isRecordingAudioRef = useRef(false);
+  const speechDetectedRef = useRef(false);
+  const vadIntervalRef = useRef(null);
+
+  const handleSelectLanguage = (langCode) => {
+    setSelectedLang(langCode);
+    try {
+      localStorage.setItem('vyuhox_voice_lang', langCode);
+      window.dispatchEvent(new CustomEvent('vyuhox:voice-lang-changed', { detail: { lang: langCode } }));
+    } catch (e) {}
+    if (recognitionRef.current && langCode !== 'auto') {
+      recognitionRef.current.lang = langCode;
+    }
+  };
 
   // Persistent Conversation & Execution History Rehydration
   useEffect(() => {
@@ -327,12 +526,12 @@ export default function SanjayaVoiceCommander({
     return () => clearInterval(interval);
   }, [isListening]);
 
-  // Speak Sanjaya response back
-  const speakResponse = (text) => {
+  // Audible Multilingual TTS with Missing-Voice Latin Fallback
+  const speakResponse = (text, spokenFallbackText = null) => {
     if (voiceMuted || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      // Hard TTS Echo Lock: abort active recognition so microphone cannot hear laptop speakers
+      // Hard TTS Echo Lock: abort active recognition and stop active audio recording
       if (recognitionRef.current) {
         try {
           if (typeof recognitionRef.current.abort === 'function') {
@@ -342,24 +541,54 @@ export default function SanjayaVoiceCommander({
           }
         } catch (e) {}
       }
+      stopAudioRecording();
+
       setIsListening(false);
       isSpeakingRef.current = true;
       setIsSpeaking(true);
 
-      const cleanText = text.replace(/[*_#`]/g, '').slice(0, 320);
-      lastSpokenTextRef.current = cleanText.toLowerCase();
+      const rawText = (text || '').replace(/[*_#`]/g, '').trim();
+      if (!rawText) {
+        isSpeakingRef.current = false;
+        setIsSpeaking(false);
+        return;
+      }
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = 1.05;
-      utterance.pitch = 1.0;
-
-      // Select Indian-accent voice priority for natural pronunciation
+      // Detect reply script/locale
+      const detectedLocale = detectSpeechLocale(rawText);
       const voices = window.speechSynthesis.getVoices() || [];
-      const indianVoice = voices.find(
-        (v) => v.lang === 'en-IN' || v.lang === 'te-IN' || v.lang === 'hi-IN' || /india|prabhat|neerja|ravi|heera|google.*india/i.test(v.name)
-      );
-      if (indianVoice) {
-        utterance.voice = indianVoice;
+
+      // Find system voice matching regional script (e.g., te-IN, hi-IN, ta-IN, kn-IN)
+      const nativeVoice = voices.find((v) => {
+        const vLang = (v.lang || '').toLowerCase();
+        const targetLang = detectedLocale.toLowerCase();
+        return vLang === targetLang || vLang.startsWith(targetLang.split('-')[0]);
+      });
+
+      let textToSpeak = rawText;
+      let selectedVoice = nativeVoice;
+
+      // If no native system voice exists for regional script (standard on Windows for Telugu/Kannada/Tamil),
+      // seamlessly fall back to Latin-phonetic spokenFallbackText (Tinglish / Hinglish) read with en-IN voice!
+      if (!nativeVoice && detectedLocale !== 'en-IN') {
+        if (spokenFallbackText && typeof spokenFallbackText === 'string' && spokenFallbackText.trim()) {
+          textToSpeak = spokenFallbackText.replace(/[*_#`]/g, '').trim();
+        }
+        selectedVoice = voices.find(
+          (v) =>
+            v.lang === 'en-IN' ||
+            /india|prabhat|neerja|ravi|heera|google.*india/i.test(v.name)
+        ) || voices.find((v) => v.lang.startsWith('en'));
+      }
+
+      const cleanSlice = textToSpeak.slice(0, 320);
+      lastSpokenTextRef.current = cleanSlice.toLowerCase();
+
+      const utterance = new SpeechSynthesisUtterance(cleanSlice);
+      utterance.rate = 1.02;
+      utterance.pitch = 1.0;
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
       }
 
       utterance.onstart = () => {
@@ -386,6 +615,161 @@ export default function SanjayaVoiceCommander({
     }
   };
 
+  // Stop active MediaRecorder and Web Audio VAD
+  const stopAudioRecording = () => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    if (vadIntervalRef.current) {
+      clearInterval(vadIntervalRef.current);
+      vadIntervalRef.current = null;
+    }
+    if (audioContextRef.current) {
+      try {
+        audioContextRef.current.close();
+      } catch (e) {}
+      audioContextRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch (e) {}
+    }
+    isRecordingAudioRef.current = false;
+  };
+
+  // Start Any-Language Audio Recording with Web Audio VAD silence auto-stop
+  const startAudioRecording = async () => {
+    if (isSpeakingRef.current) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      startListening();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let mimeType = 'audio/webm;codecs=opus';
+      if (typeof MediaRecorder !== 'undefined') {
+        if (!MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+          if (MediaRecorder.isTypeSupported('audio/webm')) {
+            mimeType = 'audio/webm';
+          } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+            mimeType = 'audio/mp4';
+          } else {
+            mimeType = '';
+          }
+        }
+      }
+
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+      audioChunksRef.current = [];
+      speechDetectedRef.current = false;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          audioChunksRef.current.push(e.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const chunks = audioChunksRef.current;
+        audioChunksRef.current = [];
+        if (!chunks.length) return;
+
+        const recordedBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
+        if (recordedBlob.size < 500) {
+          return;
+        }
+
+        setProcessing(true);
+        setInterimTranscript('Processing any-language speech via AI...');
+
+        try {
+          const transRes = await api.transcribeSanjayaAudio(
+            activeWorkspace?._id,
+            recordedBlob,
+            recordedBlob.type,
+            selectedLang
+          );
+
+          if (transRes && transRes.success && transRes.transcript) {
+            const transText = transRes.transcript.trim();
+            setTranscript(transText);
+            setInterimTranscript('');
+            handleExecuteCommand(transText, {
+              detectedLanguage: transRes.detectedLanguage,
+              languageStyle: transRes.languageStyle,
+            });
+          } else {
+            setInterimTranscript('');
+            console.warn('[Audio Transcribe Warning]:', transRes?.message);
+          }
+        } catch (err) {
+          setInterimTranscript('');
+          console.warn('[Audio Transcribe Error]:', err.message);
+        } finally {
+          setProcessing(false);
+        }
+      };
+
+      // VAD Setup via Web Audio AnalyserNode (~1600ms silence auto-stop)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const audioCtx = new AudioCtx();
+          audioContextRef.current = audioCtx;
+          const source = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          analyser.smoothingTimeConstant = 0.4;
+          source.connect(analyser);
+
+          const bufferLength = analyser.frequencyBinCount;
+          const dataArray = new Uint8Array(bufferLength);
+
+          vadIntervalRef.current = setInterval(() => {
+            if (!isRecordingAudioRef.current) return;
+            analyser.getByteFrequencyData(dataArray);
+            let sum = 0;
+            for (let i = 0; i < bufferLength; i++) {
+              sum += dataArray[i];
+            }
+            const average = sum / bufferLength;
+
+            if (average > 14) {
+              speechDetectedRef.current = true;
+              if (silenceTimerRef.current) {
+                clearTimeout(silenceTimerRef.current);
+                silenceTimerRef.current = null;
+              }
+            } else if (speechDetectedRef.current) {
+              if (!silenceTimerRef.current) {
+                silenceTimerRef.current = setTimeout(() => {
+                  stopAudioRecording();
+                  setIsListening(false);
+                }, 1600);
+              }
+            }
+          }, 100);
+        }
+      } catch (vadErr) {
+        console.warn('[VAD AudioContext Error]:', vadErr);
+      }
+
+      recorder.start(250);
+      isRecordingAudioRef.current = true;
+      setIsListening(true);
+      setTranscript('');
+      setInterimTranscript('Listening in any language... speak naturally');
+    } catch (err) {
+      console.warn('[MediaRecorder Error]:', err);
+      startListening();
+    }
+  };
+
   const startListening = () => {
     if (!speechSupported || !recognitionRef.current) {
       alert('Speech recognition is not supported in this browser. You can type commands below.');
@@ -394,6 +778,9 @@ export default function SanjayaVoiceCommander({
     try {
       setTranscript('');
       setInterimTranscript('');
+      if (recognitionRef.current && selectedLang !== 'auto') {
+        recognitionRef.current.lang = selectedLang;
+      }
       recognitionRef.current.start();
     } catch (e) {
       console.warn('[Speech Start]', e);
@@ -406,6 +793,7 @@ export default function SanjayaVoiceCommander({
         recognitionRef.current.stop();
       } catch (e) {}
     }
+    stopAudioRecording();
     setIsListening(false);
   };
 
@@ -413,7 +801,16 @@ export default function SanjayaVoiceCommander({
     if (isListening) {
       stopListening();
     } else {
-      startListening();
+      // If Auto or Indic languages, prefer startAudioRecording for robust multi-lingual transcription
+      if (selectedLang === 'auto' || ['te-IN', 'ta-IN', 'kn-IN', 'ml-IN', 'mr-IN'].includes(selectedLang)) {
+        startAudioRecording();
+      } else {
+        if (speechSupported && recognitionRef.current) {
+          startListening();
+        } else {
+          startAudioRecording();
+        }
+      }
     }
   };
 
@@ -499,7 +896,7 @@ export default function SanjayaVoiceCommander({
   };
 
   // Execute command through backend Sanjaya AI Commander
-  const handleExecuteCommand = async (commandToRun) => {
+  const handleExecuteCommand = async (commandToRun, customParams = {}) => {
     const text = (commandToRun || transcript).trim();
     if (!text) return;
 
@@ -530,7 +927,7 @@ export default function SanjayaVoiceCommander({
     setInterimTranscript('');
 
     try {
-      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id, currentSessionId);
+      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id, currentSessionId, customParams);
 
       if (result && result.success) {
         if (result.sessionId) {
@@ -568,7 +965,7 @@ export default function SanjayaVoiceCommander({
 
         setResponseLog((prev) => [...prev, sanjayaMsg]);
         const voiceToSpeak = result.spokenText || (sanjayaMsg.message.length > 250 ? sanjayaMsg.message.slice(0, 240) + '...' : sanjayaMsg.message);
-        speakResponse(voiceToSpeak);
+        speakResponse(voiceToSpeak, result.spokenFallbackText || result.result?.spokenFallbackText);
 
         if (result.targetTab && onNavigateTab) {
           onNavigateTab(result.targetTab);
@@ -1037,7 +1434,43 @@ export default function SanjayaVoiceCommander({
           </button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Language Selector Dropdown */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              background: 'rgba(56, 189, 248, 0.08)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              borderRadius: '6px',
+              padding: '2px 6px',
+            }}
+            title="Sanjaya Voice AI Language"
+          >
+            <Languages size={12} color="#38BDF8" />
+            <select
+              value={selectedLang}
+              onChange={(e) => handleSelectLanguage(e.target.value)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#38BDF8',
+                fontSize: '0.72rem',
+                fontWeight: '700',
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+              title="Select Voice Language"
+            >
+              {SUPPORTED_LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code} style={{ background: '#0F172A', color: '#F8FAFC' }}>
+                  {lang.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* New Thread Button */}
           <button
             onClick={handleStartNewSession}
@@ -1396,7 +1829,11 @@ export default function SanjayaVoiceCommander({
                     )}
                   </div>
                 )}
-                <div style={{ whiteSpace: 'pre-line' }}>{item.message}</div>
+                {item.role === 'sanjaya' ? (
+                  <SafeMarkdownRenderer text={item.message} />
+                ) : (
+                  <div style={{ whiteSpace: 'pre-line' }}>{item.message}</div>
+                )}
 
                 {/* Structured metrics summary card if available */}
                 

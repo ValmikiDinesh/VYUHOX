@@ -638,12 +638,12 @@ VYUHOX aapke business ke liye ek complete AI Co-Founder team chalata hai:
 VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring fragmented agencies or manual teams, you have 6 specialist AI co-founders executing in your database 24/7:
 
 #### 🤖 Your 6 Specialist AI Agents:
-1. **Alexander Rivers (CRO):** Synthesizes your 6-level GTM strategy and analyzes unit economics.
-2. **Ethan Brooks (CMO):** Generates organic social posts and creates targeted Meta and Google Ad campaigns.
-3. **Sarah Jenkins (AI SDR):** Discovers verified leads, enriches contacts, and drafts multi-touch WhatsApp and email hooks.
-4. **Maya Vance (Voice Closer):** Places natural AI voice calls, overcomes buyer objections, and books meetings into your calendar.
-5. **Marcus Vance (Financial Controller):** Governs wallet balances, enforces cryptographic spend limits, and prevents accidental overspending.
-6. **Chloe Sterling (Customer Success):** Manages inbound customer inquiries, monitors client sentiment, and flags at-risk accounts.
+1. **Alexander Vance (AI CEO & Chief of Staff):** Synthesizes your 6-level GTM strategy, daily executive briefings, and unit economics.
+2. **Sophia Sterling / Ethan Vance (AI CMO):** Generates organic social content, ad creatives, and runs targeted Meta & Google Ad campaigns.
+3. **Marcus Cole / Sarah Chen (AI SDR):** Discovers verified leads, scores intent, and drafts multi-touch WhatsApp and email outreach sequences.
+4. **Maya Vance (AI Senior Voice Closer & AE):** Places natural AI voice calls, resolves buyer objections, and books meetings into your calendar.
+5. **Julian Vance / Victoria Sterling (AI CFO & RevOps):** Governs wallet balances, enforces cryptographic spend limits, and ensures positive margins.
+6. **Chloe Kim / Joy Vance (AI Customer Success & Retention):** Monitors client onboarding health, API connectivity, and retention optimization.
 
 ---
 
@@ -807,6 +807,24 @@ What objective shall we execute next?`;
   /**
    * Main Live LLM Co-Founder Response Pipeline
    */
+  /**
+   * Returns live AI Company HQ agent roster for system prompt grounding
+   */
+  static getLiveAgentRoster() {
+    return [
+      { name: 'Alexander Vance', role: 'CEO', title: 'AI Chief Executive Officer & Chief of Staff', duty: 'Multi-agent orchestration, daily executive briefings, market strategy, and unit economics' },
+      { name: 'Sophia Sterling', role: 'CMO', title: 'AI Chief Marketing Officer', duty: 'Demand generation, social media strategy, ad creative optimization' },
+      { name: 'Ethan Vance', role: 'CMO Co-Pilot', title: 'AI Ads & Content Director', duty: 'Ad copy generation and Apollo prospect scraping' },
+      { name: 'Marcus Cole', role: 'SDR', title: 'AI Lead Development Representative', duty: 'Lead scoring, intent triage, cold WhatsApp & email sequences' },
+      { name: 'Sarah Chen', role: 'SDR Hunter', title: 'AI Outbound Prospector', duty: 'B2B contact enrichment and multi-channel outreach' },
+      { name: 'Maya Vance', role: 'VOICE_CLOSER', title: 'AI Senior Voice Closer & AE', duty: 'Sub-700ms objection handling, speed-to-lead phone calls, meeting booking' },
+      { name: 'Julian Vance', role: 'CFO', title: 'AI Chief Financial Officer & RevOps', duty: 'Enforcing ad spend ceilings, cash burn floors, and unit economics' },
+      { name: 'Victoria Sterling', role: 'CFO Margin Guard', title: 'AI FinOps Director', duty: 'Wholesale carrier margins and budget governance' },
+      { name: 'Chloe Kim', role: 'CUSTOMER_SUCCESS', title: 'AI Head of Customer Success', duty: 'API key health monitoring, proactive onboarding, churn prevention' },
+      { name: 'Joy Vance', role: 'CS Partner', title: 'AI Retention Specialist', duty: 'Client sentiment tracking and retention optimization' },
+    ];
+  }
+
   static async generateLiveLlmCofounderResponse({
     workspaceId,
     sessionId = null,
@@ -839,6 +857,12 @@ What objective shall we execute next?`;
       ? blindSpots.map((b) => `- [${b.severity}] ${b.title}: ${b.description} (Recommended: ${b.recommendedAction})`).join('\n')
       : 'All operational subsystems running at normal capacity.';
 
+    const isVoiceFirst = /explain\s+me\s+not\s+give\s+me\s+a\s+text|don['’]?t\s+give\s+me\s+a\s+text|just\s+explain\s+verbally|verbally|talk\s+to\s+me|tell\s+me\s+verbally/i.test(rawText || '');
+
+    const rosterText = SanjayaVoiceCommander.getLiveAgentRoster()
+      .map(a => `- ${a.name} (${a.title})`)
+      .join('\n');
+
     const systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Chief Battlefield Strategist for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
 You possess Divya-Drishti (celestial battlefield vision) over the company's entire marketing, sales, and capital deployment.
 You speak directly with the founder (${userName}) as a brilliant, warm, trusted human co-founder—NOT a robotic voice assistant.
@@ -851,39 +875,52 @@ LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 - Detected Blind Spots:
 ${blindSpotsSummary}
 
+LIVE AI COMPANY HQ SPECIALIST AGENT ROSTER:
+${rosterText}
+
 YOUR MISSION:
 - Answer the founder's prompt directly, providing razor-sharp strategic advice, clear comparisons, concrete numbers, and actionable deal-closing advice.
+- When asked about who any agent is (e.g. Sophia Sterling, Alexander Vance, Joy Vance, Ethan Vance, Maya Vance, Marcus Cole, Chloe Kim, Julian Vance, Victoria Sterling, Sarah Chen), explain their exact executive role and how they autonomously operate in the company's database.
 - When comparing options (e.g. Lead Scraping vs Paid Ads), provide clear pros/cons, trade-offs, and recommend what to do first given their current telemetry.
 - When asked about pricing (e.g. cost to scrape 50 leads), note that verified lead discovery costs $0.15/lead ($7.50 for 50 leads), check their wallet balance ($${walletBal.toFixed(2)}), and tell them how to proceed.
-- When asked to explain VYUHOX or what the platform does, explain how the 6 specialist agents (Alexander CRO, Ethan CMO, Sarah SDR, Maya Voice Closer, Marcus CFO, Chloe CS) work together directly in their database.
+- When asked to explain VYUHOX or what the platform does, explain how the specialist agents work together directly in their database.
+${isVoiceFirst ? `\nVOICE-FIRST MODE ACTIVATED:
+The founder explicitly asked: "explain me, don't give me a text message".
+Provide a concise, direct, spoken-style explanation. Keep "detailedMessage" brief, highly conversational, and closely matching "spokenText". DO NOT output long walls of markdown, multiple major headings, or lengthy checklists.` : ''}
 
 STRICT LANGUAGE REQUIREMENT:
 The user is speaking in or requested: "${languageStyle}".
 You MUST respond authentically in ${languageStyle} for BOTH "spokenText" and "detailedMessage"!
-- If TINGLISH: Speak natural Telugu mixed with English business terminology in Latin script (e.g. "Mana business ki ippudu Sarah SDR tho lead scraping cheyadam best option bro. Zero ad spend tho verified leads vastayi...").
-- If HINGLISH: Speak natural Hindi mixed with English business terminology in Latin script (e.g. "Bhai hamare business ke liye pehle lead scraping karna best rahega. Sarah SDR se 50 verified leads nikaal kar WhatsApp par outreach karte hain...").
-- If TELUGU / HINDI / TAMIL: Use natural phrasing in that language.
+- If TINGLISH: Speak natural Telugu mixed with English business terminology in Latin script (e.g. "Mana business ki ippudu lead scraping cheyadam best option bro. Zero ad spend tho verified leads vastayi...").
+- If HINGLISH: Speak natural Hindi mixed with English business terminology in Latin script (e.g. "Bhai hamare business ke liye pehle lead scraping karna best rahega. Sarah SDR se 50 verified leads nikaal kar outreach karte hain...").
+- If TELUGU / HINDI / TAMIL / KANNADA: Use natural phrasing in that language.
 - If ENGLISH: Speak sharp, punchy, world-class co-founder English.
 
 STRICT OUTPUT FORMAT:
 You must output ONLY a valid JSON object (no code fences, no extra text) with this exact schema:
 {
-  "spokenText": "Concise 2-3 sentence punchy summary in ${languageStyle} for text-to-speech audio playback",
-  "detailedMessage": "Complete structured markdown reply in ${languageStyle} with headings, bullet points, comparisons, or playbooks",
+  "spokenText": "Natural, punchy spoken response in ${languageStyle} (no emojis, no markdown symbols)",
+  "spokenFallbackText": "If spokenText uses non-Latin script (Telugu, Hindi, Tamil, Kannada, Malayalam, etc.), provide the exact pronunciation transcribed into Latin alphabet / Tinglish / Hinglish phonetics so browsers without regional voices can read it aloud via en-IN TTS. If spokenText is already in Latin script/English, leave identical or empty.",
+  "detailedMessage": "Complete structured markdown reply in ${languageStyle} with clean headings, bullet points, comparisons, or playbooks",
   "recommendedActions": [
     { "label": "Short action label with emoji", "command": "Exact voice command to execute", "agent": "Sarah | Ethan | Maya | Marcus | Alexander", "style": "primary | secondary | outline" }
   ]
 }`;
 
     try {
+      const effectiveInstruction = systemInstruction.length > 3900
+        ? systemInstruction.slice(0, 3900)
+        : systemInstruction;
+
       const llmRes = await LlmGatewayService.execute({
         workspaceId,
         module: 'sanjaya',
         tier: intentCategory === 'CHECK_STATS' || intentCategory === 'GREETING' ? 'fast' : 'balanced',
         prompt: rawText,
-        systemInstruction,
+        systemInstruction: effectiveInstruction,
         history,
         jsonResponse: true,
+        maxOutputTokens: 1500,
         temperature: 0.3,
         timeoutMs: 15000,
       });
@@ -895,15 +932,18 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             data = JSON.parse(llmRes.text);
           } catch {
             data = {
-              spokenText: llmRes.text.replace(/[*#`_"]/g, '').trim(),
+              spokenText: llmRes.text.replace(/[*#\x60_"]/g, '').trim(),
               detailedMessage: llmRes.text.trim(),
             };
           }
         }
-        if (data && (data.spokenText || data.detailedMessage)) {
+        const spoken = data.spokenText || data.speechResponse || data.message || data.detailedMessage;
+        const detailed = data.detailedMessage || data.message || data.speechResponse || data.spokenText;
+        if (data && (spoken || detailed)) {
           return {
-            spokenText: (data.spokenText || data.detailedMessage).replace(/[*#`_"]/g, '').trim(),
-            detailedMessage: (data.detailedMessage || data.spokenText).trim(),
+            spokenText: (spoken || detailed).replace(/[*#\x60_"]/g, '').trim(),
+            spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#\x60_"]/g, '').trim() : null,
+            detailedMessage: (detailed || spoken).trim(),
             recommendedActions: Array.isArray(data.recommendedActions) && data.recommendedActions.length > 0
               ? data.recommendedActions
               : SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
@@ -1223,7 +1263,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     }
 
     // 9. Voice Call (Maya)
-    if (/call|dial|phone|maya|speak|voice|ring/i.test(lower)) {
+    if (/\b(?:call|dial|phone|ring)\b/i.test(lower) || (/\b(?:maya|voice\s+call)\b/i.test(lower) && !isQuestionOrAdvisory)) {
       return {
         intent: 'VOICE_CALL',
         parameters: { leadName: 'Elena Rostova', channel: 'PHONE' },
@@ -1231,8 +1271,11 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       };
     }
 
-    // 10. Send Messages
-    if (/send|message|whatsapp|email|outreach|drip|sequence|dispatch/i.test(lower)) {
+    // 10. Send Messages (Only action verbs or dispatch directives, not advisory questions or negative preference)
+    const isOutreachDispatch = /\b(?:send|dispatch|outreach|blast|reach\s+out)\b/i.test(lower) ||
+      (/\b(?:messages?|whatsapp|emails?)\b/i.test(lower) && !isQuestionOrAdvisory && !/not\s+give|not\s+send|don't\s+give|don't\s+send/i.test(lower));
+
+    if (isOutreachDispatch && !/explain|not\s+give\s+me|don't\s+give\s+me/i.test(lower)) {
       return {
         intent: 'SEND_MESSAGES',
         parameters: { channel: lower.includes('whatsapp') ? 'WHATSAPP' : 'EMAIL' },
@@ -1249,8 +1292,17 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       };
     }
 
+    // 11.5 Agent Roster & Personnel Inquiry: "Who is Sophia Sterling / Alexander Vance / Joy Vance / etc."
+    if (/\bwho\s+is\b|\btell\s+me\s+about\s+(?:sophia|alexander|joy|marcus|chloe|ethan|maya|julian|victoria|sarah)\b|\bagent\s+roster\b|\bwho\s+are\s+the\s+agents\b/i.test(lower)) {
+      return {
+        intent: 'GENERAL_ADVICE',
+        parameters: {},
+        confidence: 0.98,
+      };
+    }
+
     // 12. CEO Briefing
-    if (/briefing|ceo|alexander|update|summary|overview/i.test(lower)) {
+    if (/\b(?:briefing|ceo\s*briefing|executive\s*briefing|daily\s*briefing|morning\s*briefing|executive\s*overview)\b/i.test(lower)) {
       return {
         intent: 'CEO_BRIEFING',
         parameters: {},
@@ -1279,6 +1331,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       else if (lower.includes('strategy') || lower.includes('plan')) targetTab = 'strategy';
       else if (lower.includes('hq') || lower.includes('ceo')) targetTab = 'ai-company';
       else if (lower.includes('wallet') || lower.includes('credit')) targetTab = 'wallet';
+      else if (lower.includes('setting') || lower.includes('integration')) targetTab = 'settings';
       else if (lower.includes('social') || lower.includes('post')) targetTab = 'social';
       else if (lower.includes('evolution') || lower.includes('growth')) targetTab = 'evolution';
 
@@ -2801,13 +2854,28 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       }
 
       case 'CEO_BRIEFING': {
-        const speechResponse = `Commander, Alexander Rivers and the C-Suite have synthesized your daily executive overview for ${companyName}. Lead velocity is accelerating with Maya maintaining peak qualification accuracy. Directing you to AI Company HQ.`;
+        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+          workspaceId: effectiveWsId,
+          sessionId: context.session?._id,
+          rawText: rawText || 'Give me today’s executive briefing and AI company overview',
+          intentCategory: 'CEO_BRIEFING',
+          history: context.history || [],
+          languageStyle: context.languageStyle || 'ENGLISH',
+          userName,
+          companyName,
+          category,
+          strategy,
+        });
 
         return {
-          actionTaken: `Retrieved Alexander Rivers' Autonomous CEO Briefing for ${companyName}.`,
-          speechResponse,
+          actionTaken: `Retrieved live Autonomous CEO Briefing by Alexander Vance & C-Suite for ${companyName}.`,
+          speechResponse: llmOut.detailedMessage,
+          spokenText: llmOut.spokenText,
+          spokenFallbackText: llmOut.spokenFallbackText,
+          recommendedActions: llmOut.recommendedActions,
           targetTab: 'ai-company',
-          details: { ceo: 'Alexander Rivers', briefingStatus: 'ACTIVE' },
+          executedTask: null,
+          details: { ceo: 'Alexander Vance', briefingStatus: 'ACTIVE', languageStyle: context.languageStyle },
         };
       }
 
@@ -3514,7 +3582,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       { label: 'Draft tailored WhatsApp and email outreach messages', category: 'OUTREACH' },
       { label: 'Prepare Maya voice sales script and objection handling', category: 'VOICE' },
       { label: 'Find 50 verified buyers in my target market', category: 'SCRAPE' },
-      { label: 'Give me Alexander Rivers CEO briefing', category: 'BRIEFING' },
+      { label: 'Give me Alexander Vance CEO briefing', category: 'BRIEFING' },
       { label: 'Top up compute wallet with ₹2500', category: 'WALLET' },
     ];
 

@@ -374,6 +374,22 @@ export default function App() {
     initApp();
   }, []);
 
+  // Graceful 401 Session Expiry Listener
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      console.warn('[App] Session expired (HTTP 401). Transitioning to login cleanly...');
+      authStorage.clearSession();
+      setCurrentUser(null);
+      setActiveWorkspace(null);
+      setWorkspaces([]);
+      setRolePersona('client_ai');
+      navigateTo('/login');
+    };
+
+    window.addEventListener('vyuhox:session_expired', handleSessionExpired);
+    return () => window.removeEventListener('vyuhox:session_expired', handleSessionExpired);
+  }, []);
+
   
   // Super Admin Global Announcement Listener
   useEffect(() => {

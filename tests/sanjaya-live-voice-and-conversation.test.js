@@ -22,12 +22,17 @@ import { Lead } from '../src/models/Lead.js';
 import { GtmStrategy } from '../src/models/GtmStrategy.js';
 import { SocialPost } from '../src/models/SocialPost.js';
 import { AdCampaign } from '../src/models/AdCampaign.js';
+import express from 'express';
+import sanjayaRoutes from '../src/routes/sanjayaRoutes.js';
+import { signToken } from '../src/config/jwt.js';
 import { SanjayaSession } from '../src/models/SanjayaSession.js';
 import { SanjayaTurn } from '../src/models/SanjayaTurn.js';
 import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
 import { LlmGatewayService } from '../src/services/ai/LlmGatewayService.js';
 import {
   normalizeSanjayaTranscript,
+  normalizeForComparison,
+  detectSpeechLocale,
   isLikelyTtsEcho,
   isDuplicateCommand,
 } from '../client/src/utils/sanjayaSpeechUtils.js';
@@ -43,8 +48,14 @@ const TEST_MONGODB_URI =
 describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
   let testWorkspace = null;
   let testUser = null;
+  let userToken = null;
+  let foreignWorkspace = null;
+  let foreignUser = null;
+  let foreignToken = null;
   let testWallet = null;
   let testStrategy = null;
+  let serverInstance = null;
+  let API_BASE = null;
 
   const cleanup = {
     workspaceIds: [],
@@ -58,6 +69,15 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
     if (mongoose.connection.readyState === 0) {
       await mongoose.connect(TEST_MONGODB_URI);
     }
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/sanjaya', sanjayaRoutes);
+
+    serverInstance = await new Promise((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    API_BASE = `http://127.0.0.1:${serverInstance.address().port}`;
 
     const nonce = Date.now();
     testWorkspace = await Workspace.create({
@@ -81,6 +101,27 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
       isActive: true,
     });
     cleanup.userIds.push(testUser._id);
+    userToken = signToken({ userId: testUser._id, role: testUser.role, workspaceId: testWorkspace._id });
+
+    // Foreign tenant for multi-tenant isolation verification
+    foreignWorkspace = await Workspace.create({
+      name: 'Foreign Tenant Corp',
+      domain: 'foreign.test',
+      slug: `foreign-${nonce}`,
+      onboardingCompleted: true,
+    });
+    cleanup.workspaceIds.push(foreignWorkspace._id);
+
+    foreignUser = await User.create({
+      email: `foreign.${nonce}@foreign.test`,
+      name: 'Foreign Founder',
+      role: 'workspace_owner',
+      workspaceId: foreignWorkspace._id,
+      passwordHash: '$2b$10$abcdefghijklmnopqrstuvwx1234567890abcdefghijklmnopqr',
+      isActive: true,
+    });
+    cleanup.userIds.push(foreignUser._id);
+    foreignToken = signToken({ userId: foreignUser._id, role: foreignUser.role, workspaceId: foreignWorkspace._id });
 
     testWallet = await Wallet.create({
       workspaceId: testWorkspace._id,
@@ -128,6 +169,9 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
     }
     // Restore any mocked test driver on LlmGatewayService
     LlmGatewayService.testDriver = null;
+    if (serverInstance) {
+      serverInstance.close();
+    }
     if (mongoose.connection.readyState !== 0) {
       await mongoose.disconnect();
     }
@@ -458,5 +502,229 @@ describe('Sanjaya Live Voice, Multilingual & LLM Co-Founder Test Suite', () => {
     assert.strictEqual(res.details.balanceUSD, 50.0);
     assert.strictEqual(typeof res.details.balanceINR, 'number');
     assert.strictEqual(typeof res.details.leadCount, 'number');
+  });
+
+  it('13. Unicode Preservation ensures Indic script transcripts (Telugu, Hindi, Tamil) are NEVER stripped or corrupted', () => {
+    // 1. normalizeForComparison preserves Telugu, Hindi, Tamil, Arabic letters
+    const teluguText = 'మీ వ్యాపార వివరాలు చెప్పండి';
+    const hindiText = 'हमारे व्यवसाय के बारे में बताएं';
+    const tamilText = 'எங்கள் வணிகத்தைப் பற்றி கூறுங்கள்';
+
+    const normalizedTelugu = normalizeForComparison(teluguText + '!!!');
+    assert.strictEqual(normalizedTelugu, teluguText);
+    assert.ok(normalizedTelugu.length > 0);
+
+    const normalizedHindi = normalizeForComparison(hindiText + '???');
+    assert.strictEqual(normalizedHindi, hindiText);
+    assert.ok(normalizedHindi.length > 0);
+
+    const normalizedTamil = normalizeForComparison(tamilText + '...');
+    assert.strictEqual(normalizedTamil, tamilText);
+    assert.ok(normalizedTamil.length > 0);
+
+    // 2. detectSpeechLocale accurately identifies script locale
+    assert.strictEqual(detectSpeechLocale(teluguText), 'te-IN');
+    assert.strictEqual(detectSpeechLocale(hindiText), 'hi-IN');
+    assert.strictEqual(detectSpeechLocale(tamilText), 'ta-IN');
+    assert.strictEqual(detectSpeechLocale('Explain our company strategy and revenue model'), 'en-IN');
+
+    // 3. isDuplicateCommand and isLikelyTtsEcho work accurately on Indic scripts
+    const now = Date.now();
+    assert.strictEqual(
+      isDuplicateCommand(teluguText, { text: teluguText, ts: now - 500 }, 4000),
+      true
+    );
+    assert.strictEqual(
+      isLikelyTtsEcho(teluguText, teluguText),
+      true
+    );
+  });
+
+  it('14. Expanded phonetic wake-word normalization handles Sonia, Sonya, Sanju, Sanja gracefully', () => {
+    assert.strictEqual(
+      normalizeSanjayaTranscript('Hey Sonia can you explain me about the business'),
+      'Hey Sanjaya can you explain me about the business'
+    );
+    assert.strictEqual(
+      normalizeSanjayaTranscript('sanju can you help check my pipeline'),
+      'Sanjaya can you help check my pipeline'
+    );
+    assert.strictEqual(
+      normalizeSanjayaTranscript('sonya check my pipeline'),
+      'Sanjaya check my pipeline'
+    );
+    assert.strictEqual(
+      normalizeSanjayaTranscript('hey sanja what is current balance'),
+      'hey Sanjaya what is current balance'
+    );
+  });
+
+  it('15. POST /api/sanjaya/transcribe-audio enforces auth, cross-tenant isolation, and returns transcript', async () => {
+    // 1. Unauthenticated request -> HTTP 401
+    const unauthRes = await fetch(`${API_BASE}/api/sanjaya/transcribe-audio`, {
+      method: 'POST',
+    });
+    assert.strictEqual(unauthRes.status, 401);
+
+    // 2. Cross-tenant access attempt (foreign token accessing testWorkspace) -> HTTP 403
+    const foreignFormData = new FormData();
+    const fakeAudio = new Blob(['RIFFfakeaudioWAVEfmt '], { type: 'audio/wav' });
+    foreignFormData.append('audio', fakeAudio, 'test.wav');
+    foreignFormData.append('workspaceId', testWorkspace._id.toString());
+
+    const forbiddenRes = await fetch(`${API_BASE}/api/sanjaya/transcribe-audio`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${foreignToken}`,
+      },
+      body: foreignFormData,
+    });
+    assert.strictEqual(forbiddenRes.status, 403);
+
+    // 3. Authorized request with testDriver mock -> HTTP 200
+    LlmGatewayService.testDriver = async (payload) => {
+      return {
+        transcript: 'మీ వ్యాపార వివరాలు వివరించండి',
+        detectedLanguage: 'te-IN',
+        languageStyle: 'TELUGU',
+      };
+    };
+
+    const authFormData = new FormData();
+    authFormData.append('audio', fakeAudio, 'test.wav');
+    authFormData.append('workspaceId', testWorkspace._id.toString());
+    authFormData.append('languageHint', 'auto');
+
+    const authRes = await fetch(`${API_BASE}/api/sanjaya/transcribe-audio`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${userToken}`,
+      },
+      body: authFormData,
+    });
+    assert.strictEqual(authRes.status, 200);
+    const authData = await authRes.json();
+    assert.strictEqual(authData.success, true);
+    assert.strictEqual(authData.transcript, 'మీ వ్యాపార వివరాలు వివరించండి');
+    assert.strictEqual(authData.detectedLanguage, 'te-IN');
+
+    // Restore driver
+    LlmGatewayService.testDriver = null;
+  });
+
+  it('16. "Hey Sonia can you explain me about the business" routes to dynamic live co-founder advice (0 hardcoded CEO_BRIEFING)', async () => {
+    LlmGatewayService.testDriver = async (payload) => {
+      return {
+        intent: 'GENERAL_ADVICE',
+        analysis: 'Founder asking for business explanation',
+        message: 'OmniAI Dynamics automates enterprise sales pipelines through autonomous AI agents.',
+        speechResponse: 'OmniAI Dynamics automates enterprise sales pipelines through autonomous AI agents.',
+        spokenFallbackText: 'OmniAI Dynamics automates enterprise sales pipelines through autonomous AI agents.',
+        actions: [],
+      };
+    };
+
+    const res = await SanjayaVoiceCommander.processCommand({
+      commandText: 'Hey Sonia can you explain me about the business',
+      workspaceId: testWorkspace._id,
+      userName: 'Nanda Sai',
+    });
+
+    assert.strictEqual(res.success, true);
+    assert.strictEqual(res.intent, 'GENERAL_ADVICE');
+    assert.strictEqual(res.executedTask, null);
+    assert.ok(res.speechResponse);
+    assert.strictEqual(res.speechResponse.includes('Alexander Rivers'), false);
+    assert.strictEqual(res.speechResponse.includes('Commander, Alexander Rivers and the C-Suite'), false);
+
+    LlmGatewayService.testDriver = null;
+  });
+
+  it('17. "Who is Sophia Sterling, Alexander Vance, Joy Vance in AI Company HQ?" uses live agent roster and 0 Alexander Rivers', async () => {
+    // Verify getLiveAgentRoster returns real live agents
+    const roster = SanjayaVoiceCommander.getLiveAgentRoster();
+    assert.ok(Array.isArray(roster));
+    assert.ok(roster.length >= 6);
+    const names = roster.map((a) => a.name);
+    assert.ok(names.includes('Alexander Vance'));
+    assert.ok(names.includes('Sophia Sterling'));
+    assert.ok(names.includes('Joy Vance'));
+    assert.strictEqual(names.includes('Alexander Rivers'), false);
+
+    LlmGatewayService.testDriver = async (payload) => {
+      return {
+        intent: 'GENERAL_ADVICE',
+        analysis: 'Inquiring about executive leadership roster in AI Company HQ',
+        message: 'Alexander Vance is our Chief Executive Officer, Sophia Sterling is our Chief Product Officer & CRO, and Joy Vance leads Culture & People in AI Company HQ.',
+        speechResponse: 'Alexander Vance is our Chief Executive Officer, Sophia Sterling is our Chief Product Officer, and Joy Vance leads Culture in AI Company HQ.',
+        actions: [],
+      };
+    };
+
+    try {
+      const res = await SanjayaVoiceCommander.processCommand({
+        commandText: 'Who is Sophia Sterling, Alexander Vance, Joy Vance in AI Company HQ?',
+        workspaceId: testWorkspace._id,
+        userName: 'Nanda Sai',
+      });
+
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.intent, 'GENERAL_ADVICE');
+      assert.strictEqual(res.executedTask, null);
+      assert.ok(res.speechResponse.includes('Alexander Vance'));
+      assert.ok(res.speechResponse.includes('Sophia Sterling'));
+      assert.strictEqual(res.speechResponse.includes('Alexander Rivers'), false);
+    } finally {
+      LlmGatewayService.testDriver = null;
+    }
+  });
+
+  it('18. Voice-first request ("explain me not give me a text message") generates concise conversational spoken response', async () => {
+    let capturedInstruction = '';
+    LlmGatewayService.testDriver = async (payload) => {
+      capturedInstruction = payload.systemInstruction || payload.prompt || '';
+      return {
+        intent: 'GENERAL_ADVICE',
+        analysis: 'Voice-first spoken mode requested',
+        message: 'OmniAI Dynamics deploys autonomous sales agents to close enterprise leads directly in your pipeline.',
+        speechResponse: 'OmniAI Dynamics deploys autonomous sales agents to close enterprise leads directly in your pipeline.',
+        spokenFallbackText: 'OmniAI Dynamics deploys autonomous sales agents to close enterprise leads directly in your pipeline.',
+        actions: [],
+      };
+    };
+
+    try {
+      const res = await SanjayaVoiceCommander.processCommand({
+        commandText: 'explain me not give me a text message what our business does',
+        workspaceId: testWorkspace._id,
+        userName: 'Nanda Sai',
+      });
+
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.intent, 'GENERAL_ADVICE');
+      assert.ok(capturedInstruction.includes('VOICE-FIRST MODE ACTIVATED') || capturedInstruction.includes('Voice-First'));
+    } finally {
+      LlmGatewayService.testDriver = null;
+    }
+  });
+
+  it('19. Navigation to "settings" tab on "Go to Integrations" or "Open settings"', async () => {
+    const res1 = await SanjayaVoiceCommander.processCommand({
+      commandText: 'Go to Integrations',
+      workspaceId: testWorkspace._id,
+      userName: 'Nanda Sai',
+    });
+    assert.strictEqual(res1.success, true);
+    assert.strictEqual(res1.intent, 'NAVIGATE_TAB');
+    assert.strictEqual(res1.targetTab, 'settings');
+
+    const res2 = await SanjayaVoiceCommander.processCommand({
+      commandText: 'Open settings',
+      workspaceId: testWorkspace._id,
+      userName: 'Nanda Sai',
+    });
+    assert.strictEqual(res2.success, true);
+    assert.strictEqual(res2.intent, 'NAVIGATE_TAB');
+    assert.strictEqual(res2.targetTab, 'settings');
   });
 });

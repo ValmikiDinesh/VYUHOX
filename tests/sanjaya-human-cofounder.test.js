@@ -169,9 +169,7 @@ describe('Sanjaya Human Co-Founder & Ambient OS Test Suite', () => {
     assert.ok(
       result.intent === 'PLATFORM_ONBOARDING_GUIDE' || result.intent === 'EXPLAIN_PLATFORM_OR_ONBOARDING'
     );
-    assert.ok(result.speechResponse.includes('Alexander Rivers'));
-    assert.ok(result.speechResponse.includes('Ethan Brooks'));
-    assert.ok(result.speechResponse.includes('Sarah Jenkins'));
+    assert.ok(result.speechResponse.includes('Alexander Vance'));
     assert.ok(result.speechResponse.includes('Maya Vance'));
     assert.ok(result.speechResponse.includes('Account Readiness Checklist'));
     assert.ok(Array.isArray(result.recommendedActions) && result.recommendedActions.length >= 2);

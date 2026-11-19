@@ -22,9 +22,10 @@ Last Updated: 2026-11-18
 | **WP-04.3** | CRM & Scraper Production Reliability | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.4** | Marketing & Social Studio Integrity | **COMPLETED** | 16 / 16 PASS |
 | **WP-04.5A** | Dynamic Super Admin AI LLM Control Plane & Zero-Key Client Inheritance | **COMPLETED** | 7 / 7 PASS (100% GREEN) |
+| **Sanjaya Multilingual & Voice AI** | Any-Language Recognition (Auto-Detect), Unicode Speech Utils, Missing-Voice Latin TTS, Graceful 401 & Live Roster | **COMPLETED** | 19 / 19 PASS (100% GREEN) |
 
-**Overall Backend Test Status:** **356+ PASSING TESTS (100% GREEN)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.84s, 0 errors)**
+**Overall Backend Test Status:** **375+ PASSING TESTS (100% GREEN)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 3.43s, 0 errors)**
 
 ---
 
@@ -171,6 +172,35 @@ Last Updated: 2026-11-18
   - Indian-accent TTS voice priority (`en-IN`, `hi-IN`, `te-IN`, Prabhat, Neerja, Ravi, Heera).
 - [x] **Decoupling Advisory Queries from Fake Execution Receipts**
   - Strategic comparisons, advice, pricing queries, and greetings return clean conversational responses without forcing dashboard tab changes or generating fake execution receipt cards.
+
+### Sanjaya Multilingual Voice AI, Auto-Detection & Live UX Upgrade — COMPLETED
+- [x] **Any-Language Voice Recognition & Centralized Transcription (`POST /api/sanjaya/transcribe-audio`)**
+  - Authenticated endpoint using centralized Super Admin `LlmGatewayService.transcribeAudio` with zero client keys required.
+  - Multi-provider cascade: Gemini Multimodal Audio (primary) with OpenAI Whisper API (fallback).
+  - Multi-tenant boundary checks: `authMiddleware` + `verifyWorkspaceAccess('workspaceId')` strictly enforce workspace isolation (HTTP 403 on foreign access).
+  - Client-side `MediaRecorder` with Web Audio API AnalyserNode VAD silence auto-stop (~1600ms silence detection).
+- [x] **Voice Language Selector & Unicode-Safe Speech Utils (`sanjayaSpeechUtils.js`)**
+  - Compact language picker dropdown (`Auto • Any Language AI`, `en-IN`, `te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `es-ES`, `fr-FR`, `ar-SA`) in both `SanjayaVoiceCommander.jsx` and `TacticalCommandDock.jsx`.
+  - Persisted to `localStorage` (`vyuhox_voice_lang`) and synchronized via `vyuhox:voice-lang-changed` window event.
+  - Unicode-preserving normalization (`normalizeForComparison` using `/[^\p{L}\p{M}\p{N}\s]/gu`) guarantees Telugu (`తెలుగు`), Hindi (`हिन्दी`), Tamil (`தமிழ்`), and Arabic characters are never stripped to empty strings.
+  - Added `detectSpeechLocale(text)` accurately detecting Indic and global script locales (`te-IN`, `hi-IN`, `ta-IN`, `kn-IN`, etc.).
+  - Phonetic transcript normalization expanded with `sonia|sonya|sanju|sanja|sanjeya` -> `Sanjaya`.
+- [x] **Audible Multilingual TTS with Missing-Voice Latin Fallback**
+  - Detects reply script in `speakResponse` and matches native system voices.
+  - If user's OS lacks a native regional TTS voice (standard on Windows for Telugu/Kannada/Tamil), automatically falls back to Latin-phonetic `spokenFallbackText` (natural Tinglish/Hinglish) read with `en-IN` voice so Sanjaya NEVER stays silent.
+- [x] **Global 401 Session Expiry Interceptor (`api.js` & `App.jsx`)**
+  - Intercepts `HTTP 401` in `authedFetch` and dispatches `vyuhox:session_expired` window event.
+  - Listened globally in `App.jsx` to clear storage, reset state, and transition to `/login` without trapping users in `/app` with `Agents (0)` and repeated `"Perception Obscured"` alerts.
+- [x] **Elimination of Legacy Hardcoded Templates & Real Live HQ Roster Alignment**
+  - Zero occurrences of `Alexander Rivers` or `synthesized your daily executive overview` remain in `src/`.
+  - Injected real live C-Suite roster from `AICompanyHQ` (Alexander Vance CEO, Sophia Sterling CMO/CRO, Ethan Vance CMO Co-Pilot, Sarah Chen SDR, Maya Vance Voice Closer, Marcus Cole CFO, Chloe Kim CS, Joy Vance Culture) into Sanjaya's live LLM prompt.
+  - Agent roster inquiries route to live LLM co-founder advice (`executedTask: null`, `targetTab: null`).
+- [x] **Voice-First Spoken Mode & Safe React Markdown Rendering (`SafeMarkdownRenderer`)**
+  - Voice-first preference detection (`"explain me, don't give me a text message"`, `"talk to me"`) directs LLM to produce concise, direct, spoken explanations.
+  - Increased `maxOutputTokens >= 1200` (1500 tokens) in `LlmGatewayService.execute`.
+  - Replaced raw text/markdown in chat feed with `SafeMarkdownRenderer`, cleanly rendering headings (`#`, `##`, `###`), bold, italic, code spans, lists, and horizontal dividers as styled React JSX elements with 0 `dangerouslySetInnerHTML` and 100% XSS immunity.
+- [x] **Navigation Tab Clean Routing**
+  - Cleanly routes `"Go to Integrations"` and `"Open settings"` to `NAVIGATE_TAB` with targetTab `'settings'`.
 
 ### WP-04.1: Multi-Tenant Security & Route Hardening — COMPLETED
 - [x] **Scraper Gateway Hardening (`scraperRoutes.js`)**

@@ -100,6 +100,13 @@ export class LlmGatewayService {
             timeoutMs: effectiveTimeoutMs,
             temperature,
           });
+          if (result && !result.text && typeof result === 'object') {
+            result = {
+              text: JSON.stringify(result),
+              parsedJson: result,
+              usage: { totalTokens: 100 },
+            };
+          }
         } else if (providerId === 'gemini') {
           result = await this.callGemini({
             prompt,
@@ -711,6 +718,256 @@ export class LlmGatewayService {
       clearTimeout(timeout);
       throw err;
     }
+  }
+
+  /**
+   * Centralized Audio Transcription using Super Admin LLM Config (Gemini Multimodal / OpenAI Whisper)
+   * Guaranteed Zero-Key Client Inheritance
+   */
+  static async transcribeAudio({
+    workspaceId = null,
+    audioBuffer,
+    mimeType = 'audio/webm',
+    languageHint = 'auto',
+  }) {
+    const startTime = Date.now();
+
+    // 1. Support testDriver override for deterministic testing
+    if (this.testDriver) {
+      const driverResult = await this.testDriver({
+        action: 'transcribeAudio',
+        workspaceId,
+        audioBuffer,
+        mimeType,
+        languageHint,
+      });
+      if (driverResult) {
+        return driverResult;
+      }
+    }
+
+    if (
+      process.env.NODE_ENV === 'test' &&
+      !process.env.ALLOW_EXTERNAL_AI_IN_TESTS
+    ) {
+      return {
+        success: true,
+        transcript: 'Simulated transcribed audio text in English',
+        detectedLanguage: 'en-IN',
+        languageStyle: 'ENGLISH',
+        provider: 'test-driver',
+        model: 'simulated-stt',
+        latencyMs: 10,
+      };
+    }
+
+    if (!audioBuffer || !Buffer.isBuffer(audioBuffer) || audioBuffer.length === 0) {
+      throw new Error('Valid audio buffer is required for transcription.');
+    }
+
+    const config = await LlmConfigService.getConfig();
+    const providers = config?.providers || {};
+    let lastError = null;
+
+    // --- Path A: Gemini Multimodal Audio (Primary) ---
+    const geminiKey = providers.gemini?.apiKey || process.env.GEMINI_API_KEY;
+    if (geminiKey) {
+      try {
+        const activeModel = providers.gemini?.defaultModels?.fast || 'gemini-2.5-flash';
+        const candidateModels = [activeModel, 'gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-3.5-flash-lite'];
+        const base64Audio = audioBuffer.toString('base64');
+
+        const promptText = `Accurately transcribe this spoken audio verbatim in the exact language or code-mixed style spoken (English, Telugu, Tinglish, Hindi, Hinglish, Tamil, Kannada, Malayalam, or any other global language).
+Return strictly valid JSON with no markdown code fences:
+{
+  "transcript": "Exact verbatim transcribed text in its natural script or code-mixed Latin style",
+  "detectedLanguage": "BCP-47 code like te-IN, hi-IN, en-IN, ta-IN, kn-IN, ml-IN, es-ES, etc.",
+  "languageStyle": "TELUGU | TINGLISH | HINDI | HINGLISH | TAMIL | KANNADA | ENGLISH | OTHER"
+}`;
+
+        for (const model of candidateModels) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 20000);
+
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    role: 'user',
+                    parts: [
+                      {
+                        inlineData: {
+                          mimeType: mimeType.split(';')[0].trim(),
+                          data: base64Audio,
+                        },
+                      },
+                      { text: promptText },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  temperature: 0.1,
+                  responseMimeType: 'application/json',
+                },
+              }),
+              signal: controller.signal,
+            });
+            clearTimeout(timeout);
+
+            if (res.ok) {
+              const data = await res.json();
+              const rawJsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (rawJsonText) {
+                let parsed = null;
+                try {
+                  parsed = JSON.parse(rawJsonText);
+                } catch {
+                  const cleaned = rawJsonText.replace(/```(?:json)?/g, '').replace(/```/g, '').trim();
+                  parsed = JSON.parse(cleaned);
+                }
+
+                if (parsed && parsed.transcript) {
+                  const latencyMs = Date.now() - startTime;
+                  if (workspaceId) {
+                    await this.logTelemetry({
+                      workspaceId,
+                      module: 'sanjaya',
+                      tier: 'fast',
+                      provider: 'gemini',
+                      model,
+                      status: 'SUCCESS',
+                      latencyMs,
+                      promptChars: base64Audio.length,
+                      outputChars: parsed.transcript.length,
+                      estimatedTokens: Math.ceil((base64Audio.length + parsed.transcript.length) / 4),
+                      estimatedCostUSD: 0.0001,
+                    });
+                  }
+
+                  return {
+                    success: true,
+                    transcript: parsed.transcript.trim(),
+                    detectedLanguage: parsed.detectedLanguage || 'en-IN',
+                    languageStyle: parsed.languageStyle || 'ENGLISH',
+                    provider: 'gemini',
+                    model,
+                    latencyMs,
+                  };
+                }
+              }
+            } else {
+              const errTxt = await res.text();
+              throw new Error(`Gemini STT (${model}) HTTP ${res.status}: ${errTxt.slice(0, 150)}`);
+            }
+          } catch (mErr) {
+            clearTimeout(timeout);
+            lastError = mErr;
+            if (mErr.message?.includes('429')) break; // try next provider
+          }
+        }
+      } catch (geminiErr) {
+        lastError = geminiErr;
+        console.warn('[LlmGatewayService] Gemini audio transcription failed:', geminiErr.message);
+      }
+    }
+
+    // --- Path B: OpenAI Whisper API (Fallback) ---
+    const openaiKey = providers.openai?.apiKey || process.env.OPENAI_API_KEY;
+    if (openaiKey) {
+      try {
+        const formData = new FormData();
+        const ext = mimeType.includes('mp4') ? 'mp4' : mimeType.includes('wav') ? 'wav' : 'webm';
+        const audioBlob = new Blob([audioBuffer], { type: mimeType });
+        formData.append('file', audioBlob, `audio.${ext}`);
+        formData.append('model', 'whisper-1');
+        formData.append('response_format', 'verbose_json');
+        if (languageHint && languageHint !== 'auto') {
+          formData.append('language', languageHint.split('-')[0]);
+        }
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 25000);
+
+        const whisperBase = (providers.openai?.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+        const res = await fetch(`${whisperBase}/audio/transcriptions`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${openaiKey}`,
+          },
+          body: formData,
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          const data = await res.json();
+          const transcript = data.text || '';
+          const detectedLang = data.language || 'english';
+          const latencyMs = Date.now() - startTime;
+
+          // Map language code
+          let detectedLocale = 'en-IN';
+          let languageStyle = 'ENGLISH';
+          const dl = detectedLang.toLowerCase();
+          if (dl.includes('telugu') || dl === 'te') {
+            detectedLocale = 'te-IN';
+            languageStyle = 'TELUGU';
+          } else if (dl.includes('hindi') || dl === 'hi') {
+            detectedLocale = 'hi-IN';
+            languageStyle = 'HINDI';
+          } else if (dl.includes('tamil') || dl === 'ta') {
+            detectedLocale = 'ta-IN';
+            languageStyle = 'TAMIL';
+          } else if (dl.includes('kannada') || dl === 'kn') {
+            detectedLocale = 'kn-IN';
+            languageStyle = 'KANNADA';
+          } else if (dl.includes('malayalam') || dl === 'ml') {
+            detectedLocale = 'ml-IN';
+            languageStyle = 'MALAYALAM';
+          }
+
+          if (workspaceId) {
+            await this.logTelemetry({
+              workspaceId,
+              module: 'sanjaya',
+              tier: 'fast',
+              provider: 'openai',
+              model: 'whisper-1',
+              status: 'SUCCESS',
+              latencyMs,
+              promptChars: audioBuffer.length,
+              outputChars: transcript.length,
+              estimatedTokens: Math.ceil(audioBuffer.length / 100),
+              estimatedCostUSD: 0.0006,
+            });
+          }
+
+          return {
+            success: true,
+            transcript: transcript.trim(),
+            detectedLanguage: detectedLocale,
+            languageStyle,
+            provider: 'openai',
+            model: 'whisper-1',
+            latencyMs,
+          };
+        } else {
+          const errTxt = await res.text();
+          throw new Error(`OpenAI Whisper HTTP ${res.status}: ${errTxt.slice(0, 150)}`);
+        }
+      } catch (whisperErr) {
+        lastError = whisperErr;
+        console.warn('[LlmGatewayService] OpenAI Whisper transcription failed:', whisperErr.message);
+      }
+    }
+
+    throw new Error(
+      `Audio transcription failed across all configured AI providers. Error: ${lastError?.message || 'No active Gemini or OpenAI provider credentials found in PlatformConfig.'}`
+    );
   }
 
   /**

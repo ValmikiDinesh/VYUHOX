@@ -15,7 +15,7 @@ export const getAuthHeaders = (extra = {}) => {
   return headers;
 };
 
-export const authedFetch = (url, options = {}) => {
+export const authedFetch = async (url, options = {}) => {
   const token = authStorage.getToken();
   const wsId = authStorage.getActiveWsId();
   const headers = { ...(options.headers || {}) };
@@ -25,7 +25,25 @@ export const authedFetch = (url, options = {}) => {
   if (wsId && !headers['x-workspace-id']) {
     headers['x-workspace-id'] = String(wsId);
   }
-  return fetch(url, { ...options, headers });
+  const res = await fetch(url, { ...options, headers });
+
+  // Global 401 Session Expiry Interceptor
+  if (res.status === 401) {
+    const isAuthRoute = typeof url === 'string' && (url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/bootstrap'));
+    if (!isAuthRoute && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      const now = Date.now();
+      if (!window._last401Dispatch || now - window._last401Dispatch > 3000) {
+        window._last401Dispatch = now;
+        window.dispatchEvent(
+          new CustomEvent('vyuhox:session_expired', {
+            detail: { status: 401, url, message: 'Your session has expired. Please sign in again.' },
+          })
+        );
+      }
+    }
+  }
+
+  return res;
 };
 
 export const safeFetchJson = async (url, options = {}) => {
@@ -1544,11 +1562,11 @@ export const api = {
     return safeFetchJson(`${API_BASE}/strategy/employee-roles`);
   },
   // SANJAYA - Autonomous AI Voice Commander
-  sendSanjayaCommand: async (commandText, workspaceId, sessionId = null) => {
+  sendSanjayaCommand: async (commandText, workspaceId, sessionId = null, customParams = {}) => {
     return safeFetchJson(`${API_BASE}/sanjaya/command`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ commandText, workspaceId, sessionId }),
+      body: JSON.stringify({ commandText, workspaceId, sessionId, customParams }),
     });
   },
   getSanjayaSuggestions: async (workspaceId = null) => {
@@ -1670,6 +1688,21 @@ export const api = {
       headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
       body: JSON.stringify({ ...payload, workspaceId }),
     });
+  },
+  transcribeSanjayaAudio: async (workspaceId, audioBlob, mimeType = 'audio/webm', languageHint = 'auto') => {
+    const formData = new FormData();
+    const ext = mimeType.includes('mp4') ? 'mp4' : mimeType.includes('wav') ? 'wav' : 'webm';
+    formData.append('audio', audioBlob, `speech_${Date.now()}.${ext}`);
+    formData.append('workspaceId', workspaceId);
+    if (languageHint && languageHint !== 'auto') {
+      formData.append('languageHint', languageHint);
+    }
+
+    const res = await authedFetch(`${API_BASE}/sanjaya/transcribe-audio`, {
+      method: 'POST',
+      body: formData,
+    });
+    return res.json();
   },
   uploadSupportAttachment: async (formData) => {
     const res = await authedFetch(`${API_BASE}/support/upload`, {
