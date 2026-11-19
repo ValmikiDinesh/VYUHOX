@@ -1,6 +1,6 @@
 import express from 'express';
 import { LeadScraperService, scraperJobs } from '../services/LeadScraperService.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { Wallet } from '../models/Wallet.js';
 import { Workspace } from '../models/Workspace.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
@@ -47,7 +47,7 @@ router.get('/pricing', authMiddleware, async (req, res) => {
 });
 
 // POST /api/scraper/start - Launch AI multi-source lead scraper job with wallet deduction
-router.post('/start', authMiddleware, async (req, res) => {
+router.post('/start', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const {
       workspaceId: bodyWsId,
@@ -59,7 +59,7 @@ router.post('/start', authMiddleware, async (req, res) => {
       enrichmentScope = 'ALL',
     } = req.body;
 
-    const workspaceId = bodyWsId || req.workspaceId;
+    const workspaceId = req.workspaceId || bodyWsId;
     if (!workspaceId) {
       return res.status(400).json({ success: false, message: 'Active workspace ID is required' });
     }
@@ -173,6 +173,17 @@ router.get('/status/:jobId', authMiddleware, (req, res) => {
 
   if (!job) {
     return res.status(404).json({ success: false, message: 'Job not found or expired' });
+  }
+
+  // Multi-tenant check: Non-superadmin cannot inspect jobs belonging to another workspace
+  if (req.user?.role !== 'superadmin' && job.workspaceId) {
+    if (job.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
+        message: 'Cross-tenant data access is strictly forbidden.',
+      });
+    }
   }
 
   return res.json({

@@ -26,7 +26,7 @@ import { SocialAccountConfig } from '../models/SocialAccountConfig.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { VoiceAgentConfig } from '../models/VoiceAgentConfig.js';
 import { A2PRegistration } from '../models/A2PRegistration.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -95,7 +95,7 @@ router.get('/', authMiddleware, async (req, res) => {
 });
 
 // GET /api/workspaces/:id - Get single workspace
-router.get('/:id', authMiddleware, async (req, res) => {
+router.get('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
     const workspace = await Workspace.findById(req.params.id);
     if (!workspace) {
@@ -169,7 +169,7 @@ router.post('/', authMiddleware, async (req, res) => {
 });
 
 // PUT /api/workspaces/:id - Update workspace details
-router.put('/:id', authMiddleware, async (req, res) => {
+router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
     const { name, industry, domain, operatingMode, branding, logo, businessCategory, businessModelDescription } = req.body;
     const updateData = {};
@@ -200,7 +200,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
 });
 
 // PATCH /api/workspaces/:id/operating-mode - Toggle operating mode
-router.patch('/:id/operating-mode', authMiddleware, async (req, res) => {
+router.patch('/:id/operating-mode', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
     const { operatingMode } = req.body;
     if (!['TOOL', 'AI_COMPANY'].includes(operatingMode)) {
@@ -277,9 +277,9 @@ router.patch('/:id/superadmin-manage', authMiddleware, async (req, res) => {
 });
 
 // GET /api/workspaces/:id/stats - Workspace dashboard metrics
-router.get('/:id/stats', authMiddleware, async (req, res) => {
+router.get('/:id/stats', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
-    const workspaceId = req.params.id;
+    const workspaceId = req.workspaceId || req.params.id;
     const [totalLeads, leadsByStage, wallet] = await Promise.all([
       Lead.countDocuments({ workspaceId }),
       Lead.aggregate([
@@ -329,7 +329,7 @@ router.get('/:id/stats', authMiddleware, async (req, res) => {
  * (Workspaces, GTM Strategies, BusinessBrain, Leads, Conversations, Messages, CallLogs, Ads, Appointments, etc.)
  * Resets the account completely so it can be re-onboarded cleanly.
  */
-router.delete('/:id/purge-account', authMiddleware, async (req, res) => {
+router.delete('/:id/purge-account', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
     const workspaceId = req.params.id;
 
@@ -445,7 +445,7 @@ router.delete('/:id/purge-account', authMiddleware, async (req, res) => {
  * Resets the onboarding status and strategy while keeping the workspace structure
  * (Ideal for re-running URL crawling, strategy generation, and AI workforce setup)
  */
-router.post('/:id/reset-onboarding', authMiddleware, async (req, res) => {
+router.post('/:id/reset-onboarding', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
     const workspaceId = req.params.id;
 

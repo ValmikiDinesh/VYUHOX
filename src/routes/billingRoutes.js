@@ -12,8 +12,21 @@ import { Lead } from '../models/Lead.js';
 import { User } from '../models/User.js';
 import { WholesaleTelemetryService } from '../services/WholesaleTelemetryService.js';
 import { PaymentWebhookService } from '../services/billing/PaymentWebhookService.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Role-based access guard: Superadmin required for platform-wide metrics & controls
+const requireSuperAdmin = (req, res, next) => {
+  if (req.user?.role !== 'superadmin') {
+    return res.status(403).json({
+      success: false,
+      error: 'FORBIDDEN_SUPERADMIN_REQUIRED',
+      message: 'Access denied: Super Admin authorization is required.',
+    });
+  }
+  next();
+};
 
 // Helper to seed initial plans if none exist
 const seedInitialPlans = async () => {
@@ -146,7 +159,7 @@ router.get('/plans', async (req, res) => {
  * POST /api/billing/plans
  * Super Admin: Create a new pricing tier
  */
-router.post('/plans', async (req, res) => {
+router.post('/plans', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const {
       planId,
@@ -199,7 +212,7 @@ router.post('/plans', async (req, res) => {
  * PUT /api/billing/plans/:id
  * Super Admin: Update pricing, features, limits, or active status of a plan
  */
-router.put('/plans/:id', async (req, res) => {
+router.put('/plans/:id', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const updateData = req.body;
@@ -220,7 +233,7 @@ router.put('/plans/:id', async (req, res) => {
  * DELETE /api/billing/plans/:id
  * Super Admin: Delete or toggle deactivation of a pricing plan
  */
-router.delete('/plans/:id', async (req, res) => {
+router.delete('/plans/:id', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const plan = await PricingPlan.findById(id);
@@ -247,7 +260,7 @@ router.delete('/plans/:id', async (req, res) => {
  * GET /api/billing/platform-config
  * Super Admin: Get platform utility usage rates & master integrations
  */
-router.get('/platform-config', async (req, res) => {
+router.get('/platform-config', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
@@ -264,7 +277,7 @@ router.get('/platform-config', async (req, res) => {
  * PUT /api/billing/platform-config
  * Super Admin: Update utility usage rates (voice, SMS, email, WhatsApp) and integrations
  */
-router.put('/platform-config', async (req, res) => {
+router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const {
       usageRates,
@@ -361,7 +374,7 @@ router.put('/platform-config', async (req, res) => {
  * GET /api/billing/wholesale-telemetry
  * Super Admin: Get live wholesale balances, usage counters, and safety threshold alerts
  */
-router.get('/wholesale-telemetry', async (req, res) => {
+router.get('/wholesale-telemetry', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const telemetry = await WholesaleTelemetryService.getWholesaleTelemetry();
     return res.json({ success: true, telemetry });
@@ -375,7 +388,7 @@ router.get('/wholesale-telemetry', async (req, res) => {
  * POST /api/billing/wholesale-telemetry/refresh
  * Super Admin: Force re-sync of wholesale balances
  */
-router.post('/wholesale-telemetry/refresh', async (req, res) => {
+router.post('/wholesale-telemetry/refresh', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const telemetry = await WholesaleTelemetryService.getWholesaleTelemetry();
     return res.json({ success: true, message: 'Wholesale telemetry refreshed successfully', telemetry });
@@ -389,7 +402,7 @@ router.post('/wholesale-telemetry/refresh', async (req, res) => {
  * GET /api/billing/finops/evaluate
  * Super Admin: Autonomous FinOps calculation & pricing suggestions
  */
-router.get('/finops/evaluate', async (req, res) => {
+router.get('/finops/evaluate', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const result = await AiCfoService.evaluateAndRecalculatePricing();
     return res.json(result);
@@ -403,7 +416,7 @@ router.get('/finops/evaluate', async (req, res) => {
  * POST /api/billing/finops/apply-rates
  * Super Admin: 1-click apply recommended rates to live platform
  */
-router.post('/finops/apply-rates', async (req, res) => {
+router.post('/finops/apply-rates', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const result = await AiCfoService.applyRecommendedRates();
     return res.json(result);
@@ -417,7 +430,7 @@ router.post('/finops/apply-rates', async (req, res) => {
  * POST /api/billing/test-integration-ping
  * Super Admin: Test connection to Twilio, AiSensy, Canva, Google Flow, Gemini, OpenAI, Groq, etc.
  */
-router.post('/test-integration-ping', async (req, res) => {
+router.post('/test-integration-ping', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { provider, credentials } = req.body;
     if (!provider) {
@@ -1117,9 +1130,9 @@ router.post('/test-integration-ping', async (req, res) => {
  * GET /api/billing/summary
  * Returns current workspace subscription, operating mode, active hired agents, and wallet balance
  */
-router.get('/summary', async (req, res) => {
+router.get('/summary', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.query;
+    const workspaceId = req.workspaceId || req.query.workspaceId;
     if (!workspaceId) {
       return res.status(400).json({ success: false, message: 'workspaceId is required' });
     }
@@ -1136,10 +1149,11 @@ router.get('/summary', async (req, res) => {
  * POST /api/billing/switch-mode
  * Instant switch between Tool Mode ($49/mo) and Autonomous AI Company ($249 - $599/mo)
  */
-router.post('/switch-mode', async (req, res) => {
+router.post('/switch-mode', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const io = req.app.get('io');
-    const { workspaceId, targetMode, planTier } = req.body;
+    const workspaceId = req.workspaceId || req.body.workspaceId;
+    const { targetMode, planTier } = req.body;
 
     if (!workspaceId || !targetMode) {
       return res.status(400).json({
@@ -1167,10 +1181,11 @@ router.post('/switch-mode', async (req, res) => {
  * "Hire As You Grow" Modular Switchboard:
  * Hire, pause, or release an individual AI employee ($39 - $49/mo)
  */
-router.post('/hire-agent', async (req, res) => {
+router.post('/hire-agent', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const io = req.app.get('io');
-    const { workspaceId, agentRole, action = 'HIRE' } = req.body;
+    const workspaceId = req.workspaceId || req.body.workspaceId;
+    const { agentRole, action = 'HIRE' } = req.body;
 
     if (!workspaceId || !agentRole) {
       return res.status(400).json({
@@ -1197,7 +1212,7 @@ router.post('/hire-agent', async (req, res) => {
  * POST /api/billing/estimate-team
  * Business Complexity Scanner: Recommends team size, estimated ROI, and human salary replacement value
  */
-router.post('/estimate-team', async (req, res) => {
+router.post('/estimate-team', authMiddleware, async (req, res) => {
   try {
     const { monthlyLeads, adBudgetUSD, targetDealSize, industry } = req.body;
     const recommendation = pricingCalculator.estimateTeamAndROI({
@@ -1224,7 +1239,7 @@ router.post('/estimate-team', async (req, res) => {
  * GET /api/billing/admin-metrics
  * Pillar 1: Global GTM Vitals, Drop-off counts, MRR, lead throughput
  */
-router.get('/admin-metrics', async (req, res) => {
+router.get('/admin-metrics', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const totalWorkspaces = await Workspace.countDocuments();
     const activeWorkspaces = await Workspace.countDocuments({
@@ -1282,7 +1297,7 @@ router.get('/admin-metrics', async (req, res) => {
  * GET /api/billing/tenants
  * Pillar 2: Client Accounts & 1-Click Login Impersonation generator
  */
-router.get('/tenants', async (req, res) => {
+router.get('/tenants', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const workspaces = await Workspace.find()
       .sort({ createdAt: -1 })
@@ -1323,7 +1338,7 @@ router.get('/tenants', async (req, res) => {
  * POST /api/billing/inject-wallet-credit
  * Pillar 2: Inject emergency or compensation credits into client wallet
  */
-router.post('/inject-wallet-credit', async (req, res) => {
+router.post('/inject-wallet-credit', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
     const {
@@ -1391,7 +1406,7 @@ router.post('/inject-wallet-credit', async (req, res) => {
  * GET /api/billing/onboarding-dropoffs
  * Pillar 1: Radar for client workspaces that stalled during onboarding
  */
-router.get('/onboarding-dropoffs', async (req, res) => {
+router.get('/onboarding-dropoffs', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const dropoffs = await Workspace.find({ onboardingCompleted: false })
       .sort({ createdAt: -1 })
@@ -1408,7 +1423,7 @@ router.get('/onboarding-dropoffs', async (req, res) => {
  * GET /api/billing/infrastructure-health
  * Pillar 1: Infrastructure Watchdog (MongoDB, LLM, Telephony, Memory)
  */
-router.get('/infrastructure-health', async (req, res) => {
+router.get('/infrastructure-health', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const startTime = Date.now();
     const config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
@@ -1436,7 +1451,7 @@ router.get('/infrastructure-health', async (req, res) => {
  * GET /api/billing/audit-logs
  * Pillar 4: Tamper-Evident Admin Security Audit Log
  */
-router.get('/audit-logs', async (req, res) => {
+router.get('/audit-logs', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { limit = 50, actionType } = req.query;
     const filter = {};
@@ -1458,7 +1473,7 @@ router.get('/audit-logs', async (req, res) => {
  * POST /api/billing/circuit-breakers
  * Pillar 3: Emergency Kill-Switch & Throttling
  */
-router.post('/circuit-breakers', async (req, res) => {
+router.post('/circuit-breakers', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
     const { pauseAllVoice, pauseAllScraping, pauseAllEmail, hourlyRateLimitPerWorkspace, reason, adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;
@@ -1503,7 +1518,7 @@ router.post('/circuit-breakers', async (req, res) => {
  * POST /api/billing/global-dnc
  * Pillar 4: Add or remove identifier from Tier-2 Global Regulatory Blacklist
  */
-router.post('/global-dnc', async (req, res) => {
+router.post('/global-dnc', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { action, identifier, type = 'DOMAIN', reason = 'Regulatory Compliance', adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;
 
@@ -1556,7 +1571,7 @@ router.post('/global-dnc', async (req, res) => {
  * POST /api/billing/announcement
  * Pillar 4: Global Maintenance & Incident Broadcast Dispatcher
  */
-router.post('/announcement', async (req, res) => {
+router.post('/announcement', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
     const { active, message, severity = 'INFO', adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;

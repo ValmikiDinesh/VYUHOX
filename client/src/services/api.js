@@ -206,10 +206,11 @@ export const api = {
     });
     return res.json();
   },
-  getScraperStatus: async (workspaceId, jobId) => {
-    const res = await authedFetch(`${API_BASE}/scraper/status/${jobId}`, {
-      headers: getAuthHeaders({ 'x-workspace-id': workspaceId }),
-    });
+  getScraperStatus: async (workspaceIdOrJobId, maybeJobId) => {
+    const jobId = maybeJobId || workspaceIdOrJobId;
+    const wsId = maybeJobId ? workspaceIdOrJobId : authStorage.getActiveWsId();
+    const headers = wsId ? getAuthHeaders({ 'x-workspace-id': wsId }) : getAuthHeaders();
+    const res = await authedFetch(`${API_BASE}/scraper/status/${jobId}`, { headers });
     return res.json();
   },
 
@@ -344,8 +345,11 @@ export const api = {
     });
     return res.json();
   },
-  getScraperStatus: async (jobId) => {
-    const res = await authedFetch(`${API_BASE}/scraper/status/${jobId}`);
+  getScraperStatus: async (workspaceIdOrJobId, maybeJobId) => {
+    const jobId = maybeJobId || workspaceIdOrJobId;
+    const wsId = maybeJobId ? workspaceIdOrJobId : authStorage.getActiveWsId();
+    const headers = wsId ? getAuthHeaders({ 'x-workspace-id': wsId }) : getAuthHeaders();
+    const res = await authedFetch(`${API_BASE}/scraper/status/${jobId}`, { headers });
     return res.json();
   },
   executeBulkAction: async (workspaceId, leadIds, action, targetStage) => {

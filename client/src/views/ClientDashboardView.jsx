@@ -431,10 +431,10 @@ export default function ClientDashboardView({
   const [showOnboardingModal, setShowOnboardingModal] = useState(!hasCompletedOnboarding);
 
   useEffect(() => {
-    if (activeWorkspace && !hasCompletedOnboarding) {
-      setShowOnboardingModal(true);
+    if (activeWorkspace) {
+      setShowOnboardingModal(!hasCompletedOnboarding);
     }
-  }, [activeWorkspace?._id, hasCompletedOnboarding]);
+  }, [activeWorkspace?._id, activeWorkspace?.onboardingCompleted, activeWorkspace?.currentStrategyId, hasCompletedOnboarding]);
 
   // Lock background scroll when onboarding modal is open
   useEffect(() => {

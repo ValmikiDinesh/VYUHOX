@@ -563,9 +563,10 @@ router.post('/bulk-dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId
  * POST /api/messaging/simulate-inbound
  * Helper endpoint to simulate an inbound lead reply from WhatsApp, Telegram, SMS, or Email.
  */
-router.post('/simulate-inbound', async (req, res) => {
+router.post('/simulate-inbound', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, leadId, channel = 'WHATSAPP', content, senderName } = req.body;
+    const { workspaceId: bodyWsId, leadId, channel = 'WHATSAPP', content, senderName } = req.body;
+    const workspaceId = req.workspaceId || bodyWsId;
 
     if (!content || !content.trim()) {
       return res.status(400).json({ success: false, message: 'Simulated content is required' });
@@ -591,9 +592,10 @@ router.post('/simulate-inbound', async (req, res) => {
  * POST /api/messaging/ai-suggest
  * Generates an AI-crafted response suggestion for an active conversation thread.
  */
-router.post('/ai-suggest', async (req, res) => {
+router.post('/ai-suggest', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { conversationId, messageContent, leadId, workspaceId } = req.body;
+    const { conversationId, messageContent, leadId, workspaceId: bodyWsId } = req.body;
+    const workspaceId = req.workspaceId || bodyWsId;
 
     let lead = null;
     let wsId = workspaceId;
@@ -602,6 +604,15 @@ router.post('/ai-suggest', async (req, res) => {
     if (conversationId) {
       const conv = await Conversation.findById(conversationId).populate('leadId');
       if (conv) {
+        if (req.user?.role !== 'superadmin' && conv.workspaceId) {
+          if (conv.workspaceId.toString() !== req.workspaceId?.toString()) {
+            return res.status(403).json({
+              success: false,
+              error: 'FORBIDDEN_WORKSPACE_ACCESS',
+              message: 'Cross-tenant data access is strictly forbidden.',
+            });
+          }
+        }
         lead = conv.leadId;
         wsId = wsId || conv.workspaceId;
         if (!contentToAnalyze) {
@@ -802,7 +813,7 @@ Return strictly JSON:
  * Detects whether the line is a Mobile with WhatsApp capability vs Fixed Landline (e.g. 080, 011, 022, 040).
  * Prevents wasted WhatsApp attempts and routes landlines to Exotel/Maya voice bridges.
  */
-router.post('/preflight-check', async (req, res) => {
+router.post('/preflight-check', authMiddleware, async (req, res) => {
   try {
     const { phone } = req.body;
     if (!phone) {

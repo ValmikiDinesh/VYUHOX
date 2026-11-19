@@ -91,6 +91,7 @@ export const verifyWorkspaceAccess = (paramKey = 'workspaceId') => {
     if (!req.workspaceId) {
       return res.status(403).json({
         success: false,
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
         message: 'Security & Privacy Policy Violation: No authenticated workspace bound to session.',
       });
     }
@@ -99,6 +100,7 @@ export const verifyWorkspaceAccess = (paramKey = 'workspaceId') => {
     if (targetWsId && targetWsId.toString() !== req.workspaceId.toString()) {
       return res.status(403).json({
         success: false,
+        error: 'FORBIDDEN_WORKSPACE_ACCESS',
         message: 'Security & Privacy Policy Violation: Cross-tenant data access is strictly forbidden.',
       });
     }

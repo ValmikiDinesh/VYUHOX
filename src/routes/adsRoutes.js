@@ -604,7 +604,7 @@ router.get('/logs/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspac
  * POST /api/ads/conversions/capi
  * Server-Side conversion webhook ingestion (Meta CAPI & Google Enhanced Conversions)
  */
-router.post('/conversions/capi', async (req, res) => {
+router.post('/conversions/capi', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const {
       eventName = 'Lead',
@@ -612,8 +612,9 @@ router.post('/conversions/capi', async (req, res) => {
       phone,
       conversionValue = 150.0,
       platform = 'META',
-      workspaceId,
+      workspaceId: bodyWsId,
     } = req.body;
+    const workspaceId = req.workspaceId || bodyWsId;
 
     let metaResult = null;
     let googleResult = null;
@@ -727,11 +728,27 @@ router.post('/boost-post', authMiddleware, async (req, res) => {
  * POST /api/ads/self-heal/trigger
  * Manually or programmatically triggers self-healing on an ad creative
  */
-router.post('/self-heal/trigger', async (req, res) => {
+router.post('/self-heal/trigger', authMiddleware, async (req, res) => {
   try {
     const { creativeId, rejectionCode = 'MISLEADING_CONTENT', policyDetails } = req.body;
     if (!creativeId) {
       return res.status(400).json({ success: false, message: 'creativeId is required' });
+    }
+
+    const creative = await AdCreative.findById(creativeId);
+    if (!creative) {
+      return res.status(404).json({ success: false, message: 'Creative not found' });
+    }
+
+    // Verify workspace access: non-superadmin cannot trigger self-heal on another workspace's creative
+    if (req.user?.role !== 'superadmin' && creative.workspaceId) {
+      if (creative.workspaceId.toString() !== req.workspaceId?.toString()) {
+        return res.status(403).json({
+          success: false,
+          error: 'FORBIDDEN_WORKSPACE_ACCESS',
+          message: 'Cross-tenant data access is strictly forbidden.',
+        });
+      }
     }
 
     const io = req.app.get('io');
@@ -757,9 +774,9 @@ router.post('/self-heal/trigger', async (req, res) => {
  * POST /api/ads/self-heal/simulate
  * Simulates a platform ad rejection and verifies the complete self-healing loop
  */
-router.post('/self-heal/simulate', async (req, res) => {
+router.post('/self-heal/simulate', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.body;
+    const workspaceId = req.workspaceId || req.body.workspaceId;
     const io = req.app.get('io');
     const result = await AdSelfHealingService.simulateRejectionAndHeal(workspaceId, io);
 
@@ -778,7 +795,7 @@ router.post('/self-heal/simulate', async (req, res) => {
  * POST /api/ads/google/audit-store
  * Crawls client store URL for mandatory Google Shopping policies & tax IDs (GSTIN/EIN)
  */
-router.post('/google/audit-store', async (req, res) => {
+router.post('/google/audit-store', authMiddleware, async (req, res) => {
   try {
     const { storeUrl } = req.body;
     if (!storeUrl) {

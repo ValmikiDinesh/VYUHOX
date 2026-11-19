@@ -17,8 +17,9 @@ Last Updated: 2026-11-18
 | **Sanjaya Jarvis Multi-Agent** | Jarvis AI Co-Founder, Multi-Agent Task Executor & Execution Receipts | **COMPLETED** | 9 / 9 PASS |
 | **WP-03.2** | Sanjaya History Rehydration & 5-Level Autonomy Governance | **COMPLETED** | 5 / 5 PASS |
 | **Sanjaya Live LLM & Voice** | Live Gemini 3.5 Intelligence, Multilingual (Tinglish/Hinglish) & Speech Defenses | **COMPLETED** | 9 / 9 PASS |
+| **WP-04.1** | Multi-Tenant Security & Route Hardening | **COMPLETED** | 38 / 38 PASS |
 
-**Overall Backend Test Status:** **241 / 241 PASSING (100% GREEN)**  
+**Overall Backend Test Status:** **279 / 279 PASSING (100% GREEN)**  
 **Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.67s)**
 
 ---
@@ -166,6 +167,31 @@ Last Updated: 2026-11-18
   - Indian-accent TTS voice priority (`en-IN`, `hi-IN`, `te-IN`, Prabhat, Neerja, Ravi, Heera).
 - [x] **Decoupling Advisory Queries from Fake Execution Receipts**
   - Strategic comparisons, advice, pricing queries, and greetings return clean conversational responses without forcing dashboard tab changes or generating fake execution receipt cards.
+
+### WP-04.1: Multi-Tenant Security & Route Hardening — COMPLETED
+- [x] **Scraper Gateway Hardening (`scraperRoutes.js`)**
+  - Secured `POST /api/scraper/start` with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')`.
+  - Added strict multi-tenant boundary checks on `GET /api/scraper/status/:jobId`: non-superadmins are rejected with HTTP 403 `FORBIDDEN_WORKSPACE_ACCESS` when querying jobs belonging to another workspace.
+- [x] **Workspace Routes Multi-Tenant Lockdown (`workspaceRoutes.js`)**
+  - Hardened `GET /:id/stats`, `GET /:id`, `PUT /:id`, `PATCH /:id/operating-mode`, `DELETE /:id/purge-account`, and `POST /:id/reset-onboarding` with `authMiddleware` and `verifyWorkspaceAccess('id')`.
+  - Guaranteed cross-tenant isolation: non-superadmin clients cannot inspect or mutate peer workspace data.
+- [x] **Billing & Admin RBAC Hardening (`billingRoutes.js`)**
+  - Protected client routes `/summary`, `/switch-mode`, and `/hire-agent` with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')`.
+  - Bound `/estimate-team` with `authMiddleware`.
+  - Enforced `requireSuperAdmin` RBAC guard on 16 administrative endpoints (`/admin-metrics`, `/tenants`, `/inject-wallet-credit`, `/onboarding-dropoffs`, `/infrastructure-health`, `/audit-logs`, `/circuit-breakers`, `/global-dnc`, `/announcement`, `/plans` [POST/PUT/DELETE], `/platform-config` [GET/PUT], `/wholesale-telemetry`, `/finops`, `/test-integration-ping`) returning HTTP 403 `FORBIDDEN_SUPERADMIN_REQUIRED` for non-superadmins.
+- [x] **Paid Ads Optimizer & Conversion Hardening (`adsRoutes.js`)**
+  - Secured `POST /api/ads/conversions/capi` and `POST /api/ads/self-heal/simulate` with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')`.
+  - Secured `POST /api/ads/self-heal/trigger` with `authMiddleware` and creative workspace ownership verification.
+  - Secured `POST /api/ads/google/audit-store` with `authMiddleware`.
+- [x] **Omnichannel Messaging Gateway Hardening (`messagingRoutes.js`)**
+  - Secured `POST /api/messaging/simulate-inbound` and `POST /api/messaging/ai-suggest` with `authMiddleware` and `verifyWorkspaceAccess('workspaceId')` with thread-level ownership checks.
+  - Secured `POST /api/messaging/preflight-check` with `authMiddleware`.
+- [x] **Frontend API & Onboarding Modal Resiliency (`api.js` & `ClientDashboardView.jsx`)**
+  - Harmonized `api.getScraperStatus` to accept polymorphic parameters `(workspaceIdOrJobId, maybeJobId)` with automatic auth headers.
+  - Fixed onboarding modal state synchronization in `ClientDashboardView.jsx` so completed onboarding status immediately dismisses the modal without trapping the user.
+- [x] **Comprehensive Multi-Tenant Test Suite (`tests/wp04-1-security-hardening.test.js`)**
+  - 38/38 passing assertions covering 14 unauthenticated 401 rejections, 12 cross-tenant 403 rejections, 7 Superadmin RBAC validations, and 5 single-tenant workflow integrity verifications.
+
 
 
 
