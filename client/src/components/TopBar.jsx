@@ -24,6 +24,7 @@ export default function TopBar({
   onViewLanding,
   onSignOut,
   currency = 'INR',
+  exchangeRate = 83.5,
   onToggleCurrency,
   rolePersona = 'superadmin',
   onChangeRolePersona,
@@ -32,7 +33,6 @@ export default function TopBar({
   onOpenCommandPalette,
 }) {
   const isINR = currency === 'INR';
-  const exchangeRate = 83.5;
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
 

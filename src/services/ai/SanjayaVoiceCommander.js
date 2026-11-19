@@ -40,6 +40,7 @@ import { aiCEO } from '../agents/AICEO.js';
 import { callingWindowGuard } from '../compliance/CallingWindowGuard.js';
 import { WalletLedgerService } from '../billing/WalletLedgerService.js';
 import { AutonomyGovernanceService } from '../governance/AutonomyGovernanceService.js';
+import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
 
 export class SanjayaVoiceCommander {
   /**
@@ -2688,7 +2689,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         ]);
 
         const balance = wallet?.balanceUSD || 0;
-        const balanceINR = Math.round(balance * 83.5);
+        const balanceINR = Math.round(await CurrencyExchangeService.convertUsdToInr(balance));
 
         const speechResponse = `Here is your battlefield intelligence, Commander. ${companyName} has ${leadCount} active leads, ${apptCount} confirmed meetings booked, and ${callCount} voice calls executed. Your available compute balance is ₹${balanceINR.toLocaleString('en-IN')}. All systems operational.`;
 

@@ -7,6 +7,13 @@ const platformConfigSchema = new mongoose.Schema(
       default: 'GLOBAL_CONFIG',
       unique: true,
     },
+    // Dynamic FinOps Currency Exchange Architecture
+    exchangeRates: {
+      usdToInr: { type: Number, default: 83.5, min: 1, max: 250 },
+      source: { type: String, default: 'MANUAL_CONFIG' }, // 'MANUAL_CONFIG' | 'RBI_REF' | 'API'
+      updatedAt: { type: Date, default: Date.now },
+      updatedBy: { type: String, default: 'SUPER_ADMIN' },
+    },
     // Utility usage pricing (Direct Clients)
     usageRates: {
       voicePerMinuteUSD: { type: Number, default: 0.012 },

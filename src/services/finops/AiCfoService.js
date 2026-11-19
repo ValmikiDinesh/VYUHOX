@@ -11,6 +11,7 @@
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { Workspace } from '../../models/Workspace.js';
 import { Wallet } from '../../models/Wallet.js';
+import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
 
 export class AiCfoService {
   /**
@@ -38,19 +39,21 @@ export class AiCfoService {
     // C. WhatsApp wholesale (Meta Cloud API marketing rate in INR)
     const whatsappWholesaleINR = +(tracking.metaWhatsAppPerMsgINR || 0.75).toFixed(2);
 
+    const exchangeRate = await CurrencyExchangeService.getUsdToInrRate();
+
     // 2. Apply Cost-Plus Target Margin Formula
     // Formula: Price = Wholesale / (1 - Margin)
     const rawSuggestedScrapingUSD = +(totalScrapeWholesaleUSD / (1 - targetMargin)).toFixed(2);
     // Floor safe rate at minimum $0.10 / ₹8.00 so platform always commands enterprise value
     const suggestedScrapingPerLeadUSD = Math.max(rawSuggestedScrapingUSD, 0.10);
-    const suggestedScrapingPerLeadINR = +(suggestedScrapingPerLeadUSD * 83.5).toFixed(2);
+    const suggestedScrapingPerLeadINR = +(suggestedScrapingPerLeadUSD * exchangeRate).toFixed(2);
 
     const rawSuggestedVoiceUSD = +(voiceWholesaleUSD / (1 - targetMargin)).toFixed(2);
     const suggestedVoicePerMinuteUSD = Math.max(rawSuggestedVoiceUSD, 0.35); // Floor at $0.35/min
-    const suggestedVoicePerMinuteINR = +(suggestedVoicePerMinuteUSD * 83.5).toFixed(2);
+    const suggestedVoicePerMinuteINR = +(suggestedVoicePerMinuteUSD * exchangeRate).toFixed(2);
 
     const suggestedWhatsappINR = +(whatsappWholesaleINR / (1 - targetMargin)).toFixed(2);
-    const suggestedWhatsappUSD = +(suggestedWhatsappINR / 83.5).toFixed(3);
+    const suggestedWhatsappUSD = +(suggestedWhatsappINR / exchangeRate).toFixed(3);
 
     const recommendations = {
       calculatedAt: new Date(),

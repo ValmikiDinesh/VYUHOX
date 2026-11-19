@@ -6,8 +6,26 @@ import { PaymentOrder } from '../models/PaymentOrder.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
+import { CurrencyExchangeService } from '../services/billing/CurrencyExchangeService.js';
 
 const router = express.Router();
+
+/**
+ * GET /api/wallet/exchange-rate
+ * Public / Authenticated: Returns live dynamic USD to INR exchange rate and metadata
+ */
+router.get('/exchange-rate', async (req, res) => {
+  try {
+    const info = await CurrencyExchangeService.getExchangeRateInfo();
+    return res.json({
+      success: true,
+      exchangeRate: info.usdToInr,
+      ...info,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 /**
  * GET /api/wallet - Get wallet balance and transaction ledger
@@ -51,6 +69,7 @@ router.get('/', authMiddleware, async (req, res) => {
 
     // Sort transactions latest first
     const sortedTransactions = [...(wallet.transactions || [])].sort((a, b) => b.timestamp - a.timestamp);
+    const exchangeRateInfo = await CurrencyExchangeService.getExchangeRateInfo();
 
     return res.json({
       success: true,
@@ -63,6 +82,8 @@ router.get('/', authMiddleware, async (req, res) => {
         rechargeAmount: wallet.rechargeAmount,
         transactions: sortedTransactions,
       },
+      exchangeRate: exchangeRateInfo.usdToInr,
+      exchangeRateInfo,
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -88,7 +109,7 @@ router.post('/create-recharge-order', authMiddleware, async (req, res) => {
       ? 'RAZORPAY'
       : 'STRIPE';
 
-    const exchangeRate = 83.5;
+    const exchangeRate = await CurrencyExchangeService.getUsdToInrRate();
     const amountLocal = currency === 'INR' ? Math.round(parsedUSD * exchangeRate * 100) / 100 : parsedUSD;
     const orderId = `ORD_${Date.now()}_${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
@@ -105,6 +126,7 @@ router.post('/create-recharge-order', authMiddleware, async (req, res) => {
       metadata: {
         requestedByEmail: req.user?.email,
         workspaceName: req.workspace?.name,
+        exchangeRate,
       },
     });
 
@@ -115,6 +137,7 @@ router.post('/create-recharge-order', authMiddleware, async (req, res) => {
         provider: order.provider,
         amountUSD: order.amountUSD,
         amountLocal: order.amountLocal,
+        exchangeRate,
         currency: order.currency,
         status: order.status,
         expiresAt: order.expiresAt,

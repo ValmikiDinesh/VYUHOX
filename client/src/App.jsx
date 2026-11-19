@@ -191,7 +191,19 @@ export default function App() {
     } catch (e) {}
   };
 
-  const exchangeRate = 83.5;
+  const [exchangeRate, setExchangeRate] = useState(83.5);
+
+  useEffect(() => {
+    api.getExchangeRate()
+      .then((data) => {
+        if (data && typeof data.exchangeRate === 'number' && data.exchangeRate > 0) {
+          setExchangeRate(data.exchangeRate);
+        }
+      })
+      .catch((err) => {
+        console.warn('[App] Failed to load dynamic exchange rate, using fallback:', err);
+      });
+  }, []);
 
   // Current Logged-In User Identity
   const [currentUser, setCurrentUser] = useState(() => {
@@ -745,6 +757,7 @@ export default function App() {
     return (
       <LandingPage
         initialCurrency={currency}
+        exchangeRate={exchangeRate}
         onEnterApp={handleEnterApp}
         onNavigateAuth={(mode) => {
           if (mode === 'signup') {
@@ -965,6 +978,7 @@ export default function App() {
           onViewLanding={handleViewLanding}
           onSignOut={handleSignOut}
           currency={currency}
+          exchangeRate={exchangeRate}
           onToggleCurrency={(c) => setCurrency(c)}
           rolePersona={rolePersona}
           onChangeRolePersona={handleChangeRolePersona}

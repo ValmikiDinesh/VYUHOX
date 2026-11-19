@@ -12,6 +12,7 @@ import { Lead } from '../models/Lead.js';
 import { User } from '../models/User.js';
 import { WholesaleTelemetryService } from '../services/WholesaleTelemetryService.js';
 import { PaymentWebhookService } from '../services/billing/PaymentWebhookService.js';
+import { CurrencyExchangeService } from '../services/billing/CurrencyExchangeService.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -281,6 +282,7 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
   try {
     const {
       usageRates,
+      exchangeRates,
       integrations,
       canvaConnect,
       googleFlowWorkspace,
@@ -299,6 +301,23 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
       config = new PlatformConfig({ configKey: 'GLOBAL_CONFIG' });
+    }
+
+    if (exchangeRates) {
+      const rate = Number(exchangeRates.usdToInr);
+      if (isNaN(rate) || rate < 1 || rate > 250) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid USD to INR exchange rate: ${exchangeRates.usdToInr}. Must be between 1.0 and 250.0.`,
+        });
+      }
+      config.exchangeRates = {
+        usdToInr: Math.round(rate * 100) / 100,
+        source: exchangeRates.source || 'MANUAL_CONFIG',
+        updatedAt: new Date(),
+        updatedBy: req.user?.email || adminEmail,
+      };
+      CurrencyExchangeService.invalidateCache();
     }
 
     if (usageRates) config.usageRates = { ...(config.usageRates?.toObject?.() || config.usageRates || {}), ...usageRates };

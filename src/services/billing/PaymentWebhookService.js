@@ -6,6 +6,7 @@ import { Wallet } from '../../models/Wallet.js';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { WalletLedgerService } from './WalletLedgerService.js';
 import { FlywheelEngine } from '../flywheel/FlywheelEngine.js';
+import { CurrencyExchangeService } from './CurrencyExchangeService.js';
 
 export class PaymentWebhookService {
   /**
@@ -182,7 +183,7 @@ export class PaymentWebhookService {
         }
       } else {
         const receivedINR = amountMinor / 100;
-        const exchangeRate = 83.5;
+        const exchangeRate = order.metadata?.exchangeRate || (await CurrencyExchangeService.getUsdToInrRate());
         const receivedUSD = Math.round((receivedINR / exchangeRate) * 100) / 100;
         if (Math.abs(order.amountUSD - receivedUSD) > 0.05) {
           throw new Error(
@@ -454,7 +455,7 @@ export class PaymentWebhookService {
     // Amount in paise (1 INR = 100 paise)
     const amountInPaise = paymentEntity.amount || 0;
     const amountINR = Math.round((amountInPaise / 100) * 100) / 100;
-    const exchangeRate = 83.5;
+    const exchangeRate = await CurrencyExchangeService.getUsdToInrRate();
     const amountUSD = Math.round((amountINR / exchangeRate) * 100) / 100;
 
     const isSettled = eventType === 'payment.captured' || eventType === 'order.paid';

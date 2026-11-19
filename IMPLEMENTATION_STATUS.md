@@ -18,9 +18,10 @@ Last Updated: 2026-11-18
 | **WP-03.2** | Sanjaya History Rehydration & 5-Level Autonomy Governance | **COMPLETED** | 5 / 5 PASS |
 | **Sanjaya Live LLM & Voice** | Live Gemini 3.5 Intelligence, Multilingual (Tinglish/Hinglish) & Speech Defenses | **COMPLETED** | 9 / 9 PASS |
 | **WP-04.1** | Multi-Tenant Security & Route Hardening | **COMPLETED** | 38 / 38 PASS |
+| **WP-04.2** | FinOps Dynamic Currency Architecture | **COMPLETED** | 16 / 16 PASS |
 
-**Overall Backend Test Status:** **279 / 279 PASSING (100% GREEN)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.67s)**
+**Overall Backend Test Status:** **295 / 295 PASSING (100% GREEN)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.14s)**
 
 ---
 
@@ -194,8 +195,32 @@ Last Updated: 2026-11-18
 - [x] **Deterministic In-Process Test Runner & Clean Event Loop Teardown (`tests/*.test.js`)**
   - Bound in-process ephemeral Express instances on dynamic ports (`port 0`) in `wp02-0-1-execution-idempotency.test.js`, `execution-idempotency-recovery.test.js`, and `sanjaya-persistent-memory.test.js`.
   - Guarantees `LeadScraperService.testDriver` and `LlmGatewayService.testDriver` mocks operate in the exact same process memory as Express, eliminating external API calls, DNS waterfalls, and Gemini 429 quota exhaustion.
-  - Added clean `mongoose.disconnect()` calls across all 8 test suites, eliminating event-loop socket holds and process hangs.
-  - Full 8-suite regression matrix (`node --test --test-concurrency=1 tests/*.test.js`) executes in ~19s with 61/61 test suites passing 100% green.
+  - Added clean `mongoose.disconnect()` calls across all test suites, eliminating event-loop socket holds and process hangs.
+  - Full 9-suite regression matrix (`node --test --test-concurrency=1 tests/*.test.js`) executes in ~40s with 77/77 test suites passing 100% green.
+
+### WP-04.2: FinOps Dynamic Currency Architecture — COMPLETED
+- [x] **PlatformConfig Exchange Rate Schema (`PlatformConfig.js`)**
+  - Added `exchangeRates: { usdToInr: { type: Number, default: 83.5, min: 1, max: 250 }, source: { type: String, default: 'MANUAL_CONFIG' }, updatedAt: Date, updatedBy: String }`.
+  - Enforced schema-level bounds validation (`1.0 <= usdToInr <= 250.0`).
+- [x] **Centralized Currency Exchange Service (`CurrencyExchangeService.js`)**
+  - In-memory 60-second TTL cache (`CACHE_TTL_MS = 60 * 1000`) prevents repetitive MongoDB read overhead.
+  - Atomic cache invalidation on platform configuration updates.
+  - Safe fallbacks to `83.5` on database disconnection or unseeded configuration.
+  - Bidirectional conversion methods: `convertUsdToInr(usd)` and `convertInrToUsd(inr)` with currency rounding.
+  - Deterministic test isolation via `setTestRate(rate)` and `clearTestRate()`, strictly guarded to `NODE_ENV === 'test'`.
+- [x] **100% Elimination of Hardcoded 83.5 Exchange Rates**
+  - Backend: `PlatformConfig.js`, `CurrencyExchangeService.js`, `walletRoutes.js`, `PaymentWebhookService.js`, `SanjayaVoiceCommander.js`, `AiCfoService.js`, `billingRoutes.js`, and `PricingCalculator.js`.
+  - Frontend: `client/src/services/api.js` (added `api.getExchangeRate()`), `App.jsx` (dynamic rate state fetched on mount), `TopBar.jsx` (prop-driven exchange rate), `LandingPage.jsx` (dynamic INR pipeline & annual capital calculation), and synchronized prop drilling to `Sidebar.jsx`, `SuperAdminTopBar.jsx`, `AddFundsModal.jsx`, `AdsManager.jsx`, `LeadFinder.jsx`, `SuperAdminDashboard.jsx`, `ClientDashboardView.jsx`, and `SettingsWalletView.jsx`.
+- [x] **Dynamic Exchange Rate Endpoints & Recharge Order Generation (`walletRoutes.js` & `billingRoutes.js`)**
+  - Public/Authenticated `GET /api/wallet/exchange-rate` returning `{ success: true, exchangeRate, usdToInr, source, updatedAt, updatedBy }`.
+  - `POST /api/wallet/create-recharge-order`: Dynamically computes `amountLocal = Math.round(parsedUSD * exchangeRate * 100) / 100` for INR transactions and records `metadata.exchangeRate`.
+  - `PUT /api/billing/platform-config`: Accepts `exchangeRates: { usdToInr, source }`, updates MongoDB, invalidates in-memory cache, and enforces HTTP 400 rejection for out-of-bounds rates (< 1.0 or > 250.0).
+- [x] **Payment Webhook Settlement Verification (`PaymentWebhookService.js`)**
+  - Validates Razorpay payments against the frozen exchange rate stamped in `order.metadata.exchangeRate`.
+  - Strictly rejects settlement attempts with mismatched paise (e.g. paying at outdated rates) with `ORDER_AMOUNT_MISMATCH`.
+- [x] **Comprehensive Test Verification (`tests/wp04-2-finops-currency-exchange.test.js`)**
+  - 16/16 passing tests covering default fallback, in-memory caching, dynamic mutations, bounds validation, currency conversions, test isolation overrides, public/authenticated GET endpoint, dynamic recharge orders, Razorpay settlement validation, and Super Admin RBAC gatekeeping.
+  - Zero regression in `tests/financial-security-ledger.test.js` (25/25 PASS).
 
 
 

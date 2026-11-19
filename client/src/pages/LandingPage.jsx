@@ -31,7 +31,29 @@ import {
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 
-export default function LandingPage({ onEnterApp, onSelectPlan, onNavigateAuth, initialCurrency = 'INR' }) {
+export default function LandingPage({
+  onEnterApp,
+  onSelectPlan,
+  onNavigateAuth,
+  initialCurrency = 'INR',
+  exchangeRate: propExchangeRate = 83.5,
+}) {
+  const [exchangeRate, setExchangeRate] = useState(propExchangeRate);
+
+  useEffect(() => {
+    if (propExchangeRate && propExchangeRate !== 83.5) {
+      setExchangeRate(propExchangeRate);
+      return;
+    }
+    api.getExchangeRate()
+      .then((data) => {
+        if (data && typeof data.exchangeRate === 'number' && data.exchangeRate > 0) {
+          setExchangeRate(data.exchangeRate);
+        }
+      })
+      .catch(() => {});
+  }, [propExchangeRate]);
+
   // Automatic Indian Locale & Currency Detection (Defaults to INR ₹ in India, USD $ optional)
   const [currency, setCurrency] = useState(() => {
     try {
@@ -1789,7 +1811,7 @@ export default function LandingPage({ onEnterApp, onSelectPlan, onNavigateAuth, 
                     Average Deal Value (ACV):
                   </label>
                   <span className="tabular-nums" style={{ fontSize: '0.95rem', fontWeight: '800', color: '#38BDF8' }}>
-                    {isINR ? `₹${(acvValue * 83.5).toLocaleString('en-IN')}` : `${acvValue.toLocaleString()}`}
+                    {isINR ? `₹${(acvValue * exchangeRate).toLocaleString('en-IN')}` : `${acvValue.toLocaleString()}`}
                   </span>
                 </div>
                 <input
@@ -1844,14 +1866,14 @@ export default function LandingPage({ onEnterApp, onSelectPlan, onNavigateAuth, 
                 Annual Capital Saved by Founder
               </div>
               <div className="tabular-nums" style={{ fontSize: '2.4rem', fontWeight: '900', color: '#10B981', margin: '6px 0 14px' }}>
-                {isINR ? `₹${(290000 * 83.5).toLocaleString('en-IN')}` : '$290,000'}<span style={{ fontSize: '1rem', color: '#64748B', fontWeight: '600' }}> / yr</span>
+                {isINR ? `₹${(290000 * exchangeRate).toLocaleString('en-IN')}` : '$290,000'}<span style={{ fontSize: '1rem', color: '#64748B', fontWeight: '600' }}> / yr</span>
               </div>
 
               <div style={{ display: 'flex', gap: '16px', borderTop: 'var(--border-hairline)', paddingTop: '14px' }}>
                 <div>
                   <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Generated Pipeline / Mo</div>
                   <div className="tabular-nums" style={{ fontSize: '1.1rem', fontWeight: '800', color: '#38BDF8' }}>
-                    {isINR ? `₹${(acvValue * dealsTarget * 83.5).toLocaleString('en-IN')}` : `${(acvValue * dealsTarget).toLocaleString()}`}
+                    {isINR ? `₹${(acvValue * dealsTarget * exchangeRate).toLocaleString('en-IN')}` : `${(acvValue * dealsTarget).toLocaleString()}`}
                   </div>
                 </div>
                 <div style={{ borderLeft: 'var(--border-hairline)', paddingLeft: '16px' }}>

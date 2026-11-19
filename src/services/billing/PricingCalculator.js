@@ -1,5 +1,6 @@
 import { Workspace } from '../../models/Workspace.js';
 import { Wallet } from '../../models/Wallet.js';
+import { CurrencyExchangeService } from './CurrencyExchangeService.js';
 
 export const AGENT_CATALOG = {
   CMO: {
@@ -99,7 +100,7 @@ export const PLAN_TIERS = {
   },
 };
 
-class PricingCalculator {
+export class PricingCalculator {
   /**
    * Get dynamic pricing summary for workspace
    */
@@ -147,6 +148,7 @@ class PricingCalculator {
       })),
       activeHiredCount: activeHired.length,
       walletBalanceUSD: wallet ? wallet.balanceUSD : 50.0,
+      exchangeRate: await CurrencyExchangeService.getUsdToInrRate(),
       agentCatalog: Object.values(AGENT_CATALOG),
       availablePlans: PLAN_TIERS,
     };

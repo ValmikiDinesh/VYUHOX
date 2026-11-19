@@ -215,6 +215,15 @@ export const api = {
   },
 
   // Wallet
+  getExchangeRate: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/wallet/exchange-rate`);
+      if (!res.ok) return { success: false, exchangeRate: 83.5 };
+      return await res.json();
+    } catch {
+      return { success: false, exchangeRate: 83.5 };
+    }
+  },
   getWallet: async (workspaceId) => {
     const res = await authedFetch(`${API_BASE}/wallet`, {
       headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),

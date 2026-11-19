@@ -211,10 +211,11 @@ async function runTestSuite() {
     assert.strictEqual(inrOrderRes.status, 200);
     assert.strictEqual(inrOrderData.order.currency, 'INR');
     assert.strictEqual(inrOrderData.order.provider, 'RAZORPAY');
-    assert.strictEqual(inrOrderData.order.amountLocal, 4175); // 50 * 83.5
+    const expectedLocal = Math.round(50 * (inrOrderData.order.exchangeRate || 83.5) * 100) / 100;
+    assert.strictEqual(inrOrderData.order.amountLocal, expectedLocal);
     cleanup.orderIds.push(inrOrderData.order.orderId);
     passedChecks++;
-    console.log(`   ✓ Check 2.3: Created valid Razorpay INR PaymentOrder (₹4,175 / $50)`);
+    console.log(`   ✓ Check 2.3: Created valid Razorpay INR PaymentOrder (₹${inrOrderData.order.amountLocal} / $50 @ ${inrOrderData.order.exchangeRate || 83.5})`);
 
     console.log('\n👉 [Section 3] Stripe Webhook Cryptographic Verification & Settlement');
 
