@@ -201,6 +201,7 @@ Output STRICT JSON only:
 
         if (parsed && (parsed.emailBody || parsed.whatsapp)) {
           return {
+            liveLlm: true,
             EMAIL: {
               subject: parsed.emailSubject || `Accelerating ${company}'s Growth with ${catalog.services[0] || 'Tailored Strategy'}`,
               body: parsed.emailBody,
@@ -221,48 +222,14 @@ Output STRICT JSON only:
       console.warn('[AiOutreachDrafter] LLM cascade note:', llmErr.message);
     }
 
-    // Role-Aware, Deeply Customized Fallback Synthesis
-    const topService1 = catalog.services[0] || 'Autonomous Pipeline Engineering';
-    const topService2 = catalog.services[1] || 'Conversational Closer Automation';
-    const topService3 = catalog.services[2] || 'Full-Funnel Omnichannel Execution';
-
-    const lowerTitle = title.toLowerCase();
-    const isTech = /cto|tech|engineer|architect|ciso|developer|infra|cloud/i.test(lowerTitle);
-    const isExec = /ceo|founder|owner|managing director|president|partner/i.test(lowerTitle);
-    const isSales = /sales|cro|revenue|marketing|cmo|growth|business development|bdr|sdr/i.test(lowerTitle);
-    const isBuyer = /buyer|procurement|supply|sourcing|merchandise|logistics/i.test(lowerTitle);
-
-    let roleHook = `accelerating strategic expansion and driving revenue efficiency at ${company}`;
-    let roleFocus = `streamline operations, eliminate manual bottlenecks, and scale output`;
-
-    if (isTech) {
-      roleHook = `architecting high-reliability systems and optimizing technical infrastructure at ${company}`;
-      roleFocus = `automate pipeline workflows, ensure enterprise-grade uptime, and accelerate delivery velocity`;
-    } else if (isExec) {
-      roleHook = `scaling ${company}'s enterprise valuation, reducing customer acquisition costs, and establishing predictable growth`;
-      roleFocus = `unlock measurable revenue throughput while keeping headcount lean and overhead controlled`;
-    } else if (isSales) {
-      roleHook = `driving pipeline velocity, elevating lead-to-opportunity conversion rates, and scaling sales outreach at ${company}`;
-      roleFocus = `engage target accounts with sub-minute responsiveness and consistently book high-intent meetings`;
-    } else if (isBuyer) {
-      roleHook = `optimizing vendor sourcing, procurement cycles, and supply chain margins for ${company}`;
-      roleFocus = `ensure guaranteed fulfillment quality, transparent pricing benchmarks, and frictionless procurement`;
-    }
-
     return {
-      EMAIL: {
-        subject: `${company}: Strategic ${topService1} Framework for ${title}`,
-        body: `Hi ${firstName},\n\nI have been closely following ${company}'s footprint in ${industry} and noticed your strategic focus as ${title} on ${roleHook}${city ? ` in ${city}` : ''}.\n\nAt ${bizName}, we deliver end-to-end ${catalog.category}, specifically specializing in ${topService1}, ${topService2}, and ${topService3}. Rather than generic outreach, we architect custom solutions designed to ${roleFocus}, directly mitigating ${painPoints.toLowerCase()}.\n\nWe recently mapped out how deploying our tailored ${topService1} framework at ${company} can generate immediate operational leverage and scale predictable outcomes. Would you be open to a 10-minute briefing this week to review our custom benchmarks?\n\nBest regards,\nGrowth Strategy Team • ${bizName}\nSchedule directly: ${calLink}`,
-      },
-      WHATSAPP: {
-        body: `Hi ${firstName}! 👋 Reaching out from ${bizName}.\n\nWe noticed your leadership as ${title} at ${company}. We specialize in ${topService1} and ${topService2} for ${industry} teams looking to ${roleFocus}. 🚀\n\nOur clients see measurable pipeline acceleration while cutting manual overhead. Would you be open to a quick 5-minute sync this week on what we can build for ${company}?\n\nDirect slot: ${calLink}`,
-      },
-      TELEGRAM: {
-        body: `Hey ${firstName}, reaching out from ${bizName}. We've structured a specialized ${topService1} framework tailored for your role as ${title} at ${company} to ${roleFocus}.\n\nReview our live capabilities here: ${calLink} — let me know if you would like a direct walkthrough!`,
-      },
-      SMS: {
-        body: `Hi ${firstName}, ${bizName} structured a custom ${topService1.slice(0, 25)} model for ${company} to ${roleFocus.slice(0, 45)}. Quick 5-min sync? ${calLink}`,
-      },
+      liveLlm: false,
+      code: 'LLM_UNAVAILABLE',
+      error: 'Central AI LLM synthesis unavailable for outreach drafting.',
+      EMAIL: null,
+      WHATSAPP: null,
+      TELEGRAM: null,
+      SMS: null,
     };
   }
 
@@ -293,6 +260,16 @@ Output STRICT JSON only:
     for (const lead of leads) {
       try {
         const drafts = await this.draftForLead({ lead, catalog });
+
+        if (!drafts || drafts.liveLlm === false || !drafts.EMAIL) {
+          lead.metadata = {
+            ...(lead.metadata || {}),
+            outreachDraftsStatus: 'FAILED_LLM_UNAVAILABLE',
+            outreachError: drafts?.error || 'Central AI LLM synthesis unavailable for outreach drafting.',
+          };
+          await lead.save();
+          continue;
+        }
 
         lead.metadata = {
           ...(lead.metadata || {}),

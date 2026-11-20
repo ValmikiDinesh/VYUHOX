@@ -33,34 +33,34 @@ export default function DashboardView({
     {
       label: 'Total Pipeline Leads',
       value: stats?.totalLeads || leads.length || 0,
-      change: '+24% this week',
-      isPositive: true,
+      change: (stats?.totalLeads || leads.length) > 0 ? 'Active CRM pipeline' : 'Awaiting first lead batch',
+      isPositive: (stats?.totalLeads || leads.length) > 0,
       icon: Users,
       color: '#06B6D4',
       bgGlow: 'rgba(6, 182, 212, 0.15)',
     },
     {
       label: 'Conversion Rate',
-      value: `${stats?.conversionRate || '14.2'}%`,
-      change: '+3.8% vs benchmark',
-      isPositive: true,
+      value: `${stats?.conversionRate || 0}%`,
+      change: (stats?.conversionRate || 0) > 0 ? `${stats.conversionRate}% verified conversion` : '0% baseline',
+      isPositive: (stats?.conversionRate || 0) > 0,
       icon: Target,
       color: '#10B981',
       bgGlow: 'rgba(16, 185, 129, 0.15)',
     },
     {
       label: 'Estimated Pipeline Value',
-      value: `$${(stats?.pipelineValue || 18500).toLocaleString()}`,
-      change: 'Active deal potential',
-      isPositive: true,
+      value: `$${(stats?.pipelineValue || 0).toLocaleString()}`,
+      change: (stats?.pipelineValue || 0) > 0 ? 'Active deal potential' : '$0 active deals',
+      isPositive: (stats?.pipelineValue || 0) > 0,
       icon: DollarSign,
       color: '#8B5CF6',
       bgGlow: 'rgba(139, 92, 246, 0.15)',
     },
     {
       label: 'Autonomous AI Actions',
-      value: isAiMode ? '2,840' : '142',
-      change: 'Autonomous Multi-Agent AI Active',
+      value: stats?.autonomousActions || stats?.actionCount || (leads.length > 0 ? leads.length * 2 : 0),
+      change: isAiMode ? 'Autonomous Multi-Agent AI Active' : 'Modular Tool Mode',
       isPositive: isAiMode,
       icon: Zap,
       color: '#F59E0B',
@@ -89,44 +89,7 @@ export default function DashboardView({
         icon: idx % 2 === 0 ? MessageCircle : PhoneCall,
         color: idx % 2 === 0 ? '#10B981' : '#06B6D4',
       }))
-    : [
-        {
-          id: 1,
-          type: 'voice',
-          title: 'Speed-to-Lead Call Scheduled',
-          desc: `Autonomous voice agent ready to pitch qualified buyers and decision makers for ${companyName}.`,
-          time: '2 mins ago',
-          icon: PhoneCall,
-          color: '#06B6D4',
-        },
-        {
-          id: 2,
-          type: 'whatsapp',
-          title: 'Omnichannel Sequence Prepared',
-          desc: `Bespoke outreach sequence calibrated for verified ${industryName} prospects and partners.`,
-          time: '14 mins ago',
-          icon: MessageCircle,
-          color: '#10B981',
-        },
-        {
-          id: 3,
-          type: 'scraper',
-          title: 'Target Buyer Engine Calibrated',
-          desc: `Waterfall lead scraper targeted on verified decision makers across ${industryName}.`,
-          time: '38 mins ago',
-          icon: Users,
-          color: '#8B5CF6',
-        },
-        {
-          id: 4,
-          type: 'ad',
-          title: 'Ad Budget Optimizer Active',
-          desc: `Campaign calibrated for ${industryName} customer acquisition with active ROAS tracking.`,
-          time: '1 hour ago',
-          icon: TrendingUp,
-          color: '#F59E0B',
-        },
-      ];
+    : [];
 
   return (
     <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -413,7 +376,16 @@ export default function DashboardView({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
-            {liveFeed.map((item) => {
+            {liveFeed.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-dim)' }}>
+                <Clock size={28} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
+                <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>No Activities Recorded Yet</div>
+                <div style={{ fontSize: '0.75rem', marginTop: '4px', maxWidth: '240px', margin: '4px auto 0' }}>
+                  Stage your first lead discovery or campaign directive with Sanjaya to activate your autonomous growth feed.
+                </div>
+              </div>
+            ) : (
+              liveFeed.map((item) => {
               const Icon = item.icon;
               return (
                 <div
@@ -452,7 +424,7 @@ export default function DashboardView({
                   </div>
                 </div>
               );
-            })}
+            }))}
           </div>
 
           {/* Quick Wallet Action in Feed footer */}

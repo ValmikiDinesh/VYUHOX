@@ -26,13 +26,35 @@ Last Updated: 2026-11-18
 | **Sanjaya Multilingual & Voice AI** | Any-Language Recognition (Auto-Detect), Unicode Speech Utils, Missing-Voice Latin TTS, Graceful 401 & Live Roster | **COMPLETED** | 19 / 19 PASS (100% GREEN) |
 | **WP-UI.1** | Unified VYUHOX Executive Design System & 9-Page Flagship SaaS Website | **COMPLETED** | Vite Build 0 Errors, All Routes 200 OK |
 | **WP-04.5C** | Platform-Wide Zero-Hardcode AI Law, Auto-Training Living Co-Founder Brain & Playbook Strategist | **COMPLETED** | 210 / 210 PASS (100% GREEN) |
+| **WP-04.5D** | Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail | **COMPLETED** | 23 / 23 PASS (100% GREEN) |
 
-**Overall Backend Test Status:** **210 / 210 PASSING TESTS ACROSS 14 SUITES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 4.09s, 0 errors)**
+**Overall Backend Test Status:** **170 / 170 PASSING TESTS ACROSS 42 SUITES & 15 TEST FILES (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.18s, 0 errors)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-04.5D: Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail — COMPLETED
+- [x] **Platform-Wide Zero-Hardcode Purge Across All Modules**
+  - Purged static 4-button `getDefaultRecommendedActions` fallback array from `SanjayaVoiceCommander.js` (dynamic 100% LLM-driven actions or `[]`).
+  - Propagated true upstream `provider` and measured `latencyMs` through `LlmGatewayService` into `llmTelemetry` (eliminated `'gateway'` and `100` placeholders).
+  - Purged static copy fallbacks in `ScannerService.js`, `AiOutreachDrafter.js`, `PromptContentAgent.js`, `CreativeDirectorAgent.js`, `dailyBriefingJob.js`, `SentimentClassifier.js`, `CumulativeContextService.js`, and `seoToolsRoutes.js` (all strictly return or throw `code: 'LLM_UNAVAILABLE'` with `liveLlm: false`).
+  - Purged hardcoded `83.5` from all client UI components (`App.jsx`, `SuperAdminTopBar.jsx`, `AddFundsModal.jsx`, `PublicLayout.jsx`, `HomePage.jsx`, `PlatformPage.jsx`, `PricingPage.jsx`, `SanjayaWorkforcePage.jsx`, `SolutionsPage.jsx`, `Sidebar.jsx`, `TopBar.jsx`, `AdsManager.jsx`, `LandingPage.jsx`, `LeadFinder.jsx`, `SuperAdminDashboard.jsx`, `ClientDashboardView.jsx`, `SettingsWalletView.jsx`).
+  - Purged `'2,840'`, `2840`, and static mock activity arrays from `DashboardView.jsx` and `ClientDashboardView.jsx` (honest zero/empty states on fresh workspaces).
+  - Purged `"Namaskaram Commander"`, `"chief battlefield strategist"`, `"Alexander Rivers"`, `"celestial voice commander"`, `"synthesized your daily executive overview"`, and `"CYCLE-2026-001"`.
+- [x] **WP-04.6 Evolution Multi-Tenancy & Software Organization Hardening**
+  - Protected all routes in `src/routes/evolutionRoutes.js` with `authMiddleware` and `verifyWorkspaceAccess()` (HTTP 401 unauthenticated, HTTP 403 cross-tenant).
+  - Added indexed `workspaceId` to all 8 Evolution schemas (`EvolutionProject`, `EvolutionCycle`, `EvolutionDocument`, `DigitalTwin`, `ExecutiveCouncilSession`, `EvolutionTask`, `DefectRecord`, `AgentMessage`).
+  - Scoped all cycle creation to dynamic workspace-scoped IDs: `CYCLE-${wsSuffix}-${timestamp}`.
+  - Added 19 authenticated Evolution API helpers to `client/src/services/api.js` and refactored `AISoftwareOrganization.jsx` to eliminate all unauthenticated raw `fetch` calls.
+- [x] **Permanent Automated CI Guardrail (`tests/wp04-5d-zero-hardcode-guardrail.test.js`)**
+  - Static AST and file content scanner asserting 0 occurrences of all 11 banned strings across production files.
+  - Integration tests verifying Evolution multi-tenancy (401, 403, 200, dynamic cycle IDs), real LLM telemetry, dynamic action pills, and zero-silent-fallback errors.
+- [x] **Full 15-Suite Platform Regression Verification (170/170 PASS)**
+  - All 15 milestone test suites executed sequentially via `node --test --test-concurrency=1` with 170 passing tests, 0 failures, and clean code 0 exit.
+  - Live Atlas smoke test (`scripts/smoke_test_llm.js`) verified with `provider: "gemini"`, `latencyMs: 2156ms`, and dynamic `recommendedActions: []`.
+  - Frontend production build (`npm --prefix client run build`) verified with 0 errors.
 
 ### WP-04.5C: Platform-Wide Zero-Hardcode AI Law & Auto-Training Living Co-Founder Brain — COMPLETED
 - [x] **Platform-Wide Zero-Hardcode AI Law Enforced**

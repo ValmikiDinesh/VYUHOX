@@ -24,7 +24,7 @@ export default function TopBar({
   onViewLanding,
   onSignOut,
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onToggleCurrency,
   rolePersona = 'superadmin',
   onChangeRolePersona,
@@ -48,7 +48,7 @@ export default function TopBar({
 
   const walletBalance = Number(wallet?.balanceUSD ?? 0);
   const formattedBalance = isINR
-    ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
+    ? (exchangeRate ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
     : `$${walletBalance.toFixed(2)}`;
 
   return (

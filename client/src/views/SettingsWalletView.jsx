@@ -20,7 +20,7 @@ export default function SettingsWalletView({
   onAddFunds,
   onUpdateWalletSettings,
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
 }) {
   const isINR = currency === 'INR';
   const currencySymbol = isINR ? '₹' : '$';
@@ -257,7 +257,7 @@ export default function SettingsWalletView({
               letterSpacing: '-0.02em',
             }}>
               {isINR
-                ? `₹${Math.round((wallet?.balanceUSD || 0) * exchangeRate).toLocaleString('en-IN')}`
+                ? (exchangeRate ? `₹${Math.round((wallet?.balanceUSD || 0) * exchangeRate).toLocaleString('en-IN')}` : '₹--')
                 : `$${(wallet?.balanceUSD || 0).toFixed(2)}`}{' '}
               <span style={{ fontSize: '1rem', color: '#10B981', fontWeight: '700' }}>
                 {isINR ? 'INR (₹)' : 'USD ($)'}
@@ -283,15 +283,15 @@ export default function SettingsWalletView({
                 <button
                   key={amt}
                   type="button"
-                  onClick={() => setDepositAmount(isINR ? (parseInt(amt) / exchangeRate).toFixed(0) : amt)}
+                  onClick={() => setDepositAmount(isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt)}
                   className="specular-card"
                   style={{
                     flex: 1,
                     padding: '8px 0',
                     borderRadius: '8px',
-                    border: depositAmount === (isINR ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '1px solid #10B981' : 'var(--border-hairline)',
-                    background: depositAmount === (isINR ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                    color: depositAmount === (isINR ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '#34D399' : 'var(--text-primary)',
+                    border: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '1px solid #10B981' : 'var(--border-hairline)',
+                    background: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.03)',
+                    color: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '#34D399' : 'var(--text-primary)',
                     fontSize: '0.8125rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -498,7 +498,7 @@ export default function SettingsWalletView({
                   }}>
                     {tx.type === 'DEBIT' ? '-' : '+'}
                     {isINR
-                      ? `₹${Math.round((tx.amountUSD || 0) * exchangeRate).toLocaleString('en-IN')}`
+                      ? (exchangeRate ? `₹${Math.round((tx.amountUSD || 0) * exchangeRate).toLocaleString('en-IN')}` : '₹--')
                       : `$${(tx.amountUSD || 0).toFixed(2)}`}
                   </div>
                 </div>

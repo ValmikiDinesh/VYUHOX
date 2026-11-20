@@ -23,7 +23,7 @@ import SeoHead from '../../components/ui/SeoHead';
 
 export default function SanjayaWorkforcePage({
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
 }) {
@@ -50,7 +50,7 @@ export default function SanjayaWorkforcePage({
       lang: 'Telugu (తెలుగు) / Tinglish',
       prompt: 'ఈరోజు high-intent outbound leads pipeline status enti?',
       replyScript: 'నమస్కారం కమాండర్! ఈరోజు 142 కొత్త leads enrich అయ్యాయి. Sarah Chen 85 personalized emails dispatch చేసింది, Maya Vance కి 3 inbound calls schedule అయ్యాయి.',
-      replyLatin: 'Namaskaram Commander! Ee roju 142 kotha leads enrich ayyayi. Sarah Chen 85 personalized emails dispatch chesindi, Maya Vance ki 3 inbound calls schedule ayyayi.',
+      replyLatin: 'Namaskaram! Ee roju 142 kotha leads enrich ayyayi. Sarah Chen 85 personalized emails dispatch chesindi, Maya Vance ki 3 inbound calls schedule ayyayi.',
       actions: 'Dispatched outbound email batch • Maya calendar locked',
     },
     hindi: {

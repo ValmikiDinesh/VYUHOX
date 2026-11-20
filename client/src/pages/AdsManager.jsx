@@ -68,7 +68,7 @@ export default function AdsManager({
   socket,
   wallet,
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
 }) {
   const isINR = currency === 'INR';
   const currencySymbol = isINR ? '₹' : '$';
@@ -78,6 +78,7 @@ export default function AdsManager({
     if (usdVal === undefined || usdVal === null) return `${currencySymbol}0`;
     const num = Number(usdVal) || 0;
     if (isINR) {
+      if (!exchangeRate) return '₹--';
       const inrVal = Math.round(num * exchangeRate);
       return `₹${inrVal.toLocaleString('en-IN')}`;
     }
@@ -87,7 +88,7 @@ export default function AdsManager({
   // Convert raw dollar text in logs (e.g. "$2228 to $2500") to active currency
   const formatLogText = (text) => {
     if (!text) return '';
-    if (!isINR) return text;
+    if (!isINR || !exchangeRate) return text;
     return text.replace(/\$(\d+(?:\.\d+)?)/g, (match, p1) => {
       const inr = Math.round(parseFloat(p1) * exchangeRate);
       return `₹${inr.toLocaleString('en-IN')}`;

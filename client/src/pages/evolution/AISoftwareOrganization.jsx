@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { authStorage } from '../../services/authStorage';
+import { api } from '../../services/api';
 import {
   Activity,
   Layers,
@@ -44,7 +45,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-export default function AISoftwareOrganization({ onNavigateHome }) {
+export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace, currentUser }) {
   const [activeNav, setActiveNav] = useState('executive_dashboard');
   const [project, setProject] = useState(null);
   const [digitalTwin, setDigitalTwin] = useState(null);
@@ -63,6 +64,9 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
   const [projectForm, setProjectForm] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [messageInput, setMessageInput] = useState('');
+
+  const workspaceId = activeWorkspace?._id || authStorage.getActiveWsId();
+  const authorName = currentUser?.name ? `${currentUser.name} (Owner)` : 'Workspace Owner';
 
   // Connect to Socket.IO for live agent events
   useEffect(() => {
@@ -105,44 +109,54 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
   // Initial Data Fetch
   useEffect(() => {
     refreshAllData();
-  }, []);
+  }, [workspaceId]);
 
   const refreshAllData = async () => {
     try {
-      const [projRes, dtRes, cycleRes, docsRes, agentsRes] = await Promise.all([
-        fetch('/api/evolution/project').then((r) => r.json()),
-        fetch('/api/evolution/digital-twin').then((r) => r.json()),
-        fetch('/api/evolution/cycle/CYCLE-2026-001').then((r) => r.json()),
-        fetch('/api/evolution/documents?cycleId=CYCLE-2026-001').then((r) => r.json()),
-        fetch('/api/evolution/agents').then((r) => r.json()),
+      const statusRes = await api.getEvolutionStatus(workspaceId).catch(() => ({}));
+      const currentCycle = statusRes?.activeCycle || null;
+      const currentCycleId = currentCycle?.cycleId || null;
+
+      const [projRes, dtRes, agentsRes] = await Promise.all([
+        api.getEvolutionProject(workspaceId).catch(() => ({})),
+        api.getEvolutionDigitalTwin(workspaceId).catch(() => ({})),
+        api.getEvolutionAgents(workspaceId).catch(() => ({})),
       ]);
 
-      if (projRes.success) {
+      if (projRes?.success) {
         setProject(projRes.project);
         setProjectForm(projRes.project);
       }
-      if (dtRes.success) setDigitalTwin(dtRes.digitalTwin);
-      if (cycleRes.success) setCycle(cycleRes.cycle);
-      if (docsRes.success) {
-        setDocuments(docsRes.documents);
-        if (!selectedDoc && docsRes.documents.length > 0) {
-          fetchDocumentDetails(docsRes.documents[0].docId);
-        }
+      if (dtRes?.success) setDigitalTwin(dtRes.digitalTwin);
+      if (currentCycle) {
+        setCycle(currentCycle);
+      } else if (statusRes?.project?.activeCycleId) {
+        const cycleFetch = await api.getEvolutionCycle(workspaceId, statusRes.project.activeCycleId).catch(() => ({}));
+        if (cycleFetch?.success) setCycle(cycleFetch.cycle);
       }
-      if (agentsRes.success) setAgents(agentsRes.agents);
+      if (agentsRes?.success) setAgents(agentsRes.agents || []);
 
-      // Fetch tasks, defects, and council session
-      const [tasksRes, defectsRes, councilRes, msgsRes] = await Promise.all([
-        fetch('/api/evolution/tasks/CYCLE-2026-001').then((r) => r.json()),
-        fetch('/api/evolution/defects/CYCLE-2026-001').then((r) => r.json()),
-        fetch('/api/evolution/council-session/CYCLE-2026-001').then((r) => r.json()),
-        fetch('/api/evolution/messages/CYCLE-2026-001').then((r) => r.json()),
-      ]);
+      // Fetch tasks, defects, documents, council session, and messages if cycle exists
+      if (currentCycleId) {
+        const [docsRes, tasksRes, defectsRes, councilRes, msgsRes] = await Promise.all([
+          api.getEvolutionDocuments(workspaceId, currentCycleId).catch(() => ({})),
+          api.getEvolutionTasks(workspaceId, currentCycleId).catch(() => ({})),
+          api.getEvolutionDefects(workspaceId, currentCycleId).catch(() => ({})),
+          api.getEvolutionCouncilSession(workspaceId, currentCycleId).catch(() => ({})),
+          api.getEvolutionMessages(workspaceId, currentCycleId).catch(() => ({})),
+        ]);
 
-      if (tasksRes.success) setTasks(tasksRes.tasks);
-      if (defectsRes.success) setDefects(defectsRes.defects);
-      if (councilRes.success) setCouncilSession(councilRes.session);
-      if (msgsRes.success) setMessages(msgsRes.messages);
+        if (docsRes?.success) {
+          setDocuments(docsRes.documents || []);
+          if (!selectedDoc && docsRes.documents && docsRes.documents.length > 0) {
+            fetchDocumentDetails(docsRes.documents[0].docId);
+          }
+        }
+        if (tasksRes?.success) setTasks(tasksRes.tasks || []);
+        if (defectsRes?.success) setDefects(defectsRes.defects || []);
+        if (councilRes?.success) setCouncilSession(councilRes.session || null);
+        if (msgsRes?.success) setMessages(msgsRes.messages || []);
+      }
     } catch (e) {
       console.error('Failed to load evolution data:', e);
     }
@@ -150,8 +164,8 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
 
   const fetchDocumentDetails = async (docId) => {
     try {
-      const res = await fetch(`/api/evolution/documents/${docId}`).then((r) => r.json());
-      if (res.success) {
+      const res = await api.getEvolutionDocument(workspaceId, docId);
+      if (res?.success) {
         setSelectedDoc(res.document);
         setEditedContent(res.document.contentMarkdown);
         setEditMode(false);
@@ -166,12 +180,9 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     setLoading(true);
     addLog('🚀 Triggering Autonomous Research & Audit Department (Agents 1-3)...');
     try {
-      const res = await fetch('/api/evolution/stage/research', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cycleId: 'CYCLE-2026-001' }),
-      }).then((r) => r.json());
-      if (res.success) {
+      const activeCycleId = cycle?.cycleId;
+      const res = await api.runEvolutionResearch(workspaceId, activeCycleId);
+      if (res?.success) {
         addLog('✅ Research & Product Intelligence Stage Completed! Ready for Checkpoint 1.');
         refreshAllData();
       }
@@ -186,17 +197,14 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     setLoading(true);
     addLog(`✍️ Submitting Checkpoint 1 Human Decision: ${action}...`);
     try {
-      const res = await fetch('/api/evolution/checkpoint/1/decide', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cycleId: 'CYCLE-2026-001',
-          action,
-          comments: action === 'APPROVE' ? 'Approved proposal without modification.' : 'Proceeding with custom requirements.',
-          decidedBy: 'Valmiki Dinesh (Owner)',
-        }),
-      }).then((r) => r.json());
-      if (res.success) {
+      const activeCycleId = cycle?.cycleId;
+      const res = await api.decideEvolutionCheckpoint1(workspaceId, {
+        cycleId: activeCycleId,
+        action,
+        comments: action === 'APPROVE' ? 'Approved proposal without modification.' : 'Proceeding with custom requirements.',
+        decidedBy: authorName,
+      });
+      if (res?.success) {
         addLog(`✅ Checkpoint 1 Decision Registered: ${action}. Technical Reviews & Council Dispatched.`);
         refreshAllData();
       }
@@ -211,18 +219,15 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     setLoading(true);
     addLog(`✍️ Submitting Checkpoint 2 Master Plan Decision: ${action}...`);
     try {
-      const res = await fetch('/api/evolution/checkpoint/2/decide', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cycleId: 'CYCLE-2026-001',
-          action,
-          comments: 'Master Implementation Plan approved for feature branch execution.',
-          selectedFeatureIds: ['REQ-01', 'REQ-02', 'REQ-03', 'REQ-04'],
-          decidedBy: 'Valmiki Dinesh (Owner)',
-        }),
-      }).then((r) => r.json());
-      if (res.success) {
+      const activeCycleId = cycle?.cycleId;
+      const res = await api.decideEvolutionCheckpoint2(workspaceId, {
+        cycleId: activeCycleId,
+        action,
+        comments: 'Master Implementation Plan approved for feature branch execution.',
+        selectedFeatureIds: ['REQ-01', 'REQ-02', 'REQ-03', 'REQ-04'],
+        decidedBy: authorName,
+      });
+      if (res?.success) {
         addLog(`✅ Checkpoint 2 Decision Registered: ${action}. Development & QA Loop executed.`);
         refreshAllData();
       }
@@ -237,15 +242,12 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     setLoading(true);
     addLog('🚀 Authorizing Production Release Gate...');
     try {
-      const res = await fetch('/api/evolution/release-gate/authorize', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cycleId: 'CYCLE-2026-001',
-          authorizedBy: 'Valmiki Dinesh (Owner)',
-        }),
-      }).then((r) => r.json());
-      if (res.success) {
+      const activeCycleId = cycle?.cycleId;
+      const res = await api.authorizeEvolutionRelease(workspaceId, {
+        cycleId: activeCycleId,
+        authorizedBy: authorName,
+      });
+      if (res?.success) {
         addLog('🏆 Production Release Authorized! Evolution Cycle Completed.');
         refreshAllData();
       }
@@ -260,8 +262,8 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     setLoading(true);
     addLog('🔍 Rescanning VYUHOX Digital Twin AST & Database Schemas...');
     try {
-      const res = await fetch('/api/evolution/digital-twin/rescan', { method: 'POST' }).then((r) => r.json());
-      if (res.success) {
+      const res = await api.rescanEvolutionDigitalTwin(workspaceId);
+      if (res?.success) {
         addLog('✅ Digital Twin Synchronized!');
         setDigitalTwin(res.digitalTwin);
       }
@@ -276,16 +278,12 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     if (!selectedDoc) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/evolution/documents/${selectedDoc.docId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contentMarkdown: editedContent,
-          changeSummary: 'Human owner edited document via Document Center',
-          modifiedBy: 'Valmiki Dinesh (Owner)',
-        }),
-      }).then((r) => r.json());
-      if (res.success) {
+      const res = await api.updateEvolutionDocument(workspaceId, selectedDoc.docId, {
+        contentMarkdown: editedContent,
+        changeSummary: 'Human owner edited document via Document Center',
+        modifiedBy: authorName,
+      });
+      if (res?.success) {
         addLog(`✅ Document ${selectedDoc.docId} updated! New revision created.`);
         setSelectedDoc(res.document);
         setEditMode(false);
@@ -302,12 +300,8 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/evolution/project', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(projectForm),
-      }).then((r) => r.json());
-      if (res.success) {
+      const res = await api.updateEvolutionProject(workspaceId, projectForm);
+      if (res?.success) {
         addLog('✅ Project profile saved successfully!');
         setProject(res.project);
       }
@@ -368,7 +362,7 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
         <div style={{ padding: '12px 16px', background: '#0F172A', borderBottom: '1px solid #1E293B', fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <span style={{ color: '#64748B' }}>Cycle: </span>
-            <strong style={{ color: '#38BDF8' }}>{cycle?.cycleId || 'CYCLE-2026-001'}</strong>
+            <strong style={{ color: '#38BDF8' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
           </div>
           <span style={{ background: 'rgba(2, 132, 199, 0.2)', color: '#38BDF8', border: '1px solid rgba(2, 132, 199, 0.4)', borderRadius: '4px', padding: '2px 6px', fontSize: '0.7rem', fontWeight: '700' }}>
             {cycle?.currentStage || 'INITIALIZED'}
@@ -508,7 +502,7 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '6px' }}>ACTIVE IMPROVEMENT CYCLE</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#38BDF8' }}>{cycle?.cycleId || 'CYCLE-2026-001'}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#38BDF8' }}>{cycle?.cycleId || 'Active Cycle'}</div>
                   <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: '4px' }}>Stage: {cycle?.currentStage}</div>
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
@@ -1225,7 +1219,7 @@ export default function AISoftwareOrganization({ onNavigateHome }) {
               <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <strong style={{ color: '#38BDF8', fontSize: '0.9rem' }}>{cycle?.cycleId || 'CYCLE-2026-001'}</strong>
+                    <strong style={{ color: '#38BDF8', fontSize: '0.9rem' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
                     <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '4px' }}>Objective: {cycle?.objective}</div>
                   </div>
                   <span style={{ background: '#10B981', color: '#0F172A', padding: '3px 8px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: '800' }}>

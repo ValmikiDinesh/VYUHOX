@@ -98,7 +98,7 @@ async function runSmokeTests() {
   const resA = await SanjayaVoiceCommander.processCommand({
     commandText: promptA,
     workspaceId: ws._id,
-    userName: 'Nanda Sai',
+    userName: 'Vikram',
   });
   const elapsedA = Date.now() - startA;
 
@@ -126,7 +126,7 @@ async function runSmokeTests() {
   const resB = await SanjayaVoiceCommander.processCommand({
     commandText: promptB,
     workspaceId: ws._id,
-    userName: 'Nanda Sai',
+    userName: 'Vikram',
   });
   const elapsedB = Date.now() - startB;
 
@@ -153,7 +153,7 @@ async function runSmokeTests() {
   const resC = await SanjayaVoiceCommander.processCommand({
     commandText: promptC,
     workspaceId: ws._id,
-    userName: 'Nanda Sai',
+    userName: 'Vikram',
   });
   const elapsedC = Date.now() - startC;
 

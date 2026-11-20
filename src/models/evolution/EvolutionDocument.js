@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const evolutionDocumentSchema = new mongoose.Schema(
   {
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workspace',
+      index: true,
+      default: null,
+    },
     docId: {
       type: String,
       required: true,

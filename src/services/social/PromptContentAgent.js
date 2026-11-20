@@ -114,21 +114,15 @@ Respond STRICTLY with valid JSON.`;
         };
       }
     } catch (llmErr) {
-      console.warn('[PromptContentAgent] LLM generation notice:', llmErr.message, 'Using industry-adaptive matrix.');
+      console.warn('[PromptContentAgent] LLM generation error:', llmErr.message);
     }
 
-    // Fallback if LLM unavailable
+    // Zero-Silent-Fallback: If LLM is unavailable, throw structured LLM_UNAVAILABLE error
     if (!contentMatrix) {
-      contentMatrix = this._buildAdaptiveContentMatrix({
-        prompt: cleanPrompt,
-        companyName,
-        industry,
-        valueProp,
-        targetAudience,
-        tone,
-        postType,
-        language,
-      });
+      const err = new Error('LLM_UNAVAILABLE: Central AI LLM generation unavailable for social content matrix.');
+      err.code = 'LLM_UNAVAILABLE';
+      err.liveLlm = false;
+      throw err;
     }
 
     const { hook, body, cta, title, hashtags, slides, visualImagePrompt } = contentMatrix;
@@ -201,83 +195,7 @@ Respond STRICTLY with valid JSON.`;
     };
   }
 
-  /**
-   * Industry-Adaptive Fallback Content Matrix (Zero hardcoded crypto or finance terms)
-   */
-  static _buildAdaptiveContentMatrix({ prompt, companyName, industry, valueProp, targetAudience, tone, postType, language }) {
-    const isWeddingOrLuxury = /wedding|invite|stationery|event|jewelry|luxury|fashion/i.test(`${industry} ${companyName} ${prompt}`);
 
-    let hook = '';
-    let body = '';
-    let cta = '';
-    let title = prompt ? `${prompt.slice(0, 45)}...` : `${companyName} • Showcase`;
-    let hashtags = [];
-
-    if (isWeddingOrLuxury) {
-      title = prompt || `${companyName} • Bespoke Creations`;
-      hook = prompt
-        ? `Your special celebration deserves more than ordinary: discover ${prompt} with ${companyName}.`
-        : `Never settle for generic designs when your milestone deserves unforgettable artistry.`;
-      body = `At ${companyName}, every detail is thoughtfully handcrafted to reflect your unique story. With ${valueProp}, we bring your vision to life with timeless sophistication tailored for ${targetAudience}.`;
-      cta = `Tap the link in our bio to preview our exclusive collection or message us for a bespoke consultation.`;
-      hashtags = ['#WeddingStationery', '#LuxuryInvitations', '#EventDesign', '#BespokeArtistry', `#${companyName.replace(/\s+/g, '')}`];
-    } else {
-      hook = prompt
-        ? `Stop settling for outdated alternatives. Here is why ${prompt} by ${companyName} is setting a new benchmark.`
-        : `If you are looking to elevate your experience in ${industry}, this is for you.`;
-      body = `While conventional options fall short, ${companyName} delivers ${valueProp}. Designed specifically for ${targetAudience}, we deliver proven excellence without compromise.`;
-      cta = `Tap the link in bio or message us today to get started.`;
-      hashtags = [`#${industry.replace(/[^a-zA-Z0-9]/g, '')}`, '#QualityFirst', '#CustomerSuccess', `#${companyName.replace(/\s+/g, '')}`];
-    }
-
-    const slides = [
-      {
-        slideNumber: 1,
-        headline: hook,
-        subtext: `How ${companyName} redefines excellence for ${targetAudience}.`,
-        statCallout: '100% Bespoke',
-        visualTheme: isWeddingOrLuxury ? 'luxury-gold' : 'cyber-dark',
-      },
-      {
-        slideNumber: 2,
-        headline: 'Crafted Without Compromise',
-        subtext: `Every creation is engineered to deliver ${valueProp}.`,
-        statCallout: 'Top Rated',
-        visualTheme: isWeddingOrLuxury ? 'luxury-gold' : 'cyber-dark',
-      },
-      {
-        slideNumber: 3,
-        headline: 'Tailored Exclusively For You',
-        subtext: `Personalized touchpoints and dedicated attention to detail.`,
-        statCallout: 'Premium Grade',
-        visualTheme: isWeddingOrLuxury ? 'luxury-gold' : 'cyber-dark',
-      },
-      {
-        slideNumber: 4,
-        headline: 'Loved By Our Clients',
-        subtext: `Unmatched satisfaction and memorable outcomes.`,
-        statCallout: '5-Star Quality',
-        visualTheme: isWeddingOrLuxury ? 'luxury-gold' : 'cyber-dark',
-      },
-      {
-        slideNumber: 5,
-        headline: cta,
-        subtext: `Visit ${companyName} or message us today to begin.`,
-        statCallout: 'Start Today',
-        visualTheme: isWeddingOrLuxury ? 'luxury-gold' : 'cyber-dark',
-      },
-    ];
-
-    const adaptiveVisualPrompt = CommercialVisualCatalog.synthesizeProductVisualPrompt({
-      companyName,
-      industry,
-      productFocus: prompt || companyName,
-      variationIndex: 0,
-      platform,
-    });
-
-    return { hook, body, cta, title, hashtags, slides, visualImagePrompt: adaptiveVisualPrompt };
-  }
 }
 
 export default PromptContentAgent;

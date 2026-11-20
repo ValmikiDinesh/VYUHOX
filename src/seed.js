@@ -372,7 +372,7 @@ export const seedVoiceStudioData = async (wsHedgeXId) => {
         durationSeconds: 195,
         recordingUrl: '/audio/call_david.wav',
         takenOver: true,
-        takenOverBy: 'Nanda Sai (Lead AE)',
+        takenOverBy: 'Vikram Rao (Lead AE)',
         whisperHistory: [
           {
             message: 'David raised price objection. Offer tier-2 volume rebate.',
@@ -405,13 +405,13 @@ export const seedVoiceStudioData = async (wsHedgeXId) => {
           },
           {
             role: 'system',
-            content: '⚡ Human Rep (Nanda Sai) took over the live call session. Transferred audio stream to headset.',
+            content: '⚡ Human Rep (Vikram Rao) took over the live call session. Transferred audio stream to headset.',
             timestamp: new Date(Date.now() - 1000 * 60 * 65),
           },
           {
             role: 'human_rep',
             content:
-              'Hey David, Nanda here jumping on with Maya. I can personally approve the tier-2 rebate for BlockPulse if we finalize the pilot this week.',
+              'Hey David, Vikram here jumping on with Maya. I can personally approve the tier-2 rebate for BlockPulse if we finalize the pilot this week.',
             timestamp: new Date(Date.now() - 1000 * 60 * 60),
           },
           {
@@ -726,8 +726,8 @@ export const seedPhase8Data = async (wsHedgeXId, wsApexId) => {
         attendeeName: marcus?.name || 'Marcus Vance',
         attendeeEmail: marcus?.email || 'marcus@vancecapital.io',
         attendeePhone: marcus?.phone || '+1 (555) 019-4822',
-        hostName: 'Nanda Sai',
-        hostEmail: 'nanda@vyuhox.com',
+        hostName: 'Vikram Rao',
+        hostEmail: 'vikram@vyuhox.com',
         bookedBy: 'WHATSAPP_BOT',
         reminderSent: false,
         reminderScheduledFor: new Date(slot2Start.getTime() - 60 * 60 * 1000),
@@ -748,8 +748,8 @@ export const seedPhase8Data = async (wsHedgeXId, wsApexId) => {
         attendeeName: david?.name || 'David Sterling',
         attendeeEmail: david?.email || 'd.sterling@sterlingalgo.com',
         attendeePhone: david?.phone || '+1 (555) 019-7123',
-        hostName: 'Nanda Sai',
-        hostEmail: 'nanda@vyuhox.com',
+        hostName: 'Vikram Rao',
+        hostEmail: 'vikram@vyuhox.com',
         bookedBy: 'MANUAL_DASHBOARD',
         reminderSent: false,
         reminderScheduledFor: new Date(slot3Start.getTime() - 60 * 60 * 1000),

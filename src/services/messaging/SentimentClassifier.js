@@ -187,7 +187,7 @@ Output strictly JSON matching this schema:
           leadName,
           leadCompany: company,
         });
-        if (qaResult?.answer) {
+        if (qaResult?.answer && qaResult?.liveLlm !== false) {
           const formattedReply = qaResult.answer.toLowerCase().startsWith('hi') || qaResult.answer.toLowerCase().startsWith('hello')
             ? qaResult.answer
             : `Hi ${leadName}, ${qaResult.answer}`;
@@ -196,6 +196,7 @@ Output strictly JSON matching this schema:
             rationale: `Synthesized via AI LLM (${qaResult.provider || 'CASCADE'}) + Trained Business Brain grounded in authentic company intelligence & QA ledger.`,
             provider: 'AI_LLM_PLUS_TRAINED_BUSINESS_BRAIN',
             groundedSources: qaResult.groundedSources || ['AI LLM', 'Trained Business Brain'],
+            liveLlm: true,
           };
         }
       } catch (qaErr) {
@@ -234,47 +235,20 @@ Output ONLY the drafted reply message text.`;
           suggestedText: cleanReply,
           rationale: `AI Copilot generated reply tailored to ${sentiment} intent for ${company} with full multi-turn memory.`,
           provider: llmResult.model || 'MULTI_LLM_CASCADE',
+          liveLlm: true,
         };
       }
     } catch (err) {
       console.warn('[SentimentClassifier] LLM generation failed:', err.message);
     }
 
-    // 2. High-Fidelity Context-Aware Fallback Templates
-    let suggestedText = '';
-    let rationale = '';
-
-    switch (sentiment) {
-      case 'HIGH_INTENT':
-        suggestedText = `Hi ${leadName}, fantastic to hear! We would love to walk ${company} through how ${businessName} delivers ${coreValueProp}. You can pick any 15-minute slot on our calendar right here: https://cal.com/vyuhox/discovery-sync. Looking forward to speaking!`;
-        rationale = 'High Intent detected: Immediate calendar dispatch with business value hook.';
-        break;
-
-      case 'OBJECTION':
-        suggestedText = `Hi ${leadName}, completely understand your concern regarding timing and allocation. Many leaders evaluating ${businessName} had the exact same hesitation before seeing our results in under 14 days. Would you be open to reviewing a quick 2-minute benchmark report?`;
-        rationale = 'Objection detected: Empathetic acknowledgment paired with ROI social proof.';
-        break;
-
-      case 'NOT_INTERESTED':
-        suggestedText = `Understood, ${leadName}! I have updated our records and removed you from further outreach. If things change down the road as ${company} scales, we are always here. Wishing you all the best!`;
-        rationale = 'Not Interested: Graceful opt-out confirmation respecting lead boundaries.';
-        break;
-
-      case 'GENERAL_INQUIRY':
-        suggestedText = `Hi ${leadName}, thanks for reaching out! Yes, ${businessName} directly provides ${coreValueProp} with turnkey integration. Are you looking to streamline current operational bottlenecks or accelerate active pipelines?`;
-        rationale = 'General Inquiry: Clarified business capability and closed with a qualifying discovery question.';
-        break;
-
-      default:
-        suggestedText = `Hi ${leadName}, thanks for following up! How are things currently looking on your side at ${company}? Let me know if there are specific targets you are aiming to hit this quarter with ${businessName}.`;
-        rationale = 'Neutral Sentiment: Polite engagement keeping the conversation warm.';
-        break;
-    }
-
+    // Zero-Silent-Fallback: Never fabricate heuristic AI replies
     return {
-      suggestedText,
-      rationale,
-      provider: 'HEURISTIC_AI_ENGINE',
+      suggestedText: null,
+      rationale: 'LLM generation unavailable',
+      liveLlm: false,
+      code: 'LLM_UNAVAILABLE',
+      provider: null,
     };
   }
 

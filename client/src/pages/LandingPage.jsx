@@ -11,7 +11,7 @@ export default function LandingPage({
   onSelectPlan,
   onNavigateAuth,
   initialCurrency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
 }) {
   return (
     <PublicLayout

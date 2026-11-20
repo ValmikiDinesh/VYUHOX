@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const executiveCouncilSessionSchema = new mongoose.Schema(
   {
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workspace',
+      index: true,
+      default: null,
+    },
     sessionId: {
       type: String,
       required: true,

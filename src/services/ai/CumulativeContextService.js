@@ -586,13 +586,33 @@ REQUIREMENTS:
       if (res?.text && res.text.trim()) {
         answer = res.text.replace(/^["']|["']$/g, '').trim();
         providerUsed = res.model || 'MULTI_LLM_CASCADE';
+      } else if (existingEntry?.exactAnswer) {
+        answer = existingEntry.exactAnswer;
+        providerUsed = 'VERIFIED_HISTORICAL_LEDGER';
       } else {
-        answer = existingEntry?.exactAnswer || `At ${ctx.businessName}, we specialize in ${ctx.coreValueProp}. Our solution directly addresses ${ctx.painPoints[0] || 'core enterprise efficiency'}. Would you be open to a quick 10-minute briefing to review this in detail?`;
+        return {
+          answer: null,
+          liveLlm: false,
+          code: 'LLM_UNAVAILABLE',
+          confidenceScore: 0,
+          provider: null,
+        };
       }
     } catch (err) {
-      console.warn('[CumulativeContextService] LLM answer fallback, using trained business brain data:', err.message);
-      answer = existingEntry?.exactAnswer || `At ${ctx.businessName}, we specialize in ${ctx.coreValueProp}. Our solution directly addresses ${ctx.painPoints[0] || 'core enterprise efficiency'}. Would you be open to a quick 10-minute briefing to review this in detail?`;
-      confidenceScore = 0.88;
+      console.warn('[CumulativeContextService] LLM answer generation failed:', err.message);
+      if (existingEntry?.exactAnswer) {
+        answer = existingEntry.exactAnswer;
+        providerUsed = 'VERIFIED_HISTORICAL_LEDGER';
+        confidenceScore = 0.95;
+      } else {
+        return {
+          answer: null,
+          liveLlm: false,
+          code: 'LLM_UNAVAILABLE',
+          confidenceScore: 0,
+          provider: null,
+        };
+      }
     }
 
     // 3. Persist to immutable QA Ledger so the business brain never misses this question

@@ -23,7 +23,7 @@ export default function PublicLayout({
   children,
   currency = 'INR',
   setCurrency,
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
   activePath = '/',
@@ -487,7 +487,7 @@ export default function PublicLayout({
                   borderRadius: '6px',
                   padding: '2px',
                 }}
-                title={`Live Exchange Rate: 1 USD = ₹${(exchangeRate || 83.5).toFixed(2)}`}
+                title={exchangeRate ? `Live Exchange Rate: 1 USD = ₹${exchangeRate.toFixed(2)}` : 'Live Dynamic Currency'}
               >
                 <button
                   onClick={() => setCurrency('USD')}
@@ -1123,9 +1123,11 @@ export default function PublicLayout({
             <span>&bull;</span>
             <span>Double-Entry Financial Ledger</span>
             <span>&bull;</span>
-            <span style={{ color: '#818CF8' }}>
-              1 USD = &#8377;{(exchangeRate || 83.5).toFixed(2)}
-            </span>
+            {exchangeRate ? (
+              <span style={{ color: '#818CF8' }}>
+                1 USD = &#8377;{exchangeRate.toFixed(2)}
+              </span>
+            ) : null}
           </div>
         </div>
       </footer>

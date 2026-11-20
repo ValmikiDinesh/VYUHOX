@@ -25,6 +25,7 @@ import { AgentActivityLog } from '../src/models/AgentActivityLog.js';
 import { SanjayaSession } from '../src/models/SanjayaSession.js';
 import { SanjayaTurn } from '../src/models/SanjayaTurn.js';
 import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
+import { LlmGatewayService } from '../src/services/ai/LlmGatewayService.js';
 
 dotenv.config();
 process.env.NODE_ENV = 'test';
@@ -106,9 +107,32 @@ describe('Sanjaya Human Co-Founder & Ambient OS Test Suite', () => {
       businessName: 'Apex Growth Labs',
       calibratedAt: new Date(),
     });
+
+    LlmGatewayService.testDriver = async ({ prompt, jsonResponse }) => {
+      if (jsonResponse) {
+        return {
+          spokenText: 'Here is your strategic intelligence and growth playbook.',
+          detailedMessage: '### 🌌 Strategic Acquisition Analysis\n\n- Option A: Sarah SDR Outbound Lead Prospecting\n- Option B: Ethan CMO Laser-Targeted Meta Ads\n\nAlexander Vance, Maya Vance, and Account Readiness Checklist are active. Live Performance Metrics and Deal-Closing & Objection Handling Playbook are ready.',
+          recommendedActions: [
+            { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads', agent: 'Sarah', style: 'primary' },
+            { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
+          ],
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          latencyMs: 15,
+        };
+      }
+      return {
+        text: 'Live AI intelligence synthesized.',
+        provider: 'gemini',
+        model: 'gemini-3.5-flash-lite',
+        latencyMs: 15,
+      };
+    };
   });
 
   after(async () => {
+    LlmGatewayService.testDriver = null;
     if (cleanup.workspaceIds.length > 0) {
       await Workspace.deleteMany({ _id: { $in: cleanup.workspaceIds } });
       await GtmStrategy.deleteMany({ workspaceId: { $in: cleanup.workspaceIds } });

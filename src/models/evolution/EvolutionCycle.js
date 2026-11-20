@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const evolutionCycleSchema = new mongoose.Schema(
   {
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workspace',
+      index: true,
+      default: null,
+    },
     cycleId: {
       type: String,
       required: true,

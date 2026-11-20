@@ -27,14 +27,30 @@ export class EvolutionOrchestrator {
   }
 
   /**
-   * Initializes or fetches the primary VYUHOX project profile
+   * Generates a unique, workspace-scoped cycle identifier
    */
-  static async getOrInitProject() {
-    let project = await EvolutionProject.findOne({ slug: 'vyuhox' });
+  static generateCycleId(workspaceId = null) {
+    const wsSuffix = workspaceId ? String(workspaceId).slice(-6).toUpperCase() : 'SYS';
+    return `CYCLE-${wsSuffix}-${Date.now()}`;
+  }
+
+  /**
+   * Initializes or fetches the primary evolution project profile for a workspace
+   */
+  static async getOrInitProject(workspaceId = null) {
+    let query = {};
+    if (workspaceId) {
+      query = { workspaceId };
+    } else {
+      query = { slug: 'vyuhox-main' };
+    }
+    let project = await EvolutionProject.findOne(query);
     if (!project) {
+      const slug = workspaceId ? `ws-${workspaceId}` : 'vyuhox-main';
       project = await EvolutionProject.create({
+        workspaceId: workspaceId || null,
         name: 'VYUHOX',
-        slug: 'vyuhox',
+        slug,
         liveProductionUrl: 'https://vyuhox.onrender.com',
         stagingUrl: 'http://localhost:5000',
         githubRepo: 'https://github.com/ValmikiDinesh/VYUHOX.git',
@@ -47,13 +63,15 @@ export class EvolutionOrchestrator {
   /**
    * Starts a new evolution cycle or fetches existing active cycle
    */
-  static async startCycle({ cycleId = 'CYCLE-2026-001', budgetUSD = 50.0, objective } = {}) {
-    const project = await this.getOrInitProject();
-    let cycle = await EvolutionCycle.findOne({ cycleId });
+  static async startCycle({ workspaceId = null, cycleId = null, budgetUSD = 50.0, objective } = {}) {
+    const project = await this.getOrInitProject(workspaceId);
+    const effectiveCycleId = cycleId || this.generateCycleId(workspaceId);
+    let cycle = await EvolutionCycle.findOne({ cycleId: effectiveCycleId });
 
     if (!cycle) {
       cycle = await EvolutionCycle.create({
-        cycleId,
+        cycleId: effectiveCycleId,
+        workspaceId: workspaceId || null,
         projectId: project._id,
         baselineVersion: '1.0.0',
         targetVersion: '1.1.0',
@@ -65,19 +83,20 @@ export class EvolutionOrchestrator {
       await project.save();
     }
 
-    this.emitEvent('cycle:started', { cycleId, currentStage: cycle.currentStage });
+    this.emitEvent('cycle:started', { cycleId: effectiveCycleId, currentStage: cycle.currentStage });
     return { project, cycle };
   }
 
   /**
    * Stage 1: Run Research and Product Intelligence (Agents 1, 2, 3)
    */
-  static async runResearchAndProductIntelligence(cycleId = 'CYCLE-2026-001') {
-    const project = await this.getOrInitProject();
-    let cycle = await EvolutionCycle.findOne({ cycleId });
+  static async runResearchAndProductIntelligence(cycleId = null, workspaceId = null) {
+    const project = await this.getOrInitProject(workspaceId);
+    let cycle = cycleId ? await EvolutionCycle.findOne({ cycleId }) : null;
     if (!cycle) {
-      const res = await this.startCycle({ cycleId });
+      const res = await this.startCycle({ workspaceId, cycleId });
       cycle = res.cycle;
+      cycleId = cycle.cycleId;
     }
 
     // 0. Sync Digital Twin
@@ -135,7 +154,7 @@ export class EvolutionOrchestrator {
   /**
    * Checkpoint 1 Action: APPROVE, EDIT, or REJECT
    */
-  static async handleCheckpoint1Decision({ cycleId = 'CYCLE-2026-001', action, comments, userEdits, decidedBy = 'Valmiki Dinesh' }) {
+  static async handleCheckpoint1Decision({ cycleId, action, comments, userEdits, decidedBy = 'Product Lead' }) {
     const cycle = await EvolutionCycle.findOne({ cycleId });
     if (!cycle) throw new Error(`Cycle ${cycleId} not found.`);
 
@@ -153,7 +172,7 @@ export class EvolutionOrchestrator {
       this.emitEvent('checkpoint:decided', { checkpoint: 1, action: 'APPROVED', cycleId });
 
       // Trigger Technical Reviews and AI Executive Council automatically
-      await this.runTechnicalReviewsAndCouncil(cycleId);
+      await this.runTechnicalReviewsAndCouncil(cycleId, cycle.workspaceId);
     } else if (action === 'EDIT') {
       cycle.humanCheckpoints.checkpoint1Proposal = {
         status: 'EDITED',
@@ -185,7 +204,7 @@ export class EvolutionOrchestrator {
       await cycle.save();
 
       this.emitEvent('checkpoint:decided', { checkpoint: 1, action: 'EDITED', cycleId });
-      await this.runTechnicalReviewsAndCouncil(cycleId);
+      await this.runTechnicalReviewsAndCouncil(cycleId, cycle.workspaceId);
     } else if (action === 'REJECT') {
       cycle.humanCheckpoints.checkpoint1Proposal = {
         status: 'REJECTED',
@@ -204,8 +223,8 @@ export class EvolutionOrchestrator {
   /**
    * Stage 2: Technical & Business Reviews (Agents 4-10) and AI Executive Council (Part 5)
    */
-  static async runTechnicalReviewsAndCouncil(cycleId = 'CYCLE-2026-001') {
-    const project = await this.getOrInitProject();
+  static async runTechnicalReviewsAndCouncil(cycleId, workspaceId = null) {
+    const project = await this.getOrInitProject(workspaceId);
     const cycle = await EvolutionCycle.findOne({ cycleId });
 
     // 1. Run all 7 technical & business reviews
@@ -234,7 +253,7 @@ export class EvolutionOrchestrator {
   /**
    * Checkpoint 2 Action: APPROVE, EDIT, or REJECT
    */
-  static async handleCheckpoint2Decision({ cycleId = 'CYCLE-2026-001', action, comments, selectedFeatureIds, decidedBy = 'Valmiki Dinesh' }) {
+  static async handleCheckpoint2Decision({ cycleId, action, comments, selectedFeatureIds, decidedBy = 'Product Lead' }) {
     const cycle = await EvolutionCycle.findOne({ cycleId });
     if (!cycle) throw new Error(`Cycle ${cycleId} not found.`);
 
@@ -253,7 +272,7 @@ export class EvolutionOrchestrator {
       this.emitEvent('checkpoint:decided', { checkpoint: 2, action: 'APPROVED', cycleId });
 
       // Trigger Development, Testing, and Defect Remediation
-      await this.runDevelopmentTestingAndCorrection(cycleId);
+      await this.runDevelopmentTestingAndCorrection(cycleId, cycle.workspaceId);
     } else if (action === 'REJECT') {
       cycle.humanCheckpoints.checkpoint2MasterPlan = {
         status: 'REJECTED',
@@ -272,8 +291,8 @@ export class EvolutionOrchestrator {
   /**
    * Stage 3: Development, Automated Testing & Autonomous Defect Correction Loop
    */
-  static async runDevelopmentTestingAndCorrection(cycleId = 'CYCLE-2026-001') {
-    const project = await this.getOrInitProject();
+  static async runDevelopmentTestingAndCorrection(cycleId, workspaceId = null) {
+    const project = await this.getOrInitProject(workspaceId);
     const cycle = await EvolutionCycle.findOne({ cycleId });
 
     // 1. Development Department (Agents 11-16)
@@ -297,7 +316,7 @@ export class EvolutionOrchestrator {
   /**
    * Stage 4: Authorize Production Release Gate
    */
-  static async authorizeProductionRelease({ cycleId = 'CYCLE-2026-001', authorizedBy = 'Valmiki Dinesh' }) {
+  static async authorizeProductionRelease({ cycleId, authorizedBy = 'Product Lead' }) {
     const cycle = await EvolutionCycle.findOne({ cycleId });
     if (!cycle) throw new Error(`Cycle ${cycleId} not found.`);
 

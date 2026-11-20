@@ -23,7 +23,7 @@ import SeoHead from '../../components/ui/SeoHead';
 
 export default function SolutionsPage({
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
 }) {

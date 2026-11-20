@@ -9,13 +9,37 @@ import { DefectRecord } from '../models/evolution/DefectRecord.js';
 import { AgentMessage } from '../models/evolution/AgentMessage.js';
 import { EvolutionOrchestrator } from '../services/evolution/EvolutionOrchestrator.js';
 import { DigitalTwinService } from '../services/evolution/DigitalTwinService.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Enforce authentication & workspace access across all 15+ Evolution endpoints
+router.use(authMiddleware);
+router.use(verifyWorkspaceAccess());
+
+// 0. Workspace Evolution Status
+router.get('/status', async (req, res) => {
+  try {
+    const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
+    const activeCycle = project.activeCycleId
+      ? await EvolutionCycle.findById(project.activeCycleId).lean()
+      : await EvolutionCycle.findOne({ workspaceId: req.workspaceId }).sort({ createdAt: -1 }).lean();
+    res.json({
+      success: true,
+      workspaceId: req.workspaceId,
+      project,
+      activeCycle,
+      status: activeCycle?.currentStage || 'READY',
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
 
 // 1. Project Profile
 router.get('/project', async (req, res) => {
   try {
-    const project = await EvolutionOrchestrator.getOrInitProject();
+    const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
     res.json({ success: true, project });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -24,11 +48,10 @@ router.get('/project', async (req, res) => {
 
 router.put('/project', async (req, res) => {
   try {
-    const project = await EvolutionProject.findOneAndUpdate(
-      { slug: 'vyuhox' },
-      { $set: req.body },
-      { new: true, upsert: true }
-    );
+    const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
+    Object.assign(project, req.body);
+    if (req.workspaceId) project.workspaceId = req.workspaceId;
+    await project.save();
     res.json({ success: true, project });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -38,7 +61,7 @@ router.put('/project', async (req, res) => {
 // 2. Digital Twin
 router.get('/digital-twin', async (req, res) => {
   try {
-    const project = await EvolutionOrchestrator.getOrInitProject();
+    const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
     let dt = await DigitalTwin.findOne({ projectId: project._id }).lean();
     if (!dt) {
       dt = await DigitalTwinService.syncDigitalTwin(project._id);
@@ -51,7 +74,7 @@ router.get('/digital-twin', async (req, res) => {
 
 router.post('/digital-twin/rescan', async (req, res) => {
   try {
-    const project = await EvolutionOrchestrator.getOrInitProject();
+    const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
     const dt = await DigitalTwinService.syncDigitalTwin(project._id);
     res.json({ success: true, digitalTwin: dt });
   } catch (err) {
@@ -62,7 +85,9 @@ router.post('/digital-twin/rescan', async (req, res) => {
 // 3. Cycle Management
 router.get('/cycle/:cycleId', async (req, res) => {
   try {
-    const cycle = await EvolutionCycle.findOne({ cycleId: req.params.cycleId }).lean();
+    const query = { cycleId: req.params.cycleId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const cycle = await EvolutionCycle.findOne(query).lean();
     if (!cycle) return res.status(404).json({ success: false, message: 'Cycle not found' });
     res.json({ success: true, cycle });
   } catch (err) {
@@ -73,7 +98,12 @@ router.get('/cycle/:cycleId', async (req, res) => {
 router.post('/cycle/start', async (req, res) => {
   try {
     const { cycleId, budgetUSD, objective } = req.body;
-    const result = await EvolutionOrchestrator.startCycle({ cycleId, budgetUSD, objective });
+    const result = await EvolutionOrchestrator.startCycle({
+      workspaceId: req.workspaceId,
+      cycleId,
+      budgetUSD,
+      objective,
+    });
     res.json({ success: true, ...result });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -84,7 +114,7 @@ router.post('/cycle/start', async (req, res) => {
 router.post('/stage/research', async (req, res) => {
   try {
     const { cycleId } = req.body;
-    const result = await EvolutionOrchestrator.runResearchAndProductIntelligence(cycleId || 'CYCLE-2026-001');
+    const result = await EvolutionOrchestrator.runResearchAndProductIntelligence(cycleId, req.workspaceId);
     res.json({ success: true, ...result });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -100,7 +130,7 @@ router.post('/checkpoint/1/decide', async (req, res) => {
       action,
       comments,
       userEdits,
-      decidedBy,
+      decidedBy: decidedBy || req.user?.name || 'Product Lead',
     });
     res.json({ success: true, cycle });
   } catch (err) {
@@ -116,7 +146,7 @@ router.post('/checkpoint/2/decide', async (req, res) => {
       action,
       comments,
       selectedFeatureIds,
-      decidedBy,
+      decidedBy: decidedBy || req.user?.name || 'Product Lead',
     });
     res.json({ success: true, cycle });
   } catch (err) {
@@ -127,7 +157,10 @@ router.post('/checkpoint/2/decide', async (req, res) => {
 router.post('/release-gate/authorize', async (req, res) => {
   try {
     const { cycleId, authorizedBy } = req.body;
-    const cycle = await EvolutionOrchestrator.authorizeProductionRelease({ cycleId, authorizedBy });
+    const cycle = await EvolutionOrchestrator.authorizeProductionRelease({
+      cycleId,
+      authorizedBy: authorizedBy || req.user?.name || 'Product Lead',
+    });
     res.json({ success: true, cycle });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -141,6 +174,7 @@ router.get('/documents', async (req, res) => {
     const filter = {};
     if (cycleId) filter.cycleId = cycleId;
     if (department) filter.department = department;
+    if (req.workspaceId) filter.workspaceId = req.workspaceId;
 
     const docs = await EvolutionDocument.find(filter)
       .select('docId title filename agentRole department version approvalStatus updatedAt')
@@ -154,7 +188,9 @@ router.get('/documents', async (req, res) => {
 
 router.get('/documents/:docId', async (req, res) => {
   try {
-    const doc = await EvolutionDocument.findOne({ docId: req.params.docId }).lean();
+    const query = { docId: req.params.docId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const doc = await EvolutionDocument.findOne(query).lean();
     if (!doc) return res.status(404).json({ success: false, message: 'Document not found' });
     res.json({ success: true, document: doc });
   } catch (err) {
@@ -165,13 +201,15 @@ router.get('/documents/:docId', async (req, res) => {
 router.put('/documents/:docId', async (req, res) => {
   try {
     const { contentMarkdown, changeSummary, modifiedBy } = req.body;
-    const doc = await EvolutionDocument.findOne({ docId: req.params.docId });
+    const query = { docId: req.params.docId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const doc = await EvolutionDocument.findOne(query);
     if (!doc) return res.status(404).json({ success: false, message: 'Document not found' });
 
     doc.revisions.push({
       version: doc.version,
       modifiedAt: new Date(),
-      modifiedBy: modifiedBy || 'User Editor',
+      modifiedBy: modifiedBy || req.user?.name || 'User Editor',
       changeSummary: changeSummary || 'Manual document revision',
       previousContentMarkdown: doc.contentMarkdown,
     });
@@ -191,7 +229,9 @@ router.put('/documents/:docId', async (req, res) => {
 // 7. Executive Council Sessions
 router.get('/council-session/:cycleId', async (req, res) => {
   try {
-    const session = await ExecutiveCouncilSession.findOne({ cycleId: req.params.cycleId }).lean();
+    const query = { cycleId: req.params.cycleId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const session = await ExecutiveCouncilSession.findOne(query).lean();
     res.json({ success: true, session });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -201,7 +241,9 @@ router.get('/council-session/:cycleId', async (req, res) => {
 // 8. Tasks & Defects
 router.get('/tasks/:cycleId', async (req, res) => {
   try {
-    const tasks = await EvolutionTask.find({ cycleId: req.params.cycleId }).lean();
+    const query = { cycleId: req.params.cycleId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const tasks = await EvolutionTask.find(query).lean();
     res.json({ success: true, tasks });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -210,7 +252,9 @@ router.get('/tasks/:cycleId', async (req, res) => {
 
 router.get('/defects/:cycleId', async (req, res) => {
   try {
-    const defects = await DefectRecord.find({ cycleId: req.params.cycleId }).lean();
+    const query = { cycleId: req.params.cycleId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const defects = await DefectRecord.find(query).lean();
     res.json({ success: true, defects });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -252,7 +296,9 @@ router.get('/agents', async (req, res) => {
 // 10. Messages & Inter-Agent Feed
 router.get('/messages/:cycleId', async (req, res) => {
   try {
-    const messages = await AgentMessage.find({ cycleId: req.params.cycleId })
+    const query = { cycleId: req.params.cycleId };
+    if (req.workspaceId) query.workspaceId = req.workspaceId;
+    const messages = await AgentMessage.find(query)
       .sort({ createdAt: -1 })
       .limit(100)
       .lean();
@@ -263,4 +309,3 @@ router.get('/messages/:cycleId', async (req, res) => {
 });
 
 export default router;
-

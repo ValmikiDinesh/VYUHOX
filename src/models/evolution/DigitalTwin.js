@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const digitalTwinSchema = new mongoose.Schema(
   {
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workspace',
+      index: true,
+      default: null,
+    },
     projectId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'EvolutionProject',

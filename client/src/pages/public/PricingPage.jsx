@@ -21,7 +21,7 @@ import SeoHead from '../../components/ui/SeoHead';
 export default function PricingPage({
   currency = 'INR',
   setCurrency,
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
 }) {
@@ -30,7 +30,8 @@ export default function PricingPage({
 
   const formatPrice = (usdAmount) => {
     if (isINR) {
-      const inrVal = Math.round(usdAmount * (exchangeRate || 83.5));
+      if (!exchangeRate) return '₹--';
+      const inrVal = Math.round(usdAmount * exchangeRate);
       return `₹${inrVal.toLocaleString('en-IN')}`;
     }
     return `$${Math.round(usdAmount).toLocaleString('en-US')}`;
@@ -482,10 +483,10 @@ export default function PricingPage({
               </thead>
               <tbody>
                 {[
-                  { item: 'Outbound AI Voice Calls (Maya)', usd: '$0.012 / min', inr: `₹${(0.012 * (exchangeRate || 83.5)).toFixed(2)} / min`, model: 'Per second rounded' },
-                  { item: 'Waterfall Contact Enrichment', usd: '$0.02 / lead', inr: `₹${(0.02 * (exchangeRate || 83.5)).toFixed(2)} / lead`, model: 'Only on verified contact found' },
-                  { item: 'WhatsApp Business API Message', usd: '$0.005 / msg', inr: `₹${(0.005 * (exchangeRate || 83.5)).toFixed(2)} / msg`, model: 'Per delivered message' },
-                  { item: 'Verified Email Dispatch', usd: '$0.0008 / msg', inr: `₹${(0.0008 * (exchangeRate || 83.5)).toFixed(3)} / msg`, model: 'With automated SPF/DKIM' },
+                  { item: 'Outbound AI Voice Calls (Maya)', usd: '$0.012 / min', inr: exchangeRate ? `₹${(0.012 * exchangeRate).toFixed(2)} / min` : '₹--', model: 'Per second rounded' },
+                  { item: 'Waterfall Contact Enrichment', usd: '$0.02 / lead', inr: exchangeRate ? `₹${(0.02 * exchangeRate).toFixed(2)} / lead` : '₹--', model: 'Only on verified contact found' },
+                  { item: 'WhatsApp Business API Message', usd: '$0.005 / msg', inr: exchangeRate ? `₹${(0.005 * exchangeRate).toFixed(2)} / msg` : '₹--', model: 'Per delivered message' },
+                  { item: 'Verified Email Dispatch', usd: '$0.0008 / msg', inr: exchangeRate ? `₹${(0.0008 * exchangeRate).toFixed(3)} / msg` : '₹--', model: 'With automated SPF/DKIM' },
                 ].map((row, idx) => (
                   <tr
                     key={idx}

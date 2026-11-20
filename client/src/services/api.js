@@ -292,10 +292,10 @@ export const api = {
   getExchangeRate: async () => {
     try {
       const res = await fetch(`${API_BASE}/wallet/exchange-rate`);
-      if (!res.ok) return { success: false, exchangeRate: 83.5 };
+      if (!res.ok) return { success: false, exchangeRate: null };
       return await res.json();
     } catch {
-      return { success: false, exchangeRate: 83.5 };
+      return { success: false, exchangeRate: null };
     }
   },
   getWallet: async (workspaceId) => {
@@ -1727,6 +1727,143 @@ export const api = {
     const res = await authedFetch(`${API_BASE}/support/upload`, {
       method: 'POST',
       body: formData,
+    });
+    return res.json();
+  },
+
+  // Autonomous AI Software Organization (Evolution Engine)
+  getEvolutionStatus: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/status`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionProject: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/project`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  updateEvolutionProject: async (workspaceId, data) => {
+    const res = await authedFetch(`${API_BASE}/evolution/project`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
+  getEvolutionDigitalTwin: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/digital-twin`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  rescanEvolutionDigitalTwin: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/digital-twin/rescan`, {
+      method: 'POST',
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionCycle: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/cycle/${cycleId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  startEvolutionCycle: async (workspaceId, payload = {}) => {
+    const res = await authedFetch(`${API_BASE}/evolution/cycle/start`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+  runEvolutionResearch: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/stage/research`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify({ cycleId }),
+    });
+    return res.json();
+  },
+  decideEvolutionCheckpoint1: async (workspaceId, payload) => {
+    const res = await authedFetch(`${API_BASE}/evolution/checkpoint/1/decide`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+  decideEvolutionCheckpoint2: async (workspaceId, payload) => {
+    const res = await authedFetch(`${API_BASE}/evolution/checkpoint/2/decide`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+  authorizeEvolutionRelease: async (workspaceId, payload) => {
+    const res = await authedFetch(`${API_BASE}/evolution/release-gate/authorize`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+  getEvolutionDocuments: async (workspaceId, cycleId, department) => {
+    let url = `${API_BASE}/evolution/documents`;
+    const params = new URLSearchParams();
+    if (cycleId) params.append('cycleId', cycleId);
+    if (department) params.append('department', department);
+    if (params.toString()) url += `?${params.toString()}`;
+
+    const res = await authedFetch(url, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionDocument: async (workspaceId, docId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/documents/${docId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  updateEvolutionDocument: async (workspaceId, docId, payload) => {
+    const res = await authedFetch(`${API_BASE}/evolution/documents/${docId}`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+  getEvolutionCouncilSession: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/council-session/${cycleId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionTasks: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/tasks/${cycleId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionDefects: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/defects/${cycleId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionAgents: async (workspaceId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/agents`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+    return res.json();
+  },
+  getEvolutionMessages: async (workspaceId, cycleId) => {
+    const res = await authedFetch(`${API_BASE}/evolution/messages/${cycleId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
     });
     return res.json();
   },

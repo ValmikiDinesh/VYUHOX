@@ -205,7 +205,7 @@ export function SafeMarkdownRenderer({ text }) {
 }
 
 /**
- * SANJAYA (सञ्जय) • Divya-Drishti Celestial Voice Commander
+ * SANJAYA (सञ्जय) • Autonomous AI Co-Founder & Voice Commander
  * 
  * Named after Sanjaya from the Mahabharata/Puranas endowed with celestial vision.
  * Autonomous voice controller orchestrating end-to-end GTM, prospecting, calling,

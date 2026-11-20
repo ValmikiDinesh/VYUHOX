@@ -22,7 +22,7 @@ export default function SuperAdminTopBar({
   onSwitchToPlatformHQ,
   currency = 'USD',
   onToggleCurrency,
-  exchangeRate = 83.5,
+  exchangeRate = null,
   pendingTicketsCount = 0,
   onLogout,
   onViewLanding,
@@ -52,7 +52,7 @@ export default function SuperAdminTopBar({
   }, 0);
 
   const formattedWalletPool = isINR
-    ? `₹${(totalWalletPoolUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
+    ? (exchangeRate ? `₹${(totalWalletPoolUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
     : `$${totalWalletPoolUSD.toFixed(2)}`;
 
   const pillarTitles = {

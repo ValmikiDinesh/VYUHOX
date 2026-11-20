@@ -55,7 +55,7 @@ import { api } from '../services/api';
 export default function SuperAdminDashboard({
   workspaces = [],
   currency = 'USD',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onInspectWorkspace,
   onSwitchWorkspace,
   onRefreshWorkspaces,

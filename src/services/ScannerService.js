@@ -888,47 +888,17 @@ CRITICAL RULES:
 
       console.warn(`[ScannerService] Raw LLM result text length: ${llmResult?.text?.length || 0}. Preview: ${llmResult?.text?.substring(0, 300)}`);
       const failMsg = llmResult?.error || (llmResult?.text ? 'AI response JSON could not be validated or category missing' : 'AI response was incomplete or unparseable');
-      console.warn(`[ScannerService] LLM synthesis unavailable (${failMsg}). Falling back to bespoke DOM-extracted intelligence synthesis.`);
-      return this.synthesizeFromExtractedIntelligence(extractedData, workspaceContext);
+      const err = new Error(`LLM_UNAVAILABLE: Central AI LLM strategy synthesis failed. ${failMsg}`);
+      err.code = 'LLM_UNAVAILABLE';
+      err.liveLlm = false;
+      throw err;
     } catch (llmErr) {
-      console.warn('[ScannerService] AI Strategy Synthesis Error / Exhaustion:', llmErr.message, 'Falling back to bespoke DOM-extracted intelligence synthesis.');
-      return this.synthesizeFromExtractedIntelligence(extractedData, workspaceContext);
+      if (llmErr.code === 'LLM_UNAVAILABLE') throw llmErr;
+      const err = new Error(`LLM_UNAVAILABLE: Central AI LLM strategy synthesis error: ${llmErr.message}`);
+      err.code = 'LLM_UNAVAILABLE';
+      err.liveLlm = false;
+      throw err;
     }
-  }
-
-  /**
-   * Resilient fallback: Synthesizes high-fidelity GTM strategy directly from crawled DOM intelligence
-   */
-  static synthesizeFromExtractedIntelligence(extractedData, workspaceContext = {}) {
-    const clientBizName = (workspaceContext.workspaceName || extractedData.businessName || 'Your Business').trim();
-    const synthesizedCategory = workspaceContext?.businessCategory || workspaceContext?.industry || extractedData.category || 'B2B Growth & Commercial Services';
-    const synthesizedSummary = workspaceContext?.businessModelDescription || extractedData.metaDescription || `${clientBizName} provides modern solutions for its target market.`;
-
-    const fallbackResult = {
-      category: synthesizedCategory,
-      businessName: clientBizName,
-      summary: synthesizedSummary,
-      whatTheySell: synthesizedSummary,
-      coreOfferings: (extractedData.detectedFeatures || []).slice(0, 6).length > 0 
-        ? extractedData.detectedFeatures.slice(0, 6) 
-        : [synthesizedCategory, 'Client Solutions', 'Consulting & Execution'],
-      growthEngine: 'OUTBOUND_B2B',
-      positioning: {
-        coreValueProp: workspaceContext?.tagLine || extractedData.metaDescription || `Leading-edge ${synthesizedCategory} solutions`,
-        unfairAdvantage: `Autonomous multi-agent execution platform and verified workflows for ${clientBizName}.`,
-        keyDifferentiators: (extractedData.h2List || []).slice(0, 3).length > 0
-          ? extractedData.h2List.slice(0, 3)
-          : ['High-velocity delivery', 'End-to-end automation', 'Guaranteed SLA'],
-      },
-      targetAudience: {
-        primaryPersona: 'Founders, Executives & Business Operators',
-        decisionMakers: ['Founder', 'Managing Director', 'Chief Executive Officer', 'Department Head'],
-        painPoints: ['High customer acquisition costs', 'Manual operational bottlenecks', 'Inconsistent pipeline velocity'],
-        buyingTriggers: ['Need to scale revenue', 'Cost optimization mandates', 'Adoption of autonomous AI workforce'],
-        estimatedACV: '$5,000 - $25,000 / yr',
-      }
-    };
-    return this.enrichLlmStrategyWithBlueprint(fallbackResult, extractedData, workspaceContext);
   }
 
   /**

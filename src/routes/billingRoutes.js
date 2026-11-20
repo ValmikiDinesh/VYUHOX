@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { pricingCalculator } from '../services/billing/PricingCalculator.js';
 import { PricingPlan } from '../models/PricingPlan.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
@@ -552,8 +553,12 @@ router.get('/llm-usage', authMiddleware, requireSuperAdmin, async (req, res) => 
 
     // Aggregate telemetry by workspace (last 30 days)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const aggMatch = { createdAt: { $gte: thirtyDaysAgo } };
+    if (workspaceId && mongoose.Types.ObjectId.isValid(workspaceId)) {
+      aggMatch.workspaceId = new mongoose.Types.ObjectId(workspaceId);
+    }
     const workspaceBreakdown = await LlmUsageLog.aggregate([
-      { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+      { $match: aggMatch },
       {
         $group: {
           _id: '$workspaceId',

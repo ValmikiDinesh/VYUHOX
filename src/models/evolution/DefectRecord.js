@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const defectRecordSchema = new mongoose.Schema(
   {
+    workspaceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Workspace',
+      index: true,
+      default: null,
+    },
     defectId: {
       type: String,
       required: true,

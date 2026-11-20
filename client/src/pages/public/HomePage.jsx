@@ -29,7 +29,7 @@ import SeoHead from '../../components/ui/SeoHead';
 
 export default function HomePage({
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
 }) {
@@ -38,7 +38,8 @@ export default function HomePage({
 
   const formatMoney = (usdAmount) => {
     if (isINR) {
-      const val = Math.round(usdAmount * (exchangeRate || 83.5));
+      if (!exchangeRate) return '₹--';
+      const val = Math.round(usdAmount * exchangeRate);
       return `₹${val.toLocaleString('en-IN')}`;
     }
     return `$${Math.round(usdAmount).toLocaleString('en-US')}`;
@@ -156,7 +157,7 @@ export default function HomePage({
           applicationCategory: 'BusinessApplication',
           offers: {
             '@type': 'Offer',
-            price: isINR ? Math.round(99 * (exchangeRate || 83.5)) : 99,
+            price: isINR && exchangeRate ? Math.round(99 * exchangeRate) : 99,
             priceCurrency: currency,
           },
         }}

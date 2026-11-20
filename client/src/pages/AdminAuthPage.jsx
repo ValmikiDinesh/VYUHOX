@@ -72,7 +72,7 @@ export default function AdminAuthPage({
 
           const mockAdminUser = {
             id: 'usr_superadmin',
-            name: 'Nanda Sai (Platform Owner)',
+            name: 'Platform Super Admin',
             email: formData.email,
             role: 'superadmin',
           };
@@ -94,7 +94,7 @@ export default function AdminAuthPage({
       if (formData.adminKey === 'vyuhox2026') {
         const mockAdminUser = {
           id: 'usr_superadmin',
-          name: 'Nanda Sai (Platform Owner)',
+          name: 'Platform Super Admin',
           email: formData.email,
           role: 'superadmin',
         };

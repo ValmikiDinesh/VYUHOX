@@ -202,14 +202,11 @@ Return STRICTLY a JSON object with this exact structure:
         || (typeof llmOutput.text === 'string' ? JSON.parse(llmOutput.text) : null)
         || (typeof llmOutput.content === 'string' ? JSON.parse(llmOutput.content) : llmOutput.content);
     } catch (llmErr) {
-      console.warn('[CreativeDirectorAgent] Primary LLM failed, using strategic template fallback:', llmErr.message);
-      strategyResult = this.buildFallbackStrategy({
-        businessName: businessContext.companyName,
-        industry: businessContext.industry,
-        productFocus,
-        platform,
-        objective,
-      });
+      console.warn('[CreativeDirectorAgent] Primary LLM failed:', llmErr.message);
+      const err = new Error(`LLM_UNAVAILABLE: Central AI LLM generation failed for ad campaign strategy. ${llmErr.message}`);
+      err.code = 'LLM_UNAVAILABLE';
+      err.liveLlm = false;
+      throw err;
     }
 
     // 3. Generate Visual Assets (Images & Videos) for each variation using MultiProviderVisualGateway
@@ -450,139 +447,6 @@ Return STRICTLY a JSON object with this exact structure:
       success: true,
       campaign,
       message: 'Campaign authorized by client and live autonomous ad delivery activated.',
-    };
-  }
-
-  /**
-   * Fallback strategic plan generator if all external LLMs are unavailable
-   */
-  static buildFallbackStrategy({ businessName, industry, productFocus, platform, objective }) {
-    const focus = productFocus || `${businessName} Premium Solutions`;
-    return {
-      campaignName: `[Strategic Launch] ${businessName} - High-Intent ${objective}`,
-      swotAnalysis: {
-        strengths: [
-          `Proprietary ${industry || 'market'} workflow automation`,
-          'Direct personalized client engagement with 24/7 autonomous closing',
-          'Immediate measurable ROI with zero onboarding friction',
-        ],
-        weaknesses: [
-          'Prospects may be accustomed to legacy manual service agencies',
-          'High market noise requiring bold visual pattern interrupts',
-        ],
-        opportunities: [
-          'High demand for automated efficiency and reduced operational overhead',
-          'Untapped niche verticals seeking modern turn-key systems',
-        ],
-        threats: [
-          'Increasing CPMs on generic audience targeting',
-          'Skeptical buyers requiring instant social proof and risk reversal',
-        ],
-      },
-      competitiveMoat: `Unique integration of multi-channel intelligence, instant response times, and guaranteed delivery benchmarks.`,
-      targetAudienceSummary: `Growth-stage business owners, CTOs, marketing directors, and decision-makers seeking rapid scale with minimal overhead.`,
-      psychologicalAngles: [
-        { name: 'Pain-Agitate-Solve', coreTrigger: 'Eliminate wasted hours and missed revenue opportunities' },
-        { name: 'Proof & Metrics', coreTrigger: 'Showcase 3.8x average performance boost within 14 days' },
-        { name: 'Irresistible Offer', coreTrigger: '100% Risk-free live demo + custom execution blueprint' },
-      ],
-      variations: [
-        {
-          variationIndex: 1,
-          strategicAngle: 'PAIN_AGITATE_SOLVE',
-          headline: `Stop Losing Customers to Slower Competitors`,
-          primaryText: `Are slow response times and outdated manual systems eating into your profit margins?\n\n${businessName} automates your core client acquisition and conversion pipeline end-to-end. Get notified the exact second a qualified lead engages.\n\nTap Learn More to see your customized implementation blueprint.`,
-          description: `Deploy in less than 24 hours. Zero technical friction.`,
-          callToAction: 'LEARN_MORE',
-          whatsAppGreeting: `Hello! I saw your ad on ${platform} regarding ${focus} and want to claim my custom strategy blueprint.`,
-          googleHeadlines: [
-            `Top Rated ${industry || 'Solutions'}`,
-            `Automate Your Growth 24/7`,
-            `Get ${businessName} Today`,
-            `Fast Implementation Guarantee`,
-          ],
-          googleDescriptions: [
-            `Stop leaving qualified sales on the table. Discover how ${businessName} scales your revenue.`,
-            `Autonomous AI-powered execution built for modern businesses. Book your free consultation.`,
-          ],
-          instantFormQuestions: ['What is your current monthly revenue goal?', 'What is your primary growth bottleneck?'],
-          visualCreativeConcept: {
-            title: 'High-Impact Product Showcase',
-            purpose: 'PAID_AD_SCROLL_STOPPER',
-            detailedVisualPrompt: CommercialVisualCatalog.synthesizeProductVisualPrompt({
-              companyName: businessName,
-              industry,
-              productFocus: focus,
-              variationIndex: 0,
-              platform,
-            }),
-            textOverlayHeadline: `Premium ${industry || 'Excellence'}`,
-            textOverlaySubtext: `${businessName} Bespoke Solutions`,
-          },
-        },
-        {
-          variationIndex: 2,
-          strategicAngle: 'SOCIAL_PROOF_AND_METRICS',
-          headline: `How Leading Clients Elevate with ${businessName}`,
-          primaryText: `When our clients chose ${businessName}, they unlocked unmatched quality and seamless execution.\n\nNo guesswork. No compromises. Just precision craftsmanship built to stand out.\n\nExplore our bespoke collection and client stories now.`,
-          description: `Rated 4.9/5 by industry leaders.`,
-          callToAction: 'SIGN_UP',
-          whatsAppGreeting: `Hi! I would like to see the case studies and proof metrics for ${businessName}.`,
-          googleHeadlines: [
-            `Top Rated ${industry || 'Solutions'}`,
-            `Proven Performance Blueprint`,
-            `See Real Client Results`,
-          ],
-          googleDescriptions: [
-            `Verified case studies showing rapid scaling. Explore the full breakdown now.`,
-          ],
-          instantFormQuestions: ['What is your primary goal?', 'When are you looking to launch?'],
-          visualCreativeConcept: {
-            title: 'Editorial Masterwork Showcase',
-            purpose: 'PAID_AD_SCROLL_STOPPER',
-            detailedVisualPrompt: CommercialVisualCatalog.synthesizeProductVisualPrompt({
-              companyName: businessName,
-              industry,
-              productFocus: focus,
-              variationIndex: 1,
-              platform,
-            }),
-            textOverlayHeadline: `Verified 5-Star Benchmark`,
-            textOverlaySubtext: `Trusted by Leading Clients`,
-          },
-        },
-        {
-          variationIndex: 3,
-          strategicAngle: 'IRRESISTIBLE_OFFER',
-          headline: `Experience the Difference with ${businessName}`,
-          primaryText: `Ready to upgrade your experience? For a limited time, get a complimentary live preview and customized execution blueprint tailored specifically to your needs.\n\nClaim your spot today before allocations fill up.`,
-          description: `Limited availability for discerning clients.`,
-          callToAction: 'GET_OFFER',
-          whatsAppGreeting: `Hello! I am claiming my free custom preview from ${businessName}.`,
-          googleHeadlines: [
-            `Free Custom Preview`,
-            `Claim Your Consultation`,
-            `Zero-Risk Experience`,
-          ],
-          googleDescriptions: [
-            `Get a customized plan mapped pin-to-pin to your exact requirements.`,
-          ],
-          instantFormQuestions: ['What is your website or event date?', 'What is your best contact phone number?'],
-          visualCreativeConcept: {
-            title: 'Luxury Detail Showcase',
-            purpose: 'PAID_AD_SCROLL_STOPPER',
-            detailedVisualPrompt: CommercialVisualCatalog.synthesizeProductVisualPrompt({
-              companyName: businessName,
-              industry,
-              productFocus: focus,
-              variationIndex: 2,
-              platform,
-            }),
-            textOverlayHeadline: `Bespoke Preview Available`,
-            textOverlaySubtext: `Limited Availability`,
-          },
-        },
-      ],
     };
   }
 }

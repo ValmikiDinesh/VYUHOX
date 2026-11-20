@@ -238,7 +238,7 @@ export default function App() {
     } catch (e) {}
   };
 
-  const [exchangeRate, setExchangeRate] = useState(83.5);
+  const [exchangeRate, setExchangeRate] = useState(null);
 
   useEffect(() => {
     api.getExchangeRate()
@@ -938,6 +938,8 @@ export default function App() {
   if (currentView === 'ai_software_organization') {
     return (
       <AISoftwareOrganization
+        activeWorkspace={activeWorkspace}
+        currentUser={currentUser}
         onNavigateHome={() => {
           navigateTo('/app');
         }}
@@ -1458,7 +1460,7 @@ export default function App() {
         }}
       />
 
-      {/* SANJAYA (सञ्जय) • Autonomous Celestial Voice Commander */}
+      {/* SANJAYA (सञ्जय) • Autonomous AI Co-Founder & Voice Commander */}
       <SanjayaVoiceCommander
         isOpen={isSanjayaOpen}
         onClose={() => setIsSanjayaOpen(false)}

@@ -102,59 +102,18 @@ OUTPUT JSON:
         briefingContent = JSON.parse(llmResult.text.replace(/```json|```/g, '').trim());
       }
     } catch (e) {
-      console.warn('[DailyBriefingJob] LLM synthesis fallback:', e.message);
+      console.warn('[DailyBriefingJob] LLM synthesis error:', e.message);
     }
 
-    // High-fidelity, authentic fallback if LLM synthesis errors or is unconfigured
+    // Zero-Silent-Fallback: Never persist hardcoded fake briefings
     if (!briefingContent || !briefingContent.actions || briefingContent.actions.length === 0) {
-      if (isColdStart) {
-        briefingContent = {
-          title: 'Autonomous Executive Intelligence Briefing • Initializing',
-          executiveSummary: `Welcome ${ws.name || 'Founder'}! Your autonomous AI revenue engine is initialized and on standby. Step 1: Submit your business website or link below to crawl your offerings, discover high-intent buyer personas, and activate your multi-agent team.`,
-          actions: [
-            {
-              actionId: `act_crawl_${Date.now()}`,
-              title: `Crawl Website & Synthesize Tailored GTM Strategy`,
-              description: `Deeply inspect your website or business link to extract your authentic value propositions and program Maya Voice Closer & Sarah SDR.`,
-              actionType: 'CRAWL_WEBSITE',
-              estimatedImpact: '+100% Customized GTM Foundation',
-              executionPayload: { step: 'CRAWL' },
-            },
-            {
-              actionId: `act_icp_${Date.now()}`,
-              title: `Run Free AI ICP & TAM Sizing Calculator`,
-              description: `Estimate your Total Addressable Market (TAM) and high-intent buyer personas based on your industry niche.`,
-              actionType: 'CALCULATE_ICP',
-              estimatedImpact: '+Target Persona Discovery',
-              executionPayload: { tool: 'icp-calculator' },
-            },
-          ],
-        };
-      } else {
-        const targetDesc = ws.businessCategory || ws.industry || 'Market Decision Makers';
-        briefingContent = {
-          title: 'Autonomous Morning Executive Intelligence Briefing',
-          executiveSummary: `Outbound pipeline for ${ws.name} is currently monitoring ${totalLeads} qualified prospects across ${activeCampaignCount} active campaigns. Speed-to-lead response rates on inbound bookings are active.`,
-          actions: [
-            {
-              actionId: `act_scrape_${Date.now()}`,
-              title: `Scrape 25 High-Intent Prospects for ${targetDesc}`,
-              description: `Automated multi-step prospector targeting verified decision-maker emails and contact channels tailored to your industry.`,
-              actionType: 'SCRAPE_LEADS',
-              estimatedImpact: '+15 High-Intent Conversations',
-              executionPayload: { query: `${targetDesc} Decision Makers`, targetRole: 'DECISION_MAKER', count: 25 },
-            },
-            {
-              actionId: `act_warmup_${Date.now()}`,
-              title: `Activate Omnichannel Outreach Cadence`,
-              description: `Dispatch automated hyper-personalized email and WhatsApp touchpoints using Sarah SDR.`,
-              actionType: 'TRIGGER_RE_ENGAGEMENT',
-              estimatedImpact: '+28% Meeting Booking Velocity',
-              executionPayload: { channel: 'OMNICHANNEL' },
-            },
-          ],
-        };
-      }
+      console.warn(`[DailyBriefingJob] Central AI LLM synthesis unavailable for workspace ${workspaceId}.`);
+      return {
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        error: 'Central AI LLM synthesis unavailable for daily executive briefing.',
+      };
     }
 
     const briefing = await AiBriefing.create({

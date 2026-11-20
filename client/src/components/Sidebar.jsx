@@ -36,7 +36,7 @@ export default function Sidebar({
   onOpenAddFundsModal,
   rolePersona = 'superadmin',
   currency = 'USD',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onViewLanding,
   currentUser,
 }) {
@@ -82,7 +82,7 @@ export default function Sidebar({
 
   const walletBalanceNum = Number(wallet?.balanceUSD ?? 0);
   const formattedBalance = currency === 'INR'
-    ? `₹${(walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`
+    ? (exchangeRate ? `₹${(walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
     : `$${walletBalanceNum.toFixed(2)}`;
 
   return (

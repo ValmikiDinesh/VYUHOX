@@ -59,7 +59,7 @@ export default function ClientDashboardView({
   onUpdateActiveWorkspace,
   onOpenPlanModal,
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
 }) {
   const isAiMode = operatingMode === 'AI_COMPANY';
   const isINR = currency === 'INR';
@@ -416,7 +416,7 @@ export default function ClientDashboardView({
   // Format wallet balance
   const walletBalanceNum = Number(wallet?.balanceUSD ?? 0);
   const displayWalletBalance = isINR
-    ? (walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })
+    ? (exchangeRate ? (walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
     : walletBalanceNum.toFixed(2);
 
   // Locked condition: one user = one dashboard = one business
@@ -1120,7 +1120,7 @@ export default function ClientDashboardView({
 
             const totalPipelineUSD = leads.length * acvUSD;
             const displayVal = isINR
-              ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })
+              ? (exchangeRate ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
               : totalPipelineUSD.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
             return (

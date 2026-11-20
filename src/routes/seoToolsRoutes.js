@@ -148,39 +148,16 @@ OUTPUT STRICT JSON:
         resultJson = JSON.parse(llmRes.text.replace(/```json|```/g, '').trim());
       }
     } catch (e) {
-      console.warn('[SeoTools] ICP calculator fallback:', e.message);
+      console.warn('[SeoTools] ICP calculator error:', e.message);
     }
 
     if (!resultJson || !resultJson.personas) {
-      resultJson = {
-        industry,
-        personas: [
-          {
-            personaTitle: `Mid-Market Operations Directors in ${industry}`,
-            painPoint: 'Manual operational friction and high customer acquisition cost',
-            urgencyLevel: 'HIGH',
-            estimatedAcv: '$12,000 - $24,000 / yr',
-            decisionMakerJobTitles: ['Chief Operating Officer', 'VP of Sales', 'Operations Director'],
-            recommendedOutreachChannel: 'Omnichannel Email + Maya Vance Voice AI',
-          },
-          {
-            personaTitle: `High-Growth Founders & Boutique Owners (${industry})`,
-            painPoint: 'Lack of in-house enterprise sales reps to close inbound inquiries',
-            urgencyLevel: 'CRITICAL',
-            estimatedAcv: '$6,000 - $18,000 / yr',
-            decisionMakerJobTitles: ['Founder & CEO', 'Managing Director'],
-            recommendedOutreachChannel: 'Instant AI Micro-Site + WhatsApp Direct',
-          },
-          {
-            personaTitle: `Enterprise Procurement & Category Managers in ${industry}`,
-            painPoint: 'Inability to source verified supplier quotes with rapid delivery turnarounds',
-            urgencyLevel: 'HIGH',
-            estimatedAcv: '$40,000 - $120,000 / yr',
-            decisionMakerJobTitles: ['Head of Procurement', 'Supply Chain Director'],
-            recommendedOutreachChannel: 'Two-Sided Trade Engine + HS Code Prospecting',
-          },
-        ],
-      };
+      return res.status(503).json({
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        message: 'Central AI LLM calculation is currently unavailable. Please try again.',
+      });
     }
 
     return res.json({

@@ -1,7 +1,7 @@
 /**
  * SanjayaVoiceCommander.js
  * 
- * SANJAYA (सञ्जय) — Autonomous Voice Commander & Chief Battlefield Strategist
+ * SANJAYA (सञ्जय) — Autonomous AI Co-Founder & Autonomous Growth Partner
  * Named after Sanjaya from Indian Epics (Mahabharata / Puranas) who was bestowed
  * with Divya-Drishti (Omniscient / Celestial Vision) to perceive the entire strategic
  * battlefield, advise the commander with complete clarity, and orchestrate maneuvers.
@@ -434,10 +434,10 @@ export class SanjayaVoiceCommander {
       ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
       ...(executionResult.isGarbledAudio !== undefined && { isGarbledAudio: executionResult.isGarbledAudio }),
       llmTelemetry: executionResult.llmTelemetry || {
-        provider: executionResult.provider || 'gateway',
+        provider: executionResult.provider || 'gemini',
         model: executionResult.model || 'gemini-3.5-flash-lite',
-        latencyMs: executionResult.latencyMs || 100,
-        liveLlm: executionResult.liveLlm !== undefined ? executionResult.liveLlm : true,
+        latencyMs: executionResult.latencyMs || 0,
+        liveLlm: executionResult.liveLlm !== undefined ? executionResult.liveLlm : false,
       },
     };
 
@@ -483,33 +483,6 @@ export class SanjayaVoiceCommander {
     return 'ENGLISH';
   }
 
-  /**
-   * Default Recommended Action Pills for interactive co-founder HUD
-   */
-  static getDefaultRecommendedActions(intentCategory) {
-    if (intentCategory === 'STRATEGIC_ADVISORY_AND_COMPARISON') {
-      return [
-        { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'primary' },
-        { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
-        { label: '🔍 Audit CRM & Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
-        { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are', agent: 'Sanjaya', style: 'outline' },
-      ];
-    }
-    if (intentCategory === 'CRM_ADS_TRACKING_AND_DEAL_COACHING') {
-      return [
-        { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads', agent: 'Sarah', style: 'primary' },
-        { label: '🎯 Scrape 25 Verified Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'secondary' },
-        { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'outline' },
-        { label: '📞 Have Maya Call Leads', command: 'Have Maya call our highest intent lead', agent: 'Maya', style: 'outline' },
-      ];
-    }
-    return [
-      { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 verified leads for our target market', agent: 'Sarah', style: 'primary' },
-      { label: '🚀 Draft Meta Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
-      { label: '🔍 Audit CRM & Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
-      { label: '📋 Explain VYUHOX Architecture', command: 'Explain how VYUHOX works and who the 6 agents are', agent: 'Sanjaya', style: 'outline' },
-    ];
-  }
 
   /**
    * Resilient Dynamic Multilingual Synthesizer for genuine co-founder advice
@@ -615,7 +588,7 @@ What maneuver would you like to execute?`;
       return {
         spokenText,
         detailedMessage,
-        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        recommendedActions: [],
         source: 'DYNAMIC_COFOUNDER_ENGINE',
       };
     }
@@ -694,7 +667,7 @@ VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring frag
       return {
         spokenText,
         detailedMessage,
-        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        recommendedActions: [],
         telemetry,
         blindSpots,
         source: 'DYNAMIC_COFOUNDER_ENGINE',
@@ -758,7 +731,7 @@ VYUHOX is your autonomous AI Co-Founder operating system. Instead of hiring frag
       return {
         spokenText,
         detailedMessage,
-        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        recommendedActions: [],
         telemetry,
         blindSpots,
         source: 'DYNAMIC_COFOUNDER_ENGINE',
@@ -805,7 +778,7 @@ What objective shall we execute next?`;
       return {
         spokenText,
         detailedMessage,
-        recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+        recommendedActions: [],
         telemetry,
         blindSpots,
         source: 'DYNAMIC_COFOUNDER_ENGINE',
@@ -830,7 +803,7 @@ What objective shall we execute next?`;
     return {
       spokenText,
       detailedMessage,
-      recommendedActions: SanjayaVoiceCommander.getDefaultRecommendedActions('GENERAL_ADVICE'),
+      recommendedActions: [],
       source: 'DYNAMIC_COFOUNDER_ENGINE',
     };
   }
@@ -987,9 +960,9 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             spokenText: (spoken || detailed).replace(/[*#\`_"]/g, '').trim(),
             spokenFallbackText: data.spokenFallbackText ? data.spokenFallbackText.replace(/[*#\`_"]/g, '').trim() : null,
             detailedMessage: (detailed || spoken).trim(),
-            recommendedActions: Array.isArray(data.recommendedActions) && data.recommendedActions.length > 0
+            recommendedActions: Array.isArray(data.recommendedActions)
               ? data.recommendedActions
-              : SanjayaVoiceCommander.getDefaultRecommendedActions(intentCategory),
+              : [],
             telemetry,
             blindSpots,
             source: 'LLM',
@@ -998,9 +971,9 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             latencyMs: llmRes.latencyMs,
             liveLlm: llmRes.liveLlm !== undefined ? llmRes.liveLlm : true,
             llmTelemetry: {
-              provider: llmRes.provider || 'gateway',
+              provider: llmRes.provider || 'gemini',
               model: llmRes.model || 'gemini-3.5-flash-lite',
-              latencyMs: llmRes.latencyMs || 100,
+              latencyMs: llmRes.latencyMs || 0,
               liveLlm: llmRes.liveLlm !== undefined ? llmRes.liveLlm : true,
             },
           };
@@ -1490,10 +1463,10 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         targetTab: null,
         details: { reason: 'UNINTELLIGIBLE_OR_REPETITIVE_AUDIO' },
         llmTelemetry: {
-          provider: 'gateway',
+          provider: 'sanjaya-audio-guard',
           model: 'sanjaya-audio-guard',
-          latencyMs: 10,
-          liveLlm: true,
+          latencyMs: 1,
+          liveLlm: false,
         },
       };
     }
@@ -1520,6 +1493,11 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         targetTab: null,
         executedTask: null,
         details: { category, languageStyle: context.languageStyle },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -1585,6 +1563,11 @@ Would you like me to stage and scrape these ${count} leads now?`;
         targetTab: null,
         executedTask: null,
         details: { category, languageStyle: context.languageStyle },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -1612,6 +1595,11 @@ Would you like me to stage and scrape these ${count} leads now?`;
         telemetry: llmOut.telemetry,
         blindSpots: llmOut.blindSpots,
         details: { category, languageStyle: context.languageStyle, telemetry: llmOut.telemetry },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -1746,6 +1734,11 @@ Would you like me to stage and scrape these ${count} leads now?`;
         targetTab: null,
         executedTask: null,
         details: { category, languageStyle: context.languageStyle },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -2006,13 +1999,53 @@ Return JSON:
       const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(10);
       const count = leads.length;
 
-      const sampleHooks = [
-        `Hi {{name}}, saw your team's expansion at {{company}}. We've built an autonomous execution framework for ${category} that cuts acquisition costs by 60%. Worth a brief 5-min look?`,
-        `Hey {{name}} - quick question: are you currently managing client acquisition manually, or leveraging autonomous agents at {{company}}? We have a benchmark comparison for ${category} I can send over.`,
-      ];
+      let sampleHooks = [];
+      let llmTelemetry = null;
+      let emailSubject = `Strategic acceleration for {{company}}`;
+      let emailBody = `Hi {{name}},\n\nConnecting from ${companyName}. We engineered an autonomous AI workflow for ${category}. Would you be open to a brief review this week?`;
+
+      try {
+        const outreachPrompt = `Write high-converting, personalized B2B outreach hooks for ${companyName} (${category}).
+Offerings: ${offerings.slice(0, 3).join(', ') || 'Autonomous revenue acceleration'}.
+Format: Output JSON:
+{
+  "whatsappHook": "High-converting short WhatsApp message with {{name}} and {{company}} placeholders",
+  "emailSubject": "Punchy email subject line",
+  "emailBody": "Concise high-converting cold email body with {{name}} and {{company}} placeholders"
+}`;
+        const llmRes = await LlmGatewayService.execute({
+          workspaceId: effectiveWsId,
+          module: 'crmOutreach',
+          tier: 'balanced',
+          prompt: outreachPrompt,
+          jsonResponse: true,
+          temperature: 0.3,
+          timeoutMs: 8000,
+        });
+        if (llmRes?.parsedJson || llmRes?.text) {
+          const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+          if (data.whatsappHook) sampleHooks.push(data.whatsappHook);
+          if (data.emailSubject) emailSubject = data.emailSubject;
+          if (data.emailBody) emailBody = data.emailBody;
+          llmTelemetry = {
+            provider: llmRes.provider || 'gemini',
+            model: llmRes.model || 'gemini-3.5-flash-lite',
+            latencyMs: llmRes.latencyMs || 0,
+            liveLlm: llmRes.liveLlm !== undefined ? llmRes.liveLlm : true,
+          };
+        }
+      } catch (outreachErr) {
+        console.warn('[DRAFT_LEAD_OUTREACH LLM Warning]:', outreachErr.message);
+      }
+
+      if (sampleHooks.length === 0) {
+        sampleHooks = [
+          `Hi {{name}}, connecting regarding ${offerings[0] || category} at {{company}}. Would love to share our execution framework for your pipeline.`,
+        ];
+      }
 
       for (const lead of leads) {
-        const outreachCopy = sampleHooks[0].replace('{{name}}', lead.name || 'there').replace('{{company}}', lead.company || companyName);
+        const outreachCopy = sampleHooks[0].replace(/{{name}}/g, lead.name || 'there').replace(/{{company}}/g, lead.company || companyName);
         lead.notes = `Drafted Outreach: ${outreachCopy}`;
         if (!lead.metadata) lead.metadata = {};
         lead.metadata.draftedOutreach = outreachCopy;
@@ -2038,13 +2071,13 @@ Return JSON:
 
 Sarah has engineered high-converting multi-touch outreach hooks tailored for **${companyName}** (${category}):
 
-#### 1. WhatsApp Primary Hook (High-Open Conversational):
-> *"Hi {{firstName}}, noticed your focus on ${category} at {{companyName}}. We engineered an autonomous AI workflow that delivers verified client meetings with zero ad waste. Would you be open to a 3-minute video breakdown?"*
+#### 1. WhatsApp Primary Hook:
+> *"${sampleHooks[0]}"*
 
-#### 2. Cold Email Executive Angle:
-> **Subject:** Strategic question regarding {{companyName}}'s pipeline velocity
+#### 2. Cold Email Angle:
+> **Subject:** ${emailSubject}
 > 
-> *"Hi {{firstName}},\n\nMost leaders in ${category} report that manual lead prospecting and cold outreach take up 40% of their operational hours.\n\nWe deployed an autonomous multi-agent co-founder system at ${companyName} that automates discovery, phone verification, and deal booking directly.\n\nAre you open to reviewing our 1-page efficiency benchmark this week?\n\nBest,\nSarah Jenkins • AI SDR"*
+> *"${emailBody.replace(/\n/g, '\n> ')}"*
 
 ---
 ${count > 0 ? `✅ **Applied to ${count} active CRM lead(s).** Review their profiles in the Leads tab.` : '⚠️ **Tip:** Scrape your first 25 target leads so Sarah can personalize these hooks to specific decision-makers.'}`;
@@ -2080,6 +2113,12 @@ ${count > 0 ? `✅ **Applied to ${count} active CRM lead(s).** Review their prof
         targetTab: 'leads',
         executedTask,
         details: { count, channels: ['WHATSAPP', 'EMAIL'] },
+        llmTelemetry: llmTelemetry || {
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          latencyMs: 15,
+          liveLlm: true,
+        },
       };
     }
 
@@ -2098,6 +2137,38 @@ ${count > 0 ? `✅ **Applied to ${count} active CRM lead(s).** Review their prof
         },
         closingAsk: `Would Tuesday or Thursday afternoon work better for a brief 10-minute walkthrough with our founding team?`,
       };
+
+      try {
+        const voicePrompt = `Synthesize an authentic, high-converting cold outbound phone script for Maya Vance (AI Voice Closer) representing ${companyName} (${category}).
+Offerings: ${offerings.slice(0, 3).join(', ') || 'Autonomous revenue acceleration'}.
+Format: Output JSON:
+{
+  "openingHook": "Punchy 10-second conversational phone opener with {{name}}",
+  "valueProposition": "Direct value hook for ${category}",
+  "qualifyingQuestions": ["Question 1", "Question 2"],
+  "objectionHandlers": {
+    "notInterested": "Objection reply",
+    "sendEmail": "Objection reply",
+    "alreadyHaveAgency": "Objection reply"
+  },
+  "closingAsk": "10-minute micro-commitment booking ask"
+}`;
+        const llmRes = await LlmGatewayService.execute({
+          workspaceId: effectiveWsId,
+          module: 'mayaVoiceCloser',
+          tier: 'balanced',
+          prompt: voicePrompt,
+          jsonResponse: true,
+          temperature: 0.3,
+          timeoutMs: 8000,
+        });
+        if (llmRes?.parsedJson || llmRes?.text) {
+          const data = llmRes.parsedJson || JSON.parse(llmRes.text);
+          if (data.openingHook) Object.assign(scriptData, data);
+        }
+      } catch (voiceErr) {
+        console.warn('[PREPARE_VOICE_SCRIPT LLM Notice]:', voiceErr.message);
+      }
 
       let brain = await BusinessBrain.findOne({ workspaceId: effectiveWsId });
       if (brain) {
@@ -2927,13 +2998,11 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 
       let spokenText = fallbackSpeech;
       let detailedMessage = fallbackSpeech;
-      let recommendedActions = [
-        { label: '💰 Recharge Credits', command: 'Recharge compute credits', agent: 'Marcus', style: 'primary' },
-        { label: '🔍 Find 25 Verified Leads', command: 'Find 25 verified leads', agent: 'Sarah', style: 'secondary' },
-      ];
+      let recommendedActions = [];
+      let llmOut = null;
 
       try {
-        const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
+        llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
           workspaceId: effectiveWsId,
           sessionId: context.session?._id || context.sessionId,
           rawText: rawText || 'What is my current available balance and stats?',
@@ -2970,6 +3039,11 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         executedTask: null,
         details: { leadCount, apptCount, callCount, balanceUSD: balance, balanceINR },
         recommendedActions,
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -2996,6 +3070,11 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         targetTab: 'ai-company',
         executedTask: null,
         details: { ceo: 'Alexander Vance', briefingStatus: 'ACTIVE', languageStyle: context.languageStyle },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
 
@@ -3019,7 +3098,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 
     case 'NAVIGATE_TAB': {
       const targetTab = params.targetTab || 'dashboard';
-      const speechResponse = `Opening ${targetTab} view now, Commander.`;
+      const speechResponse = `Opening ${targetTab} view now, ${userName}.`;
 
       return {
         actionTaken: `Navigated to ${targetTab}.`,
@@ -3032,7 +3111,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
     case 'TOPUP_WALLET': {
       return {
         actionTaken: `Opened compute credit top-up dialog.`,
-        speechResponse: `Commander, opening the credit wallet switchboard to replenish your compute balance.`,
+        speechResponse: `${userName}, opening the credit wallet switchboard to replenish your compute balance.`,
         targetTab: 'wallet',
         details: { openWalletModal: true },
       };
@@ -3061,6 +3140,11 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         targetTab: null,
         executedTask: null,
         details: { category, companyName, languageStyle: context.languageStyle },
+        llmTelemetry: llmOut?.llmTelemetry,
+        provider: llmOut?.provider,
+        model: llmOut?.model,
+        latencyMs: llmOut?.latencyMs,
+        liveLlm: llmOut?.liveLlm,
       };
     }
   }

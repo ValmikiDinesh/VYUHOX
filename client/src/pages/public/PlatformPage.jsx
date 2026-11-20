@@ -25,7 +25,7 @@ import SeoHead from '../../components/ui/SeoHead';
 
 export default function PlatformPage({
   currency = 'INR',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onNavigate,
   onAuthNavigate,
 }) {

@@ -76,7 +76,7 @@ export default function LeadFinder({
   leads = [],
   wallet,
   currency = 'USD',
-  exchangeRate = 83.5,
+  exchangeRate = null,
   onOpenAddFundsModal,
   onRefreshLeads,
   onOpenNewLeadModal,
@@ -367,7 +367,7 @@ export default function LeadFinder({
       const billingMsg = isFree
         ? `100% Free under your ${planInfo.badge} plan quota (${data.freeLeadsScraped || data.count} leads drawn from plan).`
         : `Deducted $${data.deductedUSD?.toFixed(2)} (${
-            currency === 'INR'
+            currency === 'INR' && exchangeRate
               ? `₹${Math.round((data.deductedUSD || 0) * exchangeRate)}`
               : `$${data.deductedUSD?.toFixed(2)}`
           }) for ${data.billableLeadsScraped || data.count} overage lead(s).`;
@@ -448,7 +448,7 @@ export default function LeadFinder({
               currency === 'INR' ? `₹${overageCostINR}` : `$${overageCostUSD}`
             }).\n\n` +
             `Current wallet balance: $${currentBalance.toFixed(2)} (${
-              currency === 'INR' ? `₹${Math.round(currentBalance * exchangeRate)}` : `$${currentBalance.toFixed(2)}`
+              currency === 'INR' && exchangeRate ? `₹${Math.round(currentBalance * exchangeRate)}` : `$${currentBalance.toFixed(2)}`
             }). Please recharge your wallet to continue.`
         );
         if (onOpenAddFundsModal) onOpenAddFundsModal();
@@ -767,7 +767,7 @@ export default function LeadFinder({
   const totalCostUSD = (limit * RATE_PER_LEAD_USD).toFixed(2);
   const totalCostINR = (limit * RATE_PER_LEAD_INR).toFixed(0);
   const walletBalanceUSD = wallet?.balanceUSD || 0;
-  const walletBalanceINR = Math.round(walletBalanceUSD * exchangeRate);
+  const walletBalanceINR = exchangeRate ? Math.round(walletBalanceUSD * exchangeRate) : 0;
 
   // Detect client business region
   const isIndiaWorkspace =

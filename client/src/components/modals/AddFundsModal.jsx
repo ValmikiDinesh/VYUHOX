@@ -18,7 +18,7 @@ export default function AddFundsModal({
   onSubmit,
   currentBalance = 0,
   currency = 'USD', // 'USD' | 'INR'
-  exchangeRate = 83.5,
+  exchangeRate = null,
 }) {
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
   const [amount, setAmount] = useState(selectedCurrency === 'INR' ? '2500' : '100');
@@ -58,7 +58,7 @@ export default function AddFundsModal({
     if (!isNaN(parsed) && parsed > 0) {
       setLoading(true);
       // If INR, calculate equivalent USD for wallet storage or pass method with currency tag
-      const usdValue = isINR ? parsed / exchangeRate : parsed;
+      const usdValue = isINR && exchangeRate ? parsed / exchangeRate : parsed;
       const methodLabel =
         paymentTab === 'upi'
           ? `UPI Instant (${currencySymbol}${amount})`
@@ -202,9 +202,11 @@ export default function AddFundsModal({
             </span>
             <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', color: '#10B981' }}>
               ${currentBalance?.toFixed(2) || '0.00'} USD
-              <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: '500', marginLeft: '6px' }}>
-                (~₹{((currentBalance || 0) * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })})
-              </span>
+              {exchangeRate ? (
+                <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: '500', marginLeft: '6px' }}>
+                  (~₹{((currentBalance || 0) * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })})
+                </span>
+              ) : null}
             </div>
           </div>
           <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>
