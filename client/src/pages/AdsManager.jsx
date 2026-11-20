@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { resolveSafeMediaUrl, getDynamicBrandPlaceholder as getSharedBrandPlaceholder } from '../utils/safeMediaResolver';
+import WorkspaceMediaPicker from '../components/media/WorkspaceMediaPicker';
 
 // Dynamic, Industry-Aware Brand Placeholder Generator
 // Guarantees zero hardcoded trader images, foreign content, or broken fallbacks
@@ -156,6 +157,7 @@ export default function AdsManager({
   const [formMediaUrl, setFormMediaUrl] = useState('');
   const [formWhatsappGreeting, setFormWhatsappGreeting] = useState('');
   const [isGeneratingAiCopy, setIsGeneratingAiCopy] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // Strategic AI Creative Director & SWOT State
   const [isAiDirectorModalOpen, setIsAiDirectorModalOpen] = useState(false);
@@ -2984,9 +2986,27 @@ export default function AdsManager({
                   </div>
 
                   <div>
-                    <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-                      Media Asset URL
-                    </label>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>
+                        Media Asset URL
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setMediaPickerOpen(true)}
+                        style={{
+                          fontSize: '0.7rem',
+                          color: '#38BDF8',
+                          background: 'rgba(56, 189, 248, 0.1)',
+                          border: '1px solid rgba(56, 189, 248, 0.3)',
+                          borderRadius: '4px',
+                          padding: '2px 8px',
+                          cursor: 'pointer',
+                          fontWeight: '600',
+                        }}
+                      >
+                        + Choose from Media Library
+                      </button>
+                    </div>
                     <input
                       type="text"
                       value={formMediaUrl}
@@ -4221,6 +4241,17 @@ export default function AdsManager({
           </div>
         </div>
       )}
+
+      {/* Workspace Media Library SlideOver Picker (WP-05.5) */}
+      <WorkspaceMediaPicker
+        isOpen={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        activeWorkspace={activeWorkspace}
+        onSelectAsset={(asset) => {
+          if (asset?.url) setFormMediaUrl(asset.url);
+          setMediaPickerOpen(false);
+        }}
+      />
     </div>
   );
 }

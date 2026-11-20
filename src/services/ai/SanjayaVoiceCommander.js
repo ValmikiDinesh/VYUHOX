@@ -42,6 +42,7 @@ import { callingWindowGuard } from '../compliance/CallingWindowGuard.js';
 import { WalletLedgerService } from '../billing/WalletLedgerService.js';
 import { AutonomyGovernanceService } from '../governance/AutonomyGovernanceService.js';
 import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
+import { MediaGatewayService } from '../media/MediaGatewayService.js';
 
 export class SanjayaVoiceCommander {
   /**
@@ -53,10 +54,13 @@ export class SanjayaVoiceCommander {
       : (firstArg || {});
 
     const {
-      commandText,
+      commandText: explicitCommandText,
+      command,
+      directive,
       workspaceId,
-      userName = 'Founder',
-      userId = null,
+      userName: explicitUserName,
+      user,
+      userId: explicitUserId,
       sessionId = null,
       io = null,
       confirmed = false,
@@ -65,6 +69,9 @@ export class SanjayaVoiceCommander {
       idempotencyKey = null,
       uiContext = null,
     } = opts;
+    const commandText = explicitCommandText || command || directive || '';
+    const userName = explicitUserName || user?.name || 'Founder';
+    const userId = explicitUserId || user?._id || null;
     const rawText = (commandText || '').trim();
     if (!rawText) {
       return {
@@ -439,6 +446,7 @@ export class SanjayaVoiceCommander {
       ...(executionResult.fencingToken !== undefined && { fencingToken: executionResult.fencingToken }),
       ...(executionResult.claimToken !== undefined && { claimToken: executionResult.claimToken }),
       ...(executionResult.executedTask !== undefined && { executedTask: executionResult.executedTask }),
+      ...(executionResult.generatedAssets !== undefined && { generatedAssets: executionResult.generatedAssets }),
       ...(executionResult.refreshWorkspace !== undefined && { refreshWorkspace: executionResult.refreshWorkspace }),
       ...(executionResult.telemetry !== undefined && { telemetry: executionResult.telemetry }),
       ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
@@ -1176,6 +1184,21 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       intent: 'ONE_BRIEF_CAMPAIGN',
       parameters: { brief: text },
       confidence: 0.97,
+    };
+  }
+
+  // 3.6 Direct Media Generation (Image, Graphic, Poster, Voiceover, Video, Reel)
+  if (
+    /(?:generate|create|make|design|produce|draw|render|synthesize).*(?:image|photo|visual|poster|graphic|banner|artwork|voiceover|audio|speech|video|reel)\b/i.test(lower) ||
+    /(?:image|poster|graphic|voiceover|video|reel)\s*(?:generate|create|make|design)/i.test(lower)
+  ) {
+    let mediaType = 'IMAGE';
+    if (/\b(?:video|reel|motion|clip)\b/i.test(lower)) mediaType = 'VIDEO';
+    else if (/\b(?:voiceover|audio|speech|voice|sound)\b/i.test(lower)) mediaType = 'AUDIO';
+    return {
+      intent: 'GENERATE_MEDIA',
+      parameters: { mediaType, prompt: text },
+      confidence: 0.96,
     };
   }
 
@@ -3207,6 +3230,118 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       };
     }
 
+    case 'GENERATE_MEDIA': {
+      const mediaType = params.mediaType || 'IMAGE';
+      const promptText = params.prompt || rawText;
+
+      let generatedAssets = [];
+      let speechResponse = '';
+      let spokenText = '';
+
+      try {
+        if (mediaType === 'VIDEO') {
+          const videoRes = await MediaGatewayService.generateVideoReel({
+            workspaceId: effectiveWsId,
+            prompt: promptText,
+            durationSeconds: 15,
+            linkedModule: 'sanjaya',
+          });
+          const asset = videoRes.videoAsset || videoRes.asset;
+          if (asset && asset._id) {
+            generatedAssets.push({
+              assetId: asset._id,
+              url: asset.url || asset.originalUrl,
+              assetType: 'VIDEO',
+              provider: asset.providerUsed || 'runway',
+              model: asset.modelUsed,
+              aspectRatio: asset.aspectRatio || '9:16',
+              artDirectorSpec: asset.artDirectorSpec || null,
+            });
+            speechResponse = `Founder, I have directed and produced a 15-second commercial video reel for "${promptText.slice(0, 40)}". It is now permanently saved to your Workspace Media Library.`;
+            spokenText = `I have produced a 15-second commercial video reel and saved it to your media library.`;
+          } else {
+            speechResponse = `I captured your reel brief: "${promptText.slice(0, 50)}". Upstream video synthesis is currently queued or in preview.`;
+            spokenText = `Your video reel request has been queued.`;
+          }
+        } else if (mediaType === 'AUDIO') {
+          const voiceRes = await MediaGatewayService.generateVoiceover({
+            workspaceId: effectiveWsId,
+            text: promptText,
+            voiceStyle: 'CONFIDENT_EXECUTIVE',
+            linkedModule: 'sanjaya',
+          });
+          const asset = voiceRes.asset || voiceRes;
+          if (asset && asset._id) {
+            generatedAssets.push({
+              assetId: asset._id,
+              url: asset.url || asset.originalUrl,
+              assetType: 'AUDIO',
+              provider: asset.providerUsed || 'gemini',
+              model: asset.modelUsed,
+              aspectRatio: 'NONE',
+              durationSeconds: asset.durationSeconds || 5,
+            });
+            speechResponse = `Voiceover generated with studio fidelity and saved to your Media Library.`;
+            spokenText = `Your voiceover has been synthesized and saved to your media library.`;
+          } else {
+            speechResponse = `Voiceover request processed.`;
+            spokenText = `Voiceover request processed.`;
+          }
+        } else {
+          // Default IMAGE / POSTER / GRAPHIC
+          const imgRes = await MediaGatewayService.generateImage({
+            workspaceId: effectiveWsId,
+            prompt: promptText,
+            taskType: 'imagePhotorealistic',
+            aspectRatio: '1:1',
+            linkedModule: 'sanjaya',
+          });
+          const asset = imgRes.asset || imgRes;
+          if (asset && asset._id) {
+            generatedAssets.push({
+              assetId: asset._id,
+              url: asset.url || asset.originalUrl,
+              assetType: asset.assetType || 'IMAGE',
+              provider: asset.providerUsed || 'gemini',
+              model: asset.modelUsed,
+              aspectRatio: asset.aspectRatio || '1:1',
+              artDirectorSpec: asset.artDirectorSpec || null,
+            });
+            speechResponse = `I synthesized a brand creative for "${promptText.slice(0, 40)}" grounded in our Visual Brand Kit. You can review it directly below or open it in our Layered Canvas Studio.`;
+            spokenText = `I've synthesized your visual creative and saved it to our media library.`;
+          } else {
+            speechResponse = `Visual creative directive logged for "${promptText.slice(0, 40)}". Notice: Media provider reported ${imgRes.code || 'UNAVAILABLE'}.`;
+            spokenText = `Visual creative directive logged.`;
+          }
+        }
+      } catch (mediaErr) {
+        console.warn('[SanjayaVoiceCommander] Media generation note:', mediaErr.message);
+        speechResponse = `I noted your creative directive for "${promptText.slice(0, 40)}". Notice: Media provider reported ${mediaErr.code || mediaErr.message}. No fake graphics were generated per our Zero-Silent-Fallback Law.`;
+        spokenText = `Your media request was captured. The media provider reported a service limitation.`;
+      }
+
+      const executedTask = {
+        taskType: 'GENERATE_MEDIA',
+        status: generatedAssets.length > 0 ? 'COMPLETED' : 'FLAGGED',
+        agentName: 'Ethan Vance',
+        agentRole: 'AI Chief Marketing Officer & Visual Director',
+        title: `AI Creative Synthesis (${mediaType})`,
+        summary: `Synthesized durable creative asset for "${promptText.slice(0, 40)}"`,
+        artifactId: generatedAssets[0]?.assetId?.toString() || effectiveWsId.toString(),
+        targetTab: 'social',
+      };
+
+      return {
+        actionTaken: `Synthesized ${mediaType} creative via MediaGatewayService.`,
+        speechResponse,
+        spokenText,
+        targetTab: 'social',
+        executedTask,
+        generatedAssets,
+        details: { mediaType, promptText, assetCount: generatedAssets.length },
+      };
+    }
+
     case 'ANALYZE_STRATEGY':
     default: {
       const llmOut = await SanjayaVoiceCommander.generateLiveLlmCofounderResponse({
@@ -3939,6 +4074,19 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
     jarvisBriefing,
   };
 }
+
+  classifyIntent(text) {
+    return SanjayaVoiceCommander.classifyIntent(text);
+  }
+
+  static classifyIntent(text) {
+    const parsed = SanjayaVoiceCommander.fallbackRegexParser(text);
+    return parsed?.intent || 'UNKNOWN';
+  }
+
+  processCommand(opts, extra = {}) {
+    return SanjayaVoiceCommander.processCommand(opts, extra);
+  }
 }
 
 export default SanjayaVoiceCommander;

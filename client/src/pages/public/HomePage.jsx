@@ -26,6 +26,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import AnimatedFlowDiagram from '../../components/ui/AnimatedFlowDiagram';
 import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
 
 export default function HomePage({
@@ -77,67 +78,54 @@ export default function HomePage({
   const showcaseTabs = [
     {
       id: 'sanjaya',
-      title: 'Sanjaya Voice Co-Founder',
-      badge: 'Multilingual Voice AI',
-      desc: 'True auto-detect speech recognition in Telugu, Hindi, Tamil, and English with Latin-phonetic TTS fallback.',
+      title: 'Sanjaya 360° Co-Founder',
+      badge: 'Active Screen HUD & Voice',
+      desc: 'Sees what the founder is looking at in real-time, orchestrating multi-channel campaigns with Brand Voice grounding.',
       snippet: {
         speaker: 'Sanjaya AI Co-Founder',
-        language: 'Auto-Detected: Telugu (తెలుగు) / Tinglish',
-        prompt: '"ఈ వారం pipeline లో high-intent enterprise deals status enti?"',
-        response: 'Battlefield intelligence confirmed, Commander. We have 4 enterprise deals in Stage 3 totaling $78,500 pipeline value. Sophia has scheduled Maya Vance to close the CyberScale Inc deal tomorrow at 11:30 AM IST.',
-        action: 'Recommended Action: Dispatched calendar briefing & confirmed L3 Spend Guardrails active.',
+        language: 'Multilingual Autonomous Brain',
+        prompt: '"Sanjaya, turn this B2B SaaS offer into an ad poster and multi-scene video reel."',
+        response: 'Battlefield intelligence confirmed. Grounded in your Brand Voice Kit (#6366F1 indigo, Cabinet Grotesk typography). Dispatched Recraft AI for 4:5 image ad and Runway Gen-3 for 9:16 motion reel with Gemini TTS voiceover.',
+        action: 'Artifacts generated & synced to Workspace Media Library with Zero-Key inheritance.',
       },
     },
     {
-      id: 'scraper',
-      title: 'Waterfall Lead Scraper',
-      badge: 'B2B Outbound Engine',
-      desc: 'Autonomous multi-source extraction across Google Maps, LinkedIn & directories with phone/email verification.',
+      id: 'media',
+      title: 'Multi-Provider Media Studio',
+      badge: '12 AI Engines',
+      desc: 'Canva-style layered canvas, Runway & Kling video reels, and ElevenLabs neural audio without host dependencies.',
       snippet: {
-        speaker: 'Sarah Chen • Autonomous SDR',
-        language: 'Waterfall Verification Pipeline',
+        speaker: 'AI Creative Director',
+        language: 'Multi-Engine Media Gateway',
+        prompt: '"Generate 3 ad creatives for our post-quantum cryptography suite with negative prompt constraints."',
+        response: 'Composed 3 variants via Recraft v3 and fal FLUX Schnell. Enforced brand exclusions (no cartoon caricatures, no low-res artifacts). Attached to Paid Ads manager with 1:1, 4:5, and 9:16 aspect ratios.',
+        action: 'Zero Unsplash fallbacks • 100% genuine AI media synthesized.',
+      },
+    },
+    {
+      id: 'revenue',
+      title: 'Autonomous Revenue Engine',
+      badge: 'Outbound + Ads + Voice',
+      desc: 'Waterfall lead discovery, autonomous Meta & Google ads with fatigue self-healing, and sub-800ms Maya voice closer.',
+      snippet: {
+        speaker: 'Sarah Chen • Outbound SDR',
+        language: 'Autonomous Acquisition Loop',
         prompt: 'Target: "Fintech CTOs in California with >$5M ARR"',
         response: '142 verified accounts enriched in 9.4 seconds. Validated MX records, suppressed 3 DNC entries, and tagged 18 high-growth hiring signals.',
         action: 'Auto-routed to AI-Native CRM under "High Priority Inbound"',
       },
     },
     {
-      id: 'ads',
-      title: 'Autonomous Paid Ads',
-      badge: 'ROAS Maximizer',
-      desc: 'Continuous real-time optimization across Meta & Google Ads with strict daily budget guardrails.',
+      id: 'seo',
+      title: 'SEO & AEO Studio',
+      badge: 'Technical Crawl & llms.txt',
+      desc: 'Deterministic SSRF-hardened technical website audits, Schema.org JSON-LD generation, and ChatGPT/Perplexity indexing.',
       snippet: {
-        speaker: 'Sophia Sterling • Autonomous CRO',
-        language: 'Budget & Creative Arbiter',
-        prompt: 'Objective: Maximize qualified demo bookings at <$85 CAC',
-        response: 'Reallocated $340 daily spend from underperforming Meta lookalikes into high-intent Google Search intent cluster. Blended CAC dropped from $112 to $71.',
-        action: 'ROAS climbed to 3.84x • 0 manual campaign tweaks required.',
-      },
-    },
-    {
-      id: 'maya',
-      title: 'Maya Voice Closer',
-      badge: 'Sub-800ms Voice Bridge',
-      desc: 'Natural conversational phone closing with real-time objection handling and instant calendar bookings.',
-      snippet: {
-        speaker: 'Maya Vance • AI Voice Closer',
-        language: 'Telephony Neural Bridge',
-        prompt: 'Inbound prospect asking: "Can your system guarantee data isolation between our client workspaces?"',
-        response: '"Absolutely. VYUHOX enforces strict workspace-scoped tenancy with double-entry cryptographic verification. No tenant data ever crosses boundary boundaries."',
-        action: 'Calendar invitation auto-sent to lead@enterprise.com via Google Calendar.',
-      },
-    },
-    {
-      id: 'llm',
-      title: 'Zero-Key Managed AI Engine',
-      badge: 'Super Admin Control Plane',
-      desc: '100% zero-key client inheritance. Workspaces never need to bring API keys or configure rate limits.',
-      snippet: {
-        speaker: 'Platform Security Guard',
-        language: 'Centralized Gateway',
-        prompt: 'Workspace Task: High-throughput prompt orchestration',
-        response: 'Inheriting platform Gemini 2.5 Pro primary tier with automatic fallback to OpenAI GPT-4o. AES-256-GCM vault verified with zero client key exposure.',
-        action: 'Latency: 284ms • Cost: Wholesale utility ledger tracked.',
+        speaker: 'SEO & AEO Director',
+        language: 'Answer Engine Indexer',
+        prompt: '"Run live crawl on vyuhox.com and optimize for ChatGPT & Perplexity discovery."',
+        response: 'Crawl complete: 94/100 Technical Health. Generated 4 Schema.org JSON-LD definitions (SoftwareApplication, Organization) and synthesized /llms.txt with topical cluster outlines.',
+        action: 'AEO schema generated & ready for 1-click deployment.',
       },
     },
   ];
@@ -411,6 +399,11 @@ export default function HomePage({
             </div>
           </div>
         </SurfaceCard>
+
+        {/* Animated Multi-Agent Workflow Loop (WP-UI.3) */}
+        <div style={{ marginTop: '36px' }}>
+          <AnimatedFlowDiagram activeStep={2} />
+        </div>
       </section>
 
       {/* 3. 6-PILLAR BENTO GRID */}

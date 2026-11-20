@@ -37,8 +37,10 @@ import {
   PhoneCall,
   Radio,
   Award,
+  Paperclip,
 } from 'lucide-react';
 import { api } from '../services/api';
+import WorkspaceMediaPicker from '../components/media/WorkspaceMediaPicker';
 
 const CHANNEL_CONFIG = {
   WHATSAPP: {
@@ -151,6 +153,7 @@ export default function OmnichannelInbox({
   const [composeText, setComposeText] = useState('');
   const [activeComposeChannel, setActiveComposeChannel] = useState('WHATSAPP');
   const [isSending, setIsSending] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // AI Copilot
   const [aiSuggestion, setAiSuggestion] = useState(null);
@@ -1645,6 +1648,27 @@ export default function OmnichannelInbox({
                     resize: 'none',
                   }}
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setMediaPickerOpen(true)}
+                  title="Attach Media from Library"
+                  style={{
+                    height: '48px',
+                    width: '48px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    color: '#94A3B8',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <Paperclip size={18} />
+                </button>
 
                 <button
                   id="send-message-btn"
@@ -3184,6 +3208,19 @@ export default function OmnichannelInbox({
           </div>
         </div>
       )}
+
+      {/* Workspace Media Library SlideOver Picker (WP-05.5) */}
+      <WorkspaceMediaPicker
+        isOpen={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        activeWorkspace={activeWorkspace}
+        onSelectAsset={(asset) => {
+          if (asset?.url) {
+            setComposeText((prev) => (prev ? `${prev}\n${asset.url}` : asset.url));
+          }
+          setMediaPickerOpen(false);
+        }}
+      />
     </div>
   );
 }

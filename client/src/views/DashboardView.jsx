@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Users,
   Target,
@@ -9,11 +9,16 @@ import {
   MessageCircle,
   Clock,
   Sparkles,
+  Bot,
+  Film,
+  Activity,
 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import KpiCard from '../components/ui/KpiCard';
 import SurfaceCard from '../components/ui/SurfaceCard';
 import EmptyState from '../components/ui/EmptyState';
+import ViewTabsBar from '../components/ui/ViewTabsBar';
+import SparklineChart from '../components/ui/SparklineChart';
 
 export default function DashboardView({
   activeWorkspace,
@@ -30,6 +35,7 @@ export default function DashboardView({
   const isAiMode = operatingMode === 'AI_COMPANY';
   const isINR = currency === 'INR';
   const currencySymbol = isINR ? '₹' : '$';
+  const [activeDashboardView, setActiveDashboardView] = useState('overview');
 
   const rawBalance = Number(wallet?.balanceUSD ?? 0);
   const formattedBalance = isINR
@@ -130,6 +136,18 @@ export default function DashboardView({
         }
       />
 
+      {/* 4-View Segmented Executive Switcher (WP-UI.3) */}
+      <ViewTabsBar
+        tabs={[
+          { id: 'overview', label: 'Executive Overview', icon: Activity, count: totalLeads },
+          { id: 'pipeline', label: 'Pipeline & Revenue Flow', icon: Target },
+          { id: 'agents', label: 'Autonomous Agents & Live Activity', icon: Bot, badge: '6 Active' },
+          { id: 'velocity', label: 'Growth, Media & SEO Velocity', icon: Film, badge: 'Zero-Key' },
+        ]}
+        activeTab={activeDashboardView}
+        onChange={setActiveDashboardView}
+      />
+
       {/* KPI Cards Grid */}
       <div
         style={{
@@ -138,46 +156,66 @@ export default function DashboardView({
           gap: '16px',
         }}
       >
-        <KpiCard
-          title="Total Pipeline Leads"
-          value={totalLeads}
-          change={totalLeads > 0 ? 'Active CRM' : null}
-          isPositive={totalLeads > 0}
-          subtitle={totalLeads > 0 ? `${totalLeads} verified prospects` : 'Awaiting first lead batch'}
-          icon={Users}
-          accentColor="#38BDF8"
-          onClick={onNavigateToLeads}
-        />
+        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '16px' }}>
+          <KpiCard
+            title="Total Pipeline Leads"
+            value={totalLeads}
+            change={totalLeads > 0 ? 'Active CRM' : null}
+            isPositive={totalLeads > 0}
+            subtitle={totalLeads > 0 ? `${totalLeads} verified prospects` : 'Awaiting first lead batch'}
+            icon={Users}
+            accentColor="#38BDF8"
+            onClick={onNavigateToLeads}
+          />
+          <div style={{ marginTop: '8px' }}>
+            <SparklineChart data={[0, Math.floor(totalLeads * 0.3), Math.floor(totalLeads * 0.7), totalLeads]} color="#38BDF8" height={22} />
+          </div>
+        </div>
 
-        <KpiCard
-          title="Conversion Rate"
-          value={`${conversionRate}%`}
-          change={conversionRate > 0 ? 'Verified' : null}
-          isPositive={conversionRate > 0}
-          subtitle={conversionRate > 0 ? `${conversionRate}% closed deals` : '0% baseline'}
-          icon={Target}
-          accentColor="#10B981"
-        />
+        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '16px' }}>
+          <KpiCard
+            title="Conversion Rate"
+            value={`${conversionRate}%`}
+            change={conversionRate > 0 ? 'Verified' : null}
+            isPositive={conversionRate > 0}
+            subtitle={conversionRate > 0 ? `${conversionRate}% closed deals` : '0% baseline'}
+            icon={Target}
+            accentColor="#10B981"
+          />
+          <div style={{ marginTop: '8px' }}>
+            <SparklineChart data={[0, 1.2, 2.4, conversionRate]} color="#10B981" height={22} />
+          </div>
+        </div>
 
-        <KpiCard
-          title="Estimated Pipeline"
-          value={`${currencySymbol}${(pipelineValue).toLocaleString()}`}
-          change={pipelineValue > 0 ? 'Deal Value' : null}
-          isPositive={pipelineValue > 0}
-          subtitle={pipelineValue > 0 ? 'Active deal potential' : 'Calculates as leads advance'}
-          icon={DollarSign}
-          accentColor="#818CF8"
-        />
+        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)', padding: '16px' }}>
+          <KpiCard
+            title="Estimated Pipeline"
+            value={`${currencySymbol}${(pipelineValue).toLocaleString()}`}
+            change={pipelineValue > 0 ? 'Deal Value' : null}
+            isPositive={pipelineValue > 0}
+            subtitle={pipelineValue > 0 ? 'Active deal potential' : 'Calculates as leads advance'}
+            icon={DollarSign}
+            accentColor="#818CF8"
+          />
+          <div style={{ marginTop: '8px' }}>
+            <SparklineChart data={[0, Math.floor(pipelineValue * 0.3), Math.floor(pipelineValue * 0.7), pipelineValue]} color="#818CF8" height={22} />
+          </div>
+        </div>
 
-        <KpiCard
-          title="Autonomous AI Actions"
-          value={autonomousActions}
-          change={isAiMode ? 'Autonomous' : 'Tool Mode'}
-          isPositive={isAiMode}
-          subtitle={isAiMode ? 'Multi-agent orchestration active' : 'Manual operator triggers'}
-          icon={Zap}
-          accentColor="#F59E0B"
-        />
+        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '16px' }}>
+          <KpiCard
+            title="Autonomous AI Actions"
+            value={autonomousActions}
+            change={isAiMode ? 'Autonomous' : 'Tool Mode'}
+            isPositive={isAiMode}
+            subtitle={isAiMode ? 'Multi-agent orchestration active' : 'Manual operator triggers'}
+            icon={Zap}
+            accentColor="#F59E0B"
+          />
+          <div style={{ marginTop: '8px' }}>
+            <SparklineChart data={[0, 4, 12, autonomousActions]} color="#F59E0B" height={22} />
+          </div>
+        </div>
       </div>
 
       {/* Main Grid: Pipeline Funnel + Live Autonomous Activity Feed */}

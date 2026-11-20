@@ -10,6 +10,8 @@ import {
   Sparkles,
   ExternalLink,
   LifeBuoy,
+  Cpu,
+  Film,
 } from 'lucide-react';
 
 export default function SuperAdminSidebar({
@@ -33,6 +35,18 @@ export default function SuperAdminSidebar({
       badge: pendingTicketsCount > 0 ? `${pendingTicketsCount} New` : null,
       badgeColor: '#EF4444',
       description: 'Accounts, inspect view & tickets',
+    },
+    {
+      id: 'llm_control',
+      label: 'AI LLM Control Plane',
+      icon: Cpu,
+      description: 'Tier routing, models & failover cascade',
+    },
+    {
+      id: 'media_vault',
+      label: 'Media AI Vault (12 Providers)',
+      icon: Film,
+      description: 'Runway, fal, Kling, HeyGen, Luma & Canva',
     },
     {
       id: 'integrations',

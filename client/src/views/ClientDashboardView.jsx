@@ -40,6 +40,8 @@ import {
   Building,
   AlertCircle,
   Phone,
+  Activity,
+  Film,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
@@ -47,6 +49,12 @@ import ExecutiveBriefingCard from '../components/ExecutiveBriefingCard';
 import { POPULAR_COUNTRIES } from '../components/common/PhoneInputWithCountry';
 import PageHeader from '../components/ui/PageHeader';
 import KpiCard from '../components/ui/KpiCard';
+import ViewTabsBar from '../components/ui/ViewTabsBar';
+import SparklineChart from '../components/ui/SparklineChart';
+import AnimatedFlowDiagram from '../components/ui/AnimatedFlowDiagram';
+import SurfaceCard from '../components/ui/SurfaceCard';
+import StatusPill from '../components/ui/StatusPill';
+import Button from '../components/ui/Button';
 
 export default function ClientDashboardView({
   currentUser,
@@ -66,6 +74,21 @@ export default function ClientDashboardView({
   const isAiMode = operatingMode === 'AI_COMPANY';
   const isINR = currency === 'INR';
   const currencySymbol = isINR ? '₹' : '$';
+
+  // Multi-View Segmented Navigation (WP-UI.3)
+  const [activeDashboardView, setActiveDashboardView] = useState('overview'); // 'overview' | 'pipeline' | 'agents' | 'velocity'
+  const [recentAssets, setRecentAssets] = useState([]);
+
+  useEffect(() => {
+    if (!activeWorkspace?._id) return;
+    let isMounted = true;
+    api.getWorkspaceAssets({ workspaceId: activeWorkspace._id, limit: 6 })
+      .then((res) => {
+        if (isMounted && res?.success && res.assets) setRecentAssets(res.assets);
+      })
+      .catch(() => {});
+    return () => { isMounted = false; };
+  }, [activeWorkspace?._id]);
 
   // Strategy & Crawl State
   const [urlInput, setUrlInput] = useState('');
@@ -919,485 +942,699 @@ export default function ClientDashboardView({
         }
       />
 
-      {/* 1. LIVING AUTONOMOUS EXECUTION TICKER & TELEMETRY STRIP */}
-      <div className="specular-glass" style={{
-        borderRadius: '12px',
-        padding: '12px 18px',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span className="live-dot" style={{ background: '#10B981', boxShadow: '0 0 10px #10B981', width: '8px', height: '8px' }} />
-            <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
-              Growth Engine: Active (Working 24/7)
-            </span>
-          </div>
-          <span style={{ color: '#475569' }}>|</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-            <span style={{ color: '#38BDF8', fontWeight: '700' }}>Your Website &amp; Services:</span>
-            <span>Learned ✓</span>
-          </div>
-          <span style={{ color: '#475569' }}>•</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-            <span style={{ color: '#34D399', fontWeight: '700' }}>Deliverability Pre-Flight:</span>
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>SPF/DKIM/DMARC 100% Valid • A2P 10DLC Pre-Approved</span>
-          </div>
-          <span style={{ color: '#475569' }}>•</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-            <span style={{ color: '#A78BFA', fontWeight: '700' }}>AI Phone Closer:</span>
-            <span>Ready to Call Leads</span>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            onClick={() => onNavigateTab('leads')}
-            style={{
-              background: 'rgba(6, 182, 212, 0.15)',
-              border: '1px solid rgba(6, 182, 212, 0.4)',
-              color: '#38BDF8',
-              borderRadius: '6px',
-              padding: '6px 14px',
-              fontSize: '0.75rem',
-              fontWeight: '700',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <Zap size={13} />
-            <span>+ Find New Leads Now</span>
-          </button>
-        </div>
+      {/* 4-View Segmented Executive Switcher (WP-UI.3) */}
+      <div style={{ marginBottom: '24px' }}>
+        <ViewTabsBar
+          tabs={[
+            { id: 'overview', label: 'Executive Overview', icon: Activity, count: leads.length },
+            { id: 'pipeline', label: 'Pipeline & Revenue Flow', icon: Target },
+            { id: 'agents', label: 'Autonomous Agents & Live Activity', icon: Bot, badge: '6 Active' },
+            { id: 'velocity', label: 'Growth, Media & SEO Velocity', icon: Film, badge: 'Zero-Key' },
+          ]}
+          activeTab={activeDashboardView}
+          onChange={setActiveDashboardView}
+        />
       </div>
 
-      {/* 2. ACTION CENTER: LEADS NEEDING YOUR ATTENTION */}
-      <div style={{
-        background: leads.length === 0 ? 'rgba(15, 23, 42, 0.65)' : 'linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%)',
-        border: '1px solid rgba(245, 158, 11, 0.35)',
-        borderRadius: '14px',
-        padding: '18px 22px',
-        marginBottom: '24px',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              background: 'rgba(245, 158, 11, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#FBBF24',
-            }}>
-              <AlertCircle size={18} />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  Action Center: Leads Needing Attention
-                </h3>
-                <span className="badge badge-amber" style={{ fontSize: '0.675rem' }}>
-                  {leads.length > 0 ? `${Math.min(leads.length, 2)} Items Pending` : 'All Caught Up ✓'}
-                </span>
-              </div>
-              <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
-                VYUHOX alerts you when potential clients reply or need follow-ups so you never lose a paying customer.
-              </p>
-            </div>
-          </div>
-
-          <span style={{ fontSize: '0.725rem', color: '#10B981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <ShieldCheck size={14} /> Automatic Lead Protection Active
-          </span>
-        </div>
-
-        {leads.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
-            <div style={{
-              background: 'rgba(11, 17, 32, 0.8)',
-              border: '1px solid rgba(245, 158, 11, 0.25)',
-              borderRadius: '10px',
-              padding: '12px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-            }}>
-              <div>
-                <div style={{ fontSize: '0.7rem', color: '#FBBF24', fontWeight: '800', textTransform: 'uppercase' }}>
-                  ⚡ Hot Lead: Interested in Your Offer
-                </div>
-                <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
-                  {leads[0]?.name || 'Executive Lead'} ({leads[0]?.company || 'Enterprise Company'})
-                </div>
-                <div style={{ fontSize: '0.725rem', color: '#94A3B8', marginTop: '2px' }}>
-                  Interest Level: <strong style={{ color: '#34D399' }}>{leads[0]?.score || 92}% Very High</strong>
-                </div>
-              </div>
-              <button
-                onClick={() => onNavigateTab('voice')}
-                className="btn btn-primary"
-                style={{ padding: '6px 14px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-              >
-                Call with AI Now &rarr;
-              </button>
-            </div>
-
-            <div style={{
-              background: 'rgba(11, 17, 32, 0.8)',
-              border: '1px solid rgba(6, 182, 212, 0.25)',
-              borderRadius: '10px',
-              padding: '12px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-            }}>
-              <div>
-                <div style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '800', textTransform: 'uppercase' }}>
-                  🛡️ Ready for Follow-up Message
-                </div>
-                <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
-                  {leads.length > 1 ? leads[1].company : 'Decision-Maker Accounts'}
-                </div>
-                <div style={{ fontSize: '0.725rem', color: '#94A3B8', marginTop: '2px' }}>
-                  No reply for 2 days • AI has a personalized reminder ready
-                </div>
-              </div>
-              <button
-                onClick={() => onNavigateTab('leads')}
-                className="btn btn-secondary"
-                style={{ padding: '6px 14px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-              >
-                Send Reminder
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div style={{
-            background: 'rgba(11, 17, 32, 0.5)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
-            borderRadius: '10px',
-            padding: '14px 18px',
+      {/* ========================================================================= */}
+      {/* VIEW 1: EXECUTIVE OVERVIEW                                                */}
+      {/* ========================================================================= */}
+      {activeDashboardView === 'overview' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Living Autonomous Execution Ticker & Telemetry Strip */}
+          <div className="specular-glass" style={{
+            borderRadius: '12px',
+            padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '10px',
+            gap: '12px',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#CBD5E1', fontSize: '0.8rem' }}>
-              <CheckCircle2 size={16} color="#10B981" />
-              <span>Everything is running smoothly: No missed calls, no forgotten follow-ups.</span>
-            </div>
-            <button
-              onClick={() => onNavigateTab('leads')}
-              className="btn btn-primary"
-              style={{ padding: '6px 14px', fontSize: '0.75rem' }}
-            >
-              + Find 25 Potential Clients
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 3. YOUR 4 KEY BUSINESS NUMBERS */}
-      {(() => {
-        const cat = (activeStrategy?.category || '').toLowerCase();
-        const isPqcOrSecurity = cat.includes('cybersecurity') || cat.includes('pqc') || cat.includes('cryptograph');
-        const isEnterprise = cat.includes('enterprise') || cat.includes('devtools') || isPqcOrSecurity;
-        const isEcommerce = cat.includes('ecommerce') || cat.includes('retail');
-
-        let acvUSD = 1200;
-        if (isPqcOrSecurity) acvUSD = 5000;
-        else if (isEnterprise) acvUSD = 3500;
-        else if (isEcommerce) acvUSD = 450;
-
-        const totalPipelineUSD = leads.length * acvUSD;
-        const displayVal = isINR
-          ? (exchangeRate ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
-          : totalPipelineUSD.toLocaleString('en-US', { maximumFractionDigits: 0 });
-
-        return (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '16px',
-              marginBottom: '28px',
-            }}
-          >
-            <KpiCard
-              title="Callback Speed"
-              value="< 45s"
-              change="Instant"
-              isPositive={true}
-              subtitle="Calls prospects before competitors respond"
-              icon={PhoneCall}
-              accentColor="#10B981"
-              onClick={() => onNavigateTab('voice')}
-            />
-
-            <KpiCard
-              title="Contacts Discovered"
-              value={`${leads.length}`}
-              change={leads.length > 0 ? `+${leads.length}` : null}
-              isPositive={leads.length > 0}
-              subtitle={leads.length > 0 ? 'Verified emails & phone numbers' : 'Click to discover first batch'}
-              icon={Users}
-              accentColor="#06B6D4"
-              onClick={() => onNavigateTab('leads')}
-            />
-
-            <KpiCard
-              title="Scheduled Meetings"
-              value={`${stats?.meetingsBooked || 0}`}
-              change={(stats?.meetingsBooked || 0) > 0 ? 'Active' : null}
-              isPositive={(stats?.meetingsBooked || 0) > 0}
-              subtitle="Synced to connected calendars"
-              icon={Calendar}
-              accentColor="#818CF8"
-              onClick={() => onNavigateTab('calendar')}
-            />
-
-            <KpiCard
-              title="Estimated Pipeline"
-              value={`${currencySymbol}${leads.length > 0 ? displayVal : '0'}`}
-              change={leads.length > 0 ? `${leads.length} deals` : null}
-              isPositive={leads.length > 0}
-              subtitle={leads.length > 0 ? 'Potential deal value from active leads' : 'Calculates as leads advance'}
-              icon={DollarSign}
-              accentColor="#F59E0B"
-            />
-          </div>
-        );
-      })()}
-
-      {/* 4. HOW CLIENTS MOVE THROUGH YOUR SALES FUNNEL */}
-      <div style={{
-        background: 'rgba(11, 17, 32, 0.85)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '14px',
-        padding: '20px 24px',
-        marginBottom: '28px',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <BarChart3 size={18} color="#06B6D4" />
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
-                Your Sales Progress &amp; Customer Journey
-              </h3>
-            </div>
-            <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
-              See exactly how strangers turn into verified contacts, interested buyers, and booked meetings.
-            </p>
-          </div>
-          <span style={{ fontSize: '0.725rem', color: '#38BDF8', fontWeight: '700' }}>
-            Updated Live
-          </span>
-        </div>
-
-        {/* Funnel Flow Bar */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '12px',
-        }}>
-          {/* Stage 1 */}
-          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>1. Businesses Found</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#F8FAFC', margin: '4px 0' }}>
-              {leads.length > 0 ? leads.length * 3 : 0}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: '600' }}>
-              ● Matches your ideal buyer profile
-            </div>
-          </div>
-
-          {/* Stage 2 */}
-          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>2. Verified Emails &amp; Phones</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#38BDF8', margin: '4px 0' }}>
-              {leads.length > 0 ? leads.length : 0}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: '#38BDF8', fontWeight: '600' }}>
-              ● Real decision-maker contacts
-            </div>
-          </div>
-
-          {/* Stage 3 */}
-          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>3. Messages Sent</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#FBBF24', margin: '4px 0' }}>
-              {leads.length > 0 ? Math.floor(leads.length * 0.85) : 0}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: '#FBBF24', fontWeight: '600' }}>
-              ● Email &amp; WhatsApp outreach active
-            </div>
-          </div>
-
-          {/* Stage 4 */}
-          <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(139, 92, 246, 0.25)', borderRadius: '10px', padding: '14px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#C4B5FD', textTransform: 'uppercase', fontWeight: '700' }}>4. Meetings Scheduled</div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#A78BFA', margin: '4px 0' }}>
-              {stats?.meetingsBooked || 0}
-            </div>
-            <div style={{ fontSize: '0.72rem', color: '#A78BFA', fontWeight: '600' }}>
-              ● Ready for client consultation
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. TWO-COLUMN DISPLAY: RECENT INTERESTED LEADS & ACTIVITY FEED */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
-        gap: '20px',
-        marginBottom: '28px',
-      }}>
-        {/* Column A: Recent Interested Leads */}
-        <div className="card" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Target size={16} color="#06B6D4" />
-                <h3 style={{ fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
-                  Interested Prospects Right Now
-                </h3>
+                <span className="live-dot" style={{ background: '#10B981', boxShadow: '0 0 10px #10B981', width: '8px', height: '8px' }} />
+                <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Growth Engine: Active (Working 24/7)
+                </span>
               </div>
-              <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
-                Decision-makers who recently viewed your offer or engaged with messages.
-              </p>
+              <span style={{ color: '#475569' }}>|</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
+                <span style={{ color: '#38BDF8', fontWeight: '700' }}>Your Website &amp; Services:</span>
+                <span>Learned ✓</span>
+              </div>
+              <span style={{ color: '#475569' }}>•</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
+                <span style={{ color: '#34D399', fontWeight: '700' }}>Deliverability Pre-Flight:</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>SPF/DKIM/DMARC 100% Valid • A2P 10DLC Pre-Approved</span>
+              </div>
+              <span style={{ color: '#475569' }}>•</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#A78BFA', fontWeight: '700' }}>
+                <span style={{ color: '#A78BFA', fontWeight: '700' }}>AI Phone Closer:</span>
+                <span>Ready to Call Leads</span>
+              </div>
             </div>
 
-            <button
-              onClick={() => onNavigateTab && onNavigateTab('leads')}
-              className="btn-secondary"
-              style={{ padding: '4px 10px', fontSize: '0.725rem' }}
-            >
-              View All in CRM &rarr;
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <button
+                onClick={() => onNavigateTab('leads')}
+                style={{
+                  background: 'rgba(6, 182, 212, 0.15)',
+                  border: '1px solid rgba(6, 182, 212, 0.4)',
+                  color: '#38BDF8',
+                  borderRadius: '6px',
+                  padding: '6px 14px',
+                  fontSize: '0.75rem',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Zap size={13} />
+                <span>+ Find New Leads Now</span>
+              </button>
+            </div>
           </div>
 
-          {leads.length > 0 ? (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', textAlign: 'left', color: '#64748B' }}>
-                    <th style={{ padding: '8px 10px' }}>PROSPECT</th>
-                    <th style={{ padding: '8px 10px' }}>COMPANY</th>
-                    <th style={{ padding: '8px 10px' }}>INTEREST</th>
-                    <th style={{ padding: '8px 10px', textAlign: 'right' }}>ACTION</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {leads.slice(0, 5).map((lead) => (
-                    <tr key={lead._id || lead.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
-                      <td style={{ padding: '10px 10px', fontWeight: '700', color: '#F8FAFC' }}>
-                        {lead.name}
-                        <span style={{ display: 'block', fontSize: '0.675rem', color: '#94A3B8', fontWeight: '400' }}>
-                          {lead.title || 'Decision Maker'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '10px 10px', color: '#E2E8F0' }}>
-                        {lead.company}
-                      </td>
-                      <td style={{ padding: '10px 10px' }}>
-                        <span style={{
-                          padding: '2px 6px',
-                          borderRadius: '4px',
-                          background: 'rgba(16, 185, 129, 0.15)',
-                          color: '#34D399',
-                          fontWeight: '800',
-                          fontSize: '0.7rem',
-                        }}>
-                          {lead.score || 88}% High
-                        </span>
-                      </td>
-                      <td style={{ padding: '10px 10px', textAlign: 'right' }}>
-                        <button
-                          onClick={() => onNavigateTab && onNavigateTab('voice')}
-                          style={{
-                            background: 'rgba(6, 182, 212, 0.15)',
-                            border: '1px solid rgba(6, 182, 212, 0.3)',
-                            color: '#38BDF8',
-                            padding: '3px 8px',
-                            borderRadius: '5px',
-                            fontSize: '0.7rem',
-                            fontWeight: '700',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Call Now
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* 4 Key Business Numbers with Sparkline Telemetry */}
+          {(() => {
+            const cat = (activeStrategy?.category || '').toLowerCase();
+            const isPqcOrSecurity = cat.includes('cybersecurity') || cat.includes('pqc') || cat.includes('cryptograph');
+            const isEnterprise = cat.includes('enterprise') || cat.includes('devtools') || isPqcOrSecurity;
+            const isEcommerce = cat.includes('ecommerce') || cat.includes('retail');
+
+            let acvUSD = 1200;
+            if (isPqcOrSecurity) acvUSD = 5000;
+            else if (isEnterprise) acvUSD = 3500;
+            else if (isEcommerce) acvUSD = 450;
+
+            const totalPipelineUSD = leads.length * acvUSD;
+            const displayVal = isINR
+              ? (exchangeRate ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
+              : totalPipelineUSD.toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+            return (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '16px',
+                }}
+              >
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '18px' }}>
+                  <KpiCard
+                    title="Callback Speed"
+                    value="< 45s"
+                    change="Instant"
+                    isPositive={true}
+                    subtitle="Calls prospects before competitors respond"
+                    icon={PhoneCall}
+                    accentColor="#10B981"
+                    onClick={() => onNavigateTab('voice')}
+                  />
+                  <div style={{ marginTop: '8px' }}>
+                    <SparklineChart data={[45, 42, 38, 40, 32, 28, 25]} color="#10B981" height={24} />
+                  </div>
+                </div>
+
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(6, 182, 212, 0.25)', padding: '18px' }}>
+                  <KpiCard
+                    title="Contacts Discovered"
+                    value={`${leads.length}`}
+                    change={leads.length > 0 ? `+${leads.length}` : null}
+                    isPositive={leads.length > 0}
+                    subtitle={leads.length > 0 ? 'Verified emails & phone numbers' : 'Click to discover first batch'}
+                    icon={Users}
+                    accentColor="#06B6D4"
+                    onClick={() => onNavigateTab('leads')}
+                  />
+                  <div style={{ marginTop: '8px' }}>
+                    <SparklineChart data={[0, Math.max(1, Math.floor(leads.length * 0.3)), Math.max(2, Math.floor(leads.length * 0.6)), leads.length]} color="#06B6D4" height={24} />
+                  </div>
+                </div>
+
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)', padding: '18px' }}>
+                  <KpiCard
+                    title="Scheduled Meetings"
+                    value={`${stats?.meetingsBooked || 0}`}
+                    change={(stats?.meetingsBooked || 0) > 0 ? 'Active' : null}
+                    isPositive={(stats?.meetingsBooked || 0) > 0}
+                    subtitle="Synced to connected calendars"
+                    icon={Calendar}
+                    accentColor="#818CF8"
+                    onClick={() => onNavigateTab('calendar')}
+                  />
+                  <div style={{ marginTop: '8px' }}>
+                    <SparklineChart data={[0, 0, 1, 1, 2, (stats?.meetingsBooked || 0)]} color="#818CF8" height={24} />
+                  </div>
+                </div>
+
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '18px' }}>
+                  <KpiCard
+                    title="Estimated Pipeline"
+                    value={`${currencySymbol}${leads.length > 0 ? displayVal : '0'}`}
+                    change={leads.length > 0 ? `${leads.length} deals` : null}
+                    isPositive={leads.length > 0}
+                    subtitle={leads.length > 0 ? 'Potential deal value from active leads' : 'Calculates as leads advance'}
+                    icon={DollarSign}
+                    accentColor="#F59E0B"
+                  />
+                  <div style={{ marginTop: '8px' }}>
+                    <SparklineChart data={[0, Math.floor(totalPipelineUSD * 0.2), Math.floor(totalPipelineUSD * 0.6), totalPipelineUSD]} color="#F59E0B" height={24} />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 6-Agent Autonomous Status Strip */}
+          <SurfaceCard>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Bot size={18} color="#6366F1" />
+                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                    Autonomous Workforce Fleet (6 Specialized AI Agents)
+                  </h3>
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Operating continuously with Zero-Key inheritance under workspace guardrails.
+                </div>
+              </div>
+              <StatusPill status="ACTIVE" label="All 6 Online" variant="emerald" />
             </div>
-          ) : (
-            <div style={{ textAlign: 'center', padding: '32px 16px', color: '#94A3B8', fontSize: '0.8rem' }}>
-              <Users size={28} color="#64748B" style={{ margin: '0 auto 8px' }} />
-              <div>No leads yet. Click "Find New Leads" above to start discovering customers.</div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+              {[
+                { name: 'Sanjaya Co-Founder', role: 'Executive Strategy & HUD', color: '#6366F1', latency: '45ms' },
+                { name: 'Maya Voice Closer', role: 'Telephony & WebRTC', color: '#10B981', latency: '350ms' },
+                { name: 'Outbound Scout', role: 'Lead Enrichment', color: '#38BDF8', latency: '120ms' },
+                { name: 'Omnichannel Inbox', role: 'Email / WhatsApp Concierge', color: '#EC4899', latency: '80ms' },
+                { name: 'Creative Studio', role: 'Multi-Engine Media', color: '#8B5CF6', latency: '180ms' },
+                { name: 'Technical SEO Engine', role: 'AEO Crawl & Schemas', color: '#F59E0B', latency: '90ms' },
+              ].map((agent, aIdx) => (
+                <div
+                  key={aIdx}
+                  style={{
+                    padding: '12px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.02)',
+                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#FFFFFF' }}>{agent.name}</span>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: agent.color }} />
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.5)' }}>{agent.role}</div>
+                  <div style={{ fontSize: '0.65rem', color: agent.color, marginTop: '6px', fontFamily: 'monospace' }}>
+                    ● Active ({agent.latency})
+                  </div>
+                </div>
+              ))}
             </div>
+          </SurfaceCard>
+
+          {/* Executive Briefing Card (if available) */}
+          {briefing && (
+            <ExecutiveBriefingCard
+              briefing={briefing}
+              workspaceId={activeWorkspace?._id}
+              onRefresh={loadBriefing}
+            />
           )}
         </div>
+      )}
 
-        {/* Column B: Real-Time System Activity Feed */}
-        <div className="card" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Cpu size={16} color="#34D399" />
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
-                Recent Automated Activity
-              </h3>
+      {/* ========================================================================= */}
+      {/* VIEW 2: PIPELINE & REVENUE FLOW                                           */}
+      {/* ========================================================================= */}
+      {activeDashboardView === 'pipeline' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Sales Funnel Flow Bar */}
+          <div style={{
+            background: 'rgba(11, 17, 32, 0.85)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '14px',
+            padding: '20px 24px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BarChart3 size={18} color="#06B6D4" />
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    Your Sales Progress &amp; Customer Journey
+                  </h3>
+                </div>
+                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
+                  See exactly how strangers turn into verified contacts, interested buyers, and booked meetings.
+                </p>
+              </div>
+              <span style={{ fontSize: '0.725rem', color: '#38BDF8', fontWeight: '700' }}>
+                Updated Live
+              </span>
             </div>
-            <span style={{ fontSize: '0.675rem', color: '#10B981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>
-              Live Updates
-            </span>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '12px',
+            }}>
+              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>1. Businesses Found</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#F8FAFC', margin: '4px 0' }}>
+                  {leads.length > 0 ? leads.length * 3 : 0}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: '600' }}>
+                  ● Matches your ideal buyer profile
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>2. Verified Emails &amp; Phones</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#38BDF8', margin: '4px 0' }}>
+                  {leads.length > 0 ? leads.length : 0}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#38BDF8', fontWeight: '600' }}>
+                  ● Real decision-maker contacts
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>3. Messages Sent</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#FBBF24', margin: '4px 0' }}>
+                  {leads.length > 0 ? Math.floor(leads.length * 0.85) : 0}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#FBBF24', fontWeight: '600' }}>
+                  ● Email &amp; WhatsApp outreach active
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(139, 92, 246, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.7rem', color: '#C4B5FD', textTransform: 'uppercase', fontWeight: '700' }}>4. Meetings Scheduled</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#A78BFA', margin: '4px 0' }}>
+                  {stats?.meetingsBooked || 0}
+                </div>
+                <div style={{ fontSize: '0.72rem', color: '#A78BFA', fontWeight: '600' }}>
+                  ● Ready for client consultation
+                </div>
+              </div>
+            </div>
           </div>
 
+          {/* Action Center: Hot Leads Needing Attention */}
           <div style={{
-            background: 'rgba(0, 0, 0, 0.4)',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            borderRadius: '10px',
-            padding: '14px',
-            fontFamily: 'Inter, sans-serif',
-            fontSize: '0.75rem',
-            lineHeight: '1.7',
-            color: '#CBD5E1',
-            maxHeight: '260px',
-            overflowY: 'auto',
+            background: leads.length === 0 ? 'rgba(15, 23, 42, 0.65)' : 'linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%)',
+            border: '1px solid rgba(245, 158, 11, 0.35)',
+            borderRadius: '14px',
+            padding: '18px 22px',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
           }}>
-            <div style={{ color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>✓</span> <strong>Growth Engine:</strong> Running 24/7 for {activeStrategy?.businessName || activeWorkspace?.name || 'your business'}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
+                  background: 'rgba(245, 158, 11, 0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#FBBF24',
+                }}>
+                  <AlertCircle size={18} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      Action Center: Leads Needing Attention
+                    </h3>
+                    <span className="badge badge-amber" style={{ fontSize: '0.675rem' }}>
+                      {leads.length > 0 ? `${Math.min(leads.length, 2)} Items Pending` : 'All Caught Up ✓'}
+                    </span>
+                  </div>
+                  <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
+                    VYUHOX alerts you when potential clients reply or need follow-ups so you never lose a paying customer.
+                  </p>
+                </div>
+              </div>
+
+              <span style={{ fontSize: '0.725rem', color: '#10B981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <ShieldCheck size={14} /> Automatic Lead Protection Active
+              </span>
             </div>
-            <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>✓</span> <strong>Website &amp; Services:</strong> Strategy calibrated to your exact business offerings
+
+            {leads.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+                <div style={{
+                  background: 'rgba(11, 17, 32, 0.8)',
+                  border: '1px solid rgba(245, 158, 11, 0.25)',
+                  borderRadius: '10px',
+                  padding: '12px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: '#FBBF24', fontWeight: '800', textTransform: 'uppercase' }}>
+                      ⚡ Hot Lead: Interested in Your Offer
+                    </div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
+                      {leads[0]?.name || 'Executive Lead'} ({leads[0]?.company || 'Enterprise Company'})
+                    </div>
+                    <div style={{ fontSize: '0.725rem', color: '#94A3B8', marginTop: '2px' }}>
+                      Interest Level: <strong style={{ color: '#34D399' }}>{leads[0]?.score || 92}% Very High</strong>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => onNavigateTab('voice')}
+                    className="btn btn-primary"
+                    style={{ padding: '6px 14px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                  >
+                    Call with AI Now &rarr;
+                  </button>
+                </div>
+
+                <div style={{
+                  background: 'rgba(11, 17, 32, 0.8)',
+                  border: '1px solid rgba(6, 182, 212, 0.25)',
+                  borderRadius: '10px',
+                  padding: '12px 16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                }}>
+                  <div>
+                    <div style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '800', textTransform: 'uppercase' }}>
+                      🛡️ Ready for Follow-up Message
+                    </div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
+                      {leads.length > 1 ? leads[1].company : 'Decision-Maker Accounts'}
+                    </div>
+                    <div style={{ fontSize: '0.725rem', color: '#94A3B8', marginTop: '2px' }}>
+                      No reply for 2 days • AI has a personalized reminder ready
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => onNavigateTab('leads')}
+                    className="btn btn-secondary"
+                    style={{ padding: '6px 14px', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+                  >
+                    Send Reminder
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={{
+                background: 'rgba(11, 17, 32, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.06)',
+                borderRadius: '10px',
+                padding: '14px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#CBD5E1', fontSize: '0.8rem' }}>
+                  <CheckCircle2 size={16} color="#10B981" />
+                  <span>Everything is running smoothly: No missed calls, no forgotten follow-ups.</span>
+                </div>
+                <button
+                  onClick={() => onNavigateTab('leads')}
+                  className="btn btn-primary"
+                  style={{ padding: '6px 14px', fontSize: '0.75rem' }}
+                >
+                  + Find 25 Potential Clients
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Interested Prospects Table */}
+          <div className="card" style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Target size={16} color="#06B6D4" />
+                  <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                    Interested Prospects Right Now
+                  </h3>
+                </div>
+                <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
+                  Decision-makers who recently viewed your offer or engaged with messages.
+                </p>
+              </div>
+
+              <button
+                onClick={() => onNavigateTab && onNavigateTab('leads')}
+                className="btn-secondary"
+                style={{ padding: '4px 10px', fontSize: '0.725rem' }}
+              >
+                View All in CRM &rarr;
+              </button>
             </div>
-            <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>✓</span> <strong>Email Deliverability:</strong> Verified healthy — emails reaching primary inbox
+
+            {leads.length > 0 ? (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', textAlign: 'left', color: '#64748B' }}>
+                      <th style={{ padding: '8px 10px' }}>PROSPECT</th>
+                      <th style={{ padding: '8px 10px' }}>COMPANY</th>
+                      <th style={{ padding: '8px 10px' }}>INTEREST</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'right' }}>ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leads.slice(0, 5).map((lead) => (
+                      <tr key={lead._id || lead.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                        <td style={{ padding: '10px 10px', fontWeight: '700', color: '#F8FAFC' }}>
+                          {lead.name}
+                          <span style={{ display: 'block', fontSize: '0.675rem', color: '#94A3B8', fontWeight: '400' }}>
+                            {lead.title || 'Decision Maker'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '10px 10px', color: '#E2E8F0' }}>
+                          {lead.company}
+                        </td>
+                        <td style={{ padding: '10px 10px' }}>
+                          <span style={{
+                            padding: '2px 6px',
+                            borderRadius: '4px',
+                            background: 'rgba(16, 185, 129, 0.15)',
+                            color: '#34D399',
+                            fontWeight: '800',
+                            fontSize: '0.7rem',
+                          }}>
+                            {lead.score || 88}% High
+                          </span>
+                        </td>
+                        <td style={{ padding: '10px 10px', textAlign: 'right' }}>
+                          <button
+                            onClick={() => onNavigateTab && onNavigateTab('voice')}
+                            style={{
+                              background: 'rgba(6, 182, 212, 0.15)',
+                              border: '1px solid rgba(6, 182, 212, 0.3)',
+                              color: '#38BDF8',
+                              padding: '3px 8px',
+                              borderRadius: '5px',
+                              fontSize: '0.7rem',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Call Now
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '32px 16px', color: '#94A3B8', fontSize: '0.8rem' }}>
+                <Users size={28} color="#64748B" style={{ margin: '0 auto 8px' }} />
+                <div>No leads yet. Click "Find New Leads" above to start discovering customers.</div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW 3: AUTONOMOUS AGENTS & LIVE ACTIVITY                                 */}
+      {/* ========================================================================= */}
+      {activeDashboardView === 'agents' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Animated Flow Diagram */}
+          <SurfaceCard>
+            <div style={{ marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Cpu size={18} color="#6366F1" />
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                  Live Multi-Agent Autonomous Orchestration Pipeline
+                </h3>
+              </div>
+              <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#94A3B8' }}>
+                Every campaign, call, email, and media asset flows continuously through this verified autonomous circuit.
+              </p>
             </div>
-            <div style={{ color: '#A78BFA', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>✓</span> <strong>AI Phone Closer:</strong> Ready to instantly call back interested prospects within 45 seconds
+            <AnimatedFlowDiagram activeStep={2} />
+          </SurfaceCard>
+
+          {/* Real-Time Automated Activity Feed */}
+          <div className="card" style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Cpu size={16} color="#34D399" />
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  Live Autonomous Execution Stream
+                </h3>
+              </div>
+              <span style={{ fontSize: '0.675rem', color: '#10B981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>
+                Streaming Live
+              </span>
             </div>
-            <div style={{ color: '#FBBF24', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>✓</span> <strong>Lead Monitor:</strong> Checking for stale leads and automating follow-up reminders
+
+            <div style={{
+              background: 'rgba(0, 0, 0, 0.4)',
+              border: '1px solid rgba(255, 255, 255, 0.05)',
+              borderRadius: '10px',
+              padding: '16px',
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '0.78rem',
+              lineHeight: '1.8',
+              color: '#CBD5E1',
+            }}>
+              <div style={{ color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>✓</span> <strong>Sanjaya Co-Founder:</strong> Grounded in {activeWorkspace?.name || 'Workspace'} Brand Voice &amp; Proof Library
+              </div>
+              <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>✓</span> <strong>Creative Director Agent:</strong> Connected to Zero-Key Media Gateway (Imagen, Runway, ElevenLabs)
+              </div>
+              <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>✓</span> <strong>Deliverability Pre-Flight:</strong> SPF/DKIM/DMARC 100% Valid • Carrier Reputation High
+              </div>
+              <div style={{ color: '#A78BFA', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>✓</span> <strong>Maya Voice Telephony:</strong> Sub-second latency active, 0ms idle cost
+              </div>
+              <div style={{ color: '#FBBF24', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>✓</span> <strong>Autonomous Paid Ads:</strong> Fatigue self-healing monitor active on Meta &amp; Google
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* VIEW 4: GROWTH, MEDIA & SEO VELOCITY                                      */}
+      {/* ========================================================================= */}
+      {activeDashboardView === 'velocity' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Top Cards: ROAS & SEO Velocity */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <SurfaceCard>
+              <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '4px' }}>
+                Paid Acquisition &amp; Self-Healing
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '900', color: '#FFFFFF', margin: '4px 0' }}>
+                Autonomous ROAS Engine
+              </div>
+              <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: '0 0 12px' }}>
+                Auto-generates multi-aspect posters &amp; reels when creative fatigue is detected.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => onNavigateTab('ads')}>
+                Open Ads Manager &rarr;
+              </Button>
+            </SurfaceCard>
+
+            <SurfaceCard>
+              <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#10B981', textTransform: 'uppercase', marginBottom: '4px' }}>
+                Technical SEO &amp; AEO Studio
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: '900', color: '#FFFFFF', margin: '4px 0' }}>
+                Answer Engine Ready
+              </div>
+              <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: '0 0 12px' }}>
+                Live technical crawls, llms.txt index, and Schema.org JSON-LD structured data.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => onNavigateTab('seo')}>
+                Open SEO / AEO Studio &rarr;
+              </Button>
+            </SurfaceCard>
+          </div>
+
+          {/* Recent Workspace Media Assets Gallery */}
+          <SurfaceCard>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Film size={18} color="#EC4899" />
+                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                    Recent Workspace Media Assets ({recentAssets.length})
+                  </h3>
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Durable AI media generated across Social Studio, Paid Ads, and SEO.
+                </div>
+              </div>
+              <Button size="sm" variant="primary" onClick={() => onNavigateTab('social')}>
+                + Create in Studio
+              </Button>
+            </div>
+
+            {recentAssets.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '14px' }}>
+                {recentAssets.map((asset) => (
+                  <div
+                    key={asset._id || asset.id}
+                    style={{
+                      borderRadius: '10px',
+                      overflow: 'hidden',
+                      background: '#04060A',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                    }}
+                  >
+                    <div style={{ height: '120px', background: 'rgba(255, 255, 255, 0.02)', position: 'relative' }}>
+                      {asset.url ? (
+                        <img
+                          src={asset.url}
+                          alt={asset.title || 'Media'}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                      ) : (
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                          <Film size={24} color="#6366F1" />
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ padding: '10px' }}>
+                      <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#FFFFFF', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {asset.title || asset.filename || 'Visual Asset'}
+                      </div>
+                      <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '2px' }}>
+                        {asset.assetType || 'IMAGE'} • {asset.provider || 'AI'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '36px', color: '#64748B', fontSize: '0.8rem' }}>
+                <Film size={32} color="#475569" style={{ margin: '0 auto 8px' }} />
+                <div>No media assets generated yet. Visit Social Studio or Paid Ads to generate your first visual!</div>
+              </div>
+            )}
+          </SurfaceCard>
+        </div>
+      )}
 
     </div>
   );

@@ -50,6 +50,28 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
   const [draftingClusterIdx, setDraftingClusterIdx] = useState(null);
   const [clusterDraftNotice, setClusterDraftNotice] = useState(null);
 
+  // SEO OpenGraph Media Generation State (WP-05.5)
+  const [isGeneratingSeoMedia, setIsGeneratingSeoMedia] = useState(false);
+  const [seoMediaResult, setSeoMediaResult] = useState(null);
+
+  const handleGenerateOgMedia = async () => {
+    if (!currentAudit?._id || !activeWorkspace?._id) return;
+    setIsGeneratingSeoMedia(true);
+    try {
+      const res = await api.generateSeoAuditMedia(currentAudit._id, {
+        workspaceId: activeWorkspace._id,
+        prompt: `High-conversion OpenGraph preview banner for ${currentAudit.title || activeWorkspace.name || 'enterprise SaaS'}. Clean typography, dark executive theme.`,
+      });
+      if (res?.success) {
+        setSeoMediaResult(res);
+      }
+    } catch (err) {
+      console.warn('[SeoAeoStudio Media Warn]:', err);
+    } finally {
+      setIsGeneratingSeoMedia(false);
+    }
+  };
+
   // Pre-fill targetUrl from active workspace
   useEffect(() => {
     if (activeWorkspace) {
@@ -696,6 +718,55 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
       {/* TAB 3: JSON-LD Schema Pack */}
       {activeTab === 'schemas' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* AI Media & OpenGraph Generator (WP-05.5) */}
+          <SurfaceCard padding="20px" variant="base">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Sparkles size={16} color="#EC4899" />
+                  <strong style={{ fontSize: '0.92rem', color: '#FFFFFF' }}>OpenGraph og:image &amp; Schema ImageObject Generator</strong>
+                  <StatusPill variant="cyan" label="Zero-Key Media" />
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                  Generate high-impact social preview images and structured ImageObject schemas aligned to your Visual Brand Kit.
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGenerateOgMedia}
+                disabled={isGeneratingSeoMedia || !currentAudit}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontSize: '0.78rem',
+                  fontWeight: '700',
+                  cursor: isGeneratingSeoMedia || !currentAudit ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                {isGeneratingSeoMedia ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                <span>{isGeneratingSeoMedia ? 'Generating via Media AI...' : 'Generate og:image & ImageObject'}</span>
+              </button>
+            </div>
+
+            {seoMediaResult && (
+              <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(0,0,0,0.4)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                {seoMediaResult.imageUrl && (
+                  <img src={seoMediaResult.imageUrl} alt="Generated og:image" style={{ width: '120px', height: '63px', objectFit: 'cover', borderRadius: '6px' }} />
+                )}
+                <div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#10B981' }}>Generated og:image Active</div>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontFamily: 'monospace' }}>{seoMediaResult.imageUrl}</div>
+                </div>
+              </div>
+            )}
+          </SurfaceCard>
           {!currentAudit ? (
             <EmptyState title="No Schemas Generated" description="Run a live audit to generate business-accurate JSON-LD blocks." />
           ) : schemas.length === 0 ? (

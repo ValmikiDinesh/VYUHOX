@@ -24,6 +24,7 @@
 
 import { UniversalBusinessContext } from '../ai/UniversalBusinessContext.js';
 import { LlmGatewayService } from '../ai/LlmGatewayService.js';
+import { MediaGatewayService } from '../media/MediaGatewayService.js';
 import { MultiProviderVisualGateway } from '../visual/MultiProviderVisualGateway.js';
 import { CommercialVisualSynthesizer } from '../visual/CommercialVisualSynthesizer.js';
 import { AdCampaign } from '../../models/AdCampaign.js';
@@ -246,55 +247,103 @@ Return STRICTLY a JSON object with this exact structure:
       });
 
       let assetResult = null;
+      let mediaAssetDoc = null;
+      let mediaStatus = 'READY';
 
-      if (platformSpec.formatType === 'VIDEO') {
-        assetResult = await MultiProviderVisualGateway.generateVideo({
-          prompt: `${dynamicVisualPrompt}, cinematic 8k commercial video, photorealistic`,
-          aspectRatio: platformSpec.aspectRatio,
-          durationSeconds: 15,
-          headline: layout.headlineText,
-          subtext: layout.subtext,
-          brandName: businessContext.companyName,
-          productImageUrl: realProductImage,
-        });
-      } else {
-        // Zero-collision multi-engine rotation across variations:
-        // Variation 1: Genuine business product photo / curated 8K photography
-        // Variation 2: Dynamic Vector Graphic (Agency layout embedding product photo + badge + WhatsApp CTA)
-        // Variation 3: Dynamic Vector Graphic (Agency transformation layout with social proof & guarantee)
-        let variationProvider = preferredVisualProvider;
-        if (!preferredVisualProvider || preferredVisualProvider === 'AUTO_ROTATE' || preferredVisualProvider === 'POLLINATIONS_FLUX') {
-          if (i === 0) variationProvider = 'CURATED_COMMERCIAL_PHOTO';
-          else if (i === 1) variationProvider = 'DYNAMIC_VECTOR_GRAPHIC';
-          else if (i === 2) variationProvider = 'DYNAMIC_VECTOR_GRAPHIC';
-          else variationProvider = 'CURATED_COMMERCIAL_PHOTO';
+      try {
+        if (platformSpec.formatType === 'VIDEO') {
+          const videoRes = await MediaGatewayService.generateVideoReel({
+            workspaceId,
+            prompt: `${dynamicVisualPrompt}, commercial advertising video`,
+            durationSeconds: 15,
+            aspectRatio: platformSpec.aspectRatio === '1:1' ? '1:1' : '9:16',
+            linkedModule: 'paidAds',
+          });
+          mediaAssetDoc = videoRes.videoAsset || videoRes.asset;
+          if (mediaAssetDoc) {
+            assetResult = {
+              mediaUrl: mediaAssetDoc.url || mediaAssetDoc.originalUrl,
+              thumbnailUrl: mediaAssetDoc.thumbnailUrl || mediaAssetDoc.url || mediaAssetDoc.originalUrl,
+              provider: mediaAssetDoc.providerUsed || 'runway',
+              providerName: mediaAssetDoc.providerUsed || 'Runway Dev',
+              isAiGenerated: true,
+              aspectRatio: platformSpec.aspectRatio,
+              mediaType: 'VIDEO',
+              workspaceAssetId: mediaAssetDoc._id,
+              mediaStatus: 'READY',
+            };
+          } else {
+            mediaStatus = videoRes.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+            assetResult = {
+              mediaUrl: null,
+              thumbnailUrl: null,
+              provider: 'NONE',
+              providerName: 'Media Provider Unavailable',
+              isAiGenerated: false,
+              aspectRatio: platformSpec.aspectRatio,
+              mediaType: 'VIDEO',
+              fallbackReason: videoRes.error || 'Video provider quota limit',
+              mediaStatus,
+            };
+          }
+        } else {
+          const imgRes = await MediaGatewayService.generateImage({
+            workspaceId,
+            prompt: `${dynamicVisualPrompt}, award-winning commercial advertising photography, pristine lighting`,
+            taskType: 'imageAdPoster',
+            aspectRatio: platformSpec.aspectRatio || '1:1',
+            linkedModule: 'paidAds',
+          });
+          mediaAssetDoc = imgRes.asset;
+          if (mediaAssetDoc) {
+            assetResult = {
+              mediaUrl: mediaAssetDoc.url || mediaAssetDoc.originalUrl,
+              thumbnailUrl: mediaAssetDoc.thumbnailUrl || mediaAssetDoc.url || mediaAssetDoc.originalUrl,
+              provider: mediaAssetDoc.providerUsed || 'gemini',
+              providerName: mediaAssetDoc.providerUsed || 'Gemini Image',
+              isAiGenerated: true,
+              aspectRatio: platformSpec.aspectRatio,
+              mediaType: 'IMAGE',
+              workspaceAssetId: mediaAssetDoc._id,
+              mediaStatus: 'READY',
+            };
+          } else {
+            mediaStatus = imgRes.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+            assetResult = {
+              mediaUrl: null,
+              thumbnailUrl: null,
+              provider: 'NONE',
+              providerName: 'Media Provider Unavailable',
+              isAiGenerated: false,
+              aspectRatio: platformSpec.aspectRatio,
+              mediaType: 'IMAGE',
+              fallbackReason: imgRes.error || 'Media provider quota limit',
+              mediaStatus,
+            };
+          }
         }
-
-        assetResult = await MultiProviderVisualGateway.generateImage({
-          prompt: `${dynamicVisualPrompt}, award-winning commercial advertising photography, photorealistic 8k, pristine lighting`,
-          width: platformSpec.width || 1080,
-          height: platformSpec.height || 1080,
-          preferredProvider: variationProvider,
-          style: 'cinematic',
-          platform,
-          headline: layout.headlineText,
-          subtext: layout.subtext,
-          brandName: businessContext.companyName,
-          productImageUrl: realProductImage,
-          badgeText: layout.badgeText,
-          ctaLabel: layout.ctaLabel,
-          ratingText: layout.ratingText,
-          offerPill: layout.offerPill,
-          businessContext,
-        });
+      } catch (mediaErr) {
+        console.warn('[CreativeDirectorAgent] MediaGatewayService error:', mediaErr.message);
+        mediaStatus = mediaErr.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+        assetResult = {
+          mediaUrl: null,
+          thumbnailUrl: null,
+          provider: 'NONE',
+          providerName: 'Unavailable',
+          isAiGenerated: false,
+          aspectRatio: platformSpec.aspectRatio,
+          mediaType: platformSpec.formatType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+          fallbackReason: mediaErr.message,
+          mediaStatus,
+        };
       }
 
       variationsWithAssets.push({
         ...variation,
         visualAsset: {
           mediaType: platformSpec.formatType,
-          mediaUrl: assetResult.mediaUrl || assetResult.imageUrl,
-          thumbnailUrl: assetResult.thumbnailUrl || assetResult.imageUrl,
+          mediaUrl: assetResult.mediaUrl,
+          thumbnailUrl: assetResult.thumbnailUrl,
           provider: assetResult.provider,
           providerName: assetResult.providerName,
           isAiGenerated: assetResult.isAiGenerated === true,
@@ -304,6 +353,8 @@ Return STRICTLY a JSON object with this exact structure:
           width: assetResult.width || platformSpec.width,
           height: assetResult.height || platformSpec.height,
           rotationLogs: assetResult.rotationLogs || [],
+          workspaceAssetId: assetResult.workspaceAssetId || null,
+          mediaStatus: assetResult.mediaStatus || mediaStatus,
         },
       });
     }
@@ -354,8 +405,8 @@ Return STRICTLY a JSON object with this exact structure:
         description: varItem.description,
         callToAction: varItem.callToAction || 'LEARN_MORE',
         mediaType: varItem.visualAsset.mediaType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
-        mediaUrl: varItem.visualAsset.mediaUrl,
-        thumbnailUrl: varItem.visualAsset.thumbnailUrl,
+        mediaUrl: varItem.visualAsset.mediaUrl || '',
+        thumbnailUrl: varItem.visualAsset.thumbnailUrl || '',
         aspectRatio: varItem.visualAsset.aspectRatio,
         platform,
         status: 'DRAFT',
@@ -371,6 +422,8 @@ Return STRICTLY a JSON object with this exact structure:
           requestedProvider: varItem.visualAsset.requestedProvider,
           isAiGenerated: varItem.visualAsset.isAiGenerated,
           fallbackReason: varItem.visualAsset.fallbackReason,
+          workspaceAssetId: varItem.visualAsset.workspaceAssetId || null,
+          mediaStatus: varItem.visualAsset.mediaStatus || (varItem.visualAsset.mediaUrl ? 'READY' : 'MEDIA_PROVIDER_UNAVAILABLE'),
         },
       });
 
@@ -448,5 +501,21 @@ Return STRICTLY a JSON object with this exact structure:
       campaign,
       message: 'Campaign authorized by client and live autonomous ad delivery activated.',
     };
+  }
+
+  generateCreativesForWorkspace(opts) {
+    return CreativeDirectorAgent.planAndDraftCampaign(opts);
+  }
+
+  static generateCreativesForWorkspace(opts) {
+    return CreativeDirectorAgent.planAndDraftCampaign(opts);
+  }
+
+  analyzeCreativeStrategy(opts) {
+    return CreativeDirectorAgent.planAndDraftCampaign({ ...opts, numVariations: 1 }).then(r => r.strategy?.swotAnalysis || r.strategy);
+  }
+
+  static analyzeCreativeStrategy(opts) {
+    return CreativeDirectorAgent.planAndDraftCampaign({ ...opts, numVariations: 1 }).then(r => r.strategy?.swotAnalysis || r.strategy);
   }
 }

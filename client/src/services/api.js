@@ -1921,7 +1921,113 @@ export const api = {
       body: JSON.stringify({ workspaceId }),
     });
   },
+
+  // WP-05.5: Multi-Provider Media Engine & Super Admin AI Vault
+  getAdminMediaConfig: async () => {
+    return safeFetchJson(`${API_BASE}/admin/media-config`, {
+      headers: getAuthHeaders(),
+    });
+  },
+  updateAdminMediaConfig: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/media-config`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  testAdminMediaProvider: async (provider, model) => {
+    return safeFetchJson(`${API_BASE}/admin/media-config/test-provider`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ provider, model }),
+    });
+  },
+
+  // WP-05.5: Visual Brand Kit
+  getVisualBrandKit: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/strategy/visual-brand-kit/${workspaceId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+  },
+  updateVisualBrandKit: async (workspaceId, payload) => {
+    return safeFetchJson(`${API_BASE}/strategy/visual-brand-kit/${workspaceId}`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+
+  // WP-05.5: Visual Media Generation & Canva Connect
+  generateVisualImage: async (payload) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/visual/generate-image`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  generateVisualVideo: async (payload) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/visual/generate-video`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  generateVoiceover: async (payload) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/visual/generate-voiceover`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getCanvaTemplates: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/visual/canva/templates?workspaceId=${workspaceId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+  },
+  autofillCanvaTemplate: async (payload) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/visual/canva/autofill`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+
+  // WP-05.5: Workspace Media Library Assets
+  getWorkspaceAssets: async (params = {}) => {
+    const wsId = params?.workspaceId;
+    const query = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/assets/workspace?${query}`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+
+  // WP-05.5: SEO Media Generation
+  generateSeoAuditMedia: async (auditId, payload = {}) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/seo/audits/${auditId}/generate-media`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
 };
+
+export const getAdminMediaConfig = () => api.getAdminMediaConfig();
+export const updateAdminMediaConfig = (payload) => api.updateAdminMediaConfig(payload);
+export const testAdminMediaProvider = (provider, model) => api.testAdminMediaProvider(provider, model);
+export const getVisualBrandKit = (workspaceId) => api.getVisualBrandKit(workspaceId);
+export const updateVisualBrandKit = (workspaceId, payload) => api.updateVisualBrandKit(workspaceId, payload);
+export const generateVisualImage = (payload) => api.generateVisualImage(payload);
+export const generateVisualVideo = (payload) => api.generateVisualVideo(payload);
+export const generateVoiceover = (payload) => api.generateVoiceover(payload);
+export const getCanvaTemplates = (workspaceId) => api.getCanvaTemplates(workspaceId);
+export const autofillCanvaTemplate = (payload) => api.autofillCanvaTemplate(payload);
+export const getWorkspaceAssets = (params) => api.getWorkspaceAssets(params);
+export const generateSeoAuditMedia = (auditId, payload) => api.generateSeoAuditMedia(auditId, payload);
 
 export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null, customParams = {}, uiContext = null) =>
   api.sendSanjayaCommand(commandText, workspaceId, sessionId, customParams, uiContext);

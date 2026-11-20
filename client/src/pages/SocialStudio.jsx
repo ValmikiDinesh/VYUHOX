@@ -38,9 +38,13 @@ import {
   Trash2,
   Megaphone,
   Mic,
+  Palette,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { resolveSafeMediaUrl, getDynamicBrandPlaceholder, isSafeMediaUrl } from '../utils/safeMediaResolver';
+import LayeredCanvasDesigner from '../components/media/LayeredCanvasDesigner';
+import MotionReelStudio from '../components/media/MotionReelStudio';
+import WorkspaceMediaPicker from '../components/media/WorkspaceMediaPicker';
 
 // Dynamic, Industry-Aware Brand Placeholder Generator for Organic Social Media
 export const getDynamicSocialPlaceholder = (workspace, isReel = true) => {
@@ -55,6 +59,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
   // Navigation / Tabs
   const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'reel_player' | 'carousels' | 'config'
   const [calendarView, setCalendarView] = useState('monthly'); // 'monthly' | 'weekly'
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // Data State
   const [posts, setPosts] = useState([]);
@@ -976,6 +981,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             { id: 'calendar', label: 'Visual Content Calendar', icon: CalendarIcon },
             { id: 'reel_player', label: '9:16 Video Reel Studio', icon: Smartphone, badge: 'Interactive' },
             { id: 'carousels', label: 'Carousels & Graphics', icon: Layers },
+            { id: 'canvas_studio', label: 'Layered Canvas Studio', icon: Palette, badge: 'Canva Autofill' },
             { id: 'config', label: 'Brand Voice & Channels', icon: Settings },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1053,6 +1059,26 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
           </button>
+          <button
+            onClick={() => setMediaPickerOpen(true)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 10px',
+              borderRadius: '6px',
+              background: 'rgba(99, 102, 241, 0.15)',
+              border: '1px solid rgba(99, 102, 241, 0.35)',
+              color: '#A5B4FC',
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              cursor: 'pointer',
+              marginLeft: '6px',
+            }}
+          >
+            <Layers size={12} />
+            <span>Media Library</span>
+          </button>
         </div>
       </div>
 
@@ -1060,6 +1086,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       {/* MAIN CONTENT AREA */}
       {/* ========================================================================= */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', position: 'relative' }}>
+        {/* TAB: LAYERED CANVAS STUDIO (WP-05.5) */}
+        {activeTab === 'canvas_studio' && (
+          <div style={{ height: 'calc(100vh - 200px)', minHeight: '680px', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <LayeredCanvasDesigner activeWorkspace={activeWorkspace} />
+          </div>
+        )}
         {/* ========================================================================= */}
         {/* TAB 1: VISUAL CONTENT CALENDAR */}
         {/* ========================================================================= */}
@@ -3846,6 +3878,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           </div>
         </div>
       )}
+
+      {/* Workspace Media Library SlideOver Picker (WP-05.5) */}
+      <WorkspaceMediaPicker
+        isOpen={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        activeWorkspace={activeWorkspace}
+        onSelectAsset={(asset) => {
+          setMediaPickerOpen(false);
+        }}
+      />
     </div>
   );
 }

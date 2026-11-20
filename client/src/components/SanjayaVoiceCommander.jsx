@@ -1044,6 +1044,7 @@ export default function SanjayaVoiceCommander({
           actionId: result.actionId || result.result?.actionId || (result.authorizationCard?.actionId),
           idempotencyKey: result.idempotencyKey || result.result?.idempotencyKey,
           executedTask,
+          generatedAssets: result.generatedAssets || result.result?.generatedAssets || [],
           llmTelemetry: result.llmTelemetry || result.result?.llmTelemetry,
           isGarbledAudio: result.isGarbledAudio,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -2005,6 +2006,44 @@ export default function SanjayaVoiceCommander({
 
                 {/* Structured metrics summary card if available */}
                 
+                {/* Generated Media Assets Card (WP-05.5) */}
+                {item.generatedAssets && item.generatedAssets.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      border: '1px solid rgba(99, 102, 241, 0.35)',
+                      borderRadius: '12px',
+                      padding: '12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#A5B4FC', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Sparkles size={14} /> Generated Media Assets ({item.generatedAssets.length})
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
+                      {item.generatedAssets.map((asset, aIdx) => (
+                        <div key={aIdx} style={{ borderRadius: '8px', overflow: 'hidden', background: '#000000', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                          {asset.assetType === 'VIDEO' ? (
+                            <video src={asset.url} controls style={{ width: '100%', maxHeight: '120px', display: 'block' }} />
+                          ) : asset.assetType === 'AUDIO' ? (
+                            <div style={{ padding: '8px' }}>
+                              <audio src={asset.url} controls style={{ width: '100%' }} />
+                            </div>
+                          ) : (
+                            <img src={asset.url} alt="Generated visual" style={{ width: '100%', height: '100px', objectFit: 'cover', display: 'block' }} />
+                          )}
+                          <div style={{ padding: '6px', fontSize: '0.68rem', color: '#CBD5E1' }}>
+                            <div style={{ fontWeight: '700' }}>{asset.provider || 'AI'} • {asset.aspectRatio || '1:1'}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {item.authorizationCard && (
                   <div
                     style={{

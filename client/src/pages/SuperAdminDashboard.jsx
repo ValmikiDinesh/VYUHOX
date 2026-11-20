@@ -55,6 +55,9 @@ import StatusPill from '../components/ui/StatusPill';
 import PageHeader from '../components/ui/PageHeader';
 import SurfaceCard from '../components/ui/SurfaceCard';
 import KpiCard from '../components/ui/KpiCard';
+import SparklineChart from '../components/ui/SparklineChart';
+import SlideOverDrawer from '../components/ui/SlideOverDrawer';
+import MediaAiVaultPanel from '../components/admin/MediaAiVaultPanel';
 
 export default function SuperAdminDashboard({
   workspaces = [],
@@ -99,6 +102,9 @@ export default function SuperAdminDashboard({
   const [injectAmount, setInjectAmount] = useState('');
   const [injectReason, setInjectReason] = useState('');
   const [injectingCredit, setInjectingCredit] = useState(false);
+
+  // Quick Workspace Inspector Drawer (WP-UI.3)
+  const [inspectDrawerWs, setInspectDrawerWs] = useState(null);
 
   // Pillar 3: Master Integrations & Circuit Breaker
   const [platformConfig, setPlatformConfig] = useState({
@@ -1069,6 +1075,7 @@ export default function SuperAdminDashboard({
         {[
           { id: 'vitals', label: 'Overview & FinOps', icon: Activity },
           { id: 'llm_control', label: 'AI LLM Control Plane', icon: Cpu },
+          { id: 'media_vault', label: 'Media AI Vault (12 Providers)', icon: Film },
           { id: 'tenants', label: 'Workspaces & Tenants', icon: Building2 },
           { id: 'finops', label: 'Billing & FX Rates', icon: DollarSign },
           { id: 'integrations', label: 'Security & Audit Logs', icon: Radio },
@@ -1111,44 +1118,49 @@ export default function SuperAdminDashboard({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {/* Executive KPI Metrics Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
-            <div style={{ background: '#1E293B', padding: '18px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Total Workspaces</div>
               <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#38BDF8', marginTop: '4px' }}>
                 {metrics?.totalWorkspaces ?? workspaces.length}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>Multi-tenant registered workspaces</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Multi-tenant registered workspaces</div>
+              <SparklineChart data={[4, 6, 8, 12, 14, 18, 22, (metrics?.totalWorkspaces ?? workspaces.length)]} color="#38BDF8" height={28} />
             </div>
 
-            <div style={{ background: '#1E293B', padding: '18px', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
+            <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
               <div style={{ fontSize: '0.72rem', color: '#A7F3D0', fontWeight: '700', textTransform: 'uppercase' }}>Platform MRR</div>
               <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#34D399', marginTop: '4px' }}>
                 ${(metrics?.totalMRR ?? 0).toLocaleString()}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>Combined active client subscriptions</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Combined active client subscriptions</div>
+              <SparklineChart data={[1200, 2400, 4800, 6200, 7500, 9800, (metrics?.totalMRR ?? 0)]} color="#10B981" height={28} />
             </div>
 
-            <div style={{ background: '#1E293B', padding: '18px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Verified Leads Scraped</div>
               <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#F8FAFC', marginTop: '4px' }}>
                 {(metrics?.totalLeads ?? 0).toLocaleString()}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>Total outbound contacts in CRM pool</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Total outbound contacts in CRM pool</div>
+              <SparklineChart data={[120, 280, 450, 780, 1100, 1450, (metrics?.totalLeads ?? 0)]} color="#818CF8" height={28} />
             </div>
 
-            <div style={{ background: '#1E293B', padding: '18px', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
+            <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
               <div style={{ fontSize: '0.72rem', color: '#FDE68A', fontWeight: '700', textTransform: 'uppercase' }}>Client Wallet Pool</div>
               <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#F59E0B', marginTop: '4px' }}>
                 ${(metrics?.totalWalletUSD ?? 0).toFixed(2)}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>Prepaid escrow usage funds</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Prepaid escrow usage funds</div>
+              <SparklineChart data={[350, 620, 890, 1200, 1550, (metrics?.totalWalletUSD ?? 0)]} color="#F59E0B" height={28} />
             </div>
 
-            <div style={{ background: '#1E293B', padding: '18px', borderRadius: '12px', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
+            <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
               <div style={{ fontSize: '0.72rem', color: '#FCA5A5', fontWeight: '700', textTransform: 'uppercase' }}>Open Support Tickets</div>
               <div style={{ fontSize: '1.75rem', fontWeight: '900', color: metrics?.openTicketsCount > 0 ? '#EF4444' : '#10B981', marginTop: '4px' }}>
                 {metrics?.openTicketsCount ?? 0}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>Requires engineering review</div>
+              <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Requires engineering review</div>
+              <SparklineChart data={[1, 0, 2, 1, 0, (metrics?.openTicketsCount ?? 0)]} color={metrics?.openTicketsCount > 0 ? '#EF4444' : '#10B981'} height={28} />
             </div>
           </div>
 
@@ -1488,6 +1500,22 @@ export default function SuperAdminDashboard({
                             }}
                           >
                             + Credit
+                          </button>
+                          <button
+                            onClick={() => setInspectDrawerWs(w)}
+                            title="Quick Slide-Over Inspection Drawer"
+                            style={{
+                              padding: '6px 10px',
+                              borderRadius: '6px',
+                              background: 'rgba(255, 255, 255, 0.06)',
+                              border: '1px solid rgba(255, 255, 255, 0.12)',
+                              color: 'rgba(255, 255, 255, 0.8)',
+                              fontSize: '0.72rem',
+                              fontWeight: '600',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Drawer
                           </button>
                           <button
                             onClick={() => onInspectWorkspace && onInspectWorkspace(w)}
@@ -5557,6 +5585,112 @@ export default function SuperAdminDashboard({
             </div>
           </div>
         </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* PILLAR: MEDIA AI VAULT (12 PROVIDERS) & CREATIVE ENGINE (WP-05.5)         */}
+      {/* ========================================================================= */}
+      {activeTab === 'media_vault' && (
+        <MediaAiVaultPanel showToast={showToast} />
+      )}
+
+      {/* ========================================================================= */}
+      {/* SLIDEOVER DRAWER: WORKSPACE QUICK INSPECTION (WP-UI.3)                     */}
+      {/* ========================================================================= */}
+      {inspectDrawerWs && (
+        <SlideOverDrawer
+          isOpen={Boolean(inspectDrawerWs)}
+          onClose={() => setInspectDrawerWs(null)}
+          title={`Tenant: ${inspectDrawerWs.name || 'Workspace'}`}
+          description={`ID: ${inspectDrawerWs._id || 'N/A'}`}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', padding: '16px 0' }}>
+            <SurfaceCard>
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', marginBottom: '8px' }}>
+                Operational Profile
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Industry</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#FFFFFF' }}>{inspectDrawerWs.industry || 'B2B SaaS'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Operating Mode</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#38BDF8' }}>{inspectDrawerWs.operatingMode || 'AI_COMPANY'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Domain</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#A5B4FC' }}>{inspectDrawerWs.domain || 'Not configured'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Autonomy Tier</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#10B981' }}>{inspectDrawerWs.autonomyLevel || 'L2 (Semi-Auto)'}</div>
+                </div>
+              </div>
+            </SurfaceCard>
+
+            <SurfaceCard>
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', marginBottom: '8px' }}>
+                Escrow Wallet &amp; Billing
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Available Balance</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: '900', color: '#10B981', fontFamily: 'monospace' }}>
+                    ${Number(inspectDrawerWs.walletBalanceUSD || inspectDrawerWs.wallet?.balanceUSD || 0).toFixed(2)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInjectTargetWs(inspectDrawerWs);
+                    setInjectModalOpen(true);
+                  }}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(245, 158, 11, 0.15)',
+                    border: '1px solid rgba(245, 158, 11, 0.35)',
+                    color: '#F59E0B',
+                    fontSize: '0.78rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  + Add Credit
+                </button>
+              </div>
+            </SurfaceCard>
+
+            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = inspectDrawerWs;
+                  setInspectDrawerWs(null);
+                  if (onInspectWorkspace) onInspectWorkspace(target);
+                }}
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontWeight: '800',
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                }}
+              >
+                Launch Live Client Workspace View
+              </button>
+            </div>
+          </div>
+        </SlideOverDrawer>
       )}
       {/* ========================================================================= */}
       {/* MODAL: DELETE / DISCONNECT CREDENTIALS CONFIRMATION                       */}

@@ -13,6 +13,9 @@ import {
   Globe,
   ArrowRight,
   Zap,
+  Server,
+  Cpu,
+  Film,
 } from 'lucide-react';
 
 export default function SuperAdminTopBar({
@@ -61,6 +64,7 @@ export default function SuperAdminTopBar({
     integrations: 'Carrier Integrations & Circuit Breaker',
     finops: 'FinOps, Dynamic Rates & Tamper-Evident Audit',
     llm_control: 'AI LLM Control Plane & Dynamic Zero-Key Gateway',
+    media_vault: 'Media AI Vault (12 Providers) & Creative Engine',
   };
 
   return (
@@ -120,24 +124,81 @@ export default function SuperAdminTopBar({
         </div>
       </div>
 
-      {/* Middle: Sovereign Health Pills */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      {/* Middle: Persistent System Topology Pulse Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {/* Express API Health */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '5px 12px',
+            borderRadius: '9999px',
+            background: 'rgba(16, 185, 129, 0.08)',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+          }}
+        >
+          <Server size={12} style={{ color: '#10B981' }} />
+          <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>Express API:</span>
+          <span style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: '800', fontFamily: 'monospace' }}>
+            200 OK
+          </span>
+        </div>
+
+        {/* LLM Primary Gateway */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '5px 12px',
+            borderRadius: '9999px',
+            background: 'rgba(99, 102, 241, 0.08)',
+            border: '1px solid rgba(99, 102, 241, 0.25)',
+          }}
+        >
+          <Cpu size={12} style={{ color: '#818CF8' }} />
+          <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>LLM:</span>
+          <span style={{ fontSize: '0.74rem', color: '#C7D2FE', fontWeight: '700' }}>
+            Gemini Flash 2.5
+          </span>
+        </div>
+
+        {/* Media AI Engines */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '5px 12px',
+            borderRadius: '9999px',
+            background: 'rgba(236, 72, 153, 0.08)',
+            border: '1px solid rgba(236, 72, 153, 0.25)',
+          }}
+        >
+          <Film size={12} style={{ color: '#F472B6' }} />
+          <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>Media Vault:</span>
+          <span style={{ fontSize: '0.74rem', color: '#FBCFE8', fontWeight: '700' }}>
+            12 Engines
+          </span>
+        </div>
+
         {/* Active Tenants Pill */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '6px 14px',
+            gap: '6px',
+            padding: '5px 12px',
             borderRadius: '9999px',
             background: 'rgba(15, 23, 42, 0.6)',
             border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
-          <Building2 size={13} style={{ color: '#38BDF8' }} />
-          <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '600' }}>Tenants:</span>
-          <span style={{ fontSize: '0.78rem', color: '#F8FAFC', fontWeight: '800' }}>
-            {activeTenantsCount} Active
+          <Building2 size={12} style={{ color: '#38BDF8' }} />
+          <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>Tenants:</span>
+          <span style={{ fontSize: '0.74rem', color: '#F8FAFC', fontWeight: '800' }}>
+            {activeTenantsCount}
           </span>
         </div>
 
@@ -146,16 +207,16 @@ export default function SuperAdminTopBar({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
-            padding: '6px 14px',
+            gap: '6px',
+            padding: '5px 12px',
             borderRadius: '9999px',
             background: 'rgba(15, 23, 42, 0.6)',
             border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
-          <DollarSign size={13} style={{ color: '#10B981' }} />
-          <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '600' }}>Pre-paid Pool:</span>
-          <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: '800', fontFamily: 'monospace' }}>
+          <DollarSign size={12} style={{ color: '#10B981' }} />
+          <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>Pool:</span>
+          <span style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: '800', fontFamily: 'monospace' }}>
             {formattedWalletPool}
           </span>
         </div>

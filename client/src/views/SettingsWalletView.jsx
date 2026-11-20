@@ -18,6 +18,11 @@ import {
   Sliders,
   Check,
   Radio,
+  Palette,
+  Image,
+  Upload,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import SurfaceCard from '../components/ui/SurfaceCard';
@@ -142,6 +147,61 @@ export default function SettingsWalletView({
       setBrandVoiceSaveMsg(`Error saving: ${err.message}`);
     } finally {
       setIsSavingBrandVoice(false);
+    }
+  };
+
+  // Visual Brand Kit State (WP-05.5)
+  const [visualBrandKit, setVisualBrandKit] = useState({
+    logoUrl: '',
+    colors: { primary: '#6366F1', secondary: '#38BDF8', accent: '#10B981', darkNeutral: '#06080D', lightNeutral: '#F8FAFC' },
+    typography: { headings: 'Plus Jakarta Sans', body: 'Inter' },
+    imageryMood: 'High-contrast minimalist dark executive SaaS with subtle glassmorphic gradients',
+    photographyStyle: 'Modern cinematic corporate, candid executive, high-depth-of-field, realistic lighting',
+    referenceAssetIds: [],
+    doNotShow: ['No low-resolution raster graphics', 'No generic stock watermarks', 'No cartoon caricatures', 'No competitor logos'],
+  });
+  const [isLoadingBrandKit, setIsLoadingBrandKit] = useState(false);
+  const [isSavingBrandKit, setIsSavingBrandKit] = useState(false);
+  const [brandKitSaveMsg, setBrandKitSaveMsg] = useState('');
+  const [newExclusionText, setNewExclusionText] = useState('');
+
+  // Load Visual Brand Kit on workspace change
+  useEffect(() => {
+    if (!activeWorkspace?._id) return;
+    let isMounted = true;
+    const fetchBrandKit = async () => {
+      setIsLoadingBrandKit(true);
+      try {
+        const res = await api.getVisualBrandKit(activeWorkspace._id);
+        if (isMounted && res && res.success && res.visualBrandKit) {
+          setVisualBrandKit((prev) => ({ ...prev, ...res.visualBrandKit }));
+        }
+      } catch (err) {
+        console.warn('[Visual Brand Kit Load Warn]:', err.message);
+      } finally {
+        if (isMounted) setIsLoadingBrandKit(false);
+      }
+    };
+    fetchBrandKit();
+    return () => { isMounted = false; };
+  }, [activeWorkspace?._id]);
+
+  const handleSaveBrandKit = async (e) => {
+    if (e) e.preventDefault();
+    if (!activeWorkspace?._id) return;
+    setIsSavingBrandKit(true);
+    setBrandKitSaveMsg('');
+    try {
+      const res = await api.updateVisualBrandKit(activeWorkspace._id, visualBrandKit);
+      if (res && res.success) {
+        if (res.visualBrandKit) setVisualBrandKit((prev) => ({ ...prev, ...res.visualBrandKit }));
+        setBrandKitSaveMsg('Visual Brand Kit synced into Business Brain & Creative Studio!');
+        setTimeout(() => setBrandKitSaveMsg(''), 4500);
+      }
+    } catch (err) {
+      setBrandKitSaveMsg(`Error saving: ${err.message}`);
+    } finally {
+      setIsSavingBrandKit(false);
     }
   };
 
@@ -284,6 +344,7 @@ export default function SettingsWalletView({
           { id: 'integrations', label: 'Channel Integrations', icon: Key },
           { id: 'workspace', label: 'Workspace & Autonomy', icon: Building2 },
           { id: 'brand_voice', label: 'Brand Voice & Proof Library', icon: Sparkles },
+          { id: 'brand_kit', label: 'Visual Brand Kit', icon: Palette },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -1180,6 +1241,409 @@ export default function SettingsWalletView({
                 </button>
                 <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
                   Changes take effect immediately on next AI turn without restarting.
+                </span>
+              </div>
+            </form>
+          )}
+        </SurfaceCard>
+      )}
+
+      {/* SUB-TAB 5: VISUAL BRAND KIT (WP-05.5) */}
+      {activeSubTab === 'brand_kit' && (
+        <SurfaceCard>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', margin: 0, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                  Visual Brand Kit &amp; Multi-Provider Style Matrix
+                </h3>
+                <StatusPill status="ACTIVE" label="Creative Brain" variant="indigo" />
+              </div>
+              <p style={{ fontSize: '0.8125rem', color: '#94A3B8', marginTop: '4px', marginBottom: 0 }}>
+                Every generated AI image, layered canvas, ad poster, and motion reel enforces these visual rules with 100% Zero-Key Client Inheritance.
+              </p>
+            </div>
+            {brandKitSaveMsg && (
+              <span style={{ fontSize: '0.8rem', color: brandKitSaveMsg.startsWith('Error') ? '#EF4444' : '#10B981', fontWeight: '600' }}>
+                {brandKitSaveMsg}
+              </span>
+            )}
+          </div>
+
+          {isLoadingBrandKit ? (
+            <div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+              Loading Visual Brand Kit...
+            </div>
+          ) : (
+            <form onSubmit={handleSaveBrandKit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+              {/* Row 1: Logo & Brand Identity */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Brand Logo URL / Vector Asset
+                  </label>
+                  <input
+                    type="text"
+                    value={visualBrandKit.logoUrl || ''}
+                    onChange={(e) => setVisualBrandKit({ ...visualBrandKit, logoUrl: e.target.value })}
+                    placeholder="https://yourdomain.com/assets/logo.svg"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  />
+                  <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '4px' }}>
+                    Used automatically in Canva layered templates and ad poster watermarks.
+                  </div>
+                </div>
+
+                {/* Logo Preview */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div
+                    style={{
+                      width: '72px',
+                      height: '72px',
+                      borderRadius: '12px',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {visualBrandKit.logoUrl ? (
+                      <img
+                        src={visualBrandKit.logoUrl}
+                        alt="Brand Logo"
+                        style={{ maxWidth: '80%', maxHeight: '80%', objectFit: 'contain' }}
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    ) : (
+                      <Palette size={24} color="#6366F1" />
+                    )}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+                    <div style={{ fontWeight: '600', color: '#F8FAFC' }}>Logo Live Preview</div>
+                    <div>SVG or transparent PNG recommended for crisp overlays.</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Color Palette */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Brand Color Palette (Hex)
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px' }}>
+                  {[
+                    { key: 'primary', label: 'Primary Brand', default: '#6366F1' },
+                    { key: 'secondary', label: 'Secondary', default: '#38BDF8' },
+                    { key: 'accent', label: 'Accent / CTA', default: '#10B981' },
+                    { key: 'darkNeutral', label: 'Dark Surface', default: '#06080D' },
+                    { key: 'lightNeutral', label: 'Light / Text', default: '#F8FAFC' },
+                  ].map((colorItem) => {
+                    const currentColor = visualBrandKit.colors?.[colorItem.key] || colorItem.default;
+                    return (
+                      <div
+                        key={colorItem.key}
+                        style={{
+                          padding: '12px',
+                          borderRadius: '8px',
+                          background: 'rgba(255, 255, 255, 0.02)',
+                          border: '1px solid rgba(255, 255, 255, 0.06)',
+                        }}
+                      >
+                        <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '8px' }}>
+                          {colorItem.label}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <input
+                            type="color"
+                            value={currentColor.startsWith('#') ? currentColor : '#6366F1'}
+                            onChange={(e) =>
+                              setVisualBrandKit({
+                                ...visualBrandKit,
+                                colors: { ...visualBrandKit.colors, [colorItem.key]: e.target.value },
+                              })
+                            }
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              borderRadius: '6px',
+                              border: 'none',
+                              cursor: 'pointer',
+                              background: 'transparent',
+                            }}
+                          />
+                          <input
+                            type="text"
+                            value={currentColor}
+                            onChange={(e) =>
+                              setVisualBrandKit({
+                                ...visualBrandKit,
+                                colors: { ...visualBrandKit.colors, [colorItem.key]: e.target.value },
+                              })
+                            }
+                            style={{
+                              width: '80px',
+                              padding: '4px 6px',
+                              borderRadius: '4px',
+                              background: 'rgba(0, 0, 0, 0.5)',
+                              border: '1px solid rgba(255, 255, 255, 0.1)',
+                              color: '#FFFFFF',
+                              fontSize: '0.75rem',
+                              fontFamily: 'var(--font-mono, monospace)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Row 3: Typography */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Headings Typography
+                  </label>
+                  <select
+                    value={visualBrandKit.typography?.headings || 'Plus Jakarta Sans'}
+                    onChange={(e) =>
+                      setVisualBrandKit({
+                        ...visualBrandKit,
+                        typography: { ...visualBrandKit.typography, headings: e.target.value },
+                      })
+                    }
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="Plus Jakarta Sans">Plus Jakarta Sans (Default Executive)</option>
+                    <option value="Inter">Inter (Clean Modern)</option>
+                    <option value="Cabinet Grotesk">Cabinet Grotesk (Bold Editorial)</option>
+                    <option value="Clash Display">Clash Display (High-Impact)</option>
+                    <option value="Satoshi">Satoshi (Contemporary Tech)</option>
+                    <option value="Syne">Syne (Creative Avant-Garde)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Body &amp; Metrics Typography
+                  </label>
+                  <select
+                    value={visualBrandKit.typography?.body || 'Inter'}
+                    onChange={(e) =>
+                      setVisualBrandKit({
+                        ...visualBrandKit,
+                        typography: { ...visualBrandKit.typography, body: e.target.value },
+                      })
+                    }
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="Inter">Inter (Neutral High-Legibility)</option>
+                    <option value="JetBrains Mono">JetBrains Mono (Technical / FinOps)</option>
+                    <option value="Plus Jakarta Sans">Plus Jakarta Sans (Harmonized)</option>
+                    <option value="Roboto">Roboto (Classic Enterprise)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 4: Imagery Mood & Photography Style */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Visual Mood &amp; Aesthetic Prompt Directive
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={visualBrandKit.imageryMood || ''}
+                    onChange={(e) => setVisualBrandKit({ ...visualBrandKit, imageryMood: e.target.value })}
+                    placeholder="High-contrast minimalist dark executive SaaS with subtle glassmorphic gradients and neon indigo accents"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Photography &amp; Composition Style
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={visualBrandKit.photographyStyle || ''}
+                    onChange={(e) => setVisualBrandKit({ ...visualBrandKit, photographyStyle: e.target.value })}
+                    placeholder="Modern cinematic corporate, candid executive, high-depth-of-field, realistic lighting, editorial Hasselblad feel"
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Row 5: Negative Prompt / Exclusions (doNotShow) */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Negative Prompt Directives (What AI Media MUST NEVER Show)
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                  {(visualBrandKit.doNotShow || []).map((rule, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: 'rgba(239, 68, 68, 0.1)',
+                        border: '1px solid rgba(239, 68, 68, 0.25)',
+                        color: '#FCA5A5',
+                        fontSize: '0.75rem',
+                      }}
+                    >
+                      <span>{rule}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = [...(visualBrandKit.doNotShow || [])];
+                          updated.splice(idx, 1);
+                          setVisualBrandKit({ ...visualBrandKit, doNotShow: updated });
+                        }}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#F87171',
+                          cursor: 'pointer',
+                          padding: '0 2px',
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    value={newExclusionText}
+                    onChange={(e) => setNewExclusionText(e.target.value)}
+                    placeholder="e.g. No distorted faces, no low-res raster artifacts, no clipart"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (newExclusionText.trim()) {
+                          setVisualBrandKit({
+                            ...visualBrandKit,
+                            doNotShow: [...(visualBrandKit.doNotShow || []), newExclusionText.trim()],
+                          });
+                          setNewExclusionText('');
+                        }
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      background: 'rgba(6, 8, 13, 0.6)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      color: '#F8FAFC',
+                      fontSize: '0.8125rem',
+                      outline: 'none',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newExclusionText.trim()) {
+                        setVisualBrandKit({
+                          ...visualBrandKit,
+                          doNotShow: [...(visualBrandKit.doNotShow || []), newExclusionText.trim()],
+                        });
+                        setNewExclusionText('');
+                      }
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '6px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      color: '#FFFFFF',
+                      fontSize: '0.78rem',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Add Rule
+                  </button>
+                </div>
+              </div>
+
+              {/* Save Button */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+                <button
+                  type="submit"
+                  disabled={isSavingBrandKit}
+                  style={{
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    fontWeight: '700',
+                    fontSize: '0.8125rem',
+                    cursor: isSavingBrandKit ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    boxShadow: '0 0 16px rgba(99, 102, 241, 0.35)',
+                  }}
+                >
+                  <Save size={15} />
+                  <span>{isSavingBrandKit ? 'Synchronizing Visual Brain...' : 'Save Visual Brand Kit'}</span>
+                </button>
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                  Directly injected into MediaGatewayService prompts and Canva layers.
                 </span>
               </div>
             </form>
