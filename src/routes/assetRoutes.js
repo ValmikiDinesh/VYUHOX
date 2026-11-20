@@ -1,7 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import path from 'path';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { AdCreative } from '../models/AdCreative.js';
@@ -9,6 +9,62 @@ import { AdCampaign } from '../models/AdCampaign.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 
 const router = express.Router();
+
+/**
+ * GET /api/assets/workspace
+ * Retrieves workspace-scoped media assets with optional filtering and pagination.
+ */
+router.get('/workspace', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'workspaceId is required' });
+    }
+
+    const { assetType, linkedModule, page = 1, limit = 20 } = req.query;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+
+    const filter = {
+      workspaceId,
+      status: { $ne: 'ARCHIVED' },
+    };
+
+    if (assetType && typeof assetType === 'string' && assetType.trim()) {
+      const cleanType = assetType.trim();
+      filter.$or = [
+        { assetType: cleanType.toUpperCase() },
+        { mimeType: new RegExp(cleanType, 'i') },
+      ];
+    }
+
+    if (linkedModule && typeof linkedModule === 'string' && linkedModule.trim()) {
+      filter.linkedModule = linkedModule.trim();
+    }
+
+    const total = await WorkspaceAsset.countDocuments(filter);
+    const assets = await WorkspaceAsset.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum)
+      .lean();
+
+    return res.json({
+      success: true,
+      assets,
+      total,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum) || 1,
+      },
+    });
+  } catch (error) {
+    console.error('[AssetRoutes] GET /workspace error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to retrieve workspace assets.' });
+  }
+});
 
 /**
  * GET /api/assets/:id

@@ -17,6 +17,7 @@ import { AdCreative } from '../../models/AdCreative.js';
 import { AdOptimizationLog } from '../../models/AdOptimizationLog.js';
 import { LlmGatewayService } from '../ai/LlmGatewayService.js';
 import { UniversalBusinessContext } from '../ai/UniversalBusinessContext.js';
+import { MediaGatewayService } from '../media/MediaGatewayService.js';
 import { MetaMarketingService } from './MetaMarketingService.js';
 import { GoogleAdsService } from './GoogleAdsService.js';
 
@@ -305,6 +306,13 @@ YOUR MISSION:
   }
 
   /**
+   * Alias for regenerateFatiguedCreative
+   */
+  static async healFatiguedCreative(args) {
+    return this.regenerateFatiguedCreative(args);
+  }
+
+  /**
    * Creative Fatigue Auto-Heal
    * Regenerates fatigued creative copy using centralized LlmGatewayService
    */
@@ -406,6 +414,29 @@ YOUR MISSION:
       appliedAt: new Date(),
       status: 'RESUBMITTED',
     });
+
+    // WP-05.5A: Generate fresh bespoke visual creative via MediaGatewayService
+    try {
+      const mediaResult = await MediaGatewayService.generateImage({
+        workspaceId: wsId,
+        prompt: `High-converting commercial ad creative poster for "${generatedData.newHeadline}": ${generatedData.newPrimaryText}`,
+        taskType: 'imageAdPoster',
+        aspectRatio: '1:1',
+        quality: 'balanced',
+        linkedModule: 'paidAds',
+        linkedEntityId: creative._id,
+      });
+      if (mediaResult?.success && mediaResult.url) {
+        creative.mediaUrl = mediaResult.url;
+        if (creative.metadata) {
+          creative.metadata.workspaceAssetId = mediaResult.asset?._id || null;
+          creative.metadata.providerUsed = mediaResult.provider;
+        }
+      }
+    } catch (mediaErr) {
+      console.warn('[AdSelfHealing] Visual generation note:', mediaErr.message);
+    }
+
     await creative.save();
 
     const optimizationLog = await AdOptimizationLog.create({

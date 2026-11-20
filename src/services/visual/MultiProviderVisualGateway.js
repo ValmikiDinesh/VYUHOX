@@ -374,7 +374,7 @@ export class MultiProviderVisualGateway {
             const googleKey = googleConfig.apiKey?.trim() || process.env.GEMINI_API_KEY;
             if (googleKey) {
               try {
-                const modelName = googleConfig.model?.trim() || 'imagen-3.0-generate-002';
+                const modelName = googleConfig.model?.trim() || 'gemini-3.1-flash-image';
                 const imagenRes = await fetch(
                   `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predict?key=${googleKey}`,
                   {

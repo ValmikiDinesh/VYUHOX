@@ -55,7 +55,7 @@ export class CommercialVisualSynthesizer {
     // Filter out icons, svgs, avatars, throttled URLs, or demo assets
     const productPhotos = authorizedAssets.filter((img) => {
       const src = (typeof img === 'string' ? img : img?.src || '').toLowerCase();
-      return !src.endsWith('.svg') && !src.includes('avatar') && !src.includes('favicon') && !src.includes('hedgex') && !src.includes('pollinations.ai');
+      return !src.endsWith('.svg') && !src.includes('avatar') && !src.includes('favicon') && !src.includes('hedgex');
     });
 
     if (productPhotos.length > 0) {
@@ -63,42 +63,9 @@ export class CommercialVisualSynthesizer {
       return typeof selected === 'string' ? selected : selected?.src;
     }
 
-    // Dynamic curated commercial photographic assets by detected vertical
-    const textCorpus = `${context.companyName || ''} ${context.industry || ''} ${context.category || ''}`.toLowerCase();
-    
-    if (/wedding|invite|invitation|stationery|matrimony|bridal|event/i.test(textCorpus)) {
-      const weddingAssets = [
-        'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
-        'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85',
-        'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=1200&q=85',
-      ];
-      return weddingAssets[variationIndex % weddingAssets.length];
-    }
-
-    if (/sunglass|eyewear|shades|frames|optics/i.test(textCorpus)) {
-      const sunglassAssets = [
-        'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85',
-        'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=1200&q=85',
-        'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1200&q=85',
-      ];
-      return sunglassAssets[variationIndex % sunglassAssets.length];
-    }
-
-    if (/fashion|apparel|jewelry|luxury|boutique/i.test(textCorpus)) {
-      const fashionAssets = [
-        'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85',
-        'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85',
-      ];
-      return fashionAssets[variationIndex % fashionAssets.length];
-    }
-
-    // Default clean modern commercial architecture & workspace
-    const genericAssets = [
-      'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85',
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85',
-    ];
-    return genericAssets[variationIndex % genericAssets.length];
+    // Zero-Hardcode Law (WP-05.5A): Purged all static Unsplash stock photo arrays
+    // Return null so callers use MediaGatewayService to generate genuine bespoke AI visuals
+    return null;
   }
 
   /**

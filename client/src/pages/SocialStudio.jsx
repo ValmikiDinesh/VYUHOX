@@ -2164,7 +2164,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <Sparkles size={14} />
-                  8K Photorealistic 3D Render
+                  AI Studio Render
                 </button>
                 <button
                   onClick={() => setCarouselViewMode('SLIDES')}

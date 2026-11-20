@@ -39,6 +39,7 @@ import seoToolsRoutes from './src/routes/seoToolsRoutes.js';
 import sanjayaRoutes from './src/routes/sanjayaRoutes.js';
 import supportRoutes from './src/routes/supportRoutes.js';
 import evolutionRoutes from './src/routes/evolutionRoutes.js';
+import adminMediaRoutes from './src/routes/adminMediaRoutes.js';
 import assetRoutes from './src/routes/assetRoutes.js';
 import { AssetDeliveryService } from './src/services/media/AssetDeliveryService.js';
 import { VoiceWebhookOutboxService } from './src/services/voice/VoiceWebhookOutboxService.js';
@@ -291,6 +292,7 @@ app.use('/api/seo-tools', seoToolsRoutes);
 app.use('/api/sanjaya', sanjayaRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/evolution', evolutionRoutes);
+app.use('/api/admin', adminMediaRoutes);
 
 // Serve static client production build & SPA fallback (Render / Production)
 const distPath = path.resolve(__dirname, 'client', 'dist');

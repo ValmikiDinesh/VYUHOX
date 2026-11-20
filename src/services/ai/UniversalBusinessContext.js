@@ -286,6 +286,7 @@ export class UniversalBusinessContext {
       onlinePlaybook: brain?.onlinePlaybook || analysis?.onlineStrategy || {},
       socialPostingPlan: brain?.socialPostingPlan || analysis?.socialPostingPerPlatform || {},
       brandVoiceAndProof: brain?.brandVoiceAndProof || null,
+      visualBrandKit: brain?.visualBrandKit || null,
       telemetry: {
         totalLeads: leadsCount,
         recentLeads: recentLeads.map((l) => ({ id: l._id, name: l.name, title: l.title, company: l.company, stage: l.stage })),
@@ -373,6 +374,18 @@ ${(bvp.commonObjections && bvp.commonObjections.length > 0) ? bvp.commonObjectio
 ===================================`;
     }
 
+    let vbkBlock = '';
+    const vbk = data.visualBrandKit;
+    if (vbk) {
+      vbkBlock = `\n=== VISUAL BRAND KIT & CREATIVE DNA ===
+Primary Brand Palette: Primary=${vbk.primaryColor || '#06080D'}, Secondary=${vbk.secondaryColor || '#3B82F6'}, Accent=${vbk.accentColor || '#10B981'}
+Visual Mood & Aesthetic: ${vbk.visualMood || 'premium_executive'} | Photography Style: ${vbk.photographyStyle || 'editorial_studio'}
+Background & Typography: ${vbk.backgroundStyle || 'dark_obsidian'} | ${vbk.typographyStyle || 'modern_geometric'}
+Logo Asset URL: ${vbk.logoUrl || 'Default workspace vector'}
+Do Not Show / Negative Visual Rules: ${(vbk.doNotShow && vbk.doNotShow.length > 0) ? vbk.doNotShow.join(', ') : 'None specified'}
+======================================`;
+    }
+
     return `=== UNIFIED BUSINESS INTELLIGENCE FOR ${businessName.toUpperCase()} ===
 Business Domain/Vertical: ${category}
 Offering Model Classification: ${data.offeringType || 'UNSPECIFIED'} (PRODUCT vs SERVICE vs HYBRID)
@@ -397,7 +410,7 @@ Active Live Telemetry:
 - Total Prospect Pipeline: ${data.telemetry?.totalLeads ?? 0} verified leads
 - Blended Ad ROAS: ${data.telemetry?.blendedRoas ?? '0.0'}x across active paid campaigns
 - Resolved Customer Objections: ${objections}
-${bvpBlock}
+${bvpBlock}${vbkBlock}
 Module Being Executed: ${moduleName}
 ========================================================================`;
   }

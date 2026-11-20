@@ -22,6 +22,10 @@ const workspaceAssetSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    originalUrl: {
+      type: String,
+      trim: true,
+    },
     filename: {
       type: String,
       required: true,
@@ -42,9 +46,59 @@ const workspaceAssetSchema = new mongoose.Schema(
     },
     assetType: {
       type: String,
-      enum: ['PRODUCT_IMAGE', 'LOGO', 'B_ROLL_VIDEO', 'ATTACHMENT', 'GENERAL'],
-      default: 'PRODUCT_IMAGE',
+      enum: ['PRODUCT_IMAGE', 'LOGO', 'B_ROLL_VIDEO', 'ATTACHMENT', 'GENERAL', 'IMAGE', 'VIDEO', 'AUDIO', 'PRESENTATION', 'DOCUMENT', 'OG_IMAGE', 'AD_CREATIVE'],
+      default: 'IMAGE',
     },
+    providerUsed: {
+      type: String,
+      default: null,
+    },
+    modelUsed: {
+      type: String,
+      default: null,
+    },
+    mediaTaskType: {
+      type: String,
+      default: null,
+    },
+    generationPrompt: {
+      type: String,
+      default: null,
+    },
+    artDirectorSpec: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    aspectRatio: {
+      type: String,
+      default: '1:1',
+    },
+    linkedModule: {
+      type: String,
+      enum: [
+        'social', 'paidAds', 'seoAeo', 'sanjaya', 'brandKit', 'crm', 'general',
+        'SOCIAL_STUDIO', 'PAID_ADS', 'SEO_AEO', 'SANJAYA', 'BRAND_KIT', 'CRM', 'GENERAL', 'SMOKE_TEST',
+        null
+      ],
+      default: 'general',
+    },
+    linkedEntityId: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null,
+    },
+    durationSeconds: {
+      type: Number,
+      default: 0,
+    },
+    durabilityStatus: {
+      type: String,
+      enum: ['PERSISTED', 'EXTERNAL_TEMP', 'PERMANENT'],
+      default: 'PERSISTED',
+    },
+    variants: [{
+      type: mongoose.Schema.Types.Mixed,
+      default: [],
+    }],
     status: {
       type: String,
       enum: ['PRIVATE', 'PUBLISHED', 'ARCHIVED'],
@@ -104,6 +158,18 @@ const workspaceAssetSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+workspaceAssetSchema.pre('validate', function () {
+  if (!this.url && this.originalUrl) {
+    this.url = this.originalUrl;
+  }
+  if (!this.originalUrl && this.url) {
+    this.originalUrl = this.url;
+  }
+  if (!this.filename) {
+    this.filename = `asset-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.bin`;
+  }
+});
 
 workspaceAssetSchema.index({ workspaceId: 1, userAuthorized: 1 });
 

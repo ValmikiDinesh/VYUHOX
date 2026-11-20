@@ -114,7 +114,7 @@ export default function SuperAdminDashboard({
       replicateVisualAi: { apiToken: '', model: 'black-forest-labs/flux-schnell', videoModel: 'minimax/video-01' },
       falAiFlux: { apiKey: '', model: 'fal-ai/flux/schnell' },
       huggingFaceVisualAi: { apiKey: '', model: 'black-forest-labs/FLUX.1-schnell' },
-      googleFlowVision: { apiKey: '', model: 'imagen-3.0-generate-002' },
+      googleFlowVision: { apiKey: '', model: 'gemini-3.1-flash-image' },
       nanoBananaGpu: { apiKey: '', model: 'sdxl-turbo' },
       runwayVideoAi: { apiKey: '', model: 'gen3a_turbo' },
       lumaVideoAi: { apiKey: '', model: 'dream-machine-v1' },

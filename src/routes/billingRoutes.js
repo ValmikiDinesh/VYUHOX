@@ -1150,7 +1150,7 @@ router.post('/test-integration-ping', authMiddleware, requireSuperAdmin, async (
               result: {
                 status: 'LIVE',
                 latencyMs,
-                message: `Google Flow Imagen 3 API Connected (Custom Key Validated, Model: ${creds.model || 'imagen-3.0-generate-002'})`,
+                message: `Google Flow Imagen 3 API Connected (Custom Key Validated, Model: ${creds.model || 'gemini-3.1-flash-image'})`,
               },
             });
           }

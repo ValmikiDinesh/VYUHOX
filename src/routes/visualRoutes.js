@@ -2,36 +2,254 @@ import express from 'express';
 import { VisualAiService } from '../services/visual/VisualAiService.js';
 import { GtmStrategy } from '../models/GtmStrategy.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { MediaGatewayService } from '../services/media/MediaGatewayService.js';
+import { CanvaConnectService } from '../services/media/CanvaConnectService.js';
 
 const router = express.Router();
 
 /**
  * POST /api/visual/generate-image
- * Generate marketing visual / ad creative using Pollinations FLUX.1 (Free) or DALL-E 3
+ * Generates durable, studio-quality visual creatives via MediaGatewayService
+ * Protected by authMiddleware + verifyWorkspaceAccess
  */
-router.post('/generate-image', async (req, res) => {
+router.post('/generate-image', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { prompt, width = 1024, height = 1024, model = 'flux', seed } = req.body;
+    const workspaceId = req.workspaceId;
+    const {
+      prompt,
+      taskType = 'imagePhotorealistic',
+      aspectRatio = '1:1',
+      quality = 'balanced',
+      referenceAssetIds = [],
+      linkedModule = 'general',
+      linkedEntityId = null,
+      skipArtDirector = false,
+    } = req.body;
 
-    if (!prompt) {
-      return res.status(400).json({ success: false, message: 'Image prompt is required' });
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
+      return res.status(400).json({ success: false, message: 'Image prompt is required.' });
     }
 
-    const config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-    const dalleApiKey = config?.dalleVisualAi?.apiKey || process.env.OPENAI_API_KEY;
-
-    const result = await VisualAiService.generateImage({
-      prompt,
-      width: Number(width),
-      height: Number(height),
-      model,
-      seed,
-      apiKey: dalleApiKey,
+    const result = await MediaGatewayService.generateImage({
+      workspaceId,
+      prompt: prompt.trim(),
+      taskType,
+      aspectRatio,
+      quality,
+      referenceAssetIds,
+      linkedModule,
+      linkedEntityId,
+      skipArtDirector,
     });
+
+    if (!result.success) {
+      return res.status(503).json({
+        success: false,
+        code: result.code || 'MEDIA_PROVIDER_UNAVAILABLE',
+        error: result.error || 'Failed to generate image.',
+        latencyMs: result.latencyMs || 0,
+      });
+    }
+
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[VisualRoutes] Image generation failed:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/visual/generate-video
+ * Directs and synthesizes vertical reels or commercial video
+ */
+router.post('/generate-video', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const {
+      prompt,
+      brief,
+      durationSeconds = 15,
+      aspectRatio = '9:16',
+      linkedModule = 'social',
+      linkedEntityId = null,
+    } = req.body;
+
+    const rawPrompt = prompt || brief;
+    if (!rawPrompt || typeof rawPrompt !== 'string' || !rawPrompt.trim()) {
+      return res.status(400).json({ success: false, message: 'Video prompt or brief is required.' });
+    }
+
+    const result = await MediaGatewayService.generateVideoReel({
+      workspaceId,
+      prompt: rawPrompt.trim(),
+      brief: rawPrompt.trim(),
+      durationSeconds: Number(durationSeconds) || 15,
+      aspectRatio,
+      linkedModule,
+      linkedEntityId,
+    });
+
+    if (!result.success) {
+      return res.status(503).json({
+        success: false,
+        code: result.code || 'MEDIA_PROVIDER_UNAVAILABLE',
+        error: result.error || 'Failed to generate video reel.',
+      });
+    }
+
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[VisualRoutes] Video generation failed:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/visual/generate-voiceover
+ * Generates natural studio voiceover audio via Gemini Native TTS or ElevenLabs
+ */
+router.post('/generate-voiceover', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const {
+      text,
+      language = 'en',
+      voice = 'maya',
+      linkedModule = 'general',
+      linkedEntityId = null,
+    } = req.body;
+
+    if (!text || typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ success: false, message: 'Text for voiceover is required.' });
+    }
+
+    const result = await MediaGatewayService.generateVoiceover({
+      workspaceId,
+      text: text.trim(),
+      language,
+      voice,
+      linkedModule,
+      linkedEntityId,
+    });
+
+    if (!result.success) {
+      return res.status(503).json({
+        success: false,
+        code: result.code || 'MEDIA_PROVIDER_UNAVAILABLE',
+        error: result.error || 'Failed to generate voiceover.',
+      });
+    }
+
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[VisualRoutes] Voiceover generation failed:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/visual/reroll
+ * Re-rolls a visual creative with a fresh variation
+ */
+router.post('/reroll', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const {
+      prompt,
+      taskType = 'imagePhotorealistic',
+      aspectRatio = '1:1',
+      linkedModule = 'general',
+      linkedEntityId = null,
+    } = req.body;
+
+    if (!prompt) {
+      return res.status(400).json({ success: false, message: 'Prompt is required for reroll.' });
+    }
+
+    const result = await MediaGatewayService.generateImage({
+      workspaceId,
+      prompt: `${prompt} (variation ${Date.now()})`,
+      taskType,
+      aspectRatio,
+      linkedModule,
+      linkedEntityId,
+      skipArtDirector: false,
+    });
+
+    if (!result.success) {
+      return res.status(503).json({
+        success: false,
+        code: result.code || 'MEDIA_PROVIDER_UNAVAILABLE',
+        error: result.error,
+      });
+    }
+
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[VisualRoutes] Reroll error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/visual/canva/templates
+ * Lists Canva Brand Templates for workspace
+ */
+router.get('/canva/templates', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const result = await CanvaConnectService.listBrandTemplates(workspaceId);
+    return res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[VisualRoutes] Canva templates error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/visual/canva/autofill
+ * Autofills a Brand Template and persists design to WorkspaceAsset
+ */
+router.post('/canva/autofill', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { templateId, title, data, exportFormat = 'png' } = req.body;
+
+    if (!templateId) {
+      return res.status(400).json({ success: false, message: 'templateId is required for Canva autofill.' });
+    }
+
+    const result = await CanvaConnectService.autofillBrandTemplate({
+      workspaceId,
+      templateId,
+      title: title || 'VYUHOX Creative',
+      data: data || {},
+      exportFormat,
+    });
+
+    if (!result.success) {
+      return res.status(result.code === 'AWAITING_CANVA_OAUTH' ? 200 : 500).json(result);
+    }
 
     return res.json(result);
   } catch (error) {
-    console.error('[VisualRoutes] Image generation failed:', error);
+    console.error('[VisualRoutes] Canva autofill error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -59,8 +277,6 @@ router.post('/generate-deck', async (req, res) => {
 
 /**
  * POST /api/visual/download-pptx
- * Generates and downloads a real Microsoft PowerPoint (.pptx) presentation
- * from the crawled strategy, ICP, positioning, and 30-day roadmap.
  */
 router.post('/download-pptx', async (req, res) => {
   try {
@@ -86,7 +302,6 @@ router.post('/download-pptx', async (req, res) => {
 
 /**
  * GET /api/visual/download-pptx
- * Supports direct download links with ?strategyId=...
  */
 router.get('/download-pptx', async (req, res) => {
   try {
@@ -112,7 +327,6 @@ router.get('/download-pptx', async (req, res) => {
 
 /**
  * POST /api/visual/funnel-flow
- * Generate interactive GTM funnel flowchart
  */
 router.post('/funnel-flow', async (req, res) => {
   try {
@@ -133,7 +347,6 @@ router.post('/funnel-flow', async (req, res) => {
 
 /**
  * GET /api/visual/tools-status
- * Check configuration and operational status of all visual representation tools
  */
 router.get('/tools-status', async (req, res) => {
   try {
@@ -154,35 +367,34 @@ router.get('/tools-status', async (req, res) => {
         ],
       },
       {
-        id: 'pollinations_flux',
-        name: 'Pollinations AI (FLUX.1 Visual Engine)',
-        category: 'Ad Creatives, Visual Assets & Strategy Covers',
-        status: config?.pollinationsVisualAi?.isActive !== false ? 'ACTIVE' : 'DISABLED',
-        cost: '100% Free / Unlimited',
+        id: 'media_gateway',
+        name: 'VYUHOX Multi-Provider AI Media Engine',
+        category: 'Ad Creatives, Photorealistic Graphics & Studio Assets',
+        status: 'ACTIVE',
+        cost: 'Included / Multi-Provider Gateway',
         capabilities: [
-          'Ad Creatives (1:1, 16:9, 9:16)',
-          'High-Resolution 8K Rendering',
+          'Ad Creatives (1:1, 16:9, 9:16, 4:5)',
+          'High-Resolution Studio Rendering',
           'Commercial Visuals for Marketing',
-          'Automated Strategy Visual Covers',
+          'Gemini Native 3.1 & Studio Pro',
+          'fal.ai FLUX & Recraft Brand Vectors',
         ],
-        model: config?.pollinationsVisualAi?.defaultModel || 'flux',
       },
       {
         id: 'short_video_engine',
         name: 'Vertical Short Video Compositor',
         category: 'Reels, Shorts & Video Ads',
-        status: config?.shortVideoEngine?.isActive !== false ? 'ACTIVE' : 'DISABLED',
-        cost: 'Included / Canvas Engine',
-        capabilities: ['1080x1920 9:16 Video Ads', 'Kinetic Captions', 'B-Roll Presets'],
+        status: 'ACTIVE',
+        cost: 'Included / Multi-Scene Motion Reel',
+        capabilities: ['1080x1920 9:16 Video Ads', 'Kinetic Captions', 'Multi-Scene Motion Storyboards'],
       },
       {
-        id: 'google_flow_slides',
-        name: 'Google Flow / Workspace Document Integration',
-        category: 'Cloud Document & Slide Sync',
-        status: config?.googleFlowWorkspace?.apiKey ? 'CONFIGURED' : 'READY',
-        cost: 'Free Tier Google Workspace',
-        capabilities: ['Cloud Presentation Sync', 'Executive PDF Handouts'],
-        apiKeyConfigured: Boolean(config?.googleFlowWorkspace?.apiKey),
+        id: 'canva_connect',
+        name: 'Canva Connect Brand Autofill',
+        category: 'Enterprise Brand Templates & Automated Exports',
+        status: config?.mediaConfig?.providers?.canva?.clientId ? 'CONFIGURED' : 'READY',
+        cost: 'Canva Connect API',
+        capabilities: ['Brand Template Autofill', 'Direct PNG/PDF Export', 'Workspace Asset Persistence'],
       },
     ];
 

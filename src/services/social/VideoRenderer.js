@@ -1,60 +1,61 @@
 /**
  * VideoRenderer.js
- * Programmatic Video Compositor for 1080x1920 (9:16) Vertical Reels & Shorts
+ * Programmatic Video Compositor for 1080x1920 (9:16) Vertical Reels & Shorts (WP-05.5A)
  * Coordinates B-roll background footage, word-by-word karaoke captions,
  * brand watermark, and audio voiceover.
+ * Zero-Hardcode Law: Purged all static Unsplash stock photo arrays.
  */
 
 export class VideoRenderer {
   /**
-   * Industry-adaptive vertical B-roll presets (100% neutral and commercial-grade)
+   * Industry-adaptive vertical reel themes (100% neutral and commercial-grade)
    */
-  static B_ROLL_PRESETS = [
+  static REEL_THEMES = [
     {
       id: 'modern_commercial_cinematic',
       name: 'Modern Commercial & Brand Spotlight',
-      videoUrl: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1080&h=1920&q=85',
+      videoUrl: null,
       fallbackGradient: 'linear-gradient(180deg, #090D16 0%, #1E293B 50%, #030712 100%)',
       accentColor: '#38BDF8',
     },
     {
       id: 'luxury_wedding_event',
       name: 'Luxury Wedding, Stationery & Celebration',
-      videoUrl: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1080&h=1920&q=85',
+      videoUrl: null,
       fallbackGradient: 'linear-gradient(180deg, #180512 0%, #4A0E2E 50%, #0D0208 100%)',
       accentColor: '#F59E0B',
     },
     {
       id: 'retail_fashion_lifestyle',
       name: 'Retail, Fashion & Lifestyle Studio',
-      videoUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1080&h=1920&q=85',
+      videoUrl: null,
       fallbackGradient: 'linear-gradient(180deg, #0F172A 0%, #312E81 50%, #020617 100%)',
       accentColor: '#EC4899',
     },
     {
       id: 'growth_tech_saas',
       name: 'Technology, Enterprise & Innovation',
-      videoUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1080&h=1920&q=85',
+      videoUrl: null,
       fallbackGradient: 'linear-gradient(180deg, #020617 0%, #0F766E 50%, #020617 100%)',
       accentColor: '#10B981',
     },
   ];
 
   /**
-   * Resolves the best matching B-roll preset based on workspace industry and brand DNA
+   * Resolves the best matching reel theme based on workspace industry and brand DNA
    */
   static resolvePreset(industry = '', brandName = '') {
     const text = `${industry} ${brandName}`.toLowerCase();
     if (/wedding|invite|invitation|stationery|matrimony|bridal|event/i.test(text)) {
-      return this.B_ROLL_PRESETS.find(p => p.id === 'luxury_wedding_event') || this.B_ROLL_PRESETS[1];
+      return this.REEL_THEMES.find(p => p.id === 'luxury_wedding_event') || this.REEL_THEMES[1];
     }
     if (/fashion|apparel|jewelry|luxury|boutique|sunglass|eyewear/i.test(text)) {
-      return this.B_ROLL_PRESETS.find(p => p.id === 'retail_fashion_lifestyle') || this.B_ROLL_PRESETS[2];
+      return this.REEL_THEMES.find(p => p.id === 'retail_fashion_lifestyle') || this.REEL_THEMES[2];
     }
     if (/tech|software|saas|ai|cloud|data|platform/i.test(text)) {
-      return this.B_ROLL_PRESETS.find(p => p.id === 'growth_tech_saas') || this.B_ROLL_PRESETS[3];
+      return this.REEL_THEMES.find(p => p.id === 'growth_tech_saas') || this.REEL_THEMES[3];
     }
-    return this.B_ROLL_PRESETS[0];
+    return this.REEL_THEMES[0];
   }
 
   /**
@@ -67,18 +68,17 @@ export class VideoRenderer {
     scriptCta,
     timedCaptions = [],
     audioUrl = null,
+    backgroundVideoUrl = null,
     brandName = 'VYUHOX',
     theme = 'modern_commercial_cinematic',
   }) {
-    // Gracefully map any legacy crypto theme requests to modern commercial
     const cleanTheme = (theme === 'cyber_crypto_matrix' || theme === 'abstract_ai_cube')
       ? 'modern_commercial_cinematic'
       : theme;
 
     const preset =
-      this.B_ROLL_PRESETS.find((p) => p.id === cleanTheme) || this.B_ROLL_PRESETS[0];
+      this.REEL_THEMES.find((p) => p.id === cleanTheme) || this.REEL_THEMES[0];
 
-    // Compute total duration
     const totalDuration =
       timedCaptions.length > 0
         ? timedCaptions[timedCaptions.length - 1].end + 1
@@ -90,7 +90,7 @@ export class VideoRenderer {
       aspectRatio: '9:16',
       durationSeconds: Math.ceil(totalDuration),
       bRollPreset: preset,
-      backgroundVideoUrl: preset.videoUrl,
+      backgroundVideoUrl: backgroundVideoUrl || preset.videoUrl || null,
       fallbackGradient: preset.fallbackGradient,
       audioUrl: audioUrl || null,
       watermark: {
@@ -104,7 +104,7 @@ export class VideoRenderer {
         fontSize: '28px',
         fontWeight: '900',
         textTransform: 'uppercase',
-        activeWordColor: '#FACC15', // Vibrant neon yellow-gold
+        activeWordColor: '#FACC15',
         activeWordBg: 'rgba(0, 0, 0, 0.75)',
         normalWordColor: '#FFFFFF',
         textShadow: '0 4px 16px rgba(0,0,0,0.9), 0 0 20px rgba(6,182,212,0.6)',

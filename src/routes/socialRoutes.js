@@ -843,9 +843,9 @@ router.post('/generate-30-days', authMiddleware, verifyWorkspaceAccess('workspac
           timedCaptions: script.timedCaptions,
           caption: script.caption,
           hashtags: script.hashtags,
-          audioUrl: '/audio/call_harrison.wav',
-          mediaUrl: VideoRenderer.B_ROLL_PRESETS[plan.dayNumber % 3].videoUrl,
-          thumbnailUrl: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=600&auto=format&fit=crop',
+          audioUrl: req.body.audioUrl || null,
+          mediaUrl: req.body.mediaUrl || null,
+          thumbnailUrl: req.body.thumbnailUrl || null,
         };
       } else if (plan.type === 'CAROUSEL') {
         const carousel = ImagePostAgent.generateCarousel({
@@ -859,7 +859,7 @@ router.post('/generate-30-days', authMiddleware, verifyWorkspaceAccess('workspac
           caption: carousel.caption,
           hashtags: carousel.hashtags,
           carouselSlides: carousel.carouselSlides,
-          thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop',
+          thumbnailUrl: req.body.thumbnailUrl || null,
         };
       } else {
         const graphic = ImagePostAgent.generateStatGraphic({
@@ -932,8 +932,8 @@ router.post('/schedule', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
         hashtags: hashtags || [],
         scheduledAt: scheduledAt ? new Date(scheduledAt) : new Date(Date.now() + 1000 * 60 * 60 * 12),
         status: 'SCHEDULED',
-        audioUrl: req.body.audioUrl || '/audio/call_harrison.wav',
-        mediaUrl: req.body.mediaUrl || VideoRenderer.B_ROLL_PRESETS[0].videoUrl,
+        audioUrl: req.body.audioUrl || null,
+        mediaUrl: req.body.mediaUrl || null,
       });
     }
 

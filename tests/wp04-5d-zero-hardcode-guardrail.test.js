@@ -380,6 +380,72 @@ describe('WP-04.5D: Automated Zero-Hardcode CI Guardrail & WP-04.6 Multi-Tenancy
       }
       assert.deepEqual(violations, [], `Found "Toran Invites" in src/ production files: ${violations.join(', ')}`);
     });
+
+    it('1.18. Asserts 0 occurrences of "photo-1519741497674" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('photo-1519741497674')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "photo-1519741497674" in: ${violations.join(', ')}`);
+    });
+
+    it('1.19. Asserts 0 occurrences of "photo-1511499767150" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('photo-1511499767150')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "photo-1511499767150" in: ${violations.join(', ')}`);
+    });
+
+    it('1.20. Asserts 0 occurrences of "B_ROLL_PRESETS" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('B_ROLL_PRESETS')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "B_ROLL_PRESETS" in: ${violations.join(', ')}`);
+    });
+
+    it('1.21. Asserts 0 occurrences of "pollinations.ai/prompt" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('pollinations.ai/prompt')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "pollinations.ai/prompt" in: ${violations.join(', ')}`);
+    });
+
+    it('1.22. Asserts 0 occurrences of "imagen-3.0-generate-002" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('imagen-3.0-generate-002')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "imagen-3.0-generate-002" in: ${violations.join(', ')}`);
+    });
+
+    it('1.23. Asserts 0 occurrences of "8K Photorealistic 3D Render" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('8K Photorealistic 3D Render')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "8K Photorealistic 3D Render" in: ${violations.join(', ')}`);
+    });
   });
 
   // =========================================================================

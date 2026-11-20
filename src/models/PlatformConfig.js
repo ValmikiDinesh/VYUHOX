@@ -401,6 +401,155 @@ const platformConfigSchema = new mongoose.Schema(
       updatedBy: { type: String, default: 'SUPER_ADMIN' },
     },
 
+    // Dynamic Super Admin AI Media Control Plane (WP-05.5A)
+    mediaConfig: {
+      providers: {
+        gemini: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            fast: { type: String, default: 'gemini-3.1-flash-lite-image' },
+            balanced: { type: String, default: 'gemini-3.1-flash-image' },
+            studio: { type: String, default: 'gemini-3-pro-image' },
+            tts: { type: String, default: 'gemini-3.8-flash-tts' },
+          },
+          customModels: [{ type: String }],
+        },
+        openai: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          defaultModels: {
+            balanced: { type: String, default: 'gpt-image-2' },
+            studio: { type: String, default: 'dall-e-3' },
+            tts: { type: String, default: 'tts-1' },
+          },
+          customModels: [{ type: String }],
+        },
+        fal: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://queue.fal.run' },
+          defaultModels: {
+            fast: { type: String, default: 'fal-ai/flux/schnell' },
+            balanced: { type: String, default: 'fal-ai/flux-2-pro' },
+            vector: { type: String, default: 'fal-ai/recraft-v3' },
+            video: { type: String, default: 'fal-ai/kling-video' },
+          },
+          customModels: [{ type: String }],
+        },
+        recraft: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://external.api.recraft.ai/v1' },
+          defaultModels: {
+            vector: { type: String, default: 'recraftv4' },
+          },
+          customModels: [{ type: String }],
+        },
+        ideogram: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.ideogram.ai' },
+          defaultModels: {
+            poster: { type: String, default: 'ideogram-4.5' },
+          },
+          customModels: [{ type: String }],
+        },
+        runway: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.dev.runwayml.com/v1' },
+          defaultModels: {
+            commercial: { type: String, default: 'gen3a_turbo' },
+          },
+          customModels: [{ type: String }],
+        },
+        kling: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.klingai.com/v1' },
+          defaultModels: {
+            commercial: { type: String, default: 'kling-v1-5' },
+          },
+          customModels: [{ type: String }],
+        },
+        heygen: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.heygen.com/v2' },
+          defaultModels: {
+            spokesperson: { type: String, default: 'v2' },
+          },
+          customModels: [{ type: String }],
+        },
+        luma: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.lumalabs.ai/dream-machine/v1' },
+          defaultModels: {
+            commercial: { type: String, default: 'ray-1' },
+          },
+          customModels: [{ type: String }],
+        },
+        replicate: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.replicate.com/v1' },
+          defaultModels: {
+            image: { type: String, default: 'black-forest-labs/flux-schnell' },
+            video: { type: String, default: 'minimax/video-01' },
+          },
+          customModels: [{ type: String }],
+        },
+        elevenlabs: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.elevenlabs.io/v1' },
+          defaultModels: {
+            tts: { type: String, default: 'eleven_multilingual_v2' },
+          },
+          customModels: [{ type: String }],
+        },
+        canva: {
+          enabled: { type: Boolean, default: true },
+          clientId: { type: String, default: '' },
+          encryptedClientSecret: { type: String, default: '' },
+          encryptedAccessToken: { type: String, default: '' },
+          brandTemplates: [{ type: mongoose.Schema.Types.Mixed }],
+        },
+      },
+      routing: {
+        imagePhotorealistic: {
+          type: [String],
+          default: ['fal', 'gemini', 'openai', 'replicate'],
+        },
+        imageBrandVector: {
+          type: [String],
+          default: ['recraft', 'ideogram', 'gemini', 'openai'],
+        },
+        imageAdPoster: {
+          type: [String],
+          default: ['ideogram', 'gemini', 'fal', 'openai'],
+        },
+        videoCommercial: {
+          type: [String],
+          default: ['runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'],
+        },
+        videoSpokesperson: {
+          type: [String],
+          default: ['heygen', 'runway', 'fal'],
+        },
+        ttsVoiceover: {
+          type: [String],
+          default: ['elevenlabs', 'gemini', 'openai'],
+        },
+      },
+      updatedAt: { type: Date, default: Date.now },
+      updatedBy: { type: String, default: 'SUPER_ADMIN' },
+    },
+
     // Autonomous FinOps & Cost-Plus Dynamic Margin Engine
     finOpsConfig: {
       autoMarginPricingEnabled: { type: Boolean, default: false },

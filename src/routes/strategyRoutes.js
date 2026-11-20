@@ -483,6 +483,97 @@ router.put('/brand-voice/:workspaceId', authMiddleware, verifyWorkspaceAccess('w
   }
 });
 
+// GET /api/strategy/visual-brand-kit/:workspaceId - Retrieve Visual Brand Kit
+router.get('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
+    }
+
+    let brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) {
+      const ws = await Workspace.findById(workspaceId);
+      brain = await BusinessBrain.create({
+        workspaceId,
+        businessName: ws?.name || 'Workspace Enterprise',
+      });
+    }
+
+    const defaultBrandKit = {
+      logoAssetId: null,
+      logoUrl: '',
+      primaryColor: '#06080D',
+      secondaryColor: '#3B82F6',
+      accentColor: '#10B981',
+      backgroundStyle: 'dark_obsidian',
+      typographyStyle: 'modern_geometric',
+      visualMood: 'premium_executive',
+      photographyStyle: 'editorial_studio',
+      referenceAssetIds: [],
+      doNotShow: [],
+      updatedAt: new Date(),
+    };
+
+    return res.json({
+      success: true,
+      visualBrandKit: brain.visualBrandKit || defaultBrandKit,
+    });
+  } catch (error) {
+    console.error('[StrategyRoutes] GET visual-brand-kit error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/strategy/visual-brand-kit/:workspaceId - Update Visual Brand Kit
+router.put('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
+    }
+
+    let brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) {
+      const ws = await Workspace.findById(workspaceId);
+      brain = await BusinessBrain.create({
+        workspaceId,
+        businessName: ws?.name || 'Workspace Enterprise',
+      });
+    }
+
+    const updates = req.body || {};
+    const current = brain.visualBrandKit || {};
+
+    brain.visualBrandKit = {
+      logoAssetId: updates.logoAssetId !== undefined ? updates.logoAssetId : current.logoAssetId,
+      logoUrl: typeof updates.logoUrl === 'string' ? updates.logoUrl.trim() : (current.logoUrl || ''),
+      primaryColor: typeof updates.primaryColor === 'string' ? updates.primaryColor.trim() : (current.primaryColor || '#06080D'),
+      secondaryColor: typeof updates.secondaryColor === 'string' ? updates.secondaryColor.trim() : (current.secondaryColor || '#3B82F6'),
+      accentColor: typeof updates.accentColor === 'string' ? updates.accentColor.trim() : (current.accentColor || '#10B981'),
+      backgroundStyle: typeof updates.backgroundStyle === 'string' ? updates.backgroundStyle.trim() : (current.backgroundStyle || 'dark_obsidian'),
+      typographyStyle: typeof updates.typographyStyle === 'string' ? updates.typographyStyle.trim() : (current.typographyStyle || 'modern_geometric'),
+      visualMood: typeof updates.visualMood === 'string' ? updates.visualMood.trim() : (current.visualMood || 'premium_executive'),
+      photographyStyle: typeof updates.photographyStyle === 'string' ? updates.photographyStyle.trim() : (current.photographyStyle || 'editorial_studio'),
+      referenceAssetIds: Array.isArray(updates.referenceAssetIds) ? updates.referenceAssetIds : (current.referenceAssetIds || []),
+      doNotShow: Array.isArray(updates.doNotShow) ? updates.doNotShow.map(s => String(s).trim()) : (current.doNotShow || []),
+      updatedAt: new Date(),
+    };
+
+    brain.markModified('visualBrandKit');
+    await brain.save();
+
+    return res.json({
+      success: true,
+      visualBrandKit: brain.visualBrandKit,
+      message: 'Visual Brand Kit successfully updated.',
+    });
+  } catch (error) {
+    console.error('[StrategyRoutes] PUT visual-brand-kit error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/strategy/:workspaceId - Retrieve active GTM strategy & business plan document
 router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {

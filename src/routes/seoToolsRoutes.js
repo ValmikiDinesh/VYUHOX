@@ -21,6 +21,7 @@ import { SeoAuditReport } from '../models/SeoAuditReport.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { AdCampaign } from '../models/AdCampaign.js';
 import { AdCreative } from '../models/AdCreative.js';
+import { MediaGatewayService } from '../services/media/MediaGatewayService.js';
 
 const router = express.Router();
 
@@ -670,6 +671,97 @@ router.post('/audits/:auditId/generate-cluster-campaign', authMiddleware, verify
     });
   } catch (error) {
     console.error('[SeoRoutes] Generate cluster campaign error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * 12. POST /api/seo/audits/:auditId/generate-media
+ * Generates durable 16:9 og:image / topic cluster infographic via MediaGatewayService,
+ * links to WorkspaceAsset, attaches to SeoAuditReport, and returns ready-to-embed ImageObject JSON-LD.
+ */
+router.post('/audits/:auditId/generate-media', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const auditId = req.params.auditId;
+    const { topic = '', prompt = '' } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(auditId)) {
+      return res.status(400).json({ success: false, message: 'Invalid audit ID format' });
+    }
+
+    // Strict multi-tenant isolation
+    const audit = await SeoAuditReport.findOne({ _id: auditId, workspaceId });
+    if (!audit) {
+      const foreignAudit = await SeoAuditReport.findById(auditId).select('workspaceId').lean();
+      if (foreignAudit) {
+        return res.status(403).json({
+          success: false,
+          code: 'FORBIDDEN_WORKSPACE_ACCESS',
+          message: 'Access to cross-tenant audit report is forbidden.',
+        });
+      }
+      return res.status(404).json({ success: false, message: 'Audit report not found' });
+    }
+
+    const mediaPrompt = prompt || `High-authority editorial infographic and social share image for: "${topic || audit.url}". Technical excellence, structured schema graphics, professional executive aesthetic.`;
+
+    const mediaResult = await MediaGatewayService.generateImage({
+      workspaceId,
+      prompt: mediaPrompt,
+      taskType: 'ogShareCard',
+      aspectRatio: '16:9',
+      quality: 'balanced',
+      linkedModule: 'seoAeo',
+      linkedEntityId: audit._id,
+    });
+
+    if (!mediaResult.success) {
+      return res.status(503).json({
+        success: false,
+        code: mediaResult.code || 'MEDIA_PROVIDER_UNAVAILABLE',
+        error: mediaResult.error || 'Failed to generate SEO media asset.',
+      });
+    }
+
+    // Embed ImageObject Schema
+    const imageObjectSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ImageObject',
+      contentUrl: mediaResult.url || mediaResult.asset?.url || mediaResult.asset?.originalUrl,
+      thumbnailUrl: mediaResult.url || mediaResult.asset?.url || mediaResult.asset?.originalUrl,
+      caption: topic || `Editorial infographic for ${audit.url}`,
+      representativeOfPage: true,
+      encodingFormat: mediaResult.asset?.mimeType || 'image/png',
+      width: '1200',
+      height: '630',
+    };
+
+    // Update OpenGraph image
+    if (audit.technicalMetrics) {
+      if (!audit.technicalMetrics.openGraph) audit.technicalMetrics.openGraph = {};
+      audit.technicalMetrics.openGraph.ogImage = mediaResult.url || mediaResult.asset?.url || mediaResult.asset?.originalUrl;
+    }
+
+    // Attach to audit report
+    audit.jsonLdSchemas = audit.jsonLdSchemas || [];
+    audit.jsonLdSchemas.push({
+      schemaType: 'ImageObject',
+      title: 'SEO OpenGraph & Rich Result Image',
+      schemaJson: imageObjectSchema,
+    });
+    await audit.save();
+
+    return res.status(200).json({
+      success: true,
+      asset: mediaResult.asset,
+      url: mediaResult.url || mediaResult.asset?.url || mediaResult.asset?.originalUrl,
+      jsonLdImageObject: imageObjectSchema,
+      imageObjectSchema,
+      message: 'Successfully generated and persisted SEO media asset.',
+    });
+  } catch (error) {
+    console.error('[SeoRoutes] Generate media error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

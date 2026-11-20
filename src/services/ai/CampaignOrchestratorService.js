@@ -21,6 +21,7 @@ import { SocialPost } from '../../models/SocialPost.js';
 import { AdCampaign } from '../../models/AdCampaign.js';
 import { AdCreative } from '../../models/AdCreative.js';
 import { Workspace } from '../../models/Workspace.js';
+import { MediaGatewayService } from '../media/MediaGatewayService.js';
 
 export class CampaignOrchestratorService {
   /**
@@ -39,6 +40,7 @@ export class CampaignOrchestratorService {
     brief,
     channels = ['social', 'paidAds', 'crmOutreach'],
     targetLanguage = 'en-US',
+    includeMedia = false,
     io = null,
   }) {
     if (!workspaceId) {
@@ -288,6 +290,36 @@ Output STRICTLY valid JSON with this exact schema:
             },
           });
         }
+
+        // 3. Media Gateway Generation (WP-05.5A)
+        var generatedAssets = [];
+        if (includeMedia && isDbConnected) {
+          try {
+            const adImg = await MediaGatewayService.generateImage({
+              workspaceId,
+              prompt: `Commercial ad poster for ${parsed.paidAds?.headline || parsed.campaignTheme.title}: ${parsed.paidAds?.primaryText || cleanBrief}`,
+              taskType: 'imageAdPoster',
+              aspectRatio: '1:1',
+              quality: 'balanced',
+              linkedModule: 'paidAds',
+              linkedEntityId: savedAdCreative?._id,
+            });
+            if (adImg?.success && adImg.url) {
+              if (savedAdCreative) {
+                savedAdCreative.mediaUrl = adImg.url;
+                savedAdCreative.metadata = {
+                  ...savedAdCreative.metadata,
+                  workspaceAssetId: adImg.asset?._id,
+                  providerUsed: adImg.provider,
+                };
+                await savedAdCreative.save();
+              }
+              generatedAssets.push(adImg.asset);
+            }
+          } catch (mErr) {
+            console.warn('[CampaignOrchestrator] Media synthesis note:', mErr.message);
+          }
+        }
       } catch (dbErr) {
         console.warn('[CampaignOrchestrator] Record persistence notice:', dbErr.message);
       }
@@ -308,6 +340,7 @@ Output STRICTLY valid JSON with this exact schema:
       adCampaign: savedAdCampaign || { ...parsed.paidAds, status: 'DRAFT', reviewStatus: 'AWAITING_CLIENT_APPROVAL' },
       adCreative: savedAdCreative || null,
       crmOutreach: parsed.crmOutreach,
+      generatedAssets: generatedAssets || [],
       llmTelemetry: telemetry,
     };
 

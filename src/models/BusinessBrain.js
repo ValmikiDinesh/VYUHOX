@@ -268,6 +268,24 @@ const businessBrainSchema = new mongoose.Schema(
       ],
       updatedAt: { type: Date, default: Date.now },
     },
+
+    // -------------------------------------------------------------------------
+    // WP-05.5A: Visual Brand Kit (Single Source of Truth for Media & Creative AI)
+    // -------------------------------------------------------------------------
+    visualBrandKit: {
+      logoAssetId: { type: mongoose.Schema.Types.ObjectId, ref: 'WorkspaceAsset', default: null },
+      logoUrl: { type: String, default: '' },
+      primaryColor: { type: String, default: '#06080D' },
+      secondaryColor: { type: String, default: '#3B82F6' },
+      accentColor: { type: String, default: '#10B981' },
+      backgroundStyle: { type: String, default: 'dark_obsidian' },
+      typographyStyle: { type: String, default: 'modern_geometric' },
+      visualMood: { type: String, default: 'premium_executive' },
+      photographyStyle: { type: String, default: 'editorial_studio' },
+      referenceAssetIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'WorkspaceAsset' }],
+      doNotShow: [{ type: String }],
+      updatedAt: { type: Date, default: Date.now },
+    },
   },
   { timestamps: true }
 );
