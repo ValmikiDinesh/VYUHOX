@@ -206,10 +206,22 @@ Output strictly JSON matching this schema:
 
     // Multi-LLM Generation via LlmGatewayService (Gemini, Groq, OpenAI) evaluating FULL thread
     try {
+      let bvp = null;
+      try {
+        const { BusinessBrain } = await import('../../models/BusinessBrain.js');
+        if (workspaceId) {
+          const b = await BusinessBrain.findOne({ workspaceId }).select('brandVoiceAndProof').lean();
+          bvp = b?.brandVoiceAndProof;
+        }
+      } catch {}
+
       const prompt = `You are an elite representative for ${businessName}.
 CONTEXT (CUMULATIVE BUSINESS FLYWHEEL):
 ${ctx?.summaryText || `Company: ${businessName}. Value Prop: ${coreValueProp}`}
 ${conversationHistoryText}
+${bvp?.toneStyle ? `BRAND VOICE & TONE: ${bvp.toneStyle}` : ''}
+${bvp?.bannedWords?.length ? `STRICT BANNED WORDS (NEVER USE): ${bvp.bannedWords.join(', ')}` : ''}
+${bvp?.proofPoints?.length ? `VERIFIED PROOF POINTS:\n${bvp.proofPoints.map((p) => `- ${p.title}: ${p.metricOrOutcome}`).join('\n')}` : ''}
 LATEST CUSTOMER MESSAGE TO ANSWER:
 "${messageContent}"
 

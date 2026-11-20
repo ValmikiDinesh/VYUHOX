@@ -43,8 +43,11 @@ import {
   Sliders,
   CheckCheck,
   X,
+  Copy,
 } from 'lucide-react';
 import { api } from '../services/api';
+import SlideOverDrawer from '../components/ui/SlideOverDrawer';
+import StatusPill from '../components/ui/StatusPill';
 
 const INDIAN_CITIES = [
   'Bengaluru, Karnataka',
@@ -88,6 +91,46 @@ export default function LeadFinder({
   // Strategy & Business Context State
   const [strategy, setStrategy] = useState(null);
   const [isLoadingStrategy, setIsLoadingStrategy] = useState(false);
+
+  // AI Deal Coach SlideOver State
+  const [isCoachDrawerOpen, setIsCoachDrawerOpen] = useState(false);
+  const [coachLead, setCoachLead] = useState(null);
+  const [coachData, setCoachData] = useState(null);
+  const [isCoachLoading, setIsCoachLoading] = useState(false);
+  const [coachError, setCoachError] = useState(null);
+  const [copiedDraftKey, setCopiedDraftKey] = useState(null);
+
+  const handleOpenDealCoach = async (lead) => {
+    setCoachLead(lead);
+    setIsCoachDrawerOpen(true);
+    setCoachData(null);
+    setCoachError(null);
+    setIsCoachLoading(true);
+    try {
+      const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+      const res = await api.getLeadAiCoach(lead._id, wsId);
+      if (res && res.success && res.coaching) {
+        setCoachData(res.coaching);
+      } else {
+        setCoachError(res?.message || 'Failed to retrieve AI deal coaching.');
+      }
+    } catch (err) {
+      setCoachError(err.message || 'Error running AI deal coaching.');
+    } finally {
+      setIsCoachLoading(false);
+    }
+  };
+
+  const handleCopyText = (key, text) => {
+    if (!text) return;
+    try {
+      navigator.clipboard.writeText(text);
+      setCopiedDraftKey(key);
+      setTimeout(() => setCopiedDraftKey(null), 2500);
+    } catch (e) {
+      console.warn('Clipboard write failed:', e);
+    }
+  };
 
   // Self-healing internal leads state
   const [internalLeads, setInternalLeads] = useState(Array.isArray(leads) ? leads : []);
@@ -2254,6 +2297,64 @@ export default function LeadFinder({
                         <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
                             <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.dispatchEvent(
+                                  new CustomEvent('vyuhox:ask-sanjaya', {
+                                    detail: {
+                                      prompt: `Analyze lead "${lead.name || lead.company}" and recommend our best next outreach strategy.`,
+                                      uiContext: {
+                                        activeTab: 'leads',
+                                        selectedLeadId: lead._id,
+                                        viewLabel: `Lead: ${lead.name || lead.company || 'CRM'}`,
+                                      },
+                                      autoSend: true,
+                                    },
+                                  })
+                                );
+                              }}
+                              style={{
+                                padding: '5px 8px',
+                                borderRadius: '6px',
+                                background: 'rgba(245, 158, 11, 0.12)',
+                                border: '1px solid rgba(245, 158, 11, 0.28)',
+                                color: '#FBBF24',
+                                fontSize: '0.72rem',
+                                fontWeight: '700',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Ask Sanjaya to analyze this lead with screen context"
+                            >
+                              <Sparkles size={11} /> ⚡ Ask Sanjaya
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenDealCoach(lead);
+                              }}
+                              style={{
+                                padding: '5px 8px',
+                                borderRadius: '6px',
+                                background: 'rgba(168, 85, 247, 0.12)',
+                                border: '1px solid rgba(168, 85, 247, 0.28)',
+                                color: '#C084FC',
+                                fontSize: '0.72rem',
+                                fontWeight: '700',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                cursor: 'pointer',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Get live AI Deal Coach analysis & customized closing pitch"
+                            >
+                              <Bot size={11} /> Coach
+                            </button>
+                            <button
                               onClick={() => handleOpenScriptModal(lead)}
                               style={{
                                 padding: '5px 10px',
@@ -3172,6 +3273,282 @@ export default function LeadFinder({
           </div>
         </div>
       )}
+
+      {/* DRAWER: AI Deal Coach & Objection Pitcher */}
+      <SlideOverDrawer
+        isOpen={isCoachDrawerOpen}
+        onClose={() => setIsCoachDrawerOpen(false)}
+        title="Live AI Deal Coach"
+        subtitle={coachLead ? `${coachLead.name || 'Contact'} • ${coachLead.company || 'Enterprise'}` : 'Analyzing opportunity'}
+        width="560px"
+      >
+        {isCoachLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '14px' }}>
+            <Sparkles size={28} className="animate-spin" color="#A855F7" />
+            <div style={{ fontSize: '0.875rem', color: '#CBD5E1', fontWeight: '600' }}>
+              Synthesizing Brand Voice, Lead Intel &amp; Objection Strategy...
+            </div>
+            <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+              Querying balanced LLM gateway with zero hardcoded templates
+            </div>
+          </div>
+        ) : coachError ? (
+          <div style={{ padding: '20px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#FCA5A5' }}>
+            <div style={{ fontWeight: '700', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <AlertTriangle size={16} /> Deal Coach Unavailable
+            </div>
+            <div style={{ fontSize: '0.8rem' }}>{coachError}</div>
+          </div>
+        ) : coachData ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Deal Health Banner */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '14px 18px',
+                borderRadius: '10px',
+                background: 'rgba(15, 23, 42, 0.6)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: '700' }}>
+                  Deal Health Status
+                </div>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', marginTop: '2px' }}>
+                  {coachData.dealHealth || 'EVALUATED'}
+                </div>
+              </div>
+              <StatusPill
+                variant={
+                  coachData.dealHealth === 'HIGH'
+                    ? 'active'
+                    : coachData.dealHealth === 'MEDIUM'
+                    ? 'warning'
+                    : 'danger'
+                }
+                label={coachData.dealHealth || 'UNKNOWN'}
+              />
+            </div>
+
+            {/* Win Signals & Risk Flags in 2 columns */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              {/* Win Signals */}
+              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.06)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#34D399', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <CheckCircle2 size={13} /> Win Signals
+                </div>
+                {Array.isArray(coachData.winSignals) && coachData.winSignals.length > 0 ? (
+                  <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {coachData.winSignals.map((sig, sIdx) => (
+                      <li key={sIdx} style={{ fontSize: '0.75rem', color: '#E2E8F0', lineHeight: '1.4' }}>
+                        {sig}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>No strong positive signals detected yet.</span>
+                )}
+              </div>
+
+              {/* Risk Flags */}
+              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F87171', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <AlertTriangle size={13} /> Risk Flags
+                </div>
+                {Array.isArray(coachData.riskFlags) && coachData.riskFlags.length > 0 ? (
+                  <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {coachData.riskFlags.map((risk, rIdx) => (
+                      <li key={rIdx} style={{ fontSize: '0.75rem', color: '#E2E8F0', lineHeight: '1.4' }}>
+                        {risk}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>Zero critical deal risks detected.</span>
+                )}
+              </div>
+            </div>
+
+            {/* Recommended Next Step */}
+            {coachData.recommendedNextStep && (
+              <div
+                style={{
+                  padding: '14px 18px',
+                  borderRadius: '10px',
+                  background: 'rgba(56, 189, 248, 0.08)',
+                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                }}
+              >
+                <div style={{ fontSize: '0.72rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <Zap size={13} /> Recommended Next Move
+                </div>
+                <div style={{ fontSize: '0.825rem', color: '#F8FAFC', lineHeight: '1.5', fontWeight: '500' }}>
+                  {coachData.recommendedNextStep}
+                </div>
+              </div>
+            )}
+
+            {/* Likely Objections & Suggested Counters */}
+            {Array.isArray(coachData.likelyObjections) && coachData.likelyObjections.length > 0 && (
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Likely Objections &amp; Strategic Counters
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {coachData.likelyObjections.map((item, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(6, 8, 13, 0.6)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#FBBF24', marginBottom: '3px' }}>
+                        "{item.objection}"
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#94A3B8', lineHeight: '1.45' }}>
+                        <strong>Counter:</strong> {item.counterStrategy}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tailored WhatsApp Draft */}
+            {coachData.tailoredWhatsAppDraft && (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#25D366', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <MessageSquare size={13} /> Tailored WhatsApp Closer
+                  </span>
+                  <button
+                    onClick={() => handleCopyText('wa', coachData.tailoredWhatsAppDraft)}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: copiedDraftKey === 'wa' ? '#34D399' : '#38BDF8',
+                      fontSize: '0.7rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <Copy size={11} /> {copiedDraftKey === 'wa' ? 'Copied!' : 'Copy Pitch'}
+                  </button>
+                </div>
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(6, 8, 13, 0.7)',
+                    border: '1px solid rgba(37, 211, 102, 0.25)',
+                    fontSize: '0.8rem',
+                    color: '#F8FAFC',
+                    lineHeight: '1.5',
+                    fontFamily: 'var(--font-mono, monospace)',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {coachData.tailoredWhatsAppDraft}
+                </div>
+              </div>
+            )}
+
+            {/* Tailored Email Draft */}
+            {coachData.tailoredEmailDraft && (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <Mail size={13} /> Tailored Executive Cold Email
+                  </span>
+                  <button
+                    onClick={() => handleCopyText('email', coachData.tailoredEmailDraft)}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: copiedDraftKey === 'email' ? '#34D399' : '#38BDF8',
+                      fontSize: '0.7rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <Copy size={11} /> {copiedDraftKey === 'email' ? 'Copied!' : 'Copy Pitch'}
+                  </button>
+                </div>
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(6, 8, 13, 0.7)',
+                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    fontSize: '0.8rem',
+                    color: '#F8FAFC',
+                    lineHeight: '1.5',
+                    fontFamily: 'var(--font-mono, monospace)',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {coachData.tailoredEmailDraft}
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Actions */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', paddingTop: '14px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              {coachData.llmTelemetry && (
+                <div style={{ fontSize: '0.68rem', color: '#64748B', fontFamily: 'monospace' }}>
+                  LLM: {coachData.llmTelemetry.model || 'live'} • {coachData.llmTelemetry.latencyMs || 0}ms
+                </div>
+              )}
+              <button
+                onClick={() => {
+                  setIsCoachDrawerOpen(false);
+                  window.dispatchEvent(
+                    new CustomEvent('vyuhox:ask-sanjaya', {
+                      detail: {
+                        prompt: `Execute deal coaching strategy for ${coachLead?.name || coachLead?.company}: ${coachData.recommendedNextStep || 'Draft sequence'}`,
+                        uiContext: {
+                          activeTab: 'leads',
+                          selectedLeadId: coachLead?._id,
+                          viewLabel: `Lead: ${coachLead?.name || coachLead?.company}`,
+                        },
+                        autoSend: true,
+                      },
+                    })
+                  );
+                }}
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: '0.78rem',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  boxShadow: '0 4px 12px rgba(245, 158, 11, 0.3)',
+                }}
+              >
+                <Sparkles size={13} /> ⚡ Ask Sanjaya to Execute
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </SlideOverDrawer>
     </div>
   );
 }

@@ -285,6 +285,7 @@ export class UniversalBusinessContext {
       offlinePlaybook: brain?.offlinePlaybook || analysis?.offlineStrategy || {},
       onlinePlaybook: brain?.onlinePlaybook || analysis?.onlineStrategy || {},
       socialPostingPlan: brain?.socialPostingPlan || analysis?.socialPostingPerPlatform || {},
+      brandVoiceAndProof: brain?.brandVoiceAndProof || null,
       telemetry: {
         totalLeads: leadsCount,
         recentLeads: recentLeads.map((l) => ({ id: l._id, name: l.name, title: l.title, company: l.company, stage: l.stage })),
@@ -339,6 +340,39 @@ export class UniversalBusinessContext {
       ? data.topObjections.map((o) => (typeof o === 'object' && o !== null ? o.objection || o.title || JSON.stringify(o) : String(o))).join(', ')
       : 'Price sensitivity, timing concerns, vendor comparison';
 
+    const bvp = data.brandVoiceAndProof;
+    let bvpBlock = '';
+    if (bvp && (bvp.toneStyle || bvp.bannedWords?.length || bvp.proofPoints?.length || bvp.doRules?.length)) {
+      bvpBlock = `
+=== BRAND VOICE & PROOF LIBRARY ===
+Tone & Style: ${bvp.toneStyle || 'Concise executive with warm human touch'}
+Voice DO Rules:
+${(bvp.doRules && bvp.doRules.length > 0) ? bvp.doRules.map((r) => `  - ${r}`).join('\n') : '  - Direct, honest, authoritative'}
+STRICT BANNED WORDS (NEVER USE ANY OF THESE IN OUTPUT):
+${(bvp.bannedWords && bvp.bannedWords.length > 0) ? bvp.bannedWords.join(', ') : 'None specified'}
+Verified Proof Points & Customer Outcomes:
+${(bvp.proofPoints && bvp.proofPoints.length > 0) ? bvp.proofPoints.map((p) => {
+  const metric = p.metricOrOutcome || p.metric || '';
+  const title = p.title || p.description || 'Verified Win';
+  const seg = p.customerSegment || p.clientOrContext || 'Core clients';
+  return `  * ${title}${metric ? `: ${metric}` : ''} (${seg})${p.story ? ` - ${p.story}` : ''}`;
+}).join('\n') : '  * Proven delivery track record'}
+Core Commercial Offers & Pricing:
+${(bvp.coreOffersAndPricing && bvp.coreOffersAndPricing.length > 0) ? bvp.coreOffersAndPricing.map((o) => {
+  const name = o.offerName || o.name || 'Core Offer';
+  const price = o.priceSummary || o.price || '';
+  const ideal = o.idealFor || o.deliverables || 'Clients';
+  return `  * ${name}${price ? `: ${price}` : ''} (Ideal for: ${ideal}) [Guarantee: ${o.guarantee || 'Standard delivery'}]`;
+}).join('\n') : '  * Custom tailored enterprise engagements'}
+Common Objections & Proven Angles:
+${(bvp.commonObjections && bvp.commonObjections.length > 0) ? bvp.commonObjections.map((o) => {
+  const obj = o.objection || '';
+  const angle = o.preferredAngle || o.counterStrategy || 'Value & ROI demonstration';
+  return `  * "${obj}" -> Angle: ${angle}`;
+}).join('\n') : '  * Price vs ROI'}
+===================================`;
+    }
+
     return `=== UNIFIED BUSINESS INTELLIGENCE FOR ${businessName.toUpperCase()} ===
 Business Domain/Vertical: ${category}
 Offering Model Classification: ${data.offeringType || 'UNSPECIFIED'} (PRODUCT vs SERVICE vs HYBRID)
@@ -363,6 +397,7 @@ Active Live Telemetry:
 - Total Prospect Pipeline: ${data.telemetry?.totalLeads ?? 0} verified leads
 - Blended Ad ROAS: ${data.telemetry?.blendedRoas ?? '0.0'}x across active paid campaigns
 - Resolved Customer Objections: ${objections}
+${bvpBlock}
 Module Being Executed: ${moduleName}
 ========================================================================`;
   }

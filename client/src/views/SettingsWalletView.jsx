@@ -22,6 +22,7 @@ import {
 import PageHeader from '../components/ui/PageHeader';
 import SurfaceCard from '../components/ui/SurfaceCard';
 import StatusPill from '../components/ui/StatusPill';
+import { api } from '../services/api';
 
 export default function SettingsWalletView({
   activeWorkspace,
@@ -36,7 +37,113 @@ export default function SettingsWalletView({
   const currencySymbol = isINR ? '₹' : '$';
 
   // Sub-Navigation Tabs
-  const [activeSubTab, setActiveSubTab] = useState('wallet'); // 'wallet' | 'integrations' | 'workspace'
+  const [activeSubTab, setActiveSubTab] = useState('wallet'); // 'wallet' | 'integrations' | 'workspace' | 'brand_voice'
+
+  // Brand Voice & Proof Library State
+  const [brandVoice, setBrandVoice] = useState({
+    toneStyle: '',
+    doRules: [],
+    bannedWords: [],
+    proofPoints: [],
+    coreOffersAndPricing: [],
+    commonObjections: [],
+    updatedAt: null,
+  });
+  const [isLoadingBrandVoice, setIsLoadingBrandVoice] = useState(false);
+  const [isSavingBrandVoice, setIsSavingBrandVoice] = useState(false);
+  const [brandVoiceSaveMsg, setBrandVoiceSaveMsg] = useState('');
+  const [toneStyleInput, setToneStyleInput] = useState('');
+  const [doRulesText, setDoRulesText] = useState('');
+  const [bannedWordsText, setBannedWordsText] = useState('');
+  const [proofPointsText, setProofPointsText] = useState('');
+  const [offersText, setOffersText] = useState('');
+  const [objectionsText, setObjectionsText] = useState('');
+
+  // Load Brand Voice & Proof on workspace change
+  useEffect(() => {
+    if (!activeWorkspace?._id) return;
+    let isMounted = true;
+    const fetchBrandVoice = async () => {
+      setIsLoadingBrandVoice(true);
+      try {
+        const res = await api.getBrandVoiceAndProof(activeWorkspace._id);
+        if (isMounted && res && res.success && res.brandVoiceAndProof) {
+          const b = res.brandVoiceAndProof;
+          setBrandVoice(b);
+          setToneStyleInput(b.toneStyle || '');
+          setDoRulesText(Array.isArray(b.doRules) ? b.doRules.join('\n') : '');
+          setBannedWordsText(Array.isArray(b.bannedWords) ? b.bannedWords.join(', ') : '');
+          setProofPointsText(
+            Array.isArray(b.proofPoints)
+              ? b.proofPoints.map((p) => typeof p === 'object' ? `${p.metric || ''} | ${p.description || ''} | ${p.clientOrContext || ''}` : p).join('\n')
+              : ''
+          );
+          setOffersText(
+            Array.isArray(b.coreOffersAndPricing)
+              ? b.coreOffersAndPricing.map((o) => typeof o === 'object' ? `${o.name || ''} | ${o.price || ''} | ${o.deliverables || ''}` : o).join('\n')
+              : ''
+          );
+          setObjectionsText(
+            Array.isArray(b.commonObjections)
+              ? b.commonObjections.map((obj) => typeof obj === 'object' ? `${obj.objection || ''} => ${obj.counterStrategy || ''}` : obj).join('\n')
+              : ''
+          );
+        }
+      } catch (err) {
+        console.warn('[Brand Voice Load Warn]:', err.message);
+      } finally {
+        if (isMounted) setIsLoadingBrandVoice(false);
+      }
+    };
+    fetchBrandVoice();
+    return () => { isMounted = false; };
+  }, [activeWorkspace?._id]);
+
+  const handleSaveBrandVoice = async (e) => {
+    e.preventDefault();
+    if (!activeWorkspace?._id) return;
+    setIsSavingBrandVoice(true);
+    setBrandVoiceSaveMsg('');
+    try {
+      const payload = {
+        toneStyle: toneStyleInput.trim() || 'Authoritative yet approachable, concise, high-conviction executive tone.',
+        doRules: doRulesText.split('\n').map((s) => s.trim()).filter(Boolean),
+        bannedWords: bannedWordsText.split(',').map((s) => s.trim()).filter(Boolean),
+        proofPoints: proofPointsText.split('\n').map((line) => {
+          const parts = line.split('|').map((s) => s.trim());
+          if (parts.length >= 2) {
+            return { metric: parts[0], description: parts[1], clientOrContext: parts[2] || '' };
+          }
+          return { description: line.trim() };
+        }).filter((p) => p.description || p.metric),
+        coreOffersAndPricing: offersText.split('\n').map((line) => {
+          const parts = line.split('|').map((s) => s.trim());
+          if (parts.length >= 2) {
+            return { name: parts[0], price: parts[1], deliverables: parts[2] || '' };
+          }
+          return { name: line.trim() };
+        }).filter((o) => o.name),
+        commonObjections: objectionsText.split('\n').map((line) => {
+          const parts = line.split('=>').map((s) => s.trim());
+          if (parts.length >= 2) {
+            return { objection: parts[0], counterStrategy: parts[1] };
+          }
+          return { objection: line.trim() };
+        }).filter((o) => o.objection),
+      };
+
+      const res = await api.updateBrandVoiceAndProof(activeWorkspace._id, payload);
+      if (res && res.success) {
+        setBrandVoice(res.brandVoiceAndProof);
+        setBrandVoiceSaveMsg('Brand Voice & Proof Library synchronized into Universal Business Context!');
+        setTimeout(() => setBrandVoiceSaveMsg(''), 4500);
+      }
+    } catch (err) {
+      setBrandVoiceSaveMsg(`Error saving: ${err.message}`);
+    } finally {
+      setIsSavingBrandVoice(false);
+    }
+  };
 
   // Workspace Identity State
   const [name, setName] = useState(activeWorkspace?.name || '');
@@ -176,6 +283,7 @@ export default function SettingsWalletView({
           { id: 'wallet', label: 'Growth Wallet & Ledger', icon: CreditCard },
           { id: 'integrations', label: 'Channel Integrations', icon: Key },
           { id: 'workspace', label: 'Workspace & Autonomy', icon: Building2 },
+          { id: 'brand_voice', label: 'Brand Voice & Proof Library', icon: Sparkles },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -820,6 +928,262 @@ export default function SettingsWalletView({
               <span>{isSavingWs ? 'Saving Changes...' : 'Save Workspace Changes'}</span>
             </button>
           </form>
+        </SurfaceCard>
+      )}
+
+      {/* SUB-TAB 4: BRAND VOICE & PROOF LIBRARY */}
+      {activeSubTab === 'brand_voice' && (
+        <SurfaceCard padding="28px" variant="base" style={{ maxWidth: '960px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '8px',
+                  background: 'rgba(245, 158, 11, 0.12)',
+                  border: '1px solid rgba(245, 158, 11, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Sparkles size={18} color="#F59E0B" />
+              </div>
+              <div>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                  Brand Voice &amp; Proof Library
+                </h3>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
+                  Enterprise tone, banned clichés, verified metrics, and objection playbooks enforced across 100% of AI outputs.
+                </p>
+              </div>
+            </div>
+            <StatusPill
+              variant="active"
+              label={brandVoice.updatedAt ? `SYNCED: ${new Date(brandVoice.updatedAt).toLocaleDateString()}` : 'UNIVERSAL CONTEXT SYNCED'}
+            />
+          </div>
+
+          {isLoadingBrandVoice ? (
+            <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8', fontSize: '0.85rem' }}>
+              Loading Brand Voice &amp; Proof Library...
+            </div>
+          ) : (
+            <form onSubmit={handleSaveBrandVoice} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              {brandVoiceSaveMsg && (
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    borderRadius: '8px',
+                    fontSize: '0.8125rem',
+                    fontWeight: '600',
+                    background: brandVoiceSaveMsg.includes('Error') ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+                    border: brandVoiceSaveMsg.includes('Error') ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+                    color: brandVoiceSaveMsg.includes('Error') ? '#FCA5A5' : '#6EE7B7',
+                  }}
+                >
+                  {brandVoiceSaveMsg}
+                </div>
+              )}
+
+              {/* Tone & Style Persona */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Tone &amp; Executive Style Persona
+                </label>
+                <input
+                  type="text"
+                  value={toneStyleInput}
+                  onChange={(e) => setToneStyleInput(e.target.value)}
+                  placeholder="e.g. Authoritative yet approachable, concise, high-conviction executive tone. Zero fluff."
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(6, 8, 13, 0.6)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    color: '#F8FAFC',
+                    fontSize: '0.875rem',
+                    boxSizing: 'border-box',
+                    outline: 'none',
+                  }}
+                />
+                <span style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', marginTop: '4px' }}>
+                  Defines the voice persona across WhatsApp outreach, cold email, social commentary, and ad copy.
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '20px' }}>
+                {/* Column 1: Rules & Banned Words */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {/* Do Rules */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Do Rules &amp; Writing Mandates (1 per line)
+                    </label>
+                    <textarea
+                      rows={5}
+                      value={doRulesText}
+                      onChange={(e) => setDoRulesText(e.target.value)}
+                      placeholder={"Always focus on quantified business ROI\nLead with clear value before asking for a call\nKeep WhatsApp messages under 60 words\nAddress founders by first name"}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(6, 8, 13, 0.6)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#F8FAFC',
+                        fontSize: '0.8125rem',
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        fontFamily: 'var(--font-mono, monospace)',
+                      }}
+                    />
+                  </div>
+
+                  {/* Banned Words */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Banned Words &amp; AI Clichés (comma-separated)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={bannedWordsText}
+                      onChange={(e) => setBannedWordsText(e.target.value)}
+                      placeholder="delve, revolutionize, game-changer, seamless, cutting-edge, unlock, leverage, synergy, bespoke"
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(6, 8, 13, 0.6)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#F8FAFC',
+                        fontSize: '0.8125rem',
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        fontFamily: 'var(--font-mono, monospace)',
+                      }}
+                    />
+                    <span style={{ fontSize: '0.7rem', color: '#EF4444', display: 'block', marginTop: '4px' }}>
+                      AI generators will strictly omit these phrases in all cold copy and ad creative.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Column 2: Proof & Pricing */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                  {/* Proof Points */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Proof Points &amp; Metrics (Metric | Description | Context)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={proofPointsText}
+                      onChange={(e) => setProofPointsText(e.target.value)}
+                      placeholder={"3.4x Pipeline | Scaled qualified pipeline in 45 days | Enterprise FinTech client\n₹42L Closed | Inbound WhatsApp close rate 28% | SaaS client\n98.2% Accuracy | AI Deal coaching qualification rate | Growth tier"}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(6, 8, 13, 0.6)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#F8FAFC',
+                        fontSize: '0.8125rem',
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        fontFamily: 'var(--font-mono, monospace)',
+                      }}
+                    />
+                  </div>
+
+                  {/* Core Offers */}
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Core Offers &amp; Pricing (Package | Price | Deliverables)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={offersText}
+                      onChange={(e) => setOffersText(e.target.value)}
+                      placeholder={"Growth Pilot | ₹49,000/mo | 500 AI qualified leads + WhatsApp closer\nAutonomous Scale | ₹1,29,000/mo | Multi-channel ads + social + CRM agents"}
+                      style={{
+                        width: '100%',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        background: 'rgba(6, 8, 13, 0.6)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        color: '#F8FAFC',
+                        fontSize: '0.8125rem',
+                        lineHeight: '1.5',
+                        boxSizing: 'border-box',
+                        outline: 'none',
+                        fontFamily: 'var(--font-mono, monospace)',
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Objections & Counters */}
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Common Objections &amp; Counter-Pitches (Objection =&gt; Counter Strategy)
+                </label>
+                <textarea
+                  rows={4}
+                  value={objectionsText}
+                  onChange={(e) => setObjectionsText(e.target.value)}
+                  placeholder={"Too expensive =&gt; Compare to hiring a 4-person SDR team costing ₹2.5L/mo with 0 ramp time\nWe already use HubSpot =&gt; VYUHOX acts on top of your existing CRM as the autonomous execution engine\nNeed founder approval =&gt; Offer a 14-day zero-risk live pilot with guaranteed 5 qualified leads"}
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(6, 8, 13, 0.6)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    color: '#F8FAFC',
+                    fontSize: '0.8125rem',
+                    lineHeight: '1.5',
+                    boxSizing: 'border-box',
+                    outline: 'none',
+                    fontFamily: 'var(--font-mono, monospace)',
+                  }}
+                />
+              </div>
+
+              {/* Save Button */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px' }}>
+                <button
+                  type="submit"
+                  disabled={isSavingBrandVoice}
+                  className="btn-primary"
+                  style={{
+                    padding: '10px 24px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    fontWeight: '700',
+                    fontSize: '0.8125rem',
+                    cursor: isSavingBrandVoice ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <Save size={15} />
+                  <span>{isSavingBrandVoice ? 'Synchronizing Intelligence...' : 'Save Brand Voice &amp; Proof'}</span>
+                </button>
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                  Changes take effect immediately on next AI turn without restarting.
+                </span>
+              </div>
+            </form>
+          )}
         </SurfaceCard>
       )}
     </div>

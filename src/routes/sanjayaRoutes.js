@@ -10,6 +10,7 @@ import { SanjayaAction } from '../models/SanjayaAction.js';
 import { AgentActivityLog } from '../models/AgentActivityLog.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
+import { CampaignOrchestratorService } from '../services/ai/CampaignOrchestratorService.js';
 
 const router = express.Router();
 
@@ -169,7 +170,7 @@ Output STRICTLY valid JSON:
  */
 router.post('/command', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { commandText, confirmed, customParams, actionId } = req.body;
+    const { commandText, confirmed, customParams, actionId, uiContext } = req.body;
     const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotencyKey;
     const workspaceId = req.workspaceId;
     const userName = req.user?.name || 'Commander';
@@ -200,6 +201,7 @@ router.post('/command', authMiddleware, verifyWorkspaceAccess('workspaceId'), as
       customParams,
       actionId: actionId || customParams?.actionId,
       idempotencyKey,
+      uiContext: uiContext || customParams?.uiContext,
     });
 
     if (result && result.error === 'INSUFFICIENT_FUNDS') {
@@ -227,6 +229,43 @@ router.post('/command', authMiddleware, verifyWorkspaceAccess('workspaceId'), as
       success: false,
       message: error.message || 'Sanjaya encountered an execution obstacle.',
     });
+  }
+});
+
+/**
+ * POST /api/sanjaya/one-brief-campaign
+ * One-Brief Multi-Channel Campaign Orchestrator
+ * Synthesizes Social Posts + Paid Ads + CRM Sequences via Centralized LlmGatewayService
+ */
+router.post('/one-brief-campaign', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const { brief, channels, targetLanguage } = req.body;
+    const workspaceId = req.workspaceId;
+    const io = req.app.get('io');
+
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'workspaceId is required' });
+    }
+    if (!brief || !brief.trim()) {
+      return res.status(400).json({ success: false, message: 'Campaign brief text is required' });
+    }
+
+    const result = await CampaignOrchestratorService.orchestrateMultiChannelCampaign({
+      workspaceId,
+      brief: brief.trim(),
+      channels: Array.isArray(channels) ? channels : ['social', 'paidAds', 'crmOutreach'],
+      targetLanguage: targetLanguage || 'en-US',
+      io,
+    });
+
+    if (!result.success || result.liveLlm === false) {
+      return res.status(503).json(result);
+    }
+
+    return res.json(result);
+  } catch (error) {
+    console.error('[POST /api/sanjaya/one-brief-campaign Error]:', error);
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 

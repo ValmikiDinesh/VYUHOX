@@ -229,6 +229,45 @@ const businessBrainSchema = new mongoose.Schema(
         recommendedAt: { type: Date, default: Date.now },
       },
     ],
+
+    // -------------------------------------------------------------------------
+    // WP-05: Brand Voice & Proof Library (Single Source of Truth)
+    // -------------------------------------------------------------------------
+    brandVoiceAndProof: {
+      toneStyle: { type: String, default: 'Concise, authoritative B2B executive with warm human touch' },
+      doRules: [{ type: String }],
+      bannedWords: [{ type: String }],
+      proofPoints: [
+        {
+          title: { type: String, default: '' },
+          metric: { type: String, default: '' },
+          metricOrOutcome: { type: String, default: '' },
+          description: { type: String, default: '' },
+          customerSegment: { type: String, default: '' },
+          clientOrContext: { type: String, default: '' },
+          story: { type: String, default: '' },
+        },
+      ],
+      coreOffersAndPricing: [
+        {
+          name: { type: String, default: '' },
+          offerName: { type: String, default: '' },
+          price: { type: String, default: '' },
+          priceSummary: { type: String, default: '' },
+          deliverables: { type: String, default: '' },
+          idealFor: { type: String, default: '' },
+          guarantee: { type: String, default: '' },
+        },
+      ],
+      commonObjections: [
+        {
+          objection: { type: String, default: '' },
+          counterStrategy: { type: String, default: '' },
+          preferredAngle: { type: String, default: '' },
+        },
+      ],
+      updatedAt: { type: Date, default: Date.now },
+    },
   },
   { timestamps: true }
 );

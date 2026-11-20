@@ -376,6 +376,113 @@ router.get('/brain-status', authMiddleware, verifyWorkspaceAccess('workspaceId')
   }
 });
 
+// ---------------------------------------------------------------------------
+// WP-05: Brand Voice & Proof Library Endpoints
+// ---------------------------------------------------------------------------
+
+// GET /api/strategy/brand-voice/:workspaceId - Retrieve Brand Voice & Proof Library
+router.get('/brand-voice/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
+    }
+
+    let brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) {
+      const ws = await Workspace.findById(workspaceId).lean();
+      brain = await BusinessBrain.create({
+        workspaceId,
+        businessName: ws?.name || 'Our Enterprise',
+        brandVoiceAndProof: {
+          toneStyle: 'Concise, authoritative B2B executive with warm human touch',
+          doRules: [
+            'Speak with authoritative confidence grounded in measurable commercial outcomes',
+            'Keep communication concise and low-friction for decision makers',
+          ],
+          bannedWords: ['synergy', 'revolutionary', 'game-changer', 'rockstar', 'guru'],
+          proofPoints: [],
+          coreOffersAndPricing: [],
+          commonObjections: [],
+          updatedAt: new Date(),
+        },
+      });
+    }
+
+    const defaultBrandVoice = {
+      toneStyle: 'Concise, authoritative B2B executive with warm human touch',
+      doRules: [
+        'Speak with authoritative confidence grounded in measurable commercial outcomes',
+        'Keep communication concise and low-friction for decision makers',
+      ],
+      bannedWords: ['synergy', 'revolutionary', 'game-changer', 'rockstar', 'guru'],
+      proofPoints: [],
+      coreOffersAndPricing: [],
+      commonObjections: [],
+      updatedAt: new Date(),
+    };
+
+    return res.json({
+      success: true,
+      brandVoiceAndProof: brain.brandVoiceAndProof || defaultBrandVoice,
+    });
+  } catch (error) {
+    console.error('[StrategyRoutes] GET brand-voice error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/strategy/brand-voice/:workspaceId - Update Brand Voice & Proof Library
+router.put('/brand-voice/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
+    }
+
+    const {
+      toneStyle,
+      doRules,
+      bannedWords,
+      proofPoints,
+      coreOffersAndPricing,
+      commonObjections,
+    } = req.body;
+
+    let brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) {
+      const ws = await Workspace.findById(workspaceId).lean();
+      brain = new BusinessBrain({
+        workspaceId,
+        businessName: ws?.name || 'Our Enterprise',
+      });
+    }
+
+    const currentVoice = brain.brandVoiceAndProof || {};
+    brain.brandVoiceAndProof = {
+      toneStyle: toneStyle !== undefined ? toneStyle : currentVoice.toneStyle || 'Concise executive',
+      doRules: Array.isArray(doRules) ? doRules : currentVoice.doRules || [],
+      bannedWords: Array.isArray(bannedWords) ? bannedWords : currentVoice.bannedWords || [],
+      proofPoints: Array.isArray(proofPoints) ? proofPoints : currentVoice.proofPoints || [],
+      coreOffersAndPricing: Array.isArray(coreOffersAndPricing) ? coreOffersAndPricing : currentVoice.coreOffersAndPricing || [],
+      commonObjections: Array.isArray(commonObjections) ? commonObjections : currentVoice.commonObjections || [],
+      updatedAt: new Date(),
+    };
+
+    brain.markModified('brandVoiceAndProof');
+    await brain.save();
+
+    return res.json({
+      success: true,
+      brandVoiceAndProof: brain.brandVoiceAndProof,
+      message: 'Brand Voice & Proof Library successfully updated.',
+    });
+  } catch (error) {
+    console.error('[StrategyRoutes] PUT brand-voice error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/strategy/:workspaceId - Retrieve active GTM strategy & business plan document
 router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {

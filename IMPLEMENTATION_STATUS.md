@@ -28,13 +28,51 @@ Last Updated: 2026-11-18
 | **WP-04.5C** | Platform-Wide Zero-Hardcode AI Law, Auto-Training Living Co-Founder Brain & Playbook Strategist | **COMPLETED** | 210 / 210 PASS (100% GREEN) |
 | **WP-04.5D** | Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail | **COMPLETED** | 23 / 23 PASS (100% GREEN) |
 | **WP-UI.2** | Client Workspace & Super Admin Obsidian Design Overhaul | **COMPLETED** | Vite Build 0 Errors (2.68s), 107/107 PASS across 20 suites, All 5 routes 200 OK |
+| **WP-05** | Jarvis Boss Mode, Active Screen Context (uiContext), Brand Voice & Proof Library, One-Brief Campaign & AI Deal Coach | **COMPLETED** | 15 / 15 PASS (100% GREEN) |
 
-**Overall Backend Test Status:** **170 / 170 PASSING TESTS ACROSS 42 SUITES & 15 TEST FILES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.68s, 0 errors)**
+**Overall Backend Test Status:** **185 / 185 PASSING TESTS ACROSS 47 SUITES & 16 TEST FILES (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 3.72s, 0 errors, 2030 modules transformed)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-05: Jarvis Boss Mode & AI-Native CRM Integration — COMPLETED
+- [x] **Active Screen Context Awareness (`uiContext`) Across Client App & Sanjaya**
+  - Added structured live `uiContext` state in `App.jsx` (`{ activeTab, selectedLeadId, selectedCampaignId, selectedThreadId, selectedCallId, viewLabel }`) synchronized with current route and active drawer/modal selections.
+  - Piped `uiContext` seamlessly through `SanjayaVoiceCommander.jsx`, `TacticalCommandDock.jsx`, and `POST /api/sanjaya/command`.
+  - Implemented `SanjayaVoiceCommander.resolveUiContextDetails` with strict `{ _id, workspaceId }` multi-tenant containment (foreign leads/campaigns/threads belong to another workspace return `null` and are strictly ignored).
+  - Injected active screen context into `systemInstruction` in `generateLiveLlmCofounderResponse` and into `parseIntentWithAi` so referring to "this lead", "this campaign", or "diagnose this" acts directly on the record on screen.
+  - Added an active screen context chip in `SanjayaVoiceCommander` header (`Screen: <viewLabel>`).
+- [x] **Inline `⚡ Ask Sanjaya` Contextual Triggers Across Revenue Modules**
+  - Global `vyuhox:ask-sanjaya` event protocol carrying `{ prompt, uiContext, autoSend }`.
+  - Added inline trigger in `LeadFinder.jsx` on every lead row (`⚡ Ask Sanjaya` to analyze lead and recommend outreach strategy).
+  - Added inline trigger in `AdsManager.jsx` on every campaign card (`⚡ Ask Sanjaya` to diagnose performance and recommend optimization moves).
+  - Added inline trigger in `OmnichannelInbox.jsx` in thread header (`⚡ Ask Sanjaya` to review conversation and recommend ideal response/objection counter).
+  - Added inline trigger in `SocialStudio.jsx` on every post card (`⚡ Ask Sanjaya` to critique and optimize social hook/engagement).
+- [x] **Brand Voice & Proof Library Inside `BusinessBrain`**
+  - Extended `BusinessBrain` schema with `brandVoiceAndProof` (`toneStyle`, `doRules`, `bannedWords`, `proofPoints`, `coreOffersAndPricing`, `commonObjections`, `updatedAt`).
+  - Added authenticated endpoints `GET /api/strategy/brand-voice/:workspaceId` and `PUT /api/strategy/brand-voice/:workspaceId` enforcing strict 401/403 access control.
+  - Added 4th sub-tab "Brand Voice & Proof Library" in `SettingsWalletView.jsx` with Obsidian-styled editor for tone, writing mandates, banned clichés, verified proof metrics, core offers, and objection counter-playbooks.
+  - Integrated into `UniversalBusinessContext.getCompleteIntelligence` and formatted comprehensive `=== BRAND VOICE & PROOF LIBRARY ===` block in `formatIntelligenceForPrompt`.
+  - Propagated automatically into `CoFounderIntelligenceService`, `AiOutreachDrafter`, `PromptContentAgent`, and `SentimentClassifier`.
+- [x] **One-Brief Multi-Channel Campaign Orchestrator**
+  - Created `src/services/ai/CampaignOrchestratorService.js` and authenticated `POST /api/sanjaya/one-brief-campaign`.
+  - Synthesizes 3 Social Studio drafts (Reel, Carousel, Thread), 1 Paid Ads draft (Meta campaign + creative), and CRM outreach sequence (WhatsApp + Email) via `LlmGatewayService` (`tier: 'deep'`).
+  - Saves real `DRAFT` / `AWAITING_CLIENT_APPROVAL` records in MongoDB (`SocialPost`, `AdCampaign`, `AdCreative`) with `isApprovedByClient: false` and `requiresClientPermission: true` (zero unauthorized spend).
+  - Wired Sanjaya intent `'ONE_BRIEF_CAMPAIGN'` to automatically trigger this service.
+  - Honest `LLM_UNAVAILABLE` (HTTP 503) error handling on upstream outage (zero hardcoded fallbacks).
+- [x] **Live LLM Deal & Objection Coaching**
+  - Added authenticated `POST /api/leads/:id/ai-coach` in `src/routes/leadRoutes.js` with strict cross-tenant 401/403 security.
+  - Evaluates lead dossier, interaction history (calls & messages), and workspace `brandVoiceAndProof` via `LlmGatewayService` (`module: 'crmOutreach'`, `tier: 'balanced'`).
+  - Returns structured `dealHealth`, `winSignals`, `riskFlags`, `likelyObjections`, `recommendedNextStep`, `tailoredWhatsAppDraft`, `tailoredEmailDraft`, and `llmTelemetry`.
+  - Integrated `SlideOverDrawer` in `LeadFinder.jsx` with Deal Health pill, 2-column signals/risks, 1-click copy buttons, and "⚡ Ask Sanjaya to Execute" trigger.
+  - Honest `LLM_UNAVAILABLE` (HTTP 503) error handling on upstream outage.
+- [x] **Verification & Test Suite**
+  - Created comprehensive test suite `tests/wp05-jarvis-boss-mode-crm.test.js` (15/15 PASS, 100% GREEN).
+  - Executed full 8-suite regression matrix (124/124 PASS, 100% GREEN).
+  - Validated live real-key smoke test (`scripts/smoke_test_llm.js`) with zero printed secrets.
+  - Rebuilt client application (`npm --prefix client run build`) cleanly in 3.72s with zero errors.
 
 ### WP-UI.2: Client Workspace & Super Admin Obsidian Design Overhaul — COMPLETED
 - [x] **Expanded Shared App-Shell UI Primitives (`client/src/components/ui/*`)**

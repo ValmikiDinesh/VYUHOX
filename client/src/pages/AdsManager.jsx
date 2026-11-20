@@ -2261,6 +2261,41 @@ export default function AdsManager({
 
                     <td style={{ padding: '16px 24px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.dispatchEvent(
+                              new CustomEvent('vyuhox:ask-sanjaya', {
+                                detail: {
+                                  prompt: `Diagnose performance for campaign "${camp.campaignName}" (${roas}x ROAS, ${camp.metrics?.conversions || 0} conversions) and recommend optimization moves.`,
+                                  uiContext: {
+                                    activeTab: 'ads',
+                                    selectedCampaignId: camp._id,
+                                    viewLabel: `Campaign: ${camp.campaignName}`,
+                                  },
+                                  autoSend: true,
+                                },
+                              })
+                            );
+                          }}
+                          style={{
+                            padding: '5px 8px',
+                            borderRadius: '6px',
+                            background: 'rgba(245, 158, 11, 0.12)',
+                            border: '1px solid rgba(245, 158, 11, 0.28)',
+                            color: '#FBBF24',
+                            fontSize: '0.7rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            whiteSpace: 'nowrap',
+                          }}
+                          title="Ask Sanjaya to diagnose this campaign with active screen context"
+                        >
+                          <Sparkles size={11} /> ⚡ Ask Sanjaya
+                        </button>
                         {camp.strategyBrief?.swotAnalysis && (
                           <button
                             onClick={(e) => {

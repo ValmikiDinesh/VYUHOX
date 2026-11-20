@@ -504,6 +504,17 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
     const bottlenecks = (dossier.funnelBottlenecks || []).slice(0, 2).join(', ');
     const facts = (memory.learnedBusinessFacts || []).slice(-3).join('; ');
 
+    const bvp = brain?.brandVoiceAndProof;
+    let bvpBlock = '';
+    if (bvp && (bvp.toneStyle || bvp.bannedWords?.length || bvp.proofPoints?.length)) {
+      const banned = (bvp.bannedWords || []).slice(0, 5).join(', ');
+      const proof = (bvp.proofPoints || []).slice(0, 2).map((p) => `${p.title}: ${p.metricOrOutcome}`).join('; ');
+      bvpBlock = `\nBRAND VOICE & PROOF RULES:
+- Tone Style: ${bvp.toneStyle || 'Concise executive'}
+${banned ? `- Banned Words: ${banned}` : ''}
+${proof ? `- Verified Proof: ${proof}` : ''}`;
+    }
+
     const contextBlock = `ENTERPRISE LIVING BUSINESS DOSSIER & CO-FOUNDER MEMORY:
 - Company: ${wsName} | Industry: ${category}
 - Value Proposition: ${dossier.valueProposition || 'High-velocity bespoke commercial solutions'}
@@ -512,6 +523,7 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
 - Top Growth Levers: ${levers || 'Speed-to-lead, automated quote follow-ups'}
 - Funnel Bottlenecks: ${bottlenecks || 'Manual outbound lag'}
 ${facts ? `- Learned Business Facts: ${facts}` : ''}
+${bvpBlock}
 
 RECOMMENDED AUTONOMOUS REVENUE PLAYBOOKS:
 ${playbookSummary || '• [HIGH] Speed-to-Lead Under 60s (PHONE): Instant contact on new inquiries\n• [HIGH] Automated Quote Follow-Up (WHATSAPP): Nudges open proposals'}
@@ -522,7 +534,7 @@ LIVE DATABASE TELEMETRY & WALLET:
 - Active Paid Campaigns: ${activeAds} | Unread Inbox Conversations: ${unreadCount}`;
 
     // Ensure strict bound to preserve LLM prompt budget
-    return contextBlock.length > 2200 ? contextBlock.slice(0, 2200) + '\n[...Context Bounded...]' : contextBlock;
+    return contextBlock.length > 2500 ? contextBlock.slice(0, 2450) + '\n[...Context Bounded...]' : contextBlock;
   }
 }
 

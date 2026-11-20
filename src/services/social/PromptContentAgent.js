@@ -47,6 +47,16 @@ export class PromptContentAgent {
 
     // 1. Synthesize Unique Scripts & Structure using LLM Gateway
     let contentMatrix = null;
+    const effectiveWsId = workspace?._id || workspace?.id || cumulativeContext?.workspaceId || strategy?.workspaceId;
+    let bvp = null;
+    try {
+      const { BusinessBrain } = await import('../../models/BusinessBrain.js');
+      if (effectiveWsId) {
+        const b = await BusinessBrain.findOne({ workspaceId: effectiveWsId }).select('brandVoiceAndProof').lean();
+        bvp = b?.brandVoiceAndProof;
+      }
+    } catch {}
+
     try {
       const llmPrompt = `You are an award-winning Creative Director and Viral Social Content Strategist.
 Create an authentic, high-converting social media creative for the following real business:
@@ -56,6 +66,9 @@ BUSINESS CONTEXT:
 - Industry / Category: ${industry}
 - Core Value Proposition: ${valueProp}
 - Target Audience: ${targetAudience}
+${bvp?.toneStyle ? `- Brand Tone / Voice: ${bvp.toneStyle}` : ''}
+${bvp?.bannedWords?.length ? `- BANNED WORDS (NEVER USE): ${bvp.bannedWords.join(', ')}` : ''}
+${bvp?.proofPoints?.length ? `- Verified Proof Points: ${bvp.proofPoints.map((p) => `${p.title}: ${p.metricOrOutcome}`).join('; ')}` : ''}
 
 USER DIRECTIVE / TOPIC:
 "${cleanPrompt || `Highlight the unmatched quality, artistry, and client experience of ${companyName}`}"
@@ -63,7 +76,7 @@ USER DIRECTIVE / TOPIC:
 PARAMETERS:
 - Format: ${postType} (REEL, CAROUSEL, IMAGE, POST)
 - Platform: ${platform}
-- Tone: ${tone}
+- Tone: ${bvp?.toneStyle || tone}
 - Language: ${language}
 
 STRICT INSTRUCTIONS:

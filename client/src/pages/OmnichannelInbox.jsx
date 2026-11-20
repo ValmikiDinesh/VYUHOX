@@ -1313,6 +1313,44 @@ export default function OmnichannelInbox({
                   )}
                 </button>
 
+                {/* Ask Sanjaya Contextual Trigger */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.dispatchEvent(
+                      new CustomEvent('vyuhox:ask-sanjaya', {
+                        detail: {
+                          prompt: `Review conversation with ${selectedConversation.leadName || 'customer'} and recommend the ideal response or next objection handler.`,
+                          uiContext: {
+                            activeTab: 'inbox',
+                            selectedThreadId: selectedConversation._id,
+                            selectedLeadId: selectedConversation.leadId,
+                            viewLabel: `Thread: ${selectedConversation.leadName || 'Inbox'}`,
+                          },
+                          autoSend: true,
+                        },
+                      })
+                    );
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '4px 9px',
+                    borderRadius: '6px',
+                    background: 'rgba(245, 158, 11, 0.15)',
+                    border: '1px solid rgba(245, 158, 11, 0.35)',
+                    color: '#FBBF24',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                  title="Ask Sanjaya to analyze this thread with active screen context"
+                >
+                  <Sparkles size={12} />
+                  <span>⚡ Ask Sanjaya</span>
+                </button>
+
                 {/* CEO WhatsApp Digest Trigger */}
                 <button
                   type="button"

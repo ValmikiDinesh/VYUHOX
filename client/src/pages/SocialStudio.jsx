@@ -1317,6 +1317,39 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
                         {/* Action buttons */}
                         <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              window.dispatchEvent(
+                                new CustomEvent('vyuhox:ask-sanjaya', {
+                                  detail: {
+                                    prompt: `Review social post "${post.title}" (${post.type}) and suggest how to optimize the hook and engagement.`,
+                                    uiContext: {
+                                      activeTab: 'social',
+                                      viewLabel: `Social Post: ${post.title}`,
+                                    },
+                                    autoSend: true,
+                                  },
+                                })
+                              );
+                            }}
+                            style={{
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              background: 'rgba(245, 158, 11, 0.15)',
+                              border: '1px solid rgba(245, 158, 11, 0.35)',
+                              color: '#FBBF24',
+                              fontSize: '0.68rem',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                            }}
+                            title="Ask Sanjaya to critique and optimize this social post"
+                          >
+                            <Sparkles size={10} /> ⚡ Ask Sanjaya
+                          </button>
                           {post.status === 'DRAFT' && (
                             <button
                               onClick={(e) => {

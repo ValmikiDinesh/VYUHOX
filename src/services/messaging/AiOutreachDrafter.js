@@ -116,6 +116,7 @@ export class AiOutreachDrafter {
       valueProp,
       differentiators,
       painPointsSolved,
+      brandVoiceAndProof: brain?.brandVoiceAndProof || null,
     };
   }
 
@@ -162,6 +163,9 @@ ${entityRole && entityRole !== 'UNSPECIFIED' ? `- Trade / Business Role: ${entit
 ${tradeProducts ? `- Specific Products / Requirements: ${tradeProducts}` : ''}
 ${notes ? `- Context / Intelligence Notes: ${notes}` : ''}
 ${customGoal ? `CAMPAIGN GOAL / SPECIAL OFFER: "${customGoal}"` : ''}
+${catalog.brandVoiceAndProof?.toneStyle ? `BRAND VOICE: ${catalog.brandVoiceAndProof.toneStyle}` : ''}
+${catalog.brandVoiceAndProof?.bannedWords?.length ? `STRICT BANNED WORDS (DO NOT USE): ${catalog.brandVoiceAndProof.bannedWords.join(', ')}` : ''}
+${catalog.brandVoiceAndProof?.proofPoints?.length ? `VERIFIED PROOF POINTS:\n${catalog.brandVoiceAndProof.proofPoints.map((p) => `- ${p.title}: ${p.metricOrOutcome}`).join('\n')}` : ''}
 
 CRITICAL RULES:
 1. DO NOT write generic templates like "I hope this finds you well" or just insert their name into a boilerplate message.

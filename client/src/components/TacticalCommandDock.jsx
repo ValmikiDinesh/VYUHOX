@@ -15,6 +15,7 @@ export default function TacticalCommandDock({
   onNavigateTab,
   onRefreshData,
   onExecuteExternalCommand,
+  uiContext,
 }) {
   const [quickInput, setQuickInput] = useState('');
   const [isListening, setIsListening] = useState(false);
@@ -194,7 +195,7 @@ export default function TacticalCommandDock({
       }
 
       // Default: Dispatch custom event so SanjayaVoiceCommander catches it
-      window.dispatchEvent(new CustomEvent('vyuhox:sanjaya-quick-command', { detail: { command: text } }));
+      window.dispatchEvent(new CustomEvent('vyuhox:sanjaya-quick-command', { detail: { command: text, uiContext } }));
     } finally {
       setIsSubmitting(false);
       setTimeout(() => {

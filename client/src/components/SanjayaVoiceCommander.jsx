@@ -219,6 +219,7 @@ export default function SanjayaVoiceCommander({
   onToggleOperatingMode,
   onOpenAddFundsModal,
   onRefreshData,
+  uiContext,
 }) {
   const [isListening, setIsListening] = useState(false);
   const [viewMode, setViewMode] = useState('copilot'); // 'copilot' (side HUD) | 'warroom' (expanded overlay)
@@ -424,12 +425,31 @@ export default function SanjayaVoiceCommander({
   useEffect(() => {
     const handleQuickCmd = (e) => {
       if (e.detail?.command) {
-        handleExecuteCommand(e.detail.command);
+        handleExecuteCommand(e.detail.command, {}, e.detail.uiContext || uiContext);
       }
     };
     window.addEventListener('vyuhox:sanjaya-quick-command', handleQuickCmd);
     return () => window.removeEventListener('vyuhox:sanjaya-quick-command', handleQuickCmd);
-  }, [currentSessionId, activeWorkspace?._id]);
+  }, [currentSessionId, activeWorkspace?._id, uiContext]);
+
+  // Listen for vyuhox:ask-sanjaya events from inline buttons across revenue modules
+  useEffect(() => {
+    const handleAskSanjaya = (e) => {
+      const detail = e?.detail || {};
+      if (detail.prompt) {
+        if (detail.autoSend) {
+          handleExecuteCommand(detail.prompt, {}, detail.uiContext || uiContext);
+        } else {
+          setTranscript(detail.prompt);
+          if (inputRef.current) {
+            inputRef.current.focus();
+          }
+        }
+      }
+    };
+    window.addEventListener('vyuhox:ask-sanjaya', handleAskSanjaya);
+    return () => window.removeEventListener('vyuhox:ask-sanjaya', handleAskSanjaya);
+  }, [currentSessionId, activeWorkspace?._id, uiContext]);
 
   // Speech Recognition setup (Web Speech API)
   useEffect(() => {
@@ -959,7 +979,7 @@ export default function SanjayaVoiceCommander({
   };
 
   // Execute command through backend Sanjaya AI Commander
-  const handleExecuteCommand = async (commandToRun, customParams = {}) => {
+  const handleExecuteCommand = async (commandToRun, customParams = {}, callUiContext = null) => {
     const text = (commandToRun || transcript).trim();
     if (!text) return;
 
@@ -990,7 +1010,8 @@ export default function SanjayaVoiceCommander({
     setInterimTranscript('');
 
     try {
-      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id, currentSessionId, customParams);
+      const effectiveUiContext = callUiContext || uiContext || null;
+      const result = await api.sendSanjayaCommand(text, activeWorkspace?._id, currentSessionId, customParams, effectiveUiContext);
 
       if (result && result.success) {
         if (result.sessionId) {
@@ -1307,15 +1328,37 @@ export default function SanjayaVoiceCommander({
                 Divya-Drishti AI
               </span>
             </div>
-            <p
-              style={{
-                margin: '2px 0 0 0',
-                fontSize: '0.72rem',
-                color: '#94A3B8',
-              }}
-            >
-              Autonomous Co-Founder & Multi-Agent Commander
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px', flexWrap: 'wrap' }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.72rem',
+                  color: '#94A3B8',
+                }}
+              >
+                Autonomous Co-Founder & Multi-Agent Commander
+              </p>
+              {uiContext?.viewLabel && (
+                <span
+                  style={{
+                    fontSize: '0.65rem',
+                    fontFamily: 'monospace',
+                    padding: '1px 6px',
+                    borderRadius: '4px',
+                    background: 'rgba(6, 182, 212, 0.15)',
+                    color: '#38BDF8',
+                    border: '1px solid rgba(6, 182, 212, 0.3)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                  title="Live screen context automatically piped into Sanjaya reasoning"
+                >
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#38BDF8', display: 'inline-block' }} />
+                  Screen: {uiContext.viewLabel}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 

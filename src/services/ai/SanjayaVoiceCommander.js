@@ -63,6 +63,7 @@ export class SanjayaVoiceCommander {
       customParams = null,
       actionId = null,
       idempotencyKey = null,
+      uiContext = null,
     } = opts;
     const rawText = (commandText || '').trim();
     if (!rawText) {
@@ -106,6 +107,11 @@ export class SanjayaVoiceCommander {
 
     const effectiveWsId = ws._id;
     const companyName = ws.name || 'Your Enterprise';
+
+    const resolvedUiContext = await SanjayaVoiceCommander.resolveUiContextDetails(
+      effectiveWsId,
+      uiContext || customParams?.uiContext
+    );
 
     const targetActionId = actionId || customParams?.actionId || customParams?.stagedActionId;
     let stagedActionDoc = null;
@@ -277,6 +283,8 @@ export class SanjayaVoiceCommander {
         companyName,
         industry: ws.industry,
         operatingMode: ws.operatingMode,
+        workspaceId: effectiveWsId,
+        uiContext: resolvedUiContext,
       });
     }
 
@@ -366,6 +374,8 @@ export class SanjayaVoiceCommander {
       actionId: targetActionId,
       idempotencyKey,
       stagedActionDoc,
+      uiContext: uiContext || customParams?.uiContext,
+      resolvedUiContext,
     });
 
     if (executionResult && executionResult.success === false) {
@@ -812,6 +822,107 @@ What objective shall we execute next?`;
    * Main Live LLM Co-Founder Response Pipeline
    */
   /**
+   * WP-05: Resolves structured live uiContext (active screen, focused entity)
+   * Strictly enforces { _id, workspaceId } tenant containment so cross-tenant records are NEVER loaded.
+   */
+  static async resolveUiContextDetails(workspaceId, uiContext) {
+    if (!workspaceId || !uiContext || typeof uiContext !== 'object') return null;
+
+    const resolved = {
+      activeTab: uiContext.activeTab || null,
+      viewLabel: uiContext.viewLabel || null,
+      activeEntity: null,
+    };
+
+    const isDbConnected = mongoose.connection.readyState === 1;
+    if (!isDbConnected) return resolved;
+
+    try {
+      // 1. Lead Context
+      if (uiContext.selectedLeadId && mongoose.Types.ObjectId.isValid(uiContext.selectedLeadId)) {
+        const lead = await Lead.findOne({ _id: uiContext.selectedLeadId, workspaceId }).lean();
+        if (lead) {
+          resolved.activeEntity = {
+            type: 'LEAD',
+            id: lead._id.toString(),
+            name: lead.name || 'Unnamed Lead',
+            company: lead.company || '',
+            title: lead.title || '',
+            email: lead.email || '',
+            phone: lead.phone || '',
+            stage: lead.stage || lead.status || 'Prospect',
+            score: lead.score || lead.aiConfidenceScore || null,
+            notes: lead.notes || '',
+          };
+          resolved.selectedLead = resolved.activeEntity;
+        } else {
+          resolved.selectedLead = null;
+        }
+      }
+      // 2. Paid Ad Campaign Context
+      else if (uiContext.selectedCampaignId && mongoose.Types.ObjectId.isValid(uiContext.selectedCampaignId)) {
+        const campaign = await AdCampaign.findOne({ _id: uiContext.selectedCampaignId, workspaceId }).lean();
+        if (campaign) {
+          resolved.activeEntity = {
+            type: 'CAMPAIGN',
+            id: campaign._id.toString(),
+            name: campaign.name || campaign.campaignName,
+            platform: campaign.platform || 'META',
+            status: campaign.status || 'ACTIVE',
+            dailyBudget: campaign.dailyBudget || campaign.budget || 0,
+            spend: campaign.metrics?.spend || campaign.totalSpend || 0,
+            roas: campaign.metrics?.roas || 0,
+            conversions: campaign.metrics?.conversions || 0,
+            headline: campaign.headline || '',
+          };
+          resolved.selectedCampaign = resolved.activeEntity;
+        } else {
+          resolved.selectedCampaign = null;
+        }
+      }
+      // 3. Omnichannel Conversation Context
+      else if (uiContext.selectedThreadId && mongoose.Types.ObjectId.isValid(uiContext.selectedThreadId)) {
+        const conv = await Conversation.findOne({ _id: uiContext.selectedThreadId, workspaceId }).lean();
+        if (conv) {
+          const { Message } = await import('../../models/Message.js');
+          const recentMsgs = await Message.find({ conversationId: conv._id, workspaceId })
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean()
+            .catch(() => []);
+          resolved.activeEntity = {
+            type: 'CONVERSATION',
+            id: conv._id.toString(),
+            contactName: conv.contactName || conv.leadName || 'Contact',
+            channel: conv.channel || 'OMNICHANNEL',
+            status: conv.status || 'OPEN',
+            lastMessage: conv.lastMessage || '',
+            recentTranscript: recentMsgs.reverse().map((m) => `${m.sender || m.role}: ${m.text || m.content}`).join('\n'),
+          };
+        }
+      }
+      // 4. Voice Call Context
+      else if (uiContext.selectedCallId && mongoose.Types.ObjectId.isValid(uiContext.selectedCallId)) {
+        const call = await CallLog.findOne({ _id: uiContext.selectedCallId, workspaceId }).lean();
+        if (call) {
+          resolved.activeEntity = {
+            type: 'CALL',
+            id: call._id.toString(),
+            leadName: call.leadName || '',
+            durationSeconds: call.durationSeconds || call.duration || 0,
+            status: call.status || '',
+            summary: call.summary || call.callAnalysis?.summary || '',
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('[SANJAYA UIContext] Resolution notice:', e.message);
+    }
+
+    return resolved;
+  }
+
+  /**
    * Returns live AI Company HQ agent roster for system prompt grounding
    */
   static getLiveAgentRoster() {
@@ -842,6 +953,7 @@ What objective shall we execute next?`;
     companyName = 'VYUHOX',
     category = 'B2B Services',
     strategy = null,
+    uiContext = null,
   }) {
     if (!telemetry && workspaceId) {
       telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(workspaceId).catch(() => null);
@@ -881,6 +993,24 @@ What objective shall we execute next?`;
       }
     }
 
+    let resolvedUi = uiContext;
+    if (uiContext && (uiContext.activeTab || uiContext.selectedLeadId || uiContext.selectedCampaignId || uiContext.selectedThreadId || uiContext.selectedCallId)) {
+      if (uiContext.activeEntity === undefined) {
+        resolvedUi = await SanjayaVoiceCommander.resolveUiContextDetails(workspaceId, uiContext);
+      }
+    }
+
+    let screenContextBlock = '';
+    if (resolvedUi) {
+      screenContextBlock = `ACTIVE SCREEN CONTEXT (WHAT THE FOUNDER IS LOOKING AT RIGHT NOW):
+- Active View / Tab: ${resolvedUi.viewLabel || resolvedUi.activeTab || 'Dashboard'}`;
+      if (resolvedUi.activeEntity || resolvedUi.selectedLead) {
+        const ent = resolvedUi.activeEntity || resolvedUi.selectedLead;
+        screenContextBlock += `\n- Focused Record (${ent.type || 'LEAD'}): ${JSON.stringify(ent)}`;
+      }
+      screenContextBlock += `\nCRITICAL CONTEXT RULE: When the founder refers to "this lead", "this campaign", "this prospect", "here", or asks for advice without naming an entity, they are looking directly at the Focused Record above. Ground your response, script, or diagnosis specifically in it!\n`;
+    }
+
     let systemInstruction = `You are SANJAYA (सञ्जय), the omniscient AI Co-Founder and Strategic Growth Partner for ${companyName} (${category}) on VYUHOX Autonomous GTM SaaS.
 You speak directly with the founder (${userName}) as an elite, trusted human co-founder—NOT a robotic voice assistant.
 
@@ -893,6 +1023,7 @@ LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 ${blindSpotsSummary}
 
 ${cofounderContext ? `${cofounderContext}\n` : ''}
+${screenContextBlock ? `${screenContextBlock}\n` : ''}
 LIVE AI SPECIALIST AGENT ROSTER:
 ${rosterText}
 
@@ -1041,10 +1172,12 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "SWITCH_MODE" (user wants to toggle between TOOL mode and AI_COMPANY mode)
   - "TOPUP_WALLET" (user wants to add funds/credits)
   - "ANALYZE_STRATEGY" (user asks to crawl or review business strategy/website)
+  - "ONE_BRIEF_CAMPAIGN" (user asks to launch, orchestrate, or create a multi-channel campaign, multi-channel launch, or single-brief marketing campaign across social, ads, and outreach)
   - "GENERAL_ADVICE" (general strategic or marketing question)
 - "parameters":
   - "isGarbledAudio": boolean (true if speech input is incoherent, corrupted, or repetitive fragments)
   - "businessName": business name string
+  - "brief": campaign brief description or target campaign theme
   - "url": website URL or Google Maps URL
   - "platform": "LINKEDIN" | "TWITTER" | "INSTAGRAM" | "FACEBOOK" | "META" | "GOOGLE_ADS"
   - "dailyBudget": number
@@ -1059,12 +1192,16 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "operatingMode": "AI_COMPANY" | "TOOL"
 - "confidence": number between 0 and 1`;
 
+  const uiContextHint = context.uiContext?.activeEntity
+    ? `\nActive Screen Record: ${JSON.stringify(context.uiContext.activeEntity)}`
+    : '';
+
   try {
     const llmRes = await LlmGatewayService.execute({
       workspaceId: context?.workspaceId,
       module: 'sanjaya',
       tier: 'fast',
-      prompt: `Spoken command: "${commandText}". Context: Company "${context.companyName}", Mode: ${context.operatingMode}`,
+      prompt: `Spoken command: "${commandText}". Context: Company "${context.companyName}", Mode: ${context.operatingMode}${uiContextHint}`,
       systemInstruction: systemPrompt,
       jsonResponse: true,
       temperature: 0.1,
@@ -1183,6 +1320,19 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     return {
       intent: 'CRM_ADS_TRACKING_AND_DEAL_COACHING',
       parameters: {},
+      confidence: 0.97,
+    };
+  }
+
+  // 3.5 One-Brief Multi-Channel Campaign Orchestration
+  if (
+    /(?:launch|orchestrate|create|start|run|draft|plan).*(?:multi[-\s]?channel|one[-\s]?brief|full\s+funnel|omnichannel|cross[-\s]?channel).*(?:campaign|push|launch)/i.test(lower) ||
+    /(?:launch|orchestrate|create|start|run|draft|plan).*(?:campaign).*(?:across|for|targeting).*(?:social|channels|leads|brides|clients|buyers)/i.test(lower) ||
+    /(?:one[-\s]?brief|multi[-\s]?channel\s+campaign)/i.test(lower)
+  ) {
+    return {
+      intent: 'ONE_BRIEF_CAMPAIGN',
+      parameters: { brief: text },
       confidence: 0.97,
     };
   }
@@ -1483,6 +1633,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {
@@ -1553,6 +1704,7 @@ Would you like me to stage and scrape these ${count} leads now?`;
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {
@@ -1583,6 +1735,7 @@ Would you like me to stage and scrape these ${count} leads now?`;
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {
@@ -1600,6 +1753,66 @@ Would you like me to stage and scrape these ${count} leads now?`;
         model: llmOut?.model,
         latencyMs: llmOut?.latencyMs,
         liveLlm: llmOut?.liveLlm,
+      };
+    }
+
+    case 'ONE_BRIEF_CAMPAIGN': {
+      const { CampaignOrchestratorService } = await import('./CampaignOrchestratorService.js');
+      const briefText = params.brief || rawText;
+      const targetLanguage = context.languageStyle || 'en-US';
+
+      const campaignResult = await CampaignOrchestratorService.orchestrateMultiChannelCampaign({
+        workspaceId: effectiveWsId,
+        brief: briefText,
+        channels: ['social', 'paidAds', 'crmOutreach'],
+        targetLanguage,
+        io,
+      });
+
+      if (!campaignResult.success || campaignResult.liveLlm === false) {
+        return {
+          actionTaken: 'Campaign orchestration unavailable due to upstream LLM outage.',
+          speechResponse: 'I was unable to synthesize the multi-channel campaign due to upstream AI network unavailability. Please retry shortly.',
+          spokenText: 'I could not synthesize the multi-channel campaign at this moment.',
+          executedTask: null,
+          targetTab: 'social',
+          details: { error: campaignResult.error || 'LLM_UNAVAILABLE' },
+          llmTelemetry: campaignResult.llmTelemetry || { liveLlm: false, code: 'LLM_UNAVAILABLE' },
+        };
+      }
+
+      const themeTitle = campaignResult.campaignTheme?.title || 'Multi-Channel Campaign';
+      const socialCount = Array.isArray(campaignResult.socialPosts) ? campaignResult.socialPosts.length : 3;
+      const isTinglish = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU';
+      const isHinglish = context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI';
+
+      const spokenText = isTinglish
+        ? `Mana "${themeTitle}" campaign ready aindi bro! 3 social posts, 1 Meta ad draft, mariyu WhatsApp sequence create chesi DRAFT lo petta. Review chesi approve cheyyandi.`
+        : isHinglish
+          ? `Bhai, "${themeTitle}" campaign ready ho gaya hai! 3 social posts, 1 Meta ad draft, aur WhatsApp outreach sequence DRAFT mein save ho chuke hain. Review karke approve karein.`
+          : `I have architected and staged your "${themeTitle}" campaign across Social, Paid Ads, and CRM Outreach in DRAFT mode ready for your review and approval.`;
+
+      const speechResponse = `### 🚀 Multi-Channel Campaign Orchestrated: "${themeTitle}"\n\n**Strategic Thesis:** ${campaignResult.campaignTheme?.strategicThesis || 'High-converting multi-channel alignment'}\n\n- 📢 **Social Media Studio:** ${socialCount} platform drafts staged (Reel, Carousel, Thread)\n- 🎯 **Paid Ads:** 1 Meta ad draft staged awaiting authorization\n- 💬 **CRM Outreach:** Multi-touch WhatsApp and Email sequence formulated\n\n*All assets are safely stored in DRAFT mode under your governance.*`;
+
+      return {
+        actionTaken: `Orchestrated unified multi-channel campaign "${themeTitle}" from single brief.`,
+        speechResponse,
+        spokenText,
+        targetTab: 'social',
+        executedTask: {
+          taskId: `task_campaign_${Date.now()}`,
+          title: `Orchestrated Campaign: ${themeTitle}`,
+          agent: 'Ethan & Sarah',
+          status: 'STAGED',
+          output: campaignResult,
+        },
+        details: campaignResult,
+        recommendedActions: [
+          { label: '👀 Review Social Drafts', command: 'Open social studio', agent: 'Ethan', style: 'primary' },
+          { label: '🎯 Review Ad Campaign', command: 'Open ads manager', agent: 'Marcus', style: 'secondary' },
+          { label: '💬 View Outreach Sequence', command: 'Open leads', agent: 'Sarah', style: 'outline' },
+        ],
+        llmTelemetry: campaignResult.llmTelemetry,
       };
     }
 
@@ -1724,6 +1937,7 @@ Would you like me to stage and scrape these ${count} leads now?`;
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {
@@ -3019,6 +3233,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
           companyName,
           category,
           strategy,
+          uiContext: context.resolvedUiContext,
         });
 
         if (llmOut?.spokenText) spokenText = llmOut.spokenText;
@@ -3059,6 +3274,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {
@@ -3130,6 +3346,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         companyName,
         category,
         strategy,
+        uiContext: context.resolvedUiContext,
       });
 
       return {

@@ -69,6 +69,35 @@ export default function App() {
   const [wallet, setWallet] = useState(null);
   const [operatingMode, setOperatingMode] = useState('AI_COMPANY');
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [uiContext, setUiContext] = useState({
+    activeTab: 'dashboard',
+    selectedLeadId: null,
+    selectedCampaignId: null,
+    selectedThreadId: null,
+    selectedCallId: null,
+    viewLabel: 'Dashboard',
+  });
+
+  useEffect(() => {
+    setUiContext((prev) => ({
+      ...prev,
+      activeTab,
+      viewLabel: activeTab.charAt(0).toUpperCase() + activeTab.slice(1),
+    }));
+  }, [activeTab]);
+
+  useEffect(() => {
+    const handleAskSanjaya = (e) => {
+      const detail = e?.detail || {};
+      if (detail.uiContext) {
+        setUiContext((prev) => ({ ...prev, ...detail.uiContext }));
+      }
+      setIsSanjayaOpen(true);
+    };
+
+    window.addEventListener('vyuhox:ask-sanjaya', handleAskSanjaya);
+    return () => window.removeEventListener('vyuhox:ask-sanjaya', handleAskSanjaya);
+  }, []);
   const [socket, setSocket] = useState(null);
   const [socketConnected, setSocketConnected] = useState(false);
   const [targetChatConversationId, setTargetChatConversationId] = useState(null);
@@ -1482,6 +1511,7 @@ export default function App() {
         isOpen={isSanjayaOpen}
         onClose={() => setIsSanjayaOpen(false)}
         activeWorkspace={activeWorkspace}
+        uiContext={uiContext}
         onNavigateTab={(tab) => setActiveTab(tab)}
         onToggleOperatingMode={handleToggleOperatingMode}
         onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
@@ -1496,6 +1526,7 @@ export default function App() {
         setIsSupportOpen={setIsSupportOpen}
         activeWorkspace={activeWorkspace}
         activeTab={activeTab}
+        uiContext={uiContext}
         onNavigateTab={(tab) => setActiveTab(tab)}
         onRefreshData={refreshWorkspaceData}
       />

@@ -1577,11 +1577,11 @@ export const api = {
     return safeFetchJson(`${API_BASE}/strategy/employee-roles`);
   },
   // SANJAYA - Autonomous AI Voice Commander
-  sendSanjayaCommand: async (commandText, workspaceId, sessionId = null, customParams = {}) => {
+  sendSanjayaCommand: async (commandText, workspaceId, sessionId = null, customParams = {}, uiContext = null) => {
     return safeFetchJson(`${API_BASE}/sanjaya/command`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ commandText, workspaceId, sessionId, customParams }),
+      body: JSON.stringify({ commandText, workspaceId, sessionId, customParams, uiContext }),
     });
   },
   getSanjayaSuggestions: async (workspaceId = null) => {
@@ -1867,10 +1867,43 @@ export const api = {
     });
     return res.json();
   },
+
+  // WP-05: Brand Voice & Proof Library
+  getBrandVoiceAndProof: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/strategy/brand-voice/${workspaceId}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
+    });
+  },
+  updateBrandVoiceAndProof: async (workspaceId, data) => {
+    return safeFetchJson(`${API_BASE}/strategy/brand-voice/${workspaceId}`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify(data || {}),
+    });
+  },
+
+  // WP-05: One-Brief Multi-Channel Campaign Orchestrator
+  generateOneBriefCampaign: async (payload) => {
+    const wsId = payload?.workspaceId;
+    return safeFetchJson(`${API_BASE}/sanjaya/one-brief-campaign`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+
+  // WP-05: Live LLM Deal & Objection Coaching
+  getLeadAiCoach: async (leadId, workspaceId) => {
+    return safeFetchJson(`${API_BASE}/leads/${leadId}/ai-coach`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}) }),
+      body: JSON.stringify({ workspaceId }),
+    });
+  },
 };
 
-export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null) =>
-  api.sendSanjayaCommand(commandText, workspaceId, sessionId);
+export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null, customParams = {}, uiContext = null) =>
+  api.sendSanjayaCommand(commandText, workspaceId, sessionId, customParams, uiContext);
 
 export const authorizeSanjayaAction = (actionId, idempotencyKey = null, workspaceId = null) =>
   api.authorizeSanjayaAction(actionId, idempotencyKey, workspaceId);

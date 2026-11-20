@@ -1,7 +1,13 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { Lead } from '../models/Lead.js';
+import { Conversation } from '../models/Conversation.js';
+import { Message } from '../models/Message.js';
+import { CallLog } from '../models/CallLog.js';
+import { BusinessBrain } from '../models/BusinessBrain.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { AiOutreachDrafter } from '../services/messaging/AiOutreachDrafter.js';
+import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 
 const router = express.Router();
 
@@ -575,6 +581,152 @@ router.post('/generate-drafts-all', authMiddleware, verifyWorkspaceAccess('works
     return res.json({ success: true, ...result });
   } catch (error) {
     console.error('[LeadRoutes] Generate drafts all error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/leads/:id/ai-coach - Live LLM Deal & Objection Coaching for a Lead
+router.post('/:id/ai-coach', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const leadId = req.params.id;
+
+    if (!mongoose.Types.ObjectId.isValid(leadId)) {
+      return res.status(400).json({ success: false, message: 'Invalid lead ID format' });
+    }
+
+    const lead = await Lead.findOne({ _id: leadId, workspaceId });
+    if (!lead) {
+      const existsOther = await Lead.findById(leadId).select('workspaceId').lean();
+      if (existsOther) {
+        return res.status(403).json({
+          success: false,
+          code: 'FORBIDDEN_WORKSPACE_ACCESS',
+          message: 'Cross-tenant data access is strictly forbidden.',
+        });
+      }
+      return res.status(404).json({ success: false, message: 'Lead not found' });
+    }
+
+    // Retrieve conversation history & call transcripts
+    const [conversations, callLogs, brain] = await Promise.all([
+      Conversation.find({ leadId: lead._id, workspaceId }).lean().catch(() => []),
+      CallLog.find({ leadId: lead._id, workspaceId }).sort({ createdAt: -1 }).limit(5).lean().catch(() => []),
+      BusinessBrain.findOne({ workspaceId }).select('brandVoiceAndProof cofounderDossier businessName').lean().catch(() => null),
+    ]);
+
+    const convIds = conversations.map((c) => c._id);
+    const recentMessages = convIds.length > 0
+      ? await Message.find({ conversationId: { $in: convIds }, workspaceId })
+          .sort({ createdAt: -1 })
+          .limit(10)
+          .lean()
+          .catch(() => [])
+      : [];
+
+    const messagesSnippet = recentMessages.reverse().map((m) => `${m.sender || m.role || 'User'}: ${m.text || m.content}`).join('\n');
+    const callSnippets = callLogs.map((c) => `Call (${c.status || 'COMPLETED'}): ${c.summary || c.callAnalysis?.summary || c.transcript || ''}`).join('\n');
+
+    const brandVoice = brain?.brandVoiceAndProof || {};
+    const businessName = brain?.businessName || 'Our Company';
+
+    const systemInstruction = `You are an elite B2B Enterprise Deal Strategist and Objection Coach for ${businessName}.
+Your mission is to analyze a prospective buyer's CRM file, conversation history, and voice interactions to provide razor-sharp deal health assessment, win signals, risk flags, likely objections with proven counter-angles, recommended next steps, and ready-to-send tailored follow-up messages.
+
+STRICT ZERO-HARDCODE LAW:
+- Analyze this specific lead's actual context. Do NOT output generic sales advice or canned boilerplates.
+- Adhere strictly to the company's Brand Voice and banned words.
+- Output STRICTLY valid JSON.`;
+
+    const coachPrompt = `LEAD CRM DOSSIER:
+- Name: ${lead.name || 'Unnamed Prospect'}
+- Company: ${lead.company || 'Unknown Company'}
+- Title / Role: ${lead.title || 'Decision Maker'}
+- Pipeline Stage: ${lead.stage || 'Prospect'}
+- Score / Confidence: ${lead.score || 65}
+- Location: ${lead.location || 'Not specified'}
+- Notes / Research: ${lead.notes || 'None'}
+
+INTERACTION HISTORY:
+${messagesSnippet ? `Recent Messages:\n${messagesSnippet}` : 'No previous written messages in CRM.'}
+${callSnippets ? `Recent Calls:\n${callSnippets}` : 'No voice calls logged yet.'}
+
+BRAND VOICE & PROOF CONTEXT:
+- Tone Style: ${brandVoice.toneStyle || 'Concise executive with warm human touch'}
+${brandVoice.bannedWords?.length ? `- Banned Words: ${brandVoice.bannedWords.join(', ')}` : ''}
+${brandVoice.proofPoints?.length ? `- Proof Points: ${brandVoice.proofPoints.map((p) => `${p.title}: ${p.metricOrOutcome}`).join('; ')}` : ''}
+
+Output STRICTLY valid JSON with this schema:
+{
+  "dealHealth": "STRONG" | "NEEDS_ATTENTION" | "AT_RISK",
+  "winSignals": ["Specific positive buying signal or engagement indicator"],
+  "riskFlags": ["Identified bottleneck, delay reason, or competitive threat"],
+  "likelyObjections": [
+    { "objection": "Anticipated customer objection", "provenAngle": "Strategic counter-angle" }
+  ],
+  "recommendedNextStep": "Clear, single highest-ROI action the founder/rep should take today",
+  "tailoredWhatsAppDraft": "Ready-to-send WhatsApp message under 60 words tailored to this stage",
+  "tailoredEmailDraft": "Ready-to-send consultative email under 120 words with clear value hook"
+}`;
+
+    let llmRes = null;
+    try {
+      llmRes = await LlmGatewayService.execute({
+        workspaceId,
+        module: 'crmOutreach',
+        tier: 'balanced',
+        prompt: coachPrompt,
+        systemInstruction,
+        jsonResponse: true,
+        maxOutputTokens: 1500,
+        temperature: 0.25,
+        timeoutMs: 15000,
+      });
+    } catch (llmErr) {
+      console.warn('[LeadRoutes] Deal Coach LLM error:', llmErr.message);
+      return res.status(503).json({
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        error: 'Central AI LLM synthesis unavailable for deal coaching.',
+        message: 'Central AI LLM synthesis unavailable for deal coaching.',
+      });
+    }
+
+    const parsed = llmRes?.parsedJson || (typeof llmRes?.text === 'string' ? JSON.parse(llmRes.text) : null);
+    if (!parsed || !parsed.dealHealth) {
+      return res.status(503).json({
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        error: 'LLM returned invalid deal coach structure.',
+      });
+    }
+
+    const coachingPayload = {
+      dealHealth: parsed.dealHealth,
+      winSignals: parsed.winSignals || [],
+      riskFlags: parsed.riskFlags || [],
+      likelyObjections: parsed.likelyObjections || [],
+      recommendedNextStep: parsed.recommendedNextStep || 'Reach out to qualify intent.',
+      tailoredWhatsAppDraft: parsed.tailoredWhatsAppDraft || '',
+      tailoredEmailDraft: parsed.tailoredEmailDraft || '',
+      llmTelemetry: {
+        provider: llmRes.provider || llmRes.llmTelemetry?.provider || 'gateway',
+        model: llmRes.model || llmRes.llmTelemetry?.model || 'balanced',
+        latencyMs: llmRes.latencyMs || llmRes.llmTelemetry?.latencyMs || 0,
+        liveLlm: true,
+      },
+    };
+
+    return res.json({
+      success: true,
+      liveLlm: true,
+      ...coachingPayload,
+      coaching: coachingPayload,
+    });
+  } catch (error) {
+    console.error('[LeadRoutes] Deal coach error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });
