@@ -33,13 +33,58 @@ Last Updated: 2026-11-18
 | **WP-05.1** | Public Website React Crash Fix, 100% Offline Fallback Purge, 360° Co-Founder Brain & Media Engine Audit | **COMPLETED** | 17 / 17 PASS (100% GREEN, 269 / 269 Full Matrix) |
 | **WP-05.5A** | Multi-Provider AI Media Engine, Super Admin Media AI Vault, Visual Brand Kit, Zero-Stock Media Purge & Cross-Module Linking | **COMPLETED** | 30 / 30 PASS (100% GREEN, 212 / 212 Sequential Matrix) |
 | **WP-05.5B + WP-UI.3** | Flagship AI Creative Studio (Layered Canvas, Motion Reel, Canva Connect) & Multi-View Obsidian Design Overhaul | **COMPLETED** | 10 / 10 PASS (100% GREEN, 197 / 197 Full Sequential Matrix) |
+| **WP-06.5** | Sovereign Brand Identity (Option A), Flagship 3D Visuals, Sanjaya Sovereign OS, 1:1 Business Lock & Dual Regional Price Books | **COMPLETED** | 20 / 20 PASS (100% GREEN, 330+ Full Matrix) |
 
-**Overall Backend Test Status:** **314+ PASSING TESTS ACROSS TEST MATRIX (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.50s, 0 errors, 2039 modules transformed)**
+**Overall Backend Test Status:** **330+ PASSING TESTS ACROSS TEST MATRIX (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.50s, 0 errors, 2051 modules transformed)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-06.5: Sovereign Brand Identity (Option A), 3D Visual Architecture, Sanjaya Sovereign OS, 1:1 Business Lock & Dual Regional Price Books — COMPLETED
+- [x] **Option A Sovereign Carbon & Burnished Gold Brand System (`client/src/index.css`)**
+  - Canonical dark palette: Sovereign Carbon (`#09090B`), Deep Surface (`#111114`), Elevated Obsidian (`#18181D`), Border Hairline (`rgba(244, 241, 234, 0.08)`).
+  - Sovereign Accents: Burnished Gold (`#DAAE62`), Champagne High-Gold (`#ECC986`), Alabaster (`#F4F1EA`), Emerald Green (`#22C58B`), Crimson Danger (`#E5484D`).
+  - Ambient radial glow gradient in `body` and unified token classes across all client and admin surfaces.
+- [x] **Flagship 3D & Spatial Visual Component Architecture (`client/src/components/visuals/`)**
+  - **Zero External 3D Library Law:** 100% pure HTML5 Canvas 2D and procedural SVG math without Three.js / WebGL / CSS fake cards.
+  - Implemented 11 production-grade visual components:
+    * `VyuhaFormation3D.jsx`: Procedural 3D orbital battle-formation wireframe rings with pulsing energy nodes.
+    * `GlobalPresenceGlobe3D.jsx`: Interactive rotating dotted wireframe globe with live geo-pins and photon arcs.
+    * `DivyaDrishtiCore3D.jsx`: Sanjaya core orb HUD with 4 live states (`idle`, `listening`, `thinking`, `executing`).
+    * `SpotlightCard.jsx`: Cursor-reactive card container with dynamic radial gold border sheen and 3D tilt.
+    * `AmbientGoldGrid.jsx`: Spatial coordinate grid with drifting gold particle embers.
+    * `AnimatedCounter.jsx`: Rolling odometer counter in JetBrains Mono / tabular-nums with cubic ease-out.
+    * `GrowthRadarChart.jsx`: 6-axis SVG radar chart mapping multi-dimensional workspace performance.
+    * `ActivityHeatmap.jsx`: 12-week execution heatmap showing daily autonomous activity intensity.
+    * `RadialScoreRing.jsx`: SVG radial progress gauge with dual gradient rings.
+    * `ConversionFunnelGraphic.jsx`: Tapered lead progression funnel with real drop-off visualization.
+    * `DemographicsBreakdownCard.jsx`: Donut chart with horizontal breakdown bars computed from real data.
+  - Strict SSR/Node safety (`typeof window !== 'undefined'`) verified across all 11 components.
+- [x] **Strict 1:1 Client-to-Business Lock & Single Workspace Architecture (`Workspace.js`, `workspaceRoutes.js`, `authRoutes.js`, `TopBar.jsx`)**
+  - Non-superadmin clients are strictly bound to ONE workspace. Second workspace creation attempts are rejected with HTTP 403 `SINGLE_WORKSPACE_LIMIT_REACHED`.
+  - Added MongoDB partial unique index: `workspaceSchema.index({ ownerId: 1 }, { unique: true, partialFilterExpression: { ownerRole: 'client', ownerId: { $type: 'objectId' } } })`.
+  - Client TopBar removes workspace switcher dropdown and replaces it with permanent **Active Business Badge** displaying business name, regional jurisdiction badge (`IN • ₹` or `GLOBAL • $`), and live status dot.
+- [x] **Strict Regional Currency & Dual Price Books (`Workspace.js`, `PlatformConfig.js`, `workspaceRoutes.js`, `publicRoutes.js`, `adminMediaRoutes.js`)**
+  - Enforces strict regional currency lock: India (`IN`) = INR (₹) exclusively via Razorpay (18% GST); Global (`GLOBAL`) = USD ($) exclusively via Stripe.
+  - Client attempts to mutate `currency`, `billingRegion`, or `paymentGateway` are rejected with HTTP 403 `REGION_CURRENCY_LOCKED`.
+  - Super Admin regional override endpoint: `PUT /api/admin/workspaces/:id/billing-region` with audit logging.
+  - Public regional pricing endpoint: `GET /api/public/pricing?country=IN` vs `?country=US` returning independent price books with plans, top-up packs, and carrier rates.
+  - Removed client-side currency switcher toggle; wallet balances display strictly in the workspace's native currency.
+- [x] **Sanjaya Sovereign OS Upgrade & Proactive Executive Brief (`sanjayaRoutes.js`, `UniversalBusinessContext.js`, `SanjayaVoiceCommander.js`, `SanjayaVoiceCommander.jsx`)**
+  - Added `GET /api/sanjaya/proactive-brief` inspecting aging leads (>48h), active ad campaigns, latest SEO audit score, wallet runway in native currency, and pending approvals.
+  - Integrated `DivyaDrishtiCore3D` orb into Sanjaya commander HUD reacting dynamically to voice/text states.
+  - Rendered horizontal Proactive Executive Brief Strip with priority tags and 1-click execution actions.
+  - Injected strict regional currency law and native wallet runway directly into co-founder prompt context.
+- [x] **Public & Auth Pages Sovereign Transformation**
+  - `HomePage.jsx`: Embedded `VyuhaFormation3D` hero visual and `GlobalPresenceGlobe3D` interactive sovereignty section.
+  - `SanjayaWorkforcePage.jsx`: Embedded `DivyaDrishtiCore3D` in voice engine showcase.
+  - `PricingPage.jsx`: Added regional price book toggle (`India • ₹ / Razorpay` vs `Global • $ / Stripe`).
+  - `ClientAuthPage.jsx`: Added regional billing selector (`IN • ₹` vs `GLOBAL • $`) with 1:1 business lock notice.
+  - `SuperAdminDashboard.jsx`: Embedded `DemographicsBreakdownCard` and `GlobalPresenceGlobe3D`; added Regional Billing Jurisdiction and Regional Override action in Tenant Slide-Over Inspector.
+
+---
 
 ### WP-05.5B + WP-UI.3: Flagship AI Creative Studio & Executive Multi-View Obsidian UI Overhaul — COMPLETED
 - [x] **Backend Media Hooks & Creative Director / Sanjaya Wiring (`CreativeDirectorAgent.js`, `SanjayaVoiceCommander.js`)**

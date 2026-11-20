@@ -401,6 +401,51 @@ export default function ClientAuthPage({
                   Used for verified outbound caller ID & WhatsApp communications
                 </span>
               </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
+                  Billing Jurisdiction & Regional Currency <span style={{ color: '#F87171' }}>*</span>
+                </label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, baseCountry: 'IN', currency: 'INR' })}
+                    style={{
+                      flex: 1,
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: (formData.baseCountry || 'IN') === 'IN' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                      border: (formData.baseCountry || 'IN') === 'IN' ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
+                      color: (formData.baseCountry || 'IN') === 'IN' ? '#ECC986' : '#9E9B93',
+                      fontSize: '0.75rem',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🇮🇳 India (INR ₹ • Razorpay)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, baseCountry: 'US', currency: 'USD' })}
+                    style={{
+                      flex: 1,
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: formData.baseCountry === 'US' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                      border: formData.baseCountry === 'US' ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
+                      color: formData.baseCountry === 'US' ? '#ECC986' : '#9E9B93',
+                      fontSize: '0.75rem',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🌐 Global (USD $ • Stripe)
+                  </button>
+                </div>
+                <span style={{ fontSize: '0.65rem', color: '#6E6B64', display: 'block', marginTop: '4px' }}>
+                  Strict 1:1 business lock: regional currency and single workspace are immutable upon creation.
+                </span>
+              </div>
             </>
           )}
 

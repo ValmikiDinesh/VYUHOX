@@ -281,6 +281,17 @@ export default function App() {
       });
   }, []);
 
+  // Strict Regional Currency Lock: Client workspaces bind strictly to IN (INR) or GLOBAL (USD)
+  useEffect(() => {
+    if (activeWorkspace) {
+      if (activeWorkspace.billingRegion === 'IN' || activeWorkspace.currency === 'INR') {
+        setCurrencyState('INR');
+      } else if (activeWorkspace.billingRegion === 'GLOBAL' || activeWorkspace.currency === 'USD') {
+        setCurrencyState('USD');
+      }
+    }
+  }, [activeWorkspace]);
+
   // Current Logged-In User Identity
   const [currentUser, setCurrentUser] = useState(() => {
     try {

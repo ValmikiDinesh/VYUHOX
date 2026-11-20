@@ -33,10 +33,18 @@ const router = express.Router();
 // GET /api/workspaces - List all workspaces enriched with metrics and actual features
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    // Multi-tenant isolation: Superadmin can inspect all, client owners can only see their own workspace
+    // Multi-tenant isolation: Superadmin can inspect all, client owners receive strictly their single bound workspace
+    const isSuperAdmin = req.user && (req.user.role === 'superadmin' || req.user.isSuperAdmin);
     let query = {};
-    if (req.user && req.user.role !== 'superadmin') {
-      query = { _id: req.user.workspaceId };
+    if (!isSuperAdmin && req.user) {
+      const boundWs = await Workspace.findOne({
+        $or: [
+          ...(req.user.workspaceId ? [{ _id: req.user.workspaceId }] : []),
+          ...(req.user._id ? [{ ownerId: req.user._id }] : []),
+          ...(req.user.email ? [{ ownerEmail: req.user.email }] : []),
+        ],
+      });
+      query = boundWs ? { _id: boundWs._id } : (req.user.workspaceId ? { _id: req.user.workspaceId } : { _id: new mongoose.Types.ObjectId() });
     }
 
     const rawWorkspaces = await Workspace.find(query).sort({ createdAt: -1 }).lean();
@@ -120,14 +128,35 @@ router.get('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
 // POST /api/workspaces - Create new workspace
 router.post('/', authMiddleware, async (req, res) => {
   try {
-    const { name, industry, domain, operatingMode, branding, businessCategory, businessModelDescription, dedicatedCallerId, baseCountry } = req.body;
+    const isSuperAdmin = req.user && (req.user.role === 'superadmin' || req.user.isSuperAdmin);
+
+    // Strict 1:1 Client-to-Business Lock (Layer 2 - API Level)
+    if (!isSuperAdmin && req.user) {
+      const existingWorkspace = await Workspace.findOne({
+        $or: [
+          ...(req.user.workspaceId ? [{ _id: req.user.workspaceId }] : []),
+          ...(req.user._id ? [{ ownerId: req.user._id }] : []),
+          ...(req.user.email ? [{ ownerEmail: req.user.email }] : []),
+        ],
+      });
+      if (existingWorkspace) {
+        return res.status(403).json({
+          success: false,
+          code: 'SINGLE_WORKSPACE_LIMIT_REACHED',
+          error: 'Each client account is strictly limited to one business workspace. Register a separate account to manage another business.',
+        });
+      }
+    }
+
+    const { name, industry, domain, operatingMode, branding, businessCategory, businessModelDescription, dedicatedCallerId, baseCountry, billingCountry, gstin } = req.body;
     if (!name) {
       return res.status(400).json({ success: false, message: 'Workspace name is required' });
     }
 
+    const finalCountry = (billingCountry || baseCountry || 'IN').toUpperCase();
     const slugBase = name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     const slug = `${slugBase}-${Date.now().toString().slice(-4)}`;
-    const assignedCallerId = dedicatedCallerId || (baseCountry === 'IN' ? '+918047192837' : '+15129876543');
+    const assignedCallerId = dedicatedCallerId || (finalCountry === 'IN' ? '+918047192837' : '+15129876543');
 
     const workspace = await Workspace.create({
       name,
@@ -137,8 +166,15 @@ router.post('/', authMiddleware, async (req, res) => {
       businessCategory: businessCategory || '',
       businessModelDescription: businessModelDescription || '',
       operatingMode: operatingMode || 'AI_COMPANY',
-      baseCountry: baseCountry || 'US',
+      baseCountry: finalCountry,
+      billingCountry: finalCountry,
+      billingRegion: finalCountry === 'IN' ? 'IN' : 'GLOBAL',
+      currency: finalCountry === 'IN' ? 'INR' : 'USD',
+      paymentGateway: finalCountry === 'IN' ? 'razorpay' : 'stripe',
+      gstin: gstin || '',
       dedicatedCallerId: assignedCallerId,
+      ownerId: req.user ? req.user._id : null,
+      ownerRole: isSuperAdmin ? 'superadmin' : 'client',
       ownerEmail: req.user ? req.user.email : '',
       ownerName: req.user ? req.user.name : '',
       branding: branding || {
@@ -147,6 +183,11 @@ router.post('/', authMiddleware, async (req, res) => {
         companyName: name,
       },
     });
+
+    // Link user to this workspace if not already linked
+    if (req.user && req.user._id && !isSuperAdmin) {
+      await User.findByIdAndUpdate(req.user._id, { workspaceId: workspace._id });
+    }
 
     // Initialize wallet
     const wallet = await Wallet.create({
@@ -164,6 +205,13 @@ router.post('/', authMiddleware, async (req, res) => {
 
     return res.status(201).json({ success: true, workspace, wallet });
   } catch (error) {
+    if (error.code === 11000 && error.keyPattern?.ownerId) {
+      return res.status(403).json({
+        success: false,
+        code: 'SINGLE_WORKSPACE_LIMIT_REACHED',
+        error: 'Each client account is strictly limited to one business workspace. Register a separate account to manage another business.',
+      });
+    }
     return res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -171,7 +219,28 @@ router.post('/', authMiddleware, async (req, res) => {
 // PUT /api/workspaces/:id - Update workspace details
 router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
   try {
-    const { name, industry, domain, operatingMode, branding, logo, businessCategory, businessModelDescription } = req.body;
+    const isSuperAdmin = req.user && (req.user.role === 'superadmin' || req.user.isSuperAdmin);
+    const existing = await Workspace.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Workspace not found' });
+    }
+
+    // Strict Mutation Guard: Clients can NEVER mutate billingRegion, currency, or paymentGateway
+    if (!isSuperAdmin) {
+      if (
+        (req.body.currency && req.body.currency !== existing.currency) ||
+        (req.body.billingRegion && req.body.billingRegion !== existing.billingRegion) ||
+        (req.body.paymentGateway && req.body.paymentGateway !== existing.paymentGateway)
+      ) {
+        return res.status(403).json({
+          success: false,
+          code: 'REGION_CURRENCY_LOCKED',
+          error: 'Workspace regional currency and payment gateway are immutable for client accounts.',
+        });
+      }
+    }
+
+    const { name, industry, domain, operatingMode, branding, logo, businessCategory, businessModelDescription, gstin } = req.body;
     const updateData = {};
 
     if (name) updateData.name = name;
@@ -182,16 +251,76 @@ router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
     if (operatingMode) updateData.operatingMode = operatingMode;
     if (logo !== undefined) updateData.logo = logo;
     if (branding) updateData.branding = branding;
+    if (gstin !== undefined) updateData.gstin = gstin;
     if (req.body.byocEnabled !== undefined) updateData.byocEnabled = req.body.byocEnabled;
-    if (req.body.baseCountry !== undefined) updateData.baseCountry = req.body.baseCountry;
-    if (req.body.targetCountries !== undefined) updateData.targetCountries = req.body.targetCountries;
     if (req.body.ownerPhone !== undefined) updateData.ownerPhone = req.body.ownerPhone;
     if (req.body.dedicatedCallerId !== undefined) updateData.dedicatedCallerId = req.body.dedicatedCallerId;
 
+    if (isSuperAdmin) {
+      if (req.body.baseCountry !== undefined) updateData.baseCountry = req.body.baseCountry;
+      if (req.body.billingCountry !== undefined) updateData.billingCountry = req.body.billingCountry;
+      if (req.body.billingRegion !== undefined) updateData.billingRegion = req.body.billingRegion;
+      if (req.body.currency !== undefined) updateData.currency = req.body.currency;
+      if (req.body.paymentGateway !== undefined) updateData.paymentGateway = req.body.paymentGateway;
+    }
+
     const workspace = await Workspace.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    return res.json({ success: true, workspace });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/workspaces/:id/billing-region - Super Admin override endpoint for billing region
+router.put('/:id/billing-region', authMiddleware, async (req, res) => {
+  try {
+    const isSuperAdmin = req.user && (req.user.role === 'superadmin' || req.user.isSuperAdmin);
+    if (!isSuperAdmin) {
+      return res.status(403).json({
+        success: false,
+        error: 'FORBIDDEN_SUPERADMIN_REQUIRED',
+        message: 'Only Super Admin can override tenant billing region and currency.',
+      });
+    }
+
+    const { billingCountry, billingRegion, currency, paymentGateway } = req.body;
+    const targetCountry = (billingCountry || (billingRegion === 'IN' ? 'IN' : 'US')).toUpperCase();
+    const targetRegion = billingRegion || (targetCountry === 'IN' ? 'IN' : 'GLOBAL');
+    const targetCurrency = currency || (targetRegion === 'IN' ? 'INR' : 'USD');
+    const targetGateway = paymentGateway || (targetRegion === 'IN' ? 'razorpay' : 'stripe');
+
+    const workspace = await Workspace.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: {
+          billingCountry: targetCountry,
+          billingRegion: targetRegion,
+          currency: targetCurrency,
+          paymentGateway: targetGateway,
+          baseCountry: targetCountry,
+        },
+      },
+      { new: true }
+    );
+
     if (!workspace) {
       return res.status(404).json({ success: false, message: 'Workspace not found' });
     }
+
+    // Audit log
+    await AuditLog.create({
+      workspaceId: workspace._id,
+      userId: req.user._id,
+      userEmail: req.user.email,
+      action: 'SUPERADMIN_OVERRIDE_BILLING_REGION',
+      category: 'BILLING',
+      details: {
+        newCountry: targetCountry,
+        newRegion: targetRegion,
+        newCurrency: targetCurrency,
+        newGateway: targetGateway,
+      },
+    }).catch(() => null);
 
     return res.json({ success: true, workspace });
   } catch (error) {

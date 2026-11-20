@@ -1613,6 +1613,13 @@ export const api = {
     const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
     return safeFetchJson(`${API_BASE}/sanjaya/welcome${query}`);
   },
+  getSanjayaProactiveBrief: async (workspaceId = null) => {
+    const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
+    return safeFetchJson(`${API_BASE}/sanjaya/proactive-brief${query}`);
+  },
+  getPublicPricing: async (country = 'IN') => {
+    return safeFetchJson(`${API_BASE}/public/pricing?country=${encodeURIComponent(country)}`);
+  },
 
   // Generic HTTP helpers (Axios-compatible)
   get: async (url) => {

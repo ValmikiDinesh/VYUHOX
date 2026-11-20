@@ -54,6 +54,15 @@ describe('WP-05.5B + WP-UI.3 Creative Studio & Media Gateway Wiring Suite', () =
 
     originalLlmExecute = LlmGatewayService.execute;
     LlmGatewayService.execute = async (opts = {}) => {
+      if (opts.module === 'sanjaya') {
+        return {
+          parsedJson: {
+            intent: 'GENERATE_MEDIA',
+            parameters: { mediaType: 'IMAGE', prompt: 'an image ad poster for our cybersecurity offering' },
+            confidence: 0.98,
+          },
+        };
+      }
       if (opts.module === 'paidAds') {
         return {
           parsedJson: {

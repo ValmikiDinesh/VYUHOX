@@ -58,6 +58,7 @@ import KpiCard from '../components/ui/KpiCard';
 import SparklineChart from '../components/ui/SparklineChart';
 import SlideOverDrawer from '../components/ui/SlideOverDrawer';
 import MediaAiVaultPanel from '../components/admin/MediaAiVaultPanel';
+import { GlobalPresenceGlobe3D, DemographicsBreakdownCard } from '../components/visuals';
 
 export default function SuperAdminDashboard({
   workspaces = [],
@@ -1161,6 +1162,24 @@ export default function SuperAdminDashboard({
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Requires engineering review</div>
               <SparklineChart data={[1, 0, 2, 1, 0, (metrics?.openTicketsCount ?? 0)]} color={metrics?.openTicketsCount > 0 ? '#EF4444' : '#10B981'} height={28} />
+            </div>
+          </div>
+
+          {/* Spatial Global Mesh & Sovereign Demographic Distribution */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+            <DemographicsBreakdownCard
+              title="Regional Sovereign Distribution"
+              segments={[
+                { label: 'India (IN • ₹ / Razorpay)', count: workspaces.filter(w => w.billingRegion === 'IN' || w.currency === 'INR').length, color: '#DAAE62' },
+                { label: 'Global (US • $ / Stripe)', count: workspaces.filter(w => w.billingRegion === 'GLOBAL' || w.currency === 'USD' || (!w.billingRegion && w.currency !== 'INR')).length, color: '#ECC986' },
+              ]}
+              totalLabel="Workspaces"
+            />
+            <div style={{ background: '#111114', border: '1px solid rgba(244, 241, 234, 0.08)', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div style={{ alignSelf: 'flex-start', fontSize: '0.8125rem', fontWeight: '600', color: '#F4F1EA', marginBottom: '8px' }}>
+                Multi-Region Network Telemetry
+              </div>
+              <GlobalPresenceGlobe3D height="240px" interactive />
             </div>
           </div>
 
@@ -5658,6 +5677,51 @@ export default function SuperAdminDashboard({
                   }}
                 >
                   + Add Credit
+                </button>
+              </div>
+            </SurfaceCard>
+
+            <SurfaceCard>
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#DAAE62', textTransform: 'uppercase', marginBottom: '8px' }}>
+                Billing Jurisdiction &amp; Regional Lock
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Region &amp; Currency</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA' }}>
+                    {inspectDrawerWs.billingRegion || 'IN'} • {inspectDrawerWs.currency || 'INR'} ({inspectDrawerWs.paymentGateway || 'razorpay'})
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextRegion = (inspectDrawerWs.billingRegion || 'IN') === 'IN' ? 'GLOBAL' : 'IN';
+                    try {
+                      const res = await api.put(`/api/admin/workspaces/${inspectDrawerWs._id || inspectDrawerWs.id}/billing-region`, {
+                        billingRegion: nextRegion,
+                        reason: 'Super Admin manual regional override',
+                      });
+                      if (res.data?.success) {
+                        showToast(`Workspace region switched to ${nextRegion}`);
+                        setInspectDrawerWs({ ...inspectDrawerWs, billingRegion: nextRegion, currency: nextRegion === 'IN' ? 'INR' : 'USD' });
+                        loadWorkspaces();
+                      }
+                    } catch (err) {
+                      showToast('Failed to switch region: ' + (err.response?.data?.message || err.message), 'error');
+                    }
+                  }}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    background: 'rgba(218, 174, 98, 0.15)',
+                    border: '1px solid rgba(218, 174, 98, 0.35)',
+                    color: '#DAAE62',
+                    fontSize: '0.72rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Override to {(inspectDrawerWs.billingRegion || 'IN') === 'IN' ? 'GLOBAL' : 'IN'}
                 </button>
               </div>
             </SurfaceCard>

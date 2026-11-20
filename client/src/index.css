@@ -4,39 +4,67 @@
    ========================================================================== */
 
 :root {
-  /* Surface Layers (4-Layer Materiality Engine) */
-  --surface-0: #04060A;                  /* Infinite Spatial Canvas */
-  --surface-1: #080B12;                  /* Structural Shell, Navigation, Footers */
-  --surface-2: #0E121C;                  /* Primary Cards, Bento Cells, Tables */
-  --surface-3: #141926;                  /* Elevated Trays, Modals, Flyouts */
-  --surface-hover: #171E2E;              /* Interactive Hover State */
-  --surface-glass: rgba(14, 18, 28, 0.75); /* Frosted Acrylic Base */
-  --surface-input: rgba(10, 13, 20, 0.85); /* Deep Inset Input Field */
+  /* ==========================================================================
+     VYUHOX: Sovereign Brand Identity (Option A: Sovereign Carbon, Burnished Gold & Alabaster)
+     CNC-Milled Specular Glass • Restrained Luxury • Pure Institutional Rigor
+     ========================================================================== */
+
+  /* Option A Core Sovereign Palette Tokens */
+  --vy-bg-canvas: #09090B;
+  --vy-bg-surface: #111114;
+  --vy-bg-elevated: #18181D;
+  --vy-bg-overlay: #22222A;
+  --vy-border-subtle: rgba(244, 241, 234, 0.08);
+  --vy-border-hairline: rgba(244, 241, 234, 0.08);
+  --vy-border-accent: rgba(218, 174, 98, 0.42);
+  --vy-text-primary: #F4F1EA;
+  --vy-text-secondary: #9E9B93;
+  --vy-text-tertiary: #6E6B64;
+  --vy-accent-gold: #DAAE62;
+  --vy-accent-gold-hi: #ECC986;
+  --vy-accent-gold-glow: rgba(218, 174, 98, 0.28);
+  --vy-status-live: #22C58B;
+  --vy-status-warn: #F59E0B;
+  --vy-status-danger: #E5484D;
+  --vy-gradient-brand: linear-gradient(135deg, #DAAE62 0%, #ECC986 50%, #B88E3E 100%);
+  --vy-gradient-glow: radial-gradient(circle at 50% 0%, rgba(218, 174, 98, 0.18) 0%, transparent 70%);
+
+  /* Surface Layers (Option A Mapping) */
+  --surface-0: #09090B;                  /* Infinite Spatial Carbon Canvas */
+  --surface-1: #111114;                  /* Structural Shell, Navigation, Footers */
+  --surface-2: #18181D;                  /* Primary Cards, Bento Cells, Tables */
+  --surface-3: #22222A;                  /* Elevated Trays, Modals, Flyouts */
+  --surface-hover: #22222A;              /* Interactive Hover State */
+  --surface-glass: rgba(17, 17, 20, 0.85); /* Frosted Obsidian Glass */
+  --surface-input: rgba(12, 12, 15, 0.90); /* Deep Inset Input Field */
 
   /* Specular CNC-Milled Highlights (Physical Top Bevel Reflection) */
-  --specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
-  --specular-top-elevated: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
-  --specular-top-subtle: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --specular-top: inset 0 1px 0 0 rgba(244, 241, 234, 0.12);
+  --specular-top-elevated: inset 0 1px 0 0 rgba(218, 174, 98, 0.22);
+  --specular-top-subtle: inset 0 1px 0 0 rgba(244, 241, 234, 0.06);
 
-  /* Hairline Borders (Eliminating Loud Rainbow Outlines) */
-  --border-hairline: 1px solid rgba(255, 255, 255, 0.06);
-  --border-subtle: 1px solid rgba(255, 255, 255, 0.09);
-  --border-hover: 1px solid rgba(255, 255, 255, 0.18);
-  --border-focus: 1px solid #38BDF8;
+  /* Hairline Borders */
+  --border-hairline: 1px solid rgba(244, 241, 234, 0.08);
+  --border-subtle: 1px solid rgba(244, 241, 234, 0.08);
+  --border-hover: 1px solid rgba(218, 174, 98, 0.35);
+  --border-focus: 1px solid #DAAE62;
 
   /* Monochromatic Typographic Tones */
-  --text-primary: #EDEDED;               /* High-Contrast Chalk White */
-  --text-secondary: #94A3B8;             /* Refined Slate Muted */
-  --text-tertiary: #64748B;              /* Metallic Zinc Dim */
-  --text-dim: #475569;                   /* Micro-Captions */
+  --text-primary: #F4F1EA;               /* Alabaster Warm White */
+  --text-secondary: #9E9B93;             /* Refined Warm Stone */
+  --text-tertiary: #6E6B64;              /* Deep Muted Zinc */
+  --text-dim: #524F4A;                   /* Micro-Captions */
 
-  /* Surgical 10% Accents */
-  --accent-sapphire: #0284C7;            /* Authoritative Primary Blue */
-  --accent-sapphire-glow: rgba(2, 132, 199, 0.35);
-  --accent-emerald: #10B981;             /* Live Telemetry Heartbeat */
-  --accent-emerald-glow: rgba(16, 185, 129, 0.35);
-  --accent-amber: #F59E0B;               /* High-Priority Attention */
-  --accent-rose: #EF4444;                /* Financial / Kill-Switch Guard */
+  /* Sovereign Accents */
+  --accent-gold: #DAAE62;
+  --accent-gold-hi: #ECC986;
+  --accent-gold-glow: rgba(218, 174, 98, 0.28);
+  --accent-sapphire: #DAAE62;            /* Aligned to Burnished Gold */
+  --accent-sapphire-glow: rgba(218, 174, 98, 0.28);
+  --accent-emerald: #22C58B;             /* Emerald Heartbeat */
+  --accent-emerald-glow: rgba(34, 197, 139, 0.35);
+  --accent-amber: #F59E0B;
+  --accent-rose: #E5484D;
 
   /* Backward Compatibility Aliases */
   --bg-main: var(--surface-0);
@@ -44,38 +72,34 @@
   --bg-card: var(--surface-2);
   --bg-card-hover: var(--surface-hover);
   --border-active: var(--border-focus);
-  --accent-cyan: #38BDF8;
-  --accent-cyan-glow: rgba(56, 189, 248, 0.25);
+  --accent-cyan: #ECC986;
+  --accent-cyan-glow: rgba(236, 201, 134, 0.25);
   --text-main: var(--text-primary);
   --text-muted: var(--text-secondary);
 
   /* Executive Obsidian & Restrained Accent Tokens */
-  --surface-obsidian: #05070C;           /* Deep Obsidian Base Canvas */
-  --surface-base: #0D1119;               /* Primary Executive Surface */
-  --surface-elevated: #141A26;           /* Elevated Floating Modules */
-  --surface-overlay: #1B2232;            /* Top Flyouts & Popovers */
-  --accent-indigo: #6366F1;              /* Restrained Electric Indigo */
-  --accent-indigo-light: #818CF8;
-  --accent-indigo-glow: rgba(99, 102, 241, 0.25);
+  --surface-obsidian: #09090B;
+  --surface-base: #111114;
+  --surface-elevated: #18181D;
+  --surface-overlay: #22222A;
+  --accent-indigo: #DAAE62;
+  --accent-indigo-light: #ECC986;
+  --accent-indigo-glow: rgba(218, 174, 98, 0.25);
 
-  /* WP-05.5B / WP-UI.3 Signature Midnight Obsidian + Electric Indigo/Violet/Cyan System */
-  --vy-obsidian-0: #05070C;
-  --vy-surface-1: #0B101B;
-  --vy-surface-2: #121929;
-  --vy-glass-overlay: rgba(11, 16, 27, 0.78);
-  --vy-border-hairline: rgba(255, 255, 255, 0.08);
-  --vy-border-hover: rgba(99, 102, 241, 0.35);
-  --vy-primary-indigo: #6366F1;
-  --vy-primary-violet: #8B5CF6;
-  --vy-primary-cyan: #22D3EE;
-  --vy-gradient-brand: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #22D3EE 100%);
-  --vy-gradient-glow: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 70%);
-  --vy-telemetry-emerald: #10B981;
+  /* Platform Tokens */
+  --vy-obsidian-0: #09090B;
+  --vy-surface-1: #111114;
+  --vy-surface-2: #18181D;
+  --vy-glass-overlay: rgba(17, 17, 20, 0.85);
+  --vy-primary-indigo: #DAAE62;
+  --vy-primary-violet: #ECC986;
+  --vy-primary-cyan: #DAAE62;
+  --vy-telemetry-emerald: #22C58B;
   --vy-telemetry-amber: #F59E0B;
-  --vy-telemetry-rose: #F43F5E;
-  --vy-text-high: #F8FAFC;
-  --vy-text-mid: #94A3B8;
-  --vy-text-low: #64748B;
+  --vy-telemetry-rose: #E5484D;
+  --vy-text-high: #F4F1EA;
+  --vy-text-mid: #9E9B93;
+  --vy-text-low: #6E6B64;
 
   /* Typographic Scales */
   --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -115,9 +139,9 @@
 html, body {
   background-color: var(--surface-0);
   background-image: 
-    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(2, 132, 199, 0.12) 0%, transparent 60%),
-    radial-gradient(circle at 90% 85%, rgba(16, 185, 129, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 10% 90%, rgba(245, 158, 11, 0.03) 0%, transparent 50%);
+    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(218, 174, 98, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 90% 85%, rgba(34, 197, 139, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 10% 90%, rgba(218, 174, 98, 0.03) 0%, transparent 50%);
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);

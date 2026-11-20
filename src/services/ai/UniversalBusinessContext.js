@@ -249,6 +249,11 @@ export class UniversalBusinessContext {
       ? analysis.scannedProducts
       : (Array.isArray(rawExt?.scannedProducts) ? rawExt.scannedProducts : services);
 
+    const billingCountry = workspace?.billingCountry || 'IN';
+    const billingRegion = workspace?.billingRegion || (billingCountry === 'IN' ? 'IN' : 'GLOBAL');
+    const currency = workspace?.currency || (billingRegion === 'IN' ? 'INR' : 'USD');
+    const paymentGateway = workspace?.paymentGateway || (billingRegion === 'IN' ? 'razorpay' : 'stripe');
+
     return {
       workspaceId,
       businessName,
@@ -263,6 +268,10 @@ export class UniversalBusinessContext {
       products,
       whatTheySell,
       offeringType,
+      billingCountry,
+      billingRegion,
+      currency,
+      paymentGateway,
       scrapedAssets,
       authorizedProductAssets,
       realProductImages,
@@ -386,7 +395,19 @@ Do Not Show / Negative Visual Rules: ${(vbk.doNotShow && vbk.doNotShow.length > 
 ======================================`;
     }
 
+    const isIndia = data.billingRegion === 'IN' || data.currency === 'INR';
+    const currencyLawBlock = isIndia
+      ? `=== STRICT WORKSPACE CURRENCY LAW ===
+REGION: INDIA (IN)
+NATIVE CURRENCY: INR (₹) ONLY via Razorpay
+MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in Indian Rupees (₹/INR). NEVER quote or mention US Dollars ($/USD) to this business.`
+      : `=== STRICT WORKSPACE CURRENCY LAW ===
+REGION: GLOBAL
+NATIVE CURRENCY: USD ($) ONLY via Stripe
+MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in US Dollars ($/USD). NEVER quote or mention Indian Rupees (₹/INR) to this business.`;
+
     return `=== UNIFIED BUSINESS INTELLIGENCE FOR ${businessName.toUpperCase()} ===
+${currencyLawBlock}
 Business Domain/Vertical: ${category}
 Offering Model Classification: ${data.offeringType || 'UNSPECIFIED'} (PRODUCT vs SERVICE vs HYBRID)
 Detailed What They Sell: ${data.whatTheySell || 'Bespoke high-value offerings'}

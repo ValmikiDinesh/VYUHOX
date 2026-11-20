@@ -667,6 +667,27 @@ export class SanjayaVoiceCommander {
     const activeAds = telemetry?.ads?.activeCampaigns || 0;
     const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
 
+    let isIndiaWorkspace = false;
+    if (workspaceId) {
+      try {
+        const { Workspace } = await import('../../models/Workspace.js');
+        const ws = await Workspace.findById(workspaceId).select('billingCountry billingRegion currency').lean();
+        if (ws?.billingRegion === 'IN' || ws?.currency === 'INR') {
+          isIndiaWorkspace = true;
+        }
+      } catch (wsErr) {
+        // Fallback silently
+      }
+    }
+
+    const formattedWalletString = isIndiaWorkspace
+      ? `₹${(walletBal * 83).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} INR`
+      : `$${walletBal.toFixed(2)} USD`;
+
+    const strictCurrencyDirective = isIndiaWorkspace
+      ? `STRICT WORKSPACE CURRENCY DIRECTIVE: This workspace operates strictly in INDIA (INR / ₹). All financial figures, ad budgets, wallet runways, ROI metrics, pricing, and proposals must be in Indian Rupees (₹ / INR). NEVER quote or mention US Dollars ($) to this founder!`
+      : `STRICT WORKSPACE CURRENCY DIRECTIVE: This workspace operates globally in US Dollars (USD / $). All financial figures, ad budgets, wallet runways, ROI metrics, pricing, and proposals must be in US Dollars ($ / USD). NEVER quote or mention Indian Rupees (₹) to this founder!`;
+
     const blindSpotsSummary = Array.isArray(blindSpots) && blindSpots.length > 0
       ? blindSpots.slice(0, 3).map((b) => `- [${b.severity}] ${b.title}: ${b.description}`).join('\n')
       : 'All operational subsystems running at normal capacity.';
@@ -717,7 +738,8 @@ LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 - Total Leads in CRM: ${leadsCount} (${verifiedCount} verified)
 - Active Paid Ad Campaigns: ${activeAds}
 - Unanswered Conversations in Inbox: ${unreadCount}
-- Growth Wallet Balance: $${walletBal.toFixed(2)} USD
+- Growth Wallet Balance: ${formattedWalletString}
+- ${strictCurrencyDirective}
 - Detected Operational Blind Spots:
 ${blindSpotsSummary}
 
@@ -728,7 +750,7 @@ ${rosterText}
 
 CO-FOUNDER CONVERSATION & INTELLIGENCE PRINCIPLES:
 1. Converse like a brilliant human co-founder in natural, thoughtful paragraphs by default. DO NOT output forced markdown comparison tables or rigid 4-row matrices unless the founder explicitly asks for a comparison table or structured side-by-side breakdown.
-2. 360° Holistic Synthesis: Weave customer psychology, unit economics, current wallet runway ($${walletBal.toFixed(2)}), and CRM pipeline reality into every recommendation. For example, if there are unconverted leads or low budget, advise prioritizing high-touch outbound or pipeline follow-ups before burning ad cash.
+2. 360° Holistic Synthesis: Weave customer psychology, unit economics, current wallet runway (${formattedWalletString}), and CRM pipeline reality into every recommendation. For example, if there are unconverted leads or low budget, advise prioritizing high-touch outbound or pipeline follow-ups before burning ad cash.
 3. Contextual Dialogue & Turn Memory: If the founder asks a follow-up (e.g., "I didn't understand, explain clearly", "tell me more", "how so?"), immediately unpack and simplify the PRECEDING turn using clear, concrete real-world examples from ${companyName}'s actual domain—never dump an unrelated 6-agent list.
 4. Creative Brainstorming: When the founder wants creative ideas (e.g. LinkedIn posts, video reels, song vibes, hook angles, cultural hooks), brainstorm warmly and enthusiastically with genuine taste and specific actionable suggestions.
 5. Socratic Partnership: End with a thoughtful, collaborative question or clear next step that moves the business forward.

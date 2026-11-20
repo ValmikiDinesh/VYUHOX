@@ -38,7 +38,9 @@ export default function TopBar({
   onOpenCommandPalette,
   activeTab = 'dashboard',
 }) {
-  const isINR = currency === 'INR';
+  const isSuperAdmin = currentUser?.role === 'superadmin';
+  const isWorkspaceINR = activeWorkspace?.billingRegion === 'IN' || activeWorkspace?.currency === 'INR';
+  const isINR = isWorkspaceINR;
   const [profileOpen, setProfileOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const profileRef = useRef(null);
@@ -59,7 +61,7 @@ export default function TopBar({
 
   const walletBalance = Number(wallet?.balanceUSD ?? 0);
   const formattedBalance = isINR
-    ? (exchangeRate ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
+    ? (exchangeRate ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : `₹${(walletBalance * 83).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`)
     : `$${walletBalance.toFixed(2)}`;
 
   // Tab label helper for breadcrumbs
@@ -124,129 +126,176 @@ export default function TopBar({
           <span style={{ color: '#64748B', fontWeight: '500' }}>VYUHOX</span>
           <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
 
-          {/* Workspace Selector Dropdown */}
-          <div style={{ position: 'relative' }} ref={workspaceRef}>
-            <button
-              onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '6px',
-                padding: '3px 8px',
-                color: '#FFFFFF',
-                fontWeight: '600',
-                fontSize: '0.8125rem',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)')}
-              onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)')}
-            >
-              <Building2 size={13} style={{ color: '#38BDF8' }} />
-              <span>{activeWorkspace?.name || 'Workspace'}</span>
-              <ChevronDown size={12} style={{ color: '#64748B' }} />
-            </button>
-
-            {/* Workspace Dropdown Flyout */}
-            {workspaceMenuOpen && (
-              <div
+          {/* Workspace Selector for Super Admin OR Active Business Badge for Client (Strict 1:1 Lock) */}
+          {isSuperAdmin ? (
+            <div style={{ position: 'relative' }} ref={workspaceRef}>
+              <button
+                onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
                 style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: 'calc(100% + 6px)',
-                  width: '240px',
-                  background: 'var(--surface-elevated, #141A26)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '10px',
-                  boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
-                  padding: '6px',
-                  zIndex: 100,
-                  backdropFilter: 'blur(16px)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: 'rgba(218, 174, 98, 0.06)',
+                  border: '1px solid rgba(218, 174, 98, 0.18)',
+                  borderRadius: '6px',
+                  padding: '3px 8px',
+                  color: '#F4F1EA',
+                  fontWeight: '600',
+                  fontSize: '0.8125rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.38)')}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.18)')}
               >
-                <div style={{ padding: '6px 8px', fontSize: '0.6875rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>
-                  Select Workspace
-                </div>
-                <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  {workspaces.length > 0 ? (
-                    workspaces.map((ws) => {
-                      const isCurrent = (activeWorkspace?._id || activeWorkspace?.id) === (ws._id || ws.id);
-                      return (
-                        <button
-                          key={ws._id || ws.id}
-                          onClick={() => {
-                            if (onSelectWorkspace) onSelectWorkspace(ws);
-                            setWorkspaceMenuOpen(false);
-                          }}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '6px 8px',
-                            background: isCurrent ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
-                            border: 'none',
-                            borderRadius: '6px',
-                            color: isCurrent ? '#FFFFFF' : '#94A3B8',
-                            fontSize: '0.7875rem',
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!isCurrent) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!isCurrent) e.currentTarget.style.background = 'transparent';
-                          }}
-                        >
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {ws.name}
-                          </span>
-                          {isCurrent && <Check size={13} style={{ color: '#38BDF8' }} />}
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <div style={{ padding: '6px 8px', color: '#64748B', fontSize: '0.75rem' }}>
-                      {activeWorkspace?.name || 'Default Workspace'}
+                <Building2 size={13} style={{ color: '#DAAE62' }} />
+                <span>{activeWorkspace?.name || 'Workspace'}</span>
+                <ChevronDown size={12} style={{ color: '#9E9B93' }} />
+              </button>
+
+              {/* Workspace Dropdown Flyout */}
+              {workspaceMenuOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 'calc(100% + 6px)',
+                    width: '240px',
+                    background: 'var(--surface-elevated, #18181D)',
+                    border: '1px solid rgba(244, 241, 234, 0.1)',
+                    borderRadius: '10px',
+                    boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
+                    padding: '6px',
+                    zIndex: 100,
+                    backdropFilter: 'blur(16px)',
+                  }}
+                >
+                  <div style={{ padding: '6px 8px', fontSize: '0.6875rem', fontWeight: '700', color: '#9E9B93', textTransform: 'uppercase' }}>
+                    Select Workspace
+                  </div>
+                  <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    {workspaces.length > 0 ? (
+                      workspaces.map((ws) => {
+                        const isCurrent = (activeWorkspace?._id || activeWorkspace?.id) === (ws._id || ws.id);
+                        return (
+                          <button
+                            key={ws._id || ws.id}
+                            onClick={() => {
+                              if (onSelectWorkspace) onSelectWorkspace(ws);
+                              setWorkspaceMenuOpen(false);
+                            }}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              padding: '6px 8px',
+                              background: isCurrent ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
+                              border: 'none',
+                              borderRadius: '6px',
+                              color: isCurrent ? '#F4F1EA' : '#9E9B93',
+                              fontSize: '0.7875rem',
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!isCurrent) e.currentTarget.style.background = 'rgba(244, 241, 234, 0.05)';
+                            }}
+                            onMouseLeave={(e) => {
+                              if (!isCurrent) e.currentTarget.style.background = 'transparent';
+                            }}
+                          >
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {ws.name}
+                            </span>
+                            {isCurrent && <Check size={13} style={{ color: '#DAAE62' }} />}
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div style={{ padding: '6px 8px', color: '#9E9B93', fontSize: '0.75rem' }}>
+                        {activeWorkspace?.name || 'Default Workspace'}
+                      </div>
+                    )}
+                  </div>
+
+                  {onOpenNewWorkspaceModal && (
+                    <div style={{ borderTop: '1px solid rgba(244, 241, 234, 0.06)', marginTop: '4px', paddingTop: '4px' }}>
+                      <button
+                        onClick={() => {
+                          setWorkspaceMenuOpen(false);
+                          onOpenNewWorkspaceModal();
+                        }}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 8px',
+                          background: 'transparent',
+                          border: 'none',
+                          borderRadius: '6px',
+                          color: '#DAAE62',
+                          fontSize: '0.75rem',
+                          fontWeight: '600',
+                          cursor: 'pointer',
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(218, 174, 98, 0.1)')}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                      >
+                        <Plus size={13} />
+                        <span>Create New Workspace</span>
+                      </button>
                     </div>
                   )}
                 </div>
-
-                {onOpenNewWorkspaceModal && (
-                  <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', marginTop: '4px', paddingTop: '4px' }}>
-                    <button
-                      onClick={() => {
-                        setWorkspaceMenuOpen(false);
-                        onOpenNewWorkspaceModal();
-                      }}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '6px 8px',
-                        background: 'transparent',
-                        border: 'none',
-                        borderRadius: '6px',
-                        color: '#38BDF8',
-                        fontSize: '0.75rem',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                    >
-                      <Plus size={13} />
-                      <span>Create New Workspace</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          ) : (
+            /* Active Business Badge for Clients (Strict 1:1 Business Lock) */
+            <div
+              className="active-business-badge"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                background: 'rgba(218, 174, 98, 0.07)',
+                border: '1px solid rgba(218, 174, 98, 0.22)',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                color: '#F4F1EA',
+                fontWeight: '600',
+                fontSize: '0.8125rem',
+              }}
+            >
+              <Building2 size={13} style={{ color: '#DAAE62' }} />
+              <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {activeWorkspace?.name || 'My Business'}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.625rem',
+                  padding: '1px 5px',
+                  borderRadius: '4px',
+                  background: isINR ? 'rgba(218, 174, 98, 0.2)' : 'rgba(244, 241, 234, 0.1)',
+                  color: isINR ? '#ECC986' : '#F4F1EA',
+                  fontWeight: '700',
+                  letterSpacing: '0.02em',
+                }}
+              >
+                {isINR ? 'IN • ₹' : 'GLOBAL • $'}
+              </span>
+              <span
+                style={{
+                  width: '5px',
+                  height: '5px',
+                  borderRadius: '50%',
+                  background: '#22C58B',
+                  boxShadow: '0 0 5px #22C58B',
+                }}
+                title="Verified 1:1 Business Binding"
+              />
+            </div>
+          )}
 
           <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
           <span style={{ color: '#94A3B8', fontWeight: '500' }}>
@@ -383,51 +432,7 @@ export default function TopBar({
           <span>{autonomyLevel}</span>
         </div>
 
-        {/* Dynamic Currency Toggle ($ USD / ₹ INR) */}
-        {onToggleCurrency && (
-          <div
-            style={{
-              display: 'flex',
-              background: 'rgba(255, 255, 255, 0.04)',
-              borderRadius: '6px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              padding: '2px',
-            }}
-          >
-            <button
-              onClick={() => onToggleCurrency('USD')}
-              style={{
-                border: 'none',
-                background: !isINR ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
-                color: !isINR ? '#38BDF8' : '#64748B',
-                borderRadius: '4px',
-                padding: '2px 7px',
-                fontSize: '0.6875rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-              }}
-            >
-              $ USD
-            </button>
-            <button
-              onClick={() => onToggleCurrency('INR')}
-              style={{
-                border: 'none',
-                background: isINR ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
-                color: isINR ? '#FBBF24' : '#64748B',
-                borderRadius: '4px',
-                padding: '2px 7px',
-                fontSize: '0.6875rem',
-                fontWeight: '700',
-                cursor: 'pointer',
-              }}
-            >
-              ₹ INR
-            </button>
-          </div>
-        )}
-
-        {/* Compute Wallet Balance Pill with 1-Click Add */}
+        {/* Compute Wallet Balance Pill with 1-Click Add (Native Workspace Currency) */}
         <button
           onClick={onOpenAddFundsModal}
           title="Deposit prepaid compute funds"

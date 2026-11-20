@@ -178,9 +178,10 @@ export default function Sidebar({
   ];
 
   const brandName = 'VYUHOX';
+  const isWorkspaceINR = activeWorkspace?.billingRegion === 'IN' || activeWorkspace?.currency === 'INR';
   const walletBalanceNum = Number(wallet?.balanceUSD ?? 0);
-  const formattedBalance = currency === 'INR'
-    ? (exchangeRate ? `₹${(walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
+  const formattedBalance = isWorkspaceINR
+    ? (exchangeRate ? `₹${(walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : `₹${(walletBalanceNum * 83).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`)
     : `$${walletBalanceNum.toFixed(2)}`;
 
   const sidebarWidth = collapsed ? '64px' : '240px';

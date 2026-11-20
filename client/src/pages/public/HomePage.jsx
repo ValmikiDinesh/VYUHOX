@@ -28,6 +28,7 @@ import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
 import AnimatedFlowDiagram from '../../components/ui/AnimatedFlowDiagram';
 import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
+import { VyuhaFormation3D, GlobalPresenceGlobe3D, SpotlightCard } from '../../components/visuals';
 
 export default function HomePage({
   currency = 'INR',
@@ -235,6 +236,11 @@ export default function HomePage({
             >
               Explore Platform Architecture
             </Button>
+          </div>
+
+          {/* Vyuha 3D Battle-Formation Rings */}
+          <div style={{ maxWidth: '640px', margin: '0 auto 32px auto' }}>
+            <VyuhaFormation3D height="260px" ringCount={4} interactive />
           </div>
 
           {/* Key Metric Ticker */}
@@ -735,6 +741,18 @@ export default function HomePage({
             </Button>
           </div>
         </SurfaceCard>
+      </section>
+
+      {/* GLOBAL PRESENCE & DUAL REGIONAL SOVEREIGNTY */}
+      <section style={{ padding: '40px 24px 60px 24px', maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
+        <SectionHeader
+          badge="GLOBAL PRESENCE"
+          title="Dual Regional Sovereignty. India to Global Metros."
+          description="Independent regional price books, sub-second latency across India (Razorpay / UPI) and Global markets (Stripe / USD)."
+        />
+        <div style={{ maxWidth: '480px', margin: '0 auto' }}>
+          <GlobalPresenceGlobe3D height="380px" interactive />
+        </div>
       </section>
 
       {/* 7. FINAL CONVERSION SECTION */}

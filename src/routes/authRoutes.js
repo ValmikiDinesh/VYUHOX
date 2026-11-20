@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { signToken } from '../config/jwt.js';
@@ -40,6 +41,14 @@ router.post('/register', async (req, res) => {
 
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
+    const userId = new mongoose.Types.ObjectId();
+
+    // Strict regional currency determination
+    const rawCountry = req.body.billingCountry || req.body.baseCountry;
+    const finalCountry = (rawCountry || (finalMobileNumber.startsWith('+1') ? 'US' : finalMobileNumber.startsWith('+44') ? 'GB' : 'IN')).toUpperCase();
+    const billingRegion = finalCountry === 'IN' ? 'IN' : 'GLOBAL';
+    const currency = finalCountry === 'IN' ? 'INR' : 'USD';
+    const paymentGateway = finalCountry === 'IN' ? 'razorpay' : 'stripe';
 
     // Create single dedicated workspace for the user with strictly NO dummy URL
     const slugBase = finalCompanyName.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
@@ -68,12 +77,19 @@ router.post('/register', async (req, res) => {
         scrapedThisMonth: 0,
         cycleResetDate: new Date(),
       },
+      ownerId: userId,
+      ownerRole: 'client',
       ownerEmail: email.toLowerCase(),
       ownerName: name,
       ownerPhone: finalMobileNumber,
-      baseCountry: req.body.baseCountry || (finalMobileNumber.startsWith('+1') ? 'US' : finalMobileNumber.startsWith('+44') ? 'GB' : 'IN'),
-      targetCountries: [req.body.baseCountry || (finalMobileNumber.startsWith('+1') ? 'US' : finalMobileNumber.startsWith('+44') ? 'GB' : 'IN')],
-      dedicatedCallerId: (req.body.baseCountry === 'IN' || (!req.body.baseCountry && !finalMobileNumber.startsWith('+1') && !finalMobileNumber.startsWith('+44')))
+      baseCountry: finalCountry,
+      billingCountry: finalCountry,
+      billingRegion,
+      currency,
+      paymentGateway,
+      gstin: req.body.gstin || '',
+      targetCountries: [finalCountry],
+      dedicatedCallerId: (finalCountry === 'IN')
         ? '+918047192837'
         : '+15129876543',
       branding: {
@@ -91,6 +107,7 @@ router.post('/register', async (req, res) => {
     });
 
     const user = await User.create({
+      _id: userId,
       name,
       email: email.toLowerCase(),
       mobileNumber: finalMobileNumber,

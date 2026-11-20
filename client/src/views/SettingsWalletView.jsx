@@ -38,7 +38,8 @@ export default function SettingsWalletView({
   currency = 'INR',
   exchangeRate = null,
 }) {
-  const isINR = currency === 'INR';
+  const isWorkspaceINR = activeWorkspace?.billingRegion === 'IN' || activeWorkspace?.currency === 'INR';
+  const isINR = isWorkspaceINR;
   const currencySymbol = isINR ? '₹' : '$';
 
   // Sub-Navigation Tabs
@@ -224,8 +225,12 @@ export default function SettingsWalletView({
       setBusinessCategory(activeWorkspace.businessCategory || '');
       setBusinessModelDescription(activeWorkspace.businessModelDescription || '');
       setAutonomyLevel(activeWorkspace.autonomyLevel || 'L2');
+      setGstin(activeWorkspace.gstin || '');
     }
   }, [activeWorkspace]);
+
+  // GSTIN state
+  const [gstin, setGstin] = useState(activeWorkspace?.gstin || '');
 
   // Auto recharge state
   const [autoRecharge, setAutoRecharge] = useState(wallet?.autoRechargeEnabled || false);
@@ -242,6 +247,7 @@ export default function SettingsWalletView({
       businessCategory,
       businessModelDescription,
       autonomyLevel,
+      ...(isINR ? { gstin } : {}),
     });
     setIsSavingWs(false);
     setWsSaveMessage('Workspace identity & autonomy settings updated!');
@@ -956,6 +962,71 @@ export default function SettingsWalletView({
                 className="input-glass"
                 style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
               />
+            </div>
+
+            {/* Strict Regional Billing & Tax Jurisdiction (Immutable) */}
+            <div
+              style={{
+                background: 'rgba(218, 174, 98, 0.05)',
+                border: '1px solid rgba(218, 174, 98, 0.2)',
+                borderRadius: '8px',
+                padding: '14px 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#DAAE62' }}>
+                  Regional Jurisdiction &amp; Payment Gateway (Locked)
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.625rem',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    background: 'rgba(218, 174, 98, 0.2)',
+                    color: '#ECC986',
+                    fontWeight: '700',
+                  }}
+                >
+                  {isINR ? 'INDIA (IN) • RAZORPAY' : 'GLOBAL • STRIPE'}
+                </span>
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#9E9B93', lineHeight: 1.4 }}>
+                Regional currency is locked to <strong>{isINR ? 'INR (₹)' : 'USD ($)'}</strong>. To request a cross-border jurisdictional migration, contact Super Admin support.
+              </div>
+
+              {/* GSTIN Field for India */}
+              {isINR && (
+                <div style={{ marginTop: '6px' }}>
+                  <label style={{ fontSize: '0.75rem', color: '#F4F1EA', display: 'block', marginBottom: '4px', fontWeight: '600' }}>
+                    GSTIN (Goods and Services Tax ID)
+                  </label>
+                  <input
+                    type="text"
+                    value={gstin}
+                    onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                    placeholder="e.g. 29ABCDE1234F1Z5"
+                    maxLength={15}
+                    className="input-glass"
+                    style={{
+                      width: '100%',
+                      height: '38px',
+                      padding: '0 12px',
+                      background: 'rgba(255, 255, 255, 0.04)',
+                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                      borderRadius: '6px',
+                      color: '#F4F1EA',
+                      fontFamily: 'var(--font-mono, monospace)',
+                      textTransform: 'uppercase',
+                    }}
+                  />
+                  <div style={{ fontSize: '0.65rem', color: '#9E9B93', marginTop: '3px' }}>
+                    Used for generating compliant B2B tax invoices with 18% GST breakdown.
+                  </div>
+                </div>
+              )}
             </div>
 
             {wsSaveMessage && (

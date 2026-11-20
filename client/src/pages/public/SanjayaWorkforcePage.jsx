@@ -20,6 +20,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { DivyaDrishtiCore3D, SpotlightCard } from '../../components/visuals';
 
 export default function SanjayaWorkforcePage({
   currency = 'INR',
@@ -233,13 +234,16 @@ export default function SanjayaWorkforcePage({
       <section style={{ padding: '40px 24px 80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
         <SurfaceCard variant="highlight" padding="36px" glow>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '28px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '20px' }}>
-            <div>
-              <Badge variant="amber" size="sm" dot pulsing>
-                SANJAYA VOICE ENGINE 2.0
-              </Badge>
-              <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#FFFFFF', margin: '8px 0 0 0' }}>
-                True Multilingual Voice Auto-Detection
-              </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <DivyaDrishtiCore3D size={64} state={playingAudio ? 'listening' : 'idle'} />
+              <div>
+                <Badge variant="amber" size="sm" dot pulsing>
+                  SANJAYA VOICE ENGINE 2.0
+                </Badge>
+                <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#FFFFFF', margin: '4px 0 0 0' }}>
+                  True Multilingual Voice Auto-Detection
+                </h2>
+              </div>
             </div>
 
             {/* Language Selector Tabs */}

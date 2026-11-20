@@ -30,6 +30,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
+import { DivyaDrishtiCore3D } from './visuals/DivyaDrishtiCore3D';
 import {
   normalizeSanjayaTranscript,
   normalizeForComparison,
@@ -228,6 +229,7 @@ export default function SanjayaVoiceCommander({
   const [processing, setProcessing] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [proactiveTasks, setProactiveTasks] = useState(null);
+  const [proactiveBriefCards, setProactiveBriefCards] = useState([]);
   const [responseLog, setResponseLog] = useState([
     {
       id: 'welcome',
@@ -353,10 +355,15 @@ export default function SanjayaVoiceCommander({
     if (!isOpen || !activeWorkspace?._id) return;
     const fetchBriefing = async () => {
       try {
-        const [suggestionsRes, welcomeRes] = await Promise.allSettled([
+        const [suggestionsRes, welcomeRes, briefRes] = await Promise.allSettled([
           api.getSanjayaSuggestions(activeWorkspace._id),
           api.getSanjayaWelcome(activeWorkspace._id),
+          api.getSanjayaProactiveBrief(activeWorkspace._id),
         ]);
+
+        if (briefRes.status === 'fulfilled' && briefRes.value?.success && Array.isArray(briefRes.value?.cards)) {
+          setProactiveBriefCards(briefRes.value.cards);
+        }
 
         if (welcomeRes.status === 'fulfilled' && welcomeRes.value?.success) {
           const w = welcomeRes.value;
@@ -1304,18 +1311,19 @@ export default function SanjayaVoiceCommander({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div
             style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 50%, #06B6D4 100%)',
+              width: '42px',
+              height: '42px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)',
               flexShrink: 0,
             }}
           >
-            <Sparkles size={20} color="#FFFFFF" />
+            <DivyaDrishtiCore3D
+              size={42}
+              state={processing ? 'thinking' : (isListening ? 'listening' : (isSpeaking ? 'executing' : 'idle'))}
+              onClick={handleToggleListening}
+            />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1471,6 +1479,65 @@ export default function SanjayaVoiceCommander({
           </button>
         </div>
       </div>
+
+      {/* Proactive Executive Brief Strip (Real MongoDB Insights) */}
+      {proactiveBriefCards.length > 0 && (
+        <div
+          style={{
+            padding: '7px 16px',
+            background: 'rgba(218, 174, 98, 0.05)',
+            borderBottom: '1px solid rgba(218, 174, 98, 0.18)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            overflowX: 'auto',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '0.625rem',
+              fontWeight: '800',
+              color: '#DAAE62',
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Proactive Brief ({proactiveBriefCards.length})
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {proactiveBriefCards.map((card) => {
+              const urgencyColor = card.urgency === 'HIGH' ? '#E5484D' : card.urgency === 'MEDIUM' ? '#F59E0B' : '#22C58B';
+              return (
+                <button
+                  key={card.id}
+                  onClick={() => handleExecuteCommand(card.commandText || card.title)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '3px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(17, 17, 20, 0.85)',
+                    border: '1px solid rgba(244, 241, 234, 0.12)',
+                    color: '#F4F1EA',
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#DAAE62')}
+                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(244, 241, 234, 0.12)')}
+                >
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: urgencyColor }} />
+                  <span style={{ fontWeight: '600' }}>{card.title}</span>
+                  <span style={{ fontSize: '0.65rem', color: '#DAAE62' }}>({card.actionLabel})</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Governance & Multi-Agent Tactical Control Strip */}
       <div

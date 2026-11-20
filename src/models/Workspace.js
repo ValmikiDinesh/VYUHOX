@@ -53,6 +53,16 @@ const workspaceSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    ownerRole: {
+      type: String,
+      enum: ['client', 'superadmin'],
+      default: 'client',
+    },
     ownerEmail: {
       type: String,
       trim: true,
@@ -66,6 +76,33 @@ const workspaceSchema = new mongoose.Schema(
     ownerPhone: {
       type: String,
       trim: true,
+      default: '',
+    },
+    billingCountry: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: 'IN',
+    },
+    billingRegion: {
+      type: String,
+      enum: ['IN', 'GLOBAL'],
+      default: 'IN',
+    },
+    currency: {
+      type: String,
+      enum: ['INR', 'USD'],
+      default: 'INR',
+    },
+    paymentGateway: {
+      type: String,
+      enum: ['razorpay', 'stripe'],
+      default: 'razorpay',
+    },
+    gstin: {
+      type: String,
+      trim: true,
+      uppercase: true,
       default: '',
     },
     dedicatedCallerId: {
@@ -169,6 +206,51 @@ const workspaceSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Pre-save hook: ensure strict regional currency and payment gateway alignment
+workspaceSchema.pre('save', function (next) {
+  const country = (this.billingCountry || this.baseCountry || 'IN').toUpperCase();
+  this.billingCountry = country;
+  if (country === 'IN') {
+    this.billingRegion = 'IN';
+    this.currency = 'INR';
+    this.paymentGateway = 'razorpay';
+  } else {
+    this.billingRegion = 'GLOBAL';
+    this.currency = 'USD';
+    this.paymentGateway = 'stripe';
+  }
+  next();
+});
+
+// Partial unique index: 1 client account = 1 business workspace lock
+workspaceSchema.index(
+  { ownerId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      ownerRole: 'client',
+      ownerId: { $type: 'objectId' },
+    },
+  }
+);
+
+// Idempotent static normalizer helper
+workspaceSchema.statics.normalizeRegionAndCurrency = function (doc) {
+  if (!doc) return doc;
+  const country = (doc.billingCountry || doc.baseCountry || 'IN').toUpperCase();
+  doc.billingCountry = country;
+  if (country === 'IN') {
+    doc.billingRegion = 'IN';
+    doc.currency = 'INR';
+    doc.paymentGateway = 'razorpay';
+  } else {
+    doc.billingRegion = 'GLOBAL';
+    doc.currency = 'USD';
+    doc.paymentGateway = 'stripe';
+  }
+  return doc;
+};
 
 export const Workspace = mongoose.model('Workspace', workspaceSchema);
 export default Workspace;

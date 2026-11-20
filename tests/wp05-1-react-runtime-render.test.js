@@ -144,6 +144,17 @@ describe('WP-05.1: React Runtime Render Verification Suite', () => {
         { name: 'ContactPage', path: '/src/pages/public/ContactPage.jsx' },
         { name: 'LegalPage', path: '/src/pages/public/LegalPage.jsx' },
         { name: 'PublicLayout', path: '/src/components/ui/PublicLayout.jsx' },
+        { name: 'VyuhaFormation3D', path: '/src/components/visuals/VyuhaFormation3D.jsx' },
+        { name: 'GlobalPresenceGlobe3D', path: '/src/components/visuals/GlobalPresenceGlobe3D.jsx' },
+        { name: 'DivyaDrishtiCore3D', path: '/src/components/visuals/DivyaDrishtiCore3D.jsx' },
+        { name: 'SpotlightCard', path: '/src/components/visuals/SpotlightCard.jsx' },
+        { name: 'AmbientGoldGrid', path: '/src/components/visuals/AmbientGoldGrid.jsx' },
+        { name: 'AnimatedCounter', path: '/src/components/visuals/AnimatedCounter.jsx' },
+        { name: 'GrowthRadarChart', path: '/src/components/visuals/GrowthRadarChart.jsx' },
+        { name: 'ActivityHeatmap', path: '/src/components/visuals/ActivityHeatmap.jsx' },
+        { name: 'RadialScoreRing', path: '/src/components/visuals/RadialScoreRing.jsx' },
+        { name: 'ConversionFunnelGraphic', path: '/src/components/visuals/ConversionFunnelGraphic.jsx' },
+        { name: 'DemographicsBreakdownCard', path: '/src/components/visuals/DemographicsBreakdownCard.jsx' },
       ];
 
       try {

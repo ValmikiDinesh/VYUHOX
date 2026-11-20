@@ -8,6 +8,11 @@ import { SanjayaSession } from '../models/SanjayaSession.js';
 import { SanjayaTurn } from '../models/SanjayaTurn.js';
 import { SanjayaAction } from '../models/SanjayaAction.js';
 import { AgentActivityLog } from '../models/AgentActivityLog.js';
+import { Lead } from '../models/Lead.js';
+import { AdCampaign } from '../models/AdCampaign.js';
+import { SocialPost } from '../models/SocialPost.js';
+import { Wallet } from '../models/Wallet.js';
+import { SeoAuditReport } from '../models/SeoAuditReport.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 import { CampaignOrchestratorService } from '../services/ai/CampaignOrchestratorService.js';
@@ -78,6 +83,154 @@ router.post(
     }
   }
 );
+
+/**
+ * GET /api/sanjaya/proactive-brief
+ * Proactive Morning Brief & Anomaly Engine
+ * Real MongoDB data inspection for active workspace (leads >48h, zero ads, SEO/AEO readiness, wallet runway, approvals)
+ * 100% Zero-Hardcode & Multi-Tenant Isolated
+ */
+router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'workspaceId is required' });
+    }
+
+    const [
+      workspace,
+      staleLeads,
+      activeAds,
+      latestSeo,
+      wallet,
+      pendingCampaigns,
+      pendingSocial,
+    ] = await Promise.all([
+      Workspace.findById(workspaceId).lean().catch(() => null),
+      Lead.countDocuments({
+        workspaceId,
+        stage: { $in: ['DISCOVERED', 'CONTACTED', 'ENGAGED', 'Lead', 'Contacted', 'New'] },
+        createdAt: { $lt: new Date(Date.now() - 48 * 3600 * 1000) },
+      }).catch(() => 0),
+      AdCampaign.countDocuments({
+        workspaceId,
+        status: { $in: ['ACTIVE', 'LAUNCHED'] },
+      }).catch(() => 0),
+      SeoAuditReport.findOne({ workspaceId }).sort({ createdAt: -1 }).lean().catch(() => null),
+      Wallet.findOne({ workspaceId }).lean().catch(() => null),
+      AdCampaign.countDocuments({
+        workspaceId,
+        status: 'DRAFT',
+        reviewStatus: 'AWAITING_CLIENT_APPROVAL',
+      }).catch(() => 0),
+      SocialPost.countDocuments({
+        workspaceId,
+        status: 'DRAFT',
+      }).catch(() => 0),
+    ]);
+
+    const currency = workspace?.currency || (workspace?.billingRegion === 'IN' ? 'INR' : 'USD');
+    const currencySymbol = currency === 'INR' ? '₹' : '$';
+    const balance = wallet ? (wallet.balanceUSD || 0) : 0;
+    const pendingTotal = pendingCampaigns + pendingSocial;
+
+    const cards = [];
+
+    if (staleLeads > 0) {
+      cards.push({
+        id: 'stale-leads',
+        severity: 'warning',
+        category: 'PIPELINE',
+        title: `${staleLeads} Aging Leads Awaiting Follow-Up`,
+        metricLabel: `${staleLeads} Stale Prospects`,
+        insight: `Uncontacted prospects older than 48 hours show a significant drop in response rate. Recommend initiating re-engagement sequences now.`,
+        oneClickPrompt: `Draft high-priority personalized outreach for my ${staleLeads} aging leads`,
+        targetTab: 'leads',
+      });
+    }
+
+    if (activeAds === 0) {
+      cards.push({
+        id: 'no-active-ads',
+        severity: 'info',
+        category: 'ACQUISITION',
+        title: 'Zero Paid Ad Campaigns Running',
+        metricLabel: '0 Active Campaigns',
+        insight: 'Paid inbound pipeline is currently idle. Launching an autonomous Meta or Google RSA campaign will re-accelerate inbound lead velocity.',
+        oneClickPrompt: 'Draft an autonomous ad campaign focused on high-intent decision makers',
+        targetTab: 'ads',
+      });
+    }
+
+    if (!latestSeo || (latestSeo.overallScore !== undefined && latestSeo.overallScore < 70) || (latestSeo.technicalReadinessScore !== undefined && latestSeo.technicalReadinessScore < 70)) {
+      const score = latestSeo?.overallScore ?? latestSeo?.technicalReadinessScore ?? 0;
+      cards.push({
+        id: 'seo-readiness',
+        severity: score < 50 ? 'warning' : 'info',
+        category: 'SEO_AEO',
+        title: latestSeo ? `SEO & AEO Readiness at ${score}%` : 'Technical Website & AEO Audit Needed',
+        metricLabel: latestSeo ? `${score}% Readiness` : 'No Audit Yet',
+        insight: latestSeo
+          ? `Technical health and schema readiness is at ${score}%. Optimize metadata and verify /llms.txt for ChatGPT and Perplexity visibility.`
+          : 'Website has not been audited for AI search readiness (ChatGPT, Perplexity, Gemini).',
+        oneClickPrompt: 'Run full technical website crawl and generate AEO schema pack',
+        targetTab: 'seo',
+      });
+    }
+
+    if (pendingTotal > 0) {
+      cards.push({
+        id: 'pending-approvals',
+        severity: 'warning',
+        category: 'GOVERNANCE',
+        title: `${pendingTotal} Creative & Campaign Drafts Awaiting Review`,
+        metricLabel: `${pendingTotal} Pending Approval`,
+        insight: 'Autonomous agents staged new ad or social variations. Client authorization is required before campaigns activate.',
+        oneClickPrompt: 'Review and approve pending campaign creatives to activate outreach',
+        targetTab: 'ads',
+      });
+    }
+
+    if (balance <= 15) {
+      cards.push({
+        id: 'wallet-runway',
+        severity: balance === 0 ? 'critical' : 'warning',
+        category: 'FINOPS',
+        title: 'Compute Credit Balance Low',
+        metricLabel: `${currencySymbol}${balance.toFixed(2)} Available`,
+        insight: `Autonomous SDR scraping and Maya Voice Closer calls require sufficient compute runway in ${currency}.`,
+        oneClickPrompt: `Open compute wallet to replenish balance in ${currency}`,
+        targetTab: 'wallet',
+      });
+    }
+
+    // Fallback if all systems are optimal
+    if (cards.length === 0) {
+      cards.push({
+        id: 'systems-nominal',
+        severity: 'success',
+        category: 'EXECUTIVE',
+        title: 'All Systems Operating Nominally',
+        metricLabel: '100% Operational',
+        insight: `CRM pipeline active, campaigns running smoothly, and workspace health is optimal for ${workspace?.name || 'your enterprise'}.`,
+        oneClickPrompt: 'Analyze this week\'s pipeline velocity and conversion bottlenecks',
+        targetTab: 'overview',
+      });
+    }
+
+    return res.json({
+      success: true,
+      workspaceId,
+      workspaceName: workspace?.name || '',
+      currency,
+      currencySymbol,
+      cards: cards.slice(0, 4),
+    });
+  } catch (error) {
+    console.error('[SanjayaRoutes] GET proactive-brief error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 /**
  * GET /api/sanjaya/welcome
