@@ -153,19 +153,28 @@ async function runJarvisTests() {
   console.log('--- SECTION 1: PLATFORM BRIEFING & ONBOARDING DETECTION ---');
 
   await test('1.1: Sanjaya explains VYUHOX and detects uncompleted onboarding state', async () => {
-    const res = await SanjayaVoiceCommander.processCommand({
-      commandText: 'What is VYUHOX and how does this work?',
-      workspaceId: ws._id,
-      userId: user._id,
-      userName: user.name,
+    LlmGatewayService.testDriver = async () => ({
+      spokenText: 'VYUHOX is your autonomous multi-agent revenue acceleration platform designed to scale growth.',
+      detailedMessage: 'Welcome to VYUHOX! VYUHOX is your autonomous AI go-to-market workforce.',
+      recommendedActions: [],
     });
+    try {
+      const res = await SanjayaVoiceCommander.processCommand({
+        commandText: 'What is VYUHOX and how does this work?',
+        workspaceId: ws._id,
+        userId: user._id,
+        userName: user.name,
+      });
 
-    assert.equal(res.success, true);
-    assert.equal(res.intent, 'EXPLAIN_PLATFORM_OR_ONBOARDING');
-    assert.ok(res.speechResponse.includes('VYUHOX'));
-    if (res.executedTask) {
-      assert.equal(res.executedTask.taskType, 'EXPLAIN_PLATFORM_OR_ONBOARDING');
-      assert.equal(res.executedTask.agentName, 'Sanjaya');
+      assert.equal(res.success, true);
+      assert.equal(res.intent, 'EXPLAIN_PLATFORM_OR_ONBOARDING');
+      assert.ok(res.speechResponse.includes('VYUHOX'));
+      if (res.executedTask) {
+        assert.equal(res.executedTask.taskType, 'EXPLAIN_PLATFORM_OR_ONBOARDING');
+        assert.equal(res.executedTask.agentName, 'Sanjaya');
+      }
+    } finally {
+      LlmGatewayService.testDriver = null;
     }
   });
 

@@ -218,6 +218,10 @@ describe('WP-06: World-Class SEO & AEO Studio Suite', () => {
     if (cleanup.workspaceIds.length > 0) {
       await Workspace.deleteMany({ _id: { $in: cleanup.workspaceIds } });
     }
+
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
   });
 
   // =========================================================================

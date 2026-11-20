@@ -84,7 +84,7 @@ export class LlmGatewayService {
 
         const callStartTime = Date.now();
         let result = null;
-        const effectiveTimeoutMs = timeoutMs || 25000;
+        const effectiveTimeoutMs = Math.max(Number(timeoutMs) || 0, 25000);
 
         if (this.testDriver && typeof this.testDriver === 'function') {
           result = await this.testDriver({
@@ -181,18 +181,26 @@ export class LlmGatewayService {
           const latencyMs = Date.now() - callStartTime;
           let parsedJson = result.parsedJson || null;
 
-          if (!parsedJson && (jsonResponse || result.text?.trim().startsWith('{') || result.text?.trim().startsWith('['))) {
+          if (!parsedJson && (jsonResponse || result.text?.includes('{') || result.text?.includes('['))) {
+            const raw = result.text.trim();
+            // 1. Strip markdown fences if present anywhere in text
+            const fenceMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+            const candidate = fenceMatch ? fenceMatch[1].trim() : raw;
             try {
-              let clean = result.text.trim();
-              if (clean.startsWith('```json')) clean = clean.replace(/^```json/, '').replace(/```$/, '').trim();
-              else if (clean.startsWith('```')) clean = clean.replace(/^```/, '').replace(/```$/, '').trim();
-              parsedJson = JSON.parse(clean);
+              parsedJson = JSON.parse(candidate);
             } catch (err) {
-              const jsonMatch = result.text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+              // 2. Fallback: extract outermost JSON block { ... } or [ ... ]
+              const jsonMatch = candidate.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
               if (jsonMatch) {
                 try {
                   parsedJson = JSON.parse(jsonMatch[0]);
-                } catch (e) { }
+                } catch (e) {
+                  // 3. Try raw string
+                  try {
+                    const fallbackMatch = raw.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+                    if (fallbackMatch) parsedJson = JSON.parse(fallbackMatch[0]);
+                  } catch (e2) {}
+                }
               }
             }
           }
@@ -376,10 +384,29 @@ export class LlmGatewayService {
           for (const item of history) {
             if (!item || !item.content) continue;
             const role = (item.role === 'assistant' || item.role === 'model') ? 'model' : 'user';
-            contents.push({ role, parts: [{ text: item.content }] });
+            const text = typeof item.content === 'string' ? item.content : JSON.stringify(item.content);
+            if (!text.trim()) continue;
+
+            // Ensure first turn is user, and ensure strictly alternating roles
+            if (contents.length === 0) {
+              if (role === 'user') {
+                contents.push({ role: 'user', parts: [{ text }] });
+              }
+            } else {
+              const lastTurn = contents[contents.length - 1];
+              if (lastTurn.role === role) {
+                lastTurn.parts.push({ text });
+              } else {
+                contents.push({ role, parts: [{ text }] });
+              }
+            }
           }
         }
-        contents.push({ role: 'user', parts: [{ text: prompt }] });
+        if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
+          contents[contents.length - 1].parts.push({ text: prompt });
+        } else {
+          contents.push({ role: 'user', parts: [{ text: prompt }] });
+        }
 
         const bodyPayload = {
           contents,

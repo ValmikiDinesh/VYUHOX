@@ -620,7 +620,7 @@ CRITICAL COMMERCIAL PROSPECTING & ANTI-COMPETITOR RULE:
 1. We are prospecting prospective commercial BUYERS, CLIENTS, DISTRIBUTORS, or INSTITUTIONAL PARTNERS who pay for this business's products or services.
 2. NEVER return or search for direct competitors who manufacture or sell the same product!
    - Example 1 (Sunglasses Brand): DO NOT search for sunglasses makers (Ray-Ban, Oakley). Search for WHO BUYS sunglasses: Optical retail store owners, Eyewear category managers, Department store merchandisers, Lifestyle boutique buyers, Corporate gifting specialists.
-   - Example 2 (Wedding Video Invitations - Toran Invites): DO NOT search for other invitation card makers. Search for WHO RECALLS/PACKAGES/RECOMMENDS invitations to couples: Wedding Planners, Event Management Companies, Luxury Wedding Photographers, Banquet Sales Managers, Event Decorators.
+   - Example 2 (Custom Video Invitations & Luxury Stationery): DO NOT search for other invitation card makers. Search for WHO RECALLS/PACKAGES/RECOMMENDS invitations to couples: Wedding Planners, Event Management Companies, Luxury Wedding Photographers, Banquet Sales Managers, Event Decorators.
    - Example 3 (Cultural Heritage & Religious Tourism Information - Aalayakatha): Search for Pilgrimage Tour Operators, Cultural Travel Agencies, Temple Tourism Coordinators, Spiritual Retreat Organizers, Heritage Tour Directors.
    - Example 4 (SaaS Accounting Software): Search for CFOs, Finance Directors, Accounting Firm Partners, Controllers at mid-market companies.
    - Example 5 (Organic Food / Beverage): Search for Specialty Grocery Store Stockists, Hotel Food & Beverage Directors, Cafe Chain Purchasing Heads, Supermarket Category Managers.

@@ -26,6 +26,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
 
 export default function HomePage({
   currency = 'INR',
@@ -494,7 +495,7 @@ export default function HomePage({
                     marginBottom: '20px',
                   }}
                 >
-                  <Icon size={22} color={pillar.color} />
+                  {renderSafeIcon(pillar.icon, { size: 22, color: pillar.color })}
                 </div>
 
                 <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', margin: '0 0 10px 0' }}>

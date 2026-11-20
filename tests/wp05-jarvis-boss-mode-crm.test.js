@@ -653,4 +653,22 @@ describe('WP-05: Jarvis Boss Mode & AI-Native CRM Integration Suite', () => {
       }
     });
   });
+
+  after(async () => {
+    if (serverInstance) {
+      await new Promise((resolve) => serverInstance.close(resolve));
+    }
+    if (mongoose.connection.readyState !== 0) {
+      try {
+        await Workspace.deleteMany({ _id: { $in: cleanup.workspaceIds } });
+        await User.deleteMany({ _id: { $in: cleanup.userIds } });
+        await Lead.deleteMany({ _id: { $in: cleanup.leadIds } });
+        await BusinessBrain.deleteMany({ _id: { $in: cleanup.brainIds } });
+        await SocialPost.deleteMany({ _id: { $in: cleanup.postIds } });
+        await AdCampaign.deleteMany({ _id: { $in: cleanup.campaignIds } });
+        await AdCreative.deleteMany({ _id: { $in: cleanup.creativeIds } });
+      } catch (_) {}
+      await mongoose.disconnect();
+    }
+  });
 });

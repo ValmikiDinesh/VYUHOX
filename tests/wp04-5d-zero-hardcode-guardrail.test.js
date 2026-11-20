@@ -314,6 +314,72 @@ describe('WP-04.5D: Automated Zero-Hardcode CI Guardrail & WP-04.6 Multi-Tenancy
       const content = fs.readFileSync(svcPath, 'utf8');
       assert.ok(!content.includes('getDefaultRecommendedActions'), 'SanjayaVoiceCommander.js must not contain getDefaultRecommendedActions');
     });
+
+    it('1.12. Asserts 0 occurrences of "Strategic Acquisition Advisory" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('Strategic Acquisition Advisory')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "Strategic Acquisition Advisory" in: ${violations.join(', ')}`);
+    });
+
+    it('1.13. Asserts 0 occurrences of "fewer than 30 active leads" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('fewer than 30 active leads')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "fewer than 30 active leads" in: ${violations.join(', ')}`);
+    });
+
+    it('1.14. Asserts 0 occurrences of "What maneuver would you like to execute" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('What maneuver would you like to execute')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "What maneuver would you like to execute" in: ${violations.join(', ')}`);
+    });
+
+    it('1.15. Asserts 0 occurrences of "paid ads mida budget spend cheyadam waste" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('paid ads mida budget spend cheyadam waste')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "paid ads mida budget spend cheyadam waste" in: ${violations.join(', ')}`);
+    });
+
+    it('1.16. Asserts 0 occurrences of "6 specialist AI agents direct ga database lone" across production files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('6 specialist AI agents direct ga database lone')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "6 specialist AI agents direct ga database lone" in: ${violations.join(', ')}`);
+    });
+
+    it('1.17. Asserts 0 occurrences of "Toran Invites" across src/ production files', () => {
+      const violations = [];
+      for (const file of srcFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('Toran Invites')) {
+          violations.push(file);
+        }
+      }
+      assert.deepEqual(violations, [], `Found "Toran Invites" in src/ production files: ${violations.join(', ')}`);
+    });
   });
 
   // =========================================================================

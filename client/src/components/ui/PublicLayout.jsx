@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Button from './Button';
 import Badge from './Badge';
+import { renderSafeIcon } from './renderSafeIcon';
 
 export default function PublicLayout({
   children,
@@ -339,7 +340,7 @@ export default function PublicLayout({
                             flexShrink: 0,
                           }}
                         >
-                          <Icon size={16} color="#818CF8" />
+                          {renderSafeIcon(item.icon, { size: 16, color: '#818CF8' })}
                         </div>
                         <div>
                           <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#F8FAFC' }}>

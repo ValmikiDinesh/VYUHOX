@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderSafeIcon } from './renderSafeIcon';
 
 export default function Button({
   children,
@@ -124,15 +125,13 @@ export default function Button({
             display: 'inline-block',
           }}
         />
-      ) : IconLeft ? (
-        typeof IconLeft === 'function' ? <IconLeft size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16} /> : IconLeft
-      ) : null}
+      ) : (
+        renderSafeIcon(IconLeft, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, className: 'shrink-0' })
+      )}
 
       <span>{children}</span>
 
-      {!loading && IconRight ? (
-        typeof IconRight === 'function' ? <IconRight size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16} /> : IconRight
-      ) : null}
+      {!loading && renderSafeIcon(IconRight, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, className: 'shrink-0' })}
     </button>
   );
 }

@@ -22,6 +22,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
 
 export default function PlatformPage({
   currency = 'INR',
@@ -333,7 +334,7 @@ export default function PlatformPage({
                             justifyContent: 'center',
                           }}
                         >
-                          <Icon size={18} color={pillar.color} />
+                          {renderSafeIcon(pillar.icon, { size: 18, color: pillar.color })}
                         </div>
                         <Badge variant="indigo" size="sm">
                           {pillar.badge}

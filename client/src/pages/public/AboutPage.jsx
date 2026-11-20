@@ -16,6 +16,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
 
 export default function AboutPage({
   onNavigate,
@@ -164,7 +165,7 @@ export default function AboutPage({
                       marginBottom: '16px',
                     }}
                   >
-                    <Icon size={20} color={p.color} />
+                    {renderSafeIcon(p.icon, { size: 20, color: p.color })}
                   </div>
 
                   <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '10px' }}>

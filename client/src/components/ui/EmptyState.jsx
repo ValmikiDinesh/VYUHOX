@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { renderSafeIcon } from './renderSafeIcon';
 
 /**
  * EmptyState - Clean, restrained empty state container for tables, cards, and views.
@@ -46,7 +47,7 @@ export default function EmptyState({
           marginBottom: compact ? '12px' : '16px',
         }}
       >
-        <Icon size={compact ? 20 : 24} />
+        {renderSafeIcon(Icon, { size: compact ? 20 : 24 })}
       </div>
 
       <h3

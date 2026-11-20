@@ -1,4 +1,5 @@
 import React from 'react';
+import { renderSafeIcon } from './renderSafeIcon';
 
 /**
  * KpiCard - High-density executive KPI metric card
@@ -104,7 +105,7 @@ export default function KpiCard({
               boxShadow: `0 0 12px ${accentColor}15`,
             }}
           >
-            <Icon size={17} />
+            {renderSafeIcon(Icon, { size: 17 })}
           </div>
         )}
       </div>

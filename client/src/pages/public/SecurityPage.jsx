@@ -17,6 +17,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { renderSafeIcon } from '../../components/ui/renderSafeIcon';
 
 export default function SecurityPage({
   onNavigate,
@@ -193,7 +194,7 @@ export default function SecurityPage({
                     marginBottom: '20px',
                   }}
                 >
-                  <Icon size={22} color={pillar.color} />
+                  {renderSafeIcon(pillar.icon, { size: 22, color: pillar.color })}
                 </div>
 
                 <Badge variant="outline" size="sm" style={{ marginBottom: '12px' }}>

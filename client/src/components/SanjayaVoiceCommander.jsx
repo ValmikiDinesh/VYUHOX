@@ -1246,7 +1246,23 @@ export default function SanjayaVoiceCommander({
   ];
 
   const quickCommands = proactiveTasks && proactiveTasks.length > 0
-    ? proactiveTasks.map((t) => ({ label: `⚡ ${t}`, cmd: t }))
+    ? proactiveTasks.map((t) => {
+        if (typeof t === 'string') {
+          const clean = t.startsWith('⚡') ? t : `⚡ ${t}`;
+          return { label: clean, cmd: t };
+        }
+        const labelText = t?.label || t?.text || t?.command || t?.title || '';
+        const cmdText = t?.command || t?.cmd || t?.text || t?.label || '';
+        const cleanLabel = typeof labelText === 'string' ? labelText : String(labelText || '');
+        const cleanCmd = typeof cmdText === 'string' ? cmdText : String(cmdText || '');
+        const formattedLabel = cleanLabel.startsWith('⚡') || cleanLabel.startsWith('📊') || cleanLabel.startsWith('📢') || cleanLabel.startsWith('🎯')
+          ? cleanLabel
+          : `⚡ ${cleanLabel}`;
+        return {
+          label: formattedLabel,
+          cmd: cleanCmd,
+        };
+      })
     : baseCommands;
 
   if (!isOpen) return null;
@@ -1489,7 +1505,17 @@ export default function SanjayaVoiceCommander({
             title="Click to calibrate Autonomy Level (1-5)"
           >
             <ShieldCheck size={12} />
-            <span>L{governance?.autonomyLevel || 2} • {governance?.autonomyDetails?.name || 'Recommend & Stage'}</span>
+            <span>
+              L{governance?.autonomyLevel || 2} • {
+                ({
+                  1: 'Observe & Advise',
+                  2: 'Recommend & Stage',
+                  3: 'Bounded Autonomy',
+                  4: 'High Autonomy',
+                  5: 'Full Autonomous',
+                })[governance?.autonomyLevel] || governance?.autonomyDetails?.name || 'Recommend & Stage'
+              }
+            </span>
             <ChevronDown size={10} />
           </button>
 
@@ -2255,33 +2281,42 @@ export default function SanjayaVoiceCommander({
           }}
         >
           <span style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '700' }}>Try saying:</span>
-          {quickCommands.map((item, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleExecuteCommand(item.cmd)}
-              disabled={processing}
-              style={{
-                padding: '4px 10px',
-                borderRadius: '20px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#CBD5E1',
-                fontSize: '0.72rem',
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = '#F59E0B';
-                e.currentTarget.style.color = '#FBBF24';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-                e.currentTarget.style.color = '#CBD5E1';
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
+          {quickCommands.map((item, idx) => {
+            const displayLabel = typeof item === 'string'
+              ? item
+              : (typeof item?.label === 'string' ? item.label : (item?.text || item?.command || ''));
+            const commandStr = typeof item === 'string'
+              ? item
+              : (item?.cmd || item?.command || item?.text || displayLabel);
+            if (!displayLabel) return null;
+            return (
+              <button
+                key={idx}
+                onClick={() => handleExecuteCommand(typeof commandStr === 'string' ? commandStr : String(commandStr))}
+                disabled={processing}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '20px',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: '#CBD5E1',
+                  fontSize: '0.72rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#F59E0B';
+                  e.currentTarget.style.color = '#FBBF24';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                  e.currentTarget.style.color = '#CBD5E1';
+                }}
+              >
+                {displayLabel}
+              </button>
+            );
+          })}
         </div>
 
         {/* Voice Control & Input Bar */}

@@ -10,7 +10,7 @@
  * STRICT CHANGE-CONTROL RULES:
  * 1. DRY-RUN BY DEFAULT: Performs zero writes, zero unlinks, and zero database mutations.
  * 2. Strict Workspace Guard: Confines all actions solely to synthetic workspace `6ae58c87b07f74decd648b7e`.
- * 3. Customer Data Protection: Strictly verifies that neither Toran Invites (`6ae1f5d0880ed8a2eb96e282`)
+ * 3. Customer Data Protection: Strictly verifies that neither production customer workspaces (`6ae1f5d0880ed8a2eb96e282`)
  *    nor any other customer workspace is ever touched.
  * 4. Itemized Allowlist Enforcement:
  *    - Strictly 10 canonical synthetic files across designated folders.
@@ -37,7 +37,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 
 // STRICT CANONICAL IDENTIFIERS FOR SYNTHETIC TEST ARTIFACTS
 export const SYNTHETIC_WORKSPACE_ID = '6ae58c87b07f74decd648b7e';
-export const CUSTOMER_WORKSPACE_ID = '6ae1f5d0880ed8a2eb96e282'; // Toran Invites (STRICTLY PROHIBITED)
+export const CUSTOMER_WORKSPACE_ID = '6ae1f5d0880ed8a2eb96e282'; // Production Customer Workspace (STRICTLY PROHIBITED)
 
 export const TARGET_ASSET_IDS = [
   '6afafe2dcca175e140c967c5',
@@ -148,7 +148,7 @@ export async function runInventory() {
 
       // 1b. Customer Workspace Rejection
       if (record.workspaceId.toString() === CUSTOMER_WORKSPACE_ID) {
-        throw new Error(`CRITICAL SECURITY ALERT: Asset ${record._id} belongs to customer Toran Invites! Immediate abort.`);
+        throw new Error(`CRITICAL SECURITY ALERT: Asset ${record._id} belongs to production customer workspace! Immediate abort.`);
       }
 
       // 1c. Filename Allowlist Check

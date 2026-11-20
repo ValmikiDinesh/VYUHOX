@@ -1,5 +1,6 @@
 import React from 'react';
 import { Inbox } from 'lucide-react';
+import { renderSafeIcon } from './renderSafeIcon';
 
 /**
  * DataTableShell - High-density executive tabular data container
@@ -130,7 +131,7 @@ export default function DataTableShell({
                       color: 'var(--text-tertiary, #64748B)',
                     }}
                   >
-                    <EmptyIcon size={28} style={{ opacity: 0.5 }} />
+                    {renderSafeIcon(EmptyIcon, { size: 28, style: { opacity: 0.5 } })}
                     <span style={{ fontSize: '0.85rem' }}>{emptyMessage}</span>
                   </div>
                 </td>
