@@ -854,9 +854,6 @@ What objective shall we execute next?`;
             score: lead.score || lead.aiConfidenceScore || null,
             notes: lead.notes || '',
           };
-          resolved.selectedLead = resolved.activeEntity;
-        } else {
-          resolved.selectedLead = null;
         }
       }
       // 2. Paid Ad Campaign Context
@@ -875,9 +872,6 @@ What objective shall we execute next?`;
             conversions: campaign.metrics?.conversions || 0,
             headline: campaign.headline || '',
           };
-          resolved.selectedCampaign = resolved.activeEntity;
-        } else {
-          resolved.selectedCampaign = null;
         }
       }
       // 3. Omnichannel Conversation Context
@@ -1004,9 +998,9 @@ What objective shall we execute next?`;
     if (resolvedUi) {
       screenContextBlock = `ACTIVE SCREEN CONTEXT (WHAT THE FOUNDER IS LOOKING AT RIGHT NOW):
 - Active View / Tab: ${resolvedUi.viewLabel || resolvedUi.activeTab || 'Dashboard'}`;
-      if (resolvedUi.activeEntity || resolvedUi.selectedLead) {
-        const ent = resolvedUi.activeEntity || resolvedUi.selectedLead;
-        screenContextBlock += `\n- Focused Record (${ent.type || 'LEAD'}): ${JSON.stringify(ent)}`;
+      if (resolvedUi.activeEntity) {
+        const ent = resolvedUi.activeEntity;
+        screenContextBlock += `\n- Focused Record (${ent.type}): ${JSON.stringify(ent)}`;
       }
       screenContextBlock += `\nCRITICAL CONTEXT RULE: When the founder refers to "this lead", "this campaign", "this prospect", "here", or asks for advice without naming an entity, they are looking directly at the Focused Record above. Ground your response, script, or diagnosis specifically in it!\n`;
     }

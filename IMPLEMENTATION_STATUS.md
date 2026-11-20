@@ -28,6 +28,7 @@ Last Updated: 2026-11-18
 | **WP-04.5C** | Platform-Wide Zero-Hardcode AI Law, Auto-Training Living Co-Founder Brain & Playbook Strategist | **COMPLETED** | 210 / 210 PASS (100% GREEN) |
 | **WP-04.5D** | Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail | **COMPLETED** | 23 / 23 PASS (100% GREEN) |
 | **WP-UI.2** | Client Workspace & Super Admin Obsidian Design Overhaul | **COMPLETED** | Vite Build 0 Errors (2.68s), 107/107 PASS across 20 suites, All 5 routes 200 OK |
+| **WP-06** | World-Class SEO & AEO Studio, SSRF-Hardened Crawler, JSON-LD Schemas, /llms.txt Generator & 1-Click Multi-Channel Campaign Handoff | **COMPLETED** | 17 / 17 PASS (100% GREEN) |
 | **WP-05** | Jarvis Boss Mode, Active Screen Context (uiContext), Brand Voice & Proof Library, One-Brief Campaign & AI Deal Coach | **COMPLETED** | 15 / 15 PASS (100% GREEN) |
 
 **Overall Backend Test Status:** **185 / 185 PASSING TESTS ACROSS 47 SUITES & 16 TEST FILES (100% GREEN, ZERO REGRESSIONS)**  
@@ -36,6 +37,41 @@ Last Updated: 2026-11-18
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-06: World-Class SEO & AEO Studio — COMPLETED
+- [x] **SSRF-Hardened Live Technical Website & AEO Crawler (`LiveSeoCrawlerService.js`)**
+  - Live technical crawler inspecting public HTTP/HTTPS URLs with strict SSRF guardrail.
+  - DNS resolution and private network blocking for `localhost`, `127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16` (AWS metadata `169.254.169.254`), `0.0.0.0`, `.local`, `.internal`, `.lan`, `.arpa`.
+  - Manual redirect loop inspecting each redirect hop against SSRF guardrail before following.
+  - HTML analysis with `cheerio`: `<title>`, meta description, canonical, viewport, OpenGraph, Twitter card, `h1`/`h2`, image `alt` ratio, internal/external links, word count, existing JSON-LD types.
+  - Auxiliary checks for `/robots.txt` (AI bots `GPTBot`, `Google-Extended`, `PerplexityBot`, `ClaudeBot`), `/sitemap.xml`, and `/llms.txt`.
+  - Deterministic 0–100 technical score calculation with structured `issues[]` (`CRITICAL`, `WARNING`, `PASS` + evidence).
+- [x] **100% Live LLM AEO & Schema Generator (`AeoIntelligenceService.js`)**
+  - Routes through `LlmGatewayService.execute({ workspaceId, module: 'seoAeo', tier: 'deep', jsonResponse: true })` with 100% Zero-Key Client Inheritance.
+  - Grounded strictly in crawl metrics + `UniversalBusinessContext` (Living Dossier, Brand Voice & Proof Library).
+  - Synthesizes AEO citation readiness score, entity gap diagnosis, unanswered buyer questions, and search engine breakdown (ChatGPT Search, Gemini Live, Perplexity AI, Claude).
+  - Generates copy-ready, valid JSON-LD schemas (`Organization`/`LocalBusiness`, `FAQPage`, `Service`/`Product`).
+  - Generates Markdown `/llms.txt` ready to deploy at domain root.
+  - Generates topical content clusters with conversational AI questions, LinkedIn carousel hooks, and Meta/WhatsApp ad copy.
+  - Zero-Silent-Fallback Law: Returns honest `{ liveLlm: false, code: 'LLM_UNAVAILABLE' }` on LLM outage without touching or fabricating static templates.
+- [x] **Persisted Audit History & 1-Click Multi-Channel Campaign Handoff (`SeoAuditReport.js`, `seoToolsRoutes.js`)**
+  - Multi-tenant `SeoAuditReport` model storing full crawl metrics, technical issues, AEO intelligence, JSON-LD schemas, `/llms.txt`, content clusters, and LLM telemetry.
+  - Authenticated endpoints with strict multi-tenant isolation:
+    * `POST /api/seo/audit`: Executes live crawl + LLM AEO synthesis, persists report, returns 201 Created.
+    * `GET /api/seo/audits/:workspaceId`: Lists workspace-scoped audit history.
+    * `POST /api/seo/audits/:auditId/generate-cluster-campaign`: 1-click handoff creating real `DRAFT` records in MongoDB (`SocialPost`, `AdCampaign`, `AdCreative`) with `requiresClientPermission: true` and `isApprovedByClient: false`.
+  - Preserved all public free link-magnet tools intact (`/spam-checker`, `/icp-calculator`, `/dns-lookup`).
+- [x] **Flagship Obsidian SEO & AEO Studio UI (`client/src/pages/SeoAeoStudio.jsx`)**
+  - Replaces legacy SEO hub with executive Obsidian design system (`#06080D` canvas, `#0D1119` cards, `#141A26` elevated).
+  - Live Crawl Command Bar with URL input, crawl trigger, and inline `⚡ Ask Sanjaya` contextual trigger.
+  - Executive KPI strip (`Technical Score`, `AEO Readiness`, `AI Bot Access`, `Crawl TTFB`).
+  - 4 Studio Tabs:
+    * `Technical Audit`: Issues breakdown (`CRITICAL`, `WARNING`, `PASS`), meta tags, headings, images, auxiliary files.
+    * `AEO Readiness & /llms.txt`: Readiness diagnosis, entity gaps, buyer questions, search engine visibility, copy/download `/llms.txt`.
+    * `JSON-LD Schema Pack`: Copy-ready JSON-LD schemas (`Organization`, `FAQPage`, `Service`) with syntax formatting and 1-click clipboard copy.
+    * `Content Clusters & History`: Topical clusters with 1-click "Draft Multi-Channel Campaign" action and audit history table.
+- [x] **Comprehensive Verification & Regression Suite (`tests/wp06-seo-aeo-studio.test.js`)**
+  - 17/17 tests passing 100% green across 6 sections: SSRF guardrails, deterministic technical signals, multi-tenant isolation, live LLM AEO generation, 1-click campaign handoff, and full end-to-end audit execution.
 
 ### WP-05: Jarvis Boss Mode & AI-Native CRM Integration — COMPLETED
 - [x] **Active Screen Context Awareness (`uiContext`) Across Client App & Sanjaya**

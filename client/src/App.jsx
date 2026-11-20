@@ -35,7 +35,7 @@ import LegalPage from './pages/public/LegalPage';
 import ClientAuthPage from './pages/ClientAuthPage';
 import AdminAuthPage from './pages/AdminAuthPage';
 import SetupPassword from './pages/auth/SetupPassword';
-import SeoAeoHub from './pages/SeoAeoHub';
+import SeoAeoStudio from './pages/SeoAeoStudio';
 import SpamChecker from './pages/FreeTools/SpamChecker';
 import IcpCalculator from './pages/FreeTools/IcpCalculator';
 import DnsTester from './pages/FreeTools/DnsTester';
@@ -1432,7 +1432,7 @@ export default function App() {
         )}
 
         {activeTab === 'seo-aeo' && (
-          <SeoAeoHub
+          <SeoAeoStudio
             activeWorkspace={activeWorkspace}
             socket={socket}
             onNavigateTab={(tab) => setActiveTab(tab)}

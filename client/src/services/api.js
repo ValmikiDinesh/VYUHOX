@@ -1554,6 +1554,27 @@ export const api = {
     });
     return res.json();
   },
+  // WP-06: Live SEO & AEO Studio Audits & Campaign Handoff
+  runSeoAudit: async (workspaceId, url = '') => {
+    const res = await authedFetch(`${API_BASE}/seo/audit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspaceId, url }),
+    });
+    return res.json();
+  },
+  getSeoAudits: async (workspaceId, limit = 20) => {
+    const res = await authedFetch(`${API_BASE}/seo/audits/${workspaceId}?limit=${limit}`);
+    return res.json();
+  },
+  generateClusterCampaign: async (auditId, workspaceId, clusterIndex = 0) => {
+    const res = await authedFetch(`${API_BASE}/seo/audits/${auditId}/generate-cluster-campaign`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workspaceId, clusterIndex }),
+    });
+    return res.json();
+  },
   // Universal Business Market Intelligence Radar
   getMarketRadar: async () => {
     return safeFetchJson(`${API_BASE}/strategy/market-radar`);

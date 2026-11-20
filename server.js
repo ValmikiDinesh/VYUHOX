@@ -286,6 +286,7 @@ app.use('/api/integrations', integrationRoutes);
 app.use('/api/briefings', briefingRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/microsite', microSiteRoutes);
+app.use('/api/seo', seoToolsRoutes);
 app.use('/api/seo-tools', seoToolsRoutes);
 app.use('/api/sanjaya', sanjayaRoutes);
 app.use('/api/support', supportRoutes);

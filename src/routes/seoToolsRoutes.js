@@ -8,11 +8,19 @@
 
 import express from 'express';
 import dns from 'dns/promises';
+import mongoose from 'mongoose';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { DigitalPrAgent } from '../services/seo/DigitalPrAgent.js';
 import { AeoSchemaService } from '../services/seo/AeoSchemaService.js';
+import { LiveSeoCrawlerService } from '../services/seo/LiveSeoCrawlerService.js';
+import { AeoIntelligenceService } from '../services/seo/AeoIntelligenceService.js';
 import { JournalistPitch } from '../models/JournalistPitch.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { Workspace } from '../models/Workspace.js';
+import { SeoAuditReport } from '../models/SeoAuditReport.js';
+import { SocialPost } from '../models/SocialPost.js';
+import { AdCampaign } from '../models/AdCampaign.js';
+import { AdCreative } from '../models/AdCreative.js';
 
 const router = express.Router();
 
@@ -375,6 +383,293 @@ router.post('/one-click-launch', async (req, res) => {
     });
   } catch (error) {
     console.error('[SeoTools] One click launch error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// WP-06: Autonomous SEO & AEO Studio Endpoints
+// ---------------------------------------------------------------------------
+
+/**
+ * 9. POST /api/seo/audit or /api/seo-tools/audit
+ * Runs live SSRF-safe crawl + live LLM AEO synthesis, persists SeoAuditReport,
+ * and returns full technical + AEO pack + llmTelemetry.
+ */
+router.post('/audit', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    let { url } = req.body;
+
+    if (!url || typeof url !== 'string' || !url.trim()) {
+      const ws = await Workspace.findById(workspaceId).lean();
+      url = ws?.domain || ws?.website || null;
+      if (!url) {
+        return res.status(400).json({
+          success: false,
+          code: 'URL_REQUIRED',
+          message: 'Website URL is required for SEO & AEO audit.',
+        });
+      }
+    }
+
+    url = url.trim();
+
+    // 1. Live SSRF-Hardened Technical Crawl
+    let crawlResult = null;
+    try {
+      crawlResult = await LiveSeoCrawlerService.crawlWebsite(url);
+    } catch (crawlErr) {
+      if (crawlErr.code === 'INVALID_OR_BLOCKED_URL') {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_OR_BLOCKED_URL',
+          error: 'INVALID_OR_BLOCKED_URL',
+          message: crawlErr.message || 'Target URL is invalid or targets a restricted network address.',
+          details: crawlErr.message,
+        });
+      }
+      return res.status(422).json({
+        success: false,
+        code: 'CRAWL_FAILED',
+        message: crawlErr.message || 'Failed to crawl website.',
+      });
+    }
+
+    // 2. Synthesize AEO Pack with LLM Gateway
+    let aeoResult = null;
+    try {
+      aeoResult = await AeoIntelligenceService.synthesizeAeoPack({
+        workspaceId,
+        crawlResult,
+      });
+    } catch (aeoErr) {
+      console.warn('[SeoRoutes] AEO synthesis error:', aeoErr.message);
+      aeoResult = {
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        error: aeoErr.message,
+      };
+    }
+
+    // 3. Persist SeoAuditReport
+    const isDbConnected = mongoose.connection.readyState === 1;
+    let savedReport = null;
+
+    const reportData = {
+      workspaceId,
+      url: crawlResult.url,
+      crawledAt: crawlResult.crawledAt || new Date(),
+      technicalScore: crawlResult.technicalScore,
+      technicalMetrics: crawlResult.technicalMetrics,
+      technicalIssues: crawlResult.technicalIssues,
+      aeoAnalysis: aeoResult?.success ? aeoResult.aeoAnalysis : null,
+      jsonLdSchemas: aeoResult?.success ? aeoResult.jsonLdSchemas : [],
+      llmsTxt: aeoResult?.success ? aeoResult.llmsTxt : { content: '', characterCount: 0 },
+      contentClusters: aeoResult?.success ? aeoResult.contentClusters : [],
+      localAuthoritySignals: {
+        reviewCount: 0,
+        averageRating: null,
+        source: 'AWAITING_WP07_REVIEWS',
+      },
+      llmTelemetry: aeoResult?.llmTelemetry || {
+        provider: 'none',
+        model: 'none',
+        latencyMs: 0,
+        liveLlm: false,
+      },
+    };
+
+    if (isDbConnected) {
+      savedReport = await SeoAuditReport.create(reportData);
+    } else {
+      savedReport = { _id: new mongoose.Types.ObjectId(), ...reportData };
+    }
+
+    const liveLlm = Boolean(aeoResult?.success && aeoResult?.liveLlm);
+
+    return res.status(201).json({
+      success: true,
+      liveLlm,
+      code: liveLlm ? 'AUDIT_COMPLETE' : 'LLM_UNAVAILABLE',
+      audit: savedReport,
+      report: savedReport,
+      crawlResult,
+      aeoPack: aeoResult?.success ? aeoResult : null,
+      llmTelemetry: savedReport.llmTelemetry,
+      message: liveLlm
+        ? 'Complete live technical SEO & AEO audit generated successfully.'
+        : 'Technical crawl succeeded, but AI AEO synthesis was unavailable due to upstream LLM outage.',
+    });
+  } catch (error) {
+    console.error('[SeoRoutes] /audit error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * 10. GET /api/seo/audits/:workspaceId
+ * Lists workspace-scoped historical SEO & AEO audit reports.
+ */
+router.get('/audits/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const limit = Math.min(50, parseInt(req.query.limit, 10) || 20);
+    const audits = await SeoAuditReport.find({ workspaceId })
+      .sort({ crawledAt: -1 })
+      .limit(limit)
+      .lean();
+
+    return res.json({
+      success: true,
+      audits,
+      total: audits.length,
+    });
+  } catch (error) {
+    console.error('[SeoRoutes] GET /audits error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * 11. POST /api/seo/audits/:auditId/generate-cluster-campaign
+ * Takes a selected topical content cluster from an audit and creates real DRAFT Social Studio posts
+ * and an AdCampaign DRAFT in MongoDB (strictly enforcing multi-tenant isolation).
+ */
+router.post('/audits/:auditId/generate-cluster-campaign', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const auditId = req.params.auditId;
+    const { clusterIndex = 0 } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(auditId)) {
+      return res.status(400).json({ success: false, message: 'Invalid audit ID format' });
+    }
+
+    // Strict multi-tenant isolation check
+    const audit = await SeoAuditReport.findOne({ _id: auditId, workspaceId });
+    if (!audit) {
+      // Check if audit belongs to another workspace -> 403 Forbidden
+      const otherAudit = await SeoAuditReport.findById(auditId).select('workspaceId').lean();
+      if (otherAudit) {
+        return res.status(403).json({
+          success: false,
+          code: 'FORBIDDEN_WORKSPACE_ACCESS',
+          message: 'Access to cross-tenant audit report is forbidden.',
+        });
+      }
+      return res.status(404).json({ success: false, message: 'Audit report not found' });
+    }
+
+    const clusters = audit.contentClusters || [];
+    const idx = typeof clusterIndex === 'number' ? clusterIndex : parseInt(clusterIndex, 10);
+    if (isNaN(idx) || idx < 0 || idx >= clusters.length || !clusters[idx]) {
+      return res.status(400).json({
+        success: false,
+        code: 'CLUSTER_NOT_FOUND',
+        error: 'CLUSTER_NOT_FOUND',
+        message: 'No content cluster available at the specified index',
+      });
+    }
+    const cluster = clusters[idx];
+
+    const createdPosts = [];
+
+    // 1. Create Social Posts in DRAFT status
+    const socialDrafts = [
+      {
+        workspaceId,
+        title: cluster.recommendedSocialPost?.title || `${cluster.pillarTopic} - Pillar Breakdown`,
+        type: cluster.recommendedSocialPost?.type || 'CAROUSEL',
+        platform: cluster.recommendedSocialPost?.platform || 'LINKEDIN',
+        scriptHook: cluster.recommendedSocialPost?.scriptHook || `Why ${cluster.pillarTopic} is redefining how buyers choose solutions.`,
+        caption: cluster.recommendedSocialPost?.caption || `Deep dive into ${cluster.pillarTopic}. Covering: ${(cluster.clusterArticles || []).join(', ')}.`,
+        hashtags: cluster.recommendedSocialPost?.hashtags || ['#SEO', '#AI', '#B2B'],
+        status: 'DRAFT',
+        reviewStatus: 'AWAITING_CLIENT_APPROVAL',
+        contentCluster: cluster.pillarTopic,
+      },
+    ];
+
+    if (cluster.clusterArticles && cluster.clusterArticles.length > 0) {
+      for (const articleTitle of cluster.clusterArticles.slice(0, 2)) {
+        socialDrafts.push({
+          workspaceId,
+          title: articleTitle,
+          type: 'TEXT_THREAD',
+          platform: 'TWITTER',
+          scriptHook: `Key takeaway on: ${articleTitle}`,
+          caption: `${articleTitle} - Essential insights for modern decision makers.`,
+          hashtags: ['#Growth', '#Strategy'],
+          status: 'DRAFT',
+          reviewStatus: 'AWAITING_CLIENT_APPROVAL',
+          contentCluster: cluster.pillarTopic,
+        });
+      }
+    }
+
+    for (const draft of socialDrafts) {
+      const post = await SocialPost.create(draft);
+      createdPosts.push(post);
+    }
+
+    // 2. Optionally create Paid Ad Campaign & Ad Creative in DRAFT status
+    let createdAdCampaign = null;
+    let createdAdCreative = null;
+    if (cluster.recommendedAdAngle) {
+      createdAdCampaign = await AdCampaign.create({
+        workspaceId,
+        campaignName: `${cluster.pillarTopic} - AEO Inbound Push`,
+        name: `${cluster.pillarTopic} - AEO Inbound Push`,
+        platform: 'META',
+        objective: 'LEAD_GENERATION',
+        status: 'DRAFT',
+        reviewStatus: 'AWAITING_CLIENT_APPROVAL',
+        dailyBudget: 50,
+        strategyBrief: {
+          theme: cluster.pillarTopic,
+          headline: cluster.recommendedAdAngle.headline || `Mastering ${cluster.pillarTopic}`,
+          primaryText: cluster.recommendedAdAngle.primaryText || `Explore comprehensive insights on ${cluster.pillarTopic}.`,
+          cta: cluster.recommendedAdAngle.callToAction || 'LEARN_MORE',
+          sourceAuditId: audit._id.toString(),
+        },
+        approvalDetails: {
+          isApprovedByClient: false,
+          requiresClientPermission: true,
+          permissionNote: 'AEO Content Cluster ad campaign created in DRAFT. Awaiting founder authorization.',
+        },
+      });
+
+      createdAdCreative = await AdCreative.create({
+        workspaceId,
+        campaignId: createdAdCampaign._id,
+        headline: cluster.recommendedAdAngle.headline || `Mastering ${cluster.pillarTopic}`,
+        primaryText: cluster.recommendedAdAngle.primaryText || `Explore comprehensive insights on ${cluster.pillarTopic}.`,
+        bodyCopy: cluster.recommendedAdAngle.primaryText || `Explore comprehensive insights on ${cluster.pillarTopic}.`,
+        callToAction: cluster.recommendedAdAngle.callToAction || 'LEARN_MORE',
+        status: 'DRAFT',
+        approvalDetails: {
+          isApprovedByClient: false,
+          requiresClientPermission: true,
+          permissionNote: 'AEO Content Cluster ad creative created in DRAFT. Awaiting founder authorization.',
+        },
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      cluster: cluster.pillarTopic,
+      socialPostId: createdPosts[0]?._id,
+      createdPosts,
+      adCampaignId: createdAdCampaign?._id,
+      createdAdCampaign,
+      adCreativeId: createdAdCreative?._id,
+      createdAdCreative,
+      message: `Successfully drafted ${createdPosts.length} social post(s)${createdAdCampaign ? ' and 1 ad campaign' : ''} in MongoDB.`,
+    });
+  } catch (error) {
+    console.error('[SeoRoutes] Generate cluster campaign error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });
