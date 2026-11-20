@@ -27,13 +27,42 @@ Last Updated: 2026-11-18
 | **WP-UI.1** | Unified VYUHOX Executive Design System & 9-Page Flagship SaaS Website | **COMPLETED** | Vite Build 0 Errors, All Routes 200 OK |
 | **WP-04.5C** | Platform-Wide Zero-Hardcode AI Law, Auto-Training Living Co-Founder Brain & Playbook Strategist | **COMPLETED** | 210 / 210 PASS (100% GREEN) |
 | **WP-04.5D** | Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail | **COMPLETED** | 23 / 23 PASS (100% GREEN) |
+| **WP-UI.2** | Client Workspace & Super Admin Obsidian Design Overhaul | **COMPLETED** | Vite Build 0 Errors (2.68s), 107/107 PASS across 20 suites, All 5 routes 200 OK |
 
 **Overall Backend Test Status:** **170 / 170 PASSING TESTS ACROSS 42 SUITES & 15 TEST FILES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.18s, 0 errors)**
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.68s, 0 errors)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-UI.2: Client Workspace & Super Admin Obsidian Design Overhaul — COMPLETED
+- [x] **Expanded Shared App-Shell UI Primitives (`client/src/components/ui/*`)**
+  - `KpiCard.jsx`: Obsidian `#0D1119` card with specular hairline top highlight, JetBrains Mono tabular numeric display, subtext, trend badge, and optional action slot.
+  - `PageHeader.jsx`: Plus Jakarta Sans display typography, breadcrumbs navigation, status pill badge, and action toolbar.
+  - `DataTableShell.jsx`: Hairline-bordered executive data container, sticky header, tabular-nums column alignment, pagination footer, and integrated empty state slot.
+  - `EmptyState.jsx`: Subdued circular icon container, title, description, and primary CTA.
+  - `SlideOverDrawer.jsx`: Backdrop blur, slide-in transition, sticky header with close button, and scrollable body.
+  - `StatusPill.jsx`: 6 variants (`success`, `warning`, `error`, `info`, `indigo`, `neutral`), optional pulsing live dot, and compact padding.
+- [x] **Client Workspace Shell Overhaul (`Sidebar.jsx`, `TopBar.jsx`, `App.jsx`)**
+  - `Sidebar.jsx`: 4 structured sections (`COMMAND`, `REVENUE ENGINE`, `GROWTH & MEDIA`, `OPERATIONS`), persisted desktop collapse/expand toggle in `localStorage.getItem('vyuhox_sidebar_collapsed')` (64px icon rail vs 240px expanded navigation), dynamic wallet chip with real exchange rate (zero `83.5`), and mobile slide-over drawer backdrop.
+  - `TopBar.jsx`: Dynamic module breadcrumbs, workspace switcher dropdown with status badge, live cluster socket indicator, ⌘K search omnibar, `⚡ Ask Sanjaya` quick launcher, 5-level autonomy badge (`L1`–`L5`), dynamic currency toggle (`USD`/`INR`), tabular numeric wallet balance chip with 1-click Top-Up, and profile menu.
+  - `App.jsx`: Wired props to `TopBar` and `Sidebar`, integrated modal handlers, and connected `ai-software-org` tab to render `<AISoftwareOrganization />`.
+- [x] **Client Cockpit Dashboards Overhaul (`DashboardView.jsx`, `ClientDashboardView.jsx`)**
+  - Upgraded both overview dashboards to Obsidian design system with `PageHeader`, `KpiCard` responsive grids, `SurfaceCard`, `DataTableShell`, `EmptyState`, and tabular numeric metrics.
+  - Purged all legacy `Outfit` font occurrences in favor of `var(--font-display, "Plus Jakarta Sans", sans-serif)` and `var(--font-mono, "JetBrains Mono", monospace)`.
+- [x] **Settings & FinOps Wallet Overhaul (`SettingsWalletView.jsx`)**
+  - Replaced legacy layout with 3 tabs (`Growth Wallet & Ledger`, `Channel Integrations`, `Workspace & Autonomy`).
+  - Read-only "VYUHOX Managed AI Engine: Active (Zero-Key Enterprise Gateway)" card (zero client API key inputs).
+  - Wholesale carrier rate cards and searchable transaction ledger with tabular numerals.
+- [x] **Super Admin Console Overhaul (`SuperAdminDashboard.jsx`, `SuperAdminTopBar.jsx`)**
+  - Restructured navigation into 5 enterprise tabs (`Overview & FinOps`, `AI LLM Control Plane`, `Workspaces & Tenants`, `Billing & FX Rates`, `Security & Audit Logs`).
+  - Polished the **AI LLM Control Plane** panel: 2-column provider vault cards with `StatusPill` (`Configured • DB`, `Configured • ENV`, `Unconfigured`), masked keys, inline "Fetch Models" and "Test Ping" latency pills, tier routing cards (`Fast`, `Balanced`, `Deep`), failover cascade orderer, per-module override matrix table, and FinOps token/latency telemetry stream.
+  - Purged all 9 occurrences of legacy `Outfit` typography from carrier credit cards.
+- [x] **Core Client Modules Obsidian Alignment (`LeadFinder.jsx`, `AdsManager.jsx`, `VoiceStudio.jsx`, `AISoftwareOrganization.jsx`)**
+  - Obsidian `#06080D` / `#0D1119` backgrounds, hairline borders, and `Plus Jakarta Sans` / `Inter` / `JetBrains Mono` typography with 0 leftover `Outfit` fonts.
+- [x] **App-Shell Polish (`client/src/index.css`)**
+  - Custom obsidian scrollbars, accessible focus rings, smooth drawer/panel transitions, and `.tabular-nums` formatting.
 
 ### WP-04.5D: Total Platform Zero-Hardcode Purge, Evolution Multi-Tenancy & Permanent CI Guardrail — COMPLETED
 - [x] **Platform-Wide Zero-Hardcode Purge Across All Modules**

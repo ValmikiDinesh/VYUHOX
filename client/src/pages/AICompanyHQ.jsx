@@ -206,7 +206,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.025em' }}>
                   The Autonomous AI Company & C-Suite HQ
                 </h1>
                 <span className="badge badge-cyan" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -303,7 +303,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h2 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
                 Autonomous Boardroom Neural Mesh
               </h2>
               <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>
@@ -860,7 +860,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 <MessageSquare size={20} color="#10B981" />
               </div>
               <div>
-                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
                   {latestBriefing.title}
                 </h3>
                 <div style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>
@@ -1043,7 +1043,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Radio size={16} color="#10B981" className="live-dot" />
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: '700', color: '#F8FAFC' }}>
+              <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.1rem', fontWeight: '700', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
                 Multi-Agent Operational Activity Stream
               </h3>
             </div>

@@ -45,6 +45,8 @@ import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 import ExecutiveBriefingCard from '../components/ExecutiveBriefingCard';
 import { POPULAR_COUNTRIES } from '../components/common/PhoneInputWithCountry';
+import PageHeader from '../components/ui/PageHeader';
+import KpiCard from '../components/ui/KpiCard';
 
 export default function ClientDashboardView({
   currentUser,
@@ -627,7 +629,7 @@ export default function ClientDashboardView({
                     🔒 1 User = 1 Dashboard = 1 Business
                   </span>
                 </div>
-                <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.45rem', fontWeight: '800', margin: '6px 0 4px', color: '#F8FAFC' }}>
+                <h2 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.45rem', fontWeight: '800', margin: '6px 0 4px', color: '#F8FAFC' }}>
                   Configure Your Dedicated Business Profile
                 </h2>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: '#94A3B8', lineHeight: 1.5 }}>
@@ -853,6 +855,70 @@ export default function ClientDashboardView({
 
 
 
+      {/* Executive Obsidian Page Header */}
+      <PageHeader
+        title={activeWorkspace?.name || 'Executive Cockpit'}
+        badge={
+          <span
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              padding: '2px 8px',
+              borderRadius: '9999px',
+              background: isAiMode ? 'rgba(56, 189, 248, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: isAiMode ? '#38BDF8' : '#10B981',
+              border: isAiMode ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            {isAiMode ? 'Autonomous AI Company' : 'Modular Tool Mode'}
+          </span>
+        }
+        description={`${activeWorkspace?.industry || 'B2B'} Ecosystem • ${hasStrategy ? 'AI Business Model Learned & Active' : 'Initial Setup in Progress'}`}
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              onClick={() => onNavigateTab('leads')}
+              className="btn-primary"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                fontSize: '0.7875rem',
+                borderRadius: '7px',
+                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              <Zap size={14} />
+              <span>+ Find Leads</span>
+            </button>
+            <button
+              onClick={() => setShowOnboardingModal(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                fontSize: '0.7875rem',
+                borderRadius: '7px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                color: '#94A3B8',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              <Sparkles size={14} />
+              <span>Recalibrate AI Brain</span>
+            </button>
+          </div>
+        }
+      />
+
       {/* 1. LIVING AUTONOMOUS EXECUTION TICKER & TELEMETRY STRIP */}
       <div className="specular-glass" style={{
         borderRadius: '12px',
@@ -867,7 +933,7 @@ export default function ClientDashboardView({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="live-dot" style={{ background: '#10B981', boxShadow: '0 0 10px #10B981', width: '8px', height: '8px' }} />
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
               Growth Engine: Active (Working 24/7)
             </span>
           </div>
@@ -936,7 +1002,7 @@ export default function ClientDashboardView({
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
                   Action Center: Leads Needing Attention
                 </h3>
                 <span className="badge badge-amber" style={{ fontSize: '0.675rem' }}>
@@ -1044,100 +1110,76 @@ export default function ClientDashboardView({
       </div>
 
       {/* 3. YOUR 4 KEY BUSINESS NUMBERS */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '16px',
-        marginBottom: '28px',
-      }}>
-        {/* KPI 1: Speed to Call Back */}
-        <div
-          onClick={() => onNavigateTab('voice')}
-          className="specular-card" style={{ padding: '20px', cursor: 'pointer' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.725rem', color: '#94A3B8', fontWeight: '700', letterSpacing: '0.04em' }}>CALLBACK SPEED TO LEADS</span>
-            <PhoneCall size={18} color="#10B981" />
-          </div>
-          <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '2rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#10B981' }}>
-            &lt; 45 Seconds
-          </div>
-          <div style={{ fontSize: '0.725rem', color: '#34D399', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px' }}>
-            <Zap size={13} /> Calls prospects before they look at competitors
-          </div>
-        </div>
+      {(() => {
+        const cat = (activeStrategy?.category || '').toLowerCase();
+        const isPqcOrSecurity = cat.includes('cybersecurity') || cat.includes('pqc') || cat.includes('cryptograph');
+        const isEnterprise = cat.includes('enterprise') || cat.includes('devtools') || isPqcOrSecurity;
+        const isEcommerce = cat.includes('ecommerce') || cat.includes('retail');
 
-        {/* KPI 2: Potential Clients Discovered */}
-        <div
-          onClick={() => onNavigateTab('leads')}
-          className="specular-card" style={{ padding: '20px', cursor: 'pointer' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.725rem', color: '#94A3B8', fontWeight: '700', letterSpacing: '0.04em' }}>POTENTIAL CLIENTS FOUND</span>
-            <Users size={18} color="#06B6D4" />
-          </div>
-          <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '2rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#F8FAFC' }}>
-            {leads.length} Contacts
-          </div>
-          <div style={{ fontSize: '0.725rem', color: leads.length > 0 ? '#38BDF8' : '#94A3B8', marginTop: '4px' }}>
-            {leads.length > 0 ? '✓ Verified emails & phone numbers' : 'Click to discover your first leads'}
-          </div>
-        </div>
+        let acvUSD = 1200;
+        if (isPqcOrSecurity) acvUSD = 5000;
+        else if (isEnterprise) acvUSD = 3500;
+        else if (isEcommerce) acvUSD = 450;
 
-        {/* KPI 3: Scheduled Client Meetings */}
-        <div
-          onClick={() => onNavigateTab('calendar')}
-          className="specular-card" style={{ padding: '20px', cursor: 'pointer' }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.725rem', color: '#94A3B8', fontWeight: '700', letterSpacing: '0.04em' }}>SCHEDULED MEETINGS</span>
-            <Calendar size={18} color="#A78BFA" />
-          </div>
-          <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '2rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#C4B5FD' }}>
-            {stats?.meetingsBooked || 0} Booked
-          </div>
-          <div style={{ fontSize: '0.725rem', color: '#94A3B8', marginTop: '4px' }}>
-            Automatically added to your calendar
-          </div>
-        </div>
+        const totalPipelineUSD = leads.length * acvUSD;
+        const displayVal = isINR
+          ? (exchangeRate ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
+          : totalPipelineUSD.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
-        {/* KPI 4: Estimated Deal Value */}
-        <div className="specular-card" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ fontSize: '0.725rem', color: '#94A3B8', fontWeight: '700', letterSpacing: '0.04em' }}>ESTIMATED DEAL PIPELINE</span>
-            <DollarSign size={18} color="#F59E0B" />
+        return (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '16px',
+              marginBottom: '28px',
+            }}
+          >
+            <KpiCard
+              title="Callback Speed"
+              value="< 45s"
+              change="Instant"
+              isPositive={true}
+              subtitle="Calls prospects before competitors respond"
+              icon={PhoneCall}
+              accentColor="#10B981"
+              onClick={() => onNavigateTab('voice')}
+            />
+
+            <KpiCard
+              title="Contacts Discovered"
+              value={`${leads.length}`}
+              change={leads.length > 0 ? `+${leads.length}` : null}
+              isPositive={leads.length > 0}
+              subtitle={leads.length > 0 ? 'Verified emails & phone numbers' : 'Click to discover first batch'}
+              icon={Users}
+              accentColor="#06B6D4"
+              onClick={() => onNavigateTab('leads')}
+            />
+
+            <KpiCard
+              title="Scheduled Meetings"
+              value={`${stats?.meetingsBooked || 0}`}
+              change={(stats?.meetingsBooked || 0) > 0 ? 'Active' : null}
+              isPositive={(stats?.meetingsBooked || 0) > 0}
+              subtitle="Synced to connected calendars"
+              icon={Calendar}
+              accentColor="#818CF8"
+              onClick={() => onNavigateTab('calendar')}
+            />
+
+            <KpiCard
+              title="Estimated Pipeline"
+              value={`${currencySymbol}${leads.length > 0 ? displayVal : '0'}`}
+              change={leads.length > 0 ? `${leads.length} deals` : null}
+              isPositive={leads.length > 0}
+              subtitle={leads.length > 0 ? 'Potential deal value from active leads' : 'Calculates as leads advance'}
+              icon={DollarSign}
+              accentColor="#F59E0B"
+            />
           </div>
-          {(() => {
-            const cat = (activeStrategy?.category || '').toLowerCase();
-            const isPqcOrSecurity = cat.includes('cybersecurity') || cat.includes('pqc') || cat.includes('cryptograph');
-            const isEnterprise = cat.includes('enterprise') || cat.includes('devtools') || isPqcOrSecurity;
-            const isEcommerce = cat.includes('ecommerce') || cat.includes('retail');
-
-            let acvUSD = 1200;
-            if (isPqcOrSecurity) acvUSD = 5000;
-            else if (isEnterprise) acvUSD = 3500;
-            else if (isEcommerce) acvUSD = 450;
-
-            const totalPipelineUSD = leads.length * acvUSD;
-            const displayVal = isINR
-              ? (exchangeRate ? (totalPipelineUSD * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '--')
-              : totalPipelineUSD.toLocaleString('en-US', { maximumFractionDigits: 0 });
-
-            return (
-              <>
-                <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '2rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#FBBF24' }}>
-                  {currencySymbol}{leads.length > 0 ? displayVal : '0'}
-                </div>
-                <div style={{ fontSize: '0.725rem', color: '#64748B', marginTop: '4px' }}>
-                  {leads.length > 0
-                    ? `Potential business value from active leads`
-                    : 'Calculates as you add leads'}
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      </div>
+        );
+      })()}
 
       {/* 4. HOW CLIENTS MOVE THROUGH YOUR SALES FUNNEL */}
       <div style={{
@@ -1151,7 +1193,7 @@ export default function ClientDashboardView({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <BarChart3 size={18} color="#06B6D4" />
-              <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                 Your Sales Progress &amp; Customer Journey
               </h3>
             </div>
@@ -1229,7 +1271,7 @@ export default function ClientDashboardView({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Target size={16} color="#06B6D4" />
-                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                <h3 style={{ fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
                   Interested Prospects Right Now
                 </h3>
               </div>
@@ -1317,7 +1359,7 @@ export default function ClientDashboardView({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Cpu size={16} color="#34D399" />
-              <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-display, \"Plus Jakarta Sans\", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                 Recent Automated Activity
               </h3>
             </div>

@@ -5,17 +5,15 @@ import {
   DollarSign,
   Zap,
   ArrowUpRight,
-  TrendingUp,
-  Bot,
   PhoneCall,
-  Mail,
   MessageCircle,
-  ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
   Clock,
   Sparkles,
 } from 'lucide-react';
+import PageHeader from '../components/ui/PageHeader';
+import KpiCard from '../components/ui/KpiCard';
+import SurfaceCard from '../components/ui/SurfaceCard';
+import EmptyState from '../components/ui/EmptyState';
 
 export default function DashboardView({
   activeWorkspace,
@@ -26,47 +24,22 @@ export default function DashboardView({
   onNavigateToLeads,
   onOpenAddFundsModal,
   onToggleOperatingMode,
+  currency = 'USD',
+  exchangeRate = null,
 }) {
   const isAiMode = operatingMode === 'AI_COMPANY';
+  const isINR = currency === 'INR';
+  const currencySymbol = isINR ? '₹' : '$';
 
-  const kpis = [
-    {
-      label: 'Total Pipeline Leads',
-      value: stats?.totalLeads || leads.length || 0,
-      change: (stats?.totalLeads || leads.length) > 0 ? 'Active CRM pipeline' : 'Awaiting first lead batch',
-      isPositive: (stats?.totalLeads || leads.length) > 0,
-      icon: Users,
-      color: '#06B6D4',
-      bgGlow: 'rgba(6, 182, 212, 0.15)',
-    },
-    {
-      label: 'Conversion Rate',
-      value: `${stats?.conversionRate || 0}%`,
-      change: (stats?.conversionRate || 0) > 0 ? `${stats.conversionRate}% verified conversion` : '0% baseline',
-      isPositive: (stats?.conversionRate || 0) > 0,
-      icon: Target,
-      color: '#10B981',
-      bgGlow: 'rgba(16, 185, 129, 0.15)',
-    },
-    {
-      label: 'Estimated Pipeline Value',
-      value: `$${(stats?.pipelineValue || 0).toLocaleString()}`,
-      change: (stats?.pipelineValue || 0) > 0 ? 'Active deal potential' : '$0 active deals',
-      isPositive: (stats?.pipelineValue || 0) > 0,
-      icon: DollarSign,
-      color: '#8B5CF6',
-      bgGlow: 'rgba(139, 92, 246, 0.15)',
-    },
-    {
-      label: 'Autonomous AI Actions',
-      value: stats?.autonomousActions || stats?.actionCount || (leads.length > 0 ? leads.length * 2 : 0),
-      change: isAiMode ? 'Autonomous Multi-Agent AI Active' : 'Modular Tool Mode',
-      isPositive: isAiMode,
-      icon: Zap,
-      color: '#F59E0B',
-      bgGlow: 'rgba(245, 158, 11, 0.15)',
-    },
-  ];
+  const rawBalance = Number(wallet?.balanceUSD ?? 0);
+  const formattedBalance = isINR
+    ? (exchangeRate ? `₹${(rawBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
+    : `$${rawBalance.toFixed(2)}`;
+
+  const totalLeads = stats?.totalLeads || leads.length || 0;
+  const conversionRate = stats?.conversionRate || 0;
+  const pipelineValue = stats?.pipelineValue || 0;
+  const autonomousActions = stats?.autonomousActions || stats?.actionCount || (leads.length > 0 ? leads.length * 2 : 0);
 
   const stageKeys = [
     { key: 'Prospect', label: 'Prospects', color: '#94A3B8' },
@@ -77,7 +50,6 @@ export default function DashboardView({
   ];
 
   const industryName = activeWorkspace?.industry || activeWorkspace?.businessCategory || 'Target Ecosystem';
-  const companyName = activeWorkspace?.branding?.companyName || activeWorkspace?.name || 'Our Company';
 
   const liveFeed = (leads && leads.length > 0)
     ? leads.slice(0, 4).map((l, idx) => ({
@@ -87,370 +59,457 @@ export default function DashboardView({
         desc: `${l.name} (${l.company || industryName}) — Stage: ${l.stage || 'Prospect'}.`,
         time: `${(idx + 1) * 8} mins ago`,
         icon: idx % 2 === 0 ? MessageCircle : PhoneCall,
-        color: idx % 2 === 0 ? '#10B981' : '#06B6D4',
+        color: idx % 2 === 0 ? '#10B981' : '#38BDF8',
       }))
     : [];
 
   return (
-    <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Operating Mode Hero Banner */}
-      <div className="glass-panel" style={{
-        padding: '24px 28px',
-        position: 'relative',
-        overflow: 'hidden',
-        background: isAiMode
-          ? 'linear-gradient(135deg, rgba(11, 17, 32, 0.95) 0%, rgba(15, 23, 42, 0.85) 60%, rgba(16, 185, 129, 0.12) 100%)'
-          : 'linear-gradient(135deg, rgba(11, 17, 32, 0.95) 0%, rgba(15, 23, 42, 0.85) 60%, rgba(6, 182, 212, 0.1) 100%)',
-        border: isAiMode ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(6, 182, 212, 0.25)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span className="badge badge-emerald">
-                <Sparkles size={12} />
-                AUTONOMOUS AI GTM MULTI-AGENT ENGINE ACTIVE
-              </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-                Targeting: {activeWorkspace?.industry || 'B2B'} Ecosystem
-              </span>
-            </div>
-            <h2 style={{
-              fontFamily: 'Outfit, sans-serif',
-              fontSize: '1.65rem',
-              fontWeight: '800',
-              letterSpacing: '-0.02em',
-              marginBottom: '6px',
-            }}>
-              {isAiMode ? (
-                <>Autonomous Multi-Agent C-Suite is <span className="gradient-text-emerald">Operating 24/7</span></>
-              ) : (
-                <>Autonomous GTM Engine Ready for <span className="gradient-text-cyan">{activeWorkspace?.name || 'Your Business'}</span></>
-              )}
-            </h2>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '640px' }}>
-              Your AI CMO, SDR, Closer, and CFO agents are autonomously prospecting, running sub-second voice qualification, and optimizing ad spend.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px' }}>
+    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
+      {/* Page Header */}
+      <PageHeader
+        title={activeWorkspace?.name || 'Executive Cockpit'}
+        badge={
+          <span
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              padding: '2px 8px',
+              borderRadius: '9999px',
+              background: isAiMode ? 'rgba(56, 189, 248, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: isAiMode ? '#38BDF8' : '#10B981',
+              border: isAiMode ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            {isAiMode ? 'Autonomous AI Company' : 'Modular Tool Mode'}
+          </span>
+        }
+        description={`Targeting: ${activeWorkspace?.industry || 'B2B'} Ecosystem • Centralized VYUHOX Zero-Key AI Core`}
+        actions={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button
               onClick={onNavigateToLeads}
-              className="btn-emerald"
-              style={{ padding: '10px 20px', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '8px' }}
-            >
-              <span>⚡ View Leads Pipeline</span>
-              <ArrowUpRight size={16} />
-            </button>
-          </div>
-        </div>
-
-        {/* Multi-Agent Live Badges if in AI mode */}
-        {isAiMode && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            marginTop: '20px',
-            paddingTop: '16px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            flexWrap: 'wrap',
-          }}>
-            {[
-              { role: 'AI CMO', task: 'Ad ROAS & Creative Generation' },
-              { role: 'AI SDR', task: 'Waterfall Lead Scraping & WhatsApp Outbound' },
-              { role: 'AI Closer', task: 'Sub-Second Voice AI Dialing' },
-              { role: 'AI CFO', task: 'Wallet & Budget Allocation Guardrails' },
-            ].map((agent, i) => (
-              <div
-                key={i}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(16, 185, 129, 0.2)',
-                  fontSize: '0.75rem',
-                }}
-              >
-                <span className="live-dot" style={{ background: '#10B981', width: '6px', height: '6px' }} />
-                <strong style={{ color: '#F8FAFC' }}>{agent.role}:</strong>
-                <span style={{ color: '#94A3B8' }}>{agent.task}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* KPI Cards Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: '18px',
-      }}>
-        {kpis.map((kpi, idx) => {
-          const Icon = kpi.icon;
-          return (
-            <div key={idx} className="glass-panel-interactive" style={{ padding: '20px 22px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '500' }}>
-                  {kpi.label}
-                </span>
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '10px',
-                  background: kpi.bgGlow,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <Icon size={18} color={kpi.color} />
-                </div>
-              </div>
-              <div style={{
-                fontFamily: 'Outfit, sans-serif',
-                fontSize: '1.85rem',
-                fontWeight: '800',
-                letterSpacing: '-0.02em',
-                color: '#F8FAFC',
-                marginBottom: '6px',
-              }}>
-                {kpi.value}
-              </div>
-              <div style={{
-                fontSize: '0.75rem',
-                color: kpi.isPositive ? '#34D399' : 'var(--text-dim)',
+              className="btn-primary"
+              style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
-              }}>
-                <TrendingUp size={13} /> {kpi.change}
-              </div>
-            </div>
-          );
-        })}
+                gap: '6px',
+                padding: '8px 16px',
+                fontSize: '0.8125rem',
+                borderRadius: '8px',
+                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              <Zap size={14} />
+              <span>View CRM Leads</span>
+              <ArrowUpRight size={14} />
+            </button>
+            <button
+              onClick={onOpenAddFundsModal}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                fontSize: '0.8125rem',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                color: '#EDEDED',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              <span>Wallet:</span>
+              <strong style={{ color: '#10B981' }}>{formattedBalance}</strong>
+            </button>
+          </div>
+        }
+      />
+
+      {/* KPI Cards Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gap: '16px',
+        }}
+      >
+        <KpiCard
+          title="Total Pipeline Leads"
+          value={totalLeads}
+          change={totalLeads > 0 ? 'Active CRM' : null}
+          isPositive={totalLeads > 0}
+          subtitle={totalLeads > 0 ? `${totalLeads} verified prospects` : 'Awaiting first lead batch'}
+          icon={Users}
+          accentColor="#38BDF8"
+          onClick={onNavigateToLeads}
+        />
+
+        <KpiCard
+          title="Conversion Rate"
+          value={`${conversionRate}%`}
+          change={conversionRate > 0 ? 'Verified' : null}
+          isPositive={conversionRate > 0}
+          subtitle={conversionRate > 0 ? `${conversionRate}% closed deals` : '0% baseline'}
+          icon={Target}
+          accentColor="#10B981"
+        />
+
+        <KpiCard
+          title="Estimated Pipeline"
+          value={`${currencySymbol}${(pipelineValue).toLocaleString()}`}
+          change={pipelineValue > 0 ? 'Deal Value' : null}
+          isPositive={pipelineValue > 0}
+          subtitle={pipelineValue > 0 ? 'Active deal potential' : 'Calculates as leads advance'}
+          icon={DollarSign}
+          accentColor="#818CF8"
+        />
+
+        <KpiCard
+          title="Autonomous AI Actions"
+          value={autonomousActions}
+          change={isAiMode ? 'Autonomous' : 'Tool Mode'}
+          isPositive={isAiMode}
+          subtitle={isAiMode ? 'Multi-agent orchestration active' : 'Manual operator triggers'}
+          icon={Zap}
+          accentColor="#F59E0B"
+        />
       </div>
 
       {/* Main Grid: Pipeline Funnel + Live Autonomous Activity Feed */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1.6fr 1fr',
-        gap: '24px',
-      }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gap: '20px',
+        }}
+      >
         {/* Left: Pipeline Funnel & Recent Leads */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Funnel Stage Distribution */}
-          <div className="glass-panel" style={{ padding: '22px' }}>
+          <SurfaceCard padding="20px" variant="base">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
-                  Pipeline Stages & Deal Progression
+                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                  Pipeline Stages &amp; Deal Progression
                 </h3>
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-                  Active distribution across qualification stages
+                <p style={{ fontSize: '0.75rem', color: '#64748B', margin: '2px 0 0 0' }}>
+                  Distribution across sales qualification stages
                 </p>
               </div>
-              <span className="badge badge-cyan">{leads.length} Leads Tracked</span>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: '600',
+                  color: '#38BDF8',
+                  background: 'rgba(56, 189, 248, 0.1)',
+                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                }}
+              >
+                {leads.length} Leads Tracked
+              </span>
             </div>
 
-            {/* Stages Bar */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: '10px',
-              marginTop: '12px',
-            }}>
+            {/* Stages Grid */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))',
+                gap: '10px',
+                marginTop: '12px',
+              }}
+            >
               {stageKeys.map((stage) => {
                 const count = stats?.stageCounts?.[stage.key] || leads.filter((l) => l.stage === stage.key).length;
                 return (
                   <div
                     key={stage.key}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      borderRadius: '10px',
-                      padding: '12px 14px',
+                      background: 'rgba(255, 255, 255, 0.02)',
+                      borderRadius: '8px',
+                      padding: '10px 12px',
                       border: '1px solid rgba(255, 255, 255, 0.06)',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: stage.color }} />
-                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{stage.label}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: stage.color }} />
+                      <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>{stage.label}</span>
                     </div>
-                    <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <div
+                      className="tabular-nums"
+                      style={{
+                        fontSize: '1.25rem',
+                        fontWeight: '700',
+                        color: '#FFFFFF',
+                        fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                      }}
+                    >
                       {count}
                     </div>
                   </div>
                 );
               })}
             </div>
-          </div>
+          </SurfaceCard>
 
           {/* Recent Leads Quick View */}
-          <div className="glass-panel" style={{ padding: '22px' }}>
+          <SurfaceCard padding="20px" variant="base">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
+                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   High-Priority Leads
                 </h3>
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
+                <p style={{ fontSize: '0.75rem', color: '#64748B', margin: '2px 0 0 0' }}>
                   Enriched contacts ready for closing
                 </p>
               </div>
-              <button onClick={onNavigateToLeads} className="btn-secondary" style={{ padding: '6px 12px', fontSize: '0.75rem' }}>
-                Open Full CRM <ArrowUpRight size={14} />
+              <button
+                onClick={onNavigateToLeads}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#38BDF8',
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>Open Full CRM</span>
+                <ArrowUpRight size={14} />
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {leads.slice(0, 4).map((lead) => (
-                <div
-                  key={lead._id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 14px',
-                    borderRadius: '10px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '8px',
-                      background: 'rgba(6, 182, 212, 0.12)',
+            {leads.length === 0 ? (
+              <EmptyState
+                compact
+                title="No leads in CRM"
+                description="Import contacts or run waterfall discovery to populate your pipeline."
+                action={
+                  <button
+                    onClick={onNavigateToLeads}
+                    style={{
+                      background: 'rgba(56, 189, 248, 0.15)',
+                      color: '#38BDF8',
+                      border: '1px solid rgba(56, 189, 248, 0.3)',
+                      borderRadius: '6px',
+                      padding: '5px 12px',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                    }}
+                  >
+                    + Find First Lead
+                  </button>
+                }
+              />
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {leads.slice(0, 4).map((lead) => (
+                  <div
+                    key={lead._id || lead.id}
+                    style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#06B6D4',
-                      fontWeight: '700',
-                      fontSize: '0.85rem',
-                    }}>
-                      {lead.name.substring(0, 1)}
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '0.875rem', fontWeight: '600', color: '#F8FAFC' }}>
-                        {lead.name}
+                      justifyContent: 'space-between',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.02)',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div
+                        style={{
+                          width: '32px',
+                          height: '32px',
+                          borderRadius: '6px',
+                          background: 'rgba(56, 189, 248, 0.12)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: '#38BDF8',
+                          fontWeight: '700',
+                          fontSize: '0.8rem',
+                        }}
+                      >
+                        {(lead.name || 'L').substring(0, 1)}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-                        {lead.title ? `${lead.title} • ` : ''}{lead.company || 'Enterprise'}
+                      <div>
+                        <div style={{ fontSize: '0.825rem', fontWeight: '600', color: '#FFFFFF' }}>
+                          {lead.name}
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                          {lead.title ? `${lead.title} • ` : ''}{lead.company || 'Enterprise'}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>AI Lead Score</div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: lead.score > 80 ? '#10B981' : '#F59E0B' }}>
-                        {lead.score}/100
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '0.6875rem', color: '#64748B' }}>Score</div>
+                        <div
+                          className="tabular-nums"
+                          style={{
+                            fontSize: '0.8125rem',
+                            fontWeight: '700',
+                            color: lead.score > 80 ? '#10B981' : '#F59E0B',
+                            fontFamily: 'var(--font-mono, monospace)',
+                          }}
+                        >
+                          {lead.score || 0}/100
+                        </div>
                       </div>
+                      <span
+                        style={{
+                          fontSize: '0.6875rem',
+                          fontWeight: '600',
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          color: '#94A3B8',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                        }}
+                      >
+                        {(lead.stage || 'Prospect').replace('_', ' ')}
+                      </span>
                     </div>
-                    <span className={`badge ${
-                      lead.stage === 'Won' ? 'badge-emerald' :
-                      lead.stage === 'Demo_Booked' ? 'badge-amber' :
-                      lead.stage === 'Qualified' ? 'badge-violet' : 'badge-cyan'
-                    }`}>
-                      {lead.stage.replace('_', ' ')}
-                    </span>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
+                ))}
+              </div>
+            )}
+          </SurfaceCard>
         </div>
 
         {/* Right: Real-time Autonomous Activity Stream */}
-        <div className="glass-panel" style={{ padding: '22px', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+        <SurfaceCard padding="20px" variant="base" style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="live-dot" style={{ background: '#06B6D4' }} />
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  background: '#38BDF8',
+                  boxShadow: '0 0 6px #38BDF8',
+                }}
+              />
+              <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                 Autonomous Activity Feed
               </h3>
             </div>
-            <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Socket 1.0</span>
+            <span style={{ fontSize: '0.6875rem', color: '#64748B', fontFamily: 'var(--font-mono, monospace)' }}>
+              LIVE SOCKET
+            </span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
             {liveFeed.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-dim)' }}>
-                <Clock size={28} style={{ margin: '0 auto 10px', opacity: 0.4 }} />
-                <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>No Activities Recorded Yet</div>
-                <div style={{ fontSize: '0.75rem', marginTop: '4px', maxWidth: '240px', margin: '4px auto 0' }}>
-                  Stage your first lead discovery or campaign directive with Sanjaya to activate your autonomous growth feed.
-                </div>
-              </div>
+              <EmptyState
+                compact
+                icon={Clock}
+                title="No activities recorded yet"
+                description="Stage your first lead discovery or campaign directive with Sanjaya to activate your autonomous growth feed."
+              />
             ) : (
               liveFeed.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.id}
-                  style={{
-                    display: 'flex',
-                    gap: '12px',
-                    padding: '12px',
-                    borderRadius: '10px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                  }}
-                >
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    background: `${item.color}18`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}>
-                    <Icon size={16} color={item.color} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                      <span style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#F8FAFC' }}>
-                        {item.title}
-                      </span>
-                      <span style={{ fontSize: '0.675rem', color: 'var(--text-dim)' }}>{item.time}</span>
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      gap: '10px',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.02)',
+                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '6px',
+                        background: `${item.color}18`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        color: item.color,
+                      }}
+                    >
+                      <Icon size={15} />
                     </div>
-                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-                      {item.desc}
-                    </p>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
+                        <span style={{ fontSize: '0.7875rem', fontWeight: '600', color: '#FFFFFF' }}>
+                          {item.title}
+                        </span>
+                        <span style={{ fontSize: '0.65rem', color: '#64748B' }}>{item.time}</span>
+                      </div>
+                      <p style={{ fontSize: '0.72rem', color: '#94A3B8', margin: 0, lineHeight: 1.4 }}>
+                        {item.desc}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              );
-            }))}
+                );
+              })
+            )}
           </div>
 
           {/* Quick Wallet Action in Feed footer */}
-          <div style={{
-            marginTop: '16px',
-            paddingTop: '16px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
+          <div
+            style={{
+              marginTop: '16px',
+              paddingTop: '14px',
+              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>GTM Credit Reserves</div>
-              <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#10B981' }}>
-                ${wallet?.balanceUSD?.toFixed(2) || '0.00'} Available
+              <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>
+                Pre-paid Compute Balance
+              </div>
+              <div
+                className="tabular-nums"
+                style={{
+                  fontSize: '0.95rem',
+                  fontWeight: '700',
+                  color: '#10B981',
+                  fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                }}
+              >
+                {formattedBalance} Available
               </div>
             </div>
             <button
               onClick={onOpenAddFundsModal}
-              className="btn-secondary"
-              style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+              style={{
+                background: 'rgba(16, 185, 129, 0.1)',
+                border: '1px solid rgba(16, 185, 129, 0.28)',
+                color: '#34D399',
+                borderRadius: '6px',
+                padding: '5px 12px',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+              }}
             >
-              Recharge Reserves
+              Top-Up Funds
             </button>
           </div>
-        </div>
+        </SurfaceCard>
       </div>
     </div>
   );

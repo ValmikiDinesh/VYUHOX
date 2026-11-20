@@ -1072,49 +1072,58 @@ export default function App() {
         <>
           {/* Responsive Multi-Tenant Navigation Sidebar */}
           <Sidebar
-        workspaces={workspaces}
-        activeWorkspace={activeWorkspace}
-        currentUser={currentUser}
-        onSelectWorkspace={(ws) => {
-          setActiveWorkspace(ws);
-          if (ws?._id) authStorage.setActiveWsId(ws._id);
-          setOperatingMode(ws.operatingMode || 'AI_COMPANY');
-        }}
-        onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
-        operatingMode={operatingMode}
-        onToggleOperatingMode={handleToggleOperatingMode}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        wallet={wallet}
-        onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
-        rolePersona={rolePersona}
-        currency={currency}
-        exchangeRate={exchangeRate}
-        onViewLanding={handleViewLanding}
-      />
+            workspaces={workspaces}
+            activeWorkspace={activeWorkspace}
+            currentUser={currentUser}
+            onSelectWorkspace={(ws) => {
+              setActiveWorkspace(ws);
+              if (ws?._id) authStorage.setActiveWsId(ws._id);
+              setOperatingMode(ws.operatingMode || 'AI_COMPANY');
+            }}
+            onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
+            operatingMode={operatingMode}
+            onToggleOperatingMode={handleToggleOperatingMode}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            wallet={wallet}
+            onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
+            rolePersona={rolePersona}
+            currency={currency}
+            exchangeRate={exchangeRate}
+            onViewLanding={handleViewLanding}
+            onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
+          />
 
-      {/* Main View Area */}
-      <main className="main-content">
-        <TopBar
-          currentUser={currentUser}
-          activeWorkspace={activeWorkspace}
-          operatingMode={operatingMode}
-          onToggleOperatingMode={handleToggleOperatingMode}
-          onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
-          wallet={wallet}
-          onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
-          socketConnected={socketConnected}
-          onViewLanding={handleViewLanding}
-          onSignOut={handleSignOut}
-          currency={currency}
-          exchangeRate={exchangeRate}
-          onToggleCurrency={(c) => setCurrency(c)}
-          rolePersona={rolePersona}
-          onChangeRolePersona={handleChangeRolePersona}
-          onNavigateTab={(tab) => setActiveTab(tab)}
-          onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
+          {/* Main View Area */}
+          <main className="main-content">
+            <TopBar
+              currentUser={currentUser}
+              workspaces={workspaces}
+              activeWorkspace={activeWorkspace}
+              onSelectWorkspace={(ws) => {
+                setActiveWorkspace(ws);
+                if (ws?._id) authStorage.setActiveWsId(ws._id);
+                setOperatingMode(ws.operatingMode || 'AI_COMPANY');
+              }}
+              onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
+              operatingMode={operatingMode}
+              onToggleOperatingMode={handleToggleOperatingMode}
+              onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
+              wallet={wallet}
+              onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
+              socketConnected={socketConnected}
+              onViewLanding={handleViewLanding}
+              onSignOut={handleSignOut}
+              currency={currency}
+              exchangeRate={exchangeRate}
+              onToggleCurrency={(c) => setCurrency(c)}
+              rolePersona={rolePersona}
+              onChangeRolePersona={handleChangeRolePersona}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
               onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        />
+              activeTab={activeTab}
+            />
 
         
         {/* Global System Announcement Banner */}
@@ -1405,6 +1414,14 @@ export default function App() {
           <AICompanyHQ
             activeWorkspace={activeWorkspace}
             socket={socket}
+          />
+        )}
+
+        {activeTab === 'ai-software-org' && (
+          <AISoftwareOrganization
+            activeWorkspace={activeWorkspace}
+            currentUser={currentUser}
+            onNavigateHome={() => setActiveTab('dashboard')}
           />
         )}
 

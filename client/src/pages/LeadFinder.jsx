@@ -779,7 +779,7 @@ export default function LeadFinder({
   const locationSuggestions = isIndiaWorkspace ? INDIAN_CITIES : GLOBAL_CITIES;
 
   return (
-    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '22px', background: '#070C18', minHeight: '100vh', color: '#F8FAFC' }}>
+    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '22px', background: 'var(--surface-0, #06080D)', minHeight: '100vh', color: '#F8FAFC' }}>
       {/* 1. Header with Branded SaaS Style */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
@@ -826,7 +826,7 @@ export default function LeadFinder({
               ✨ AI LLM Strategy-Calibrated
             </span>
           </div>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0, color: '#F8FAFC' }}>
+          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.6rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0, color: '#F8FAFC' }}>
             Autonomous Lead Prospecting &amp; Enrichment Engine
           </h1>
           <p style={{ fontSize: '0.825rem', color: '#94A3B8', margin: '4px 0 0' }}>

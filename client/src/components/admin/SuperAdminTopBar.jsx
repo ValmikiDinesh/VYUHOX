@@ -60,6 +60,7 @@ export default function SuperAdminTopBar({
     tenants: 'Client Workspaces & Two-Way Support Desk',
     integrations: 'Carrier Integrations & Circuit Breaker',
     finops: 'FinOps, Dynamic Rates & Tamper-Evident Audit',
+    llm_control: 'AI LLM Control Plane & Dynamic Zero-Key Gateway',
   };
 
   return (

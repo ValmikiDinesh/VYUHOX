@@ -638,7 +638,7 @@ export default function AdsManager({
   };
 
   return (
-    <div style={{ padding: '24px 32px', color: '#F8FAFC', minHeight: '100vh', background: '#070C18' }}>
+    <div style={{ padding: '24px 32px', color: '#F8FAFC', minHeight: '100vh', background: 'var(--surface-0, #06080D)' }}>
       {/* Top Banner & Header */}
       <div style={{
         display: 'flex',
@@ -663,7 +663,7 @@ export default function AdsManager({
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h1 style={{ fontSize: '1.5rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0 }}>
+              <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.5rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0 }}>
                 Autonomous Paid Ad Manager (Meta &amp; Google Ads)
               </h1>
               <span style={{

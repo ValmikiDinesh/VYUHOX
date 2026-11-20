@@ -174,7 +174,7 @@ export default function AdminAuthPage({
           }}>
             V
           </div>
-          <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '0.05em' }}>
+          <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '0.02em' }}>
             VYUHOX
           </span>
           <span className="badge badge-purple" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>
@@ -231,7 +231,7 @@ export default function AdminAuthPage({
             <ShieldCheck size={28} color="#FFFFFF" />
           </div>
 
-          <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC', margin: '0 0 6px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC', margin: '0 0 6px', letterSpacing: '-0.025em' }}>
             Super Admin Master Control
           </h1>
           <p style={{ margin: 0, fontSize: '0.825rem', color: '#94A3B8', lineHeight: 1.5 }}>

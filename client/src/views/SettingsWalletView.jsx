@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   CreditCard,
   Building2,
@@ -11,7 +11,17 @@ import {
   Key,
   Globe,
   Save,
+  Cpu,
+  Layers,
+  Zap,
+  Bot,
+  Sliders,
+  Check,
+  Radio,
 } from 'lucide-react';
+import PageHeader from '../components/ui/PageHeader';
+import SurfaceCard from '../components/ui/SurfaceCard';
+import StatusPill from '../components/ui/StatusPill';
 
 export default function SettingsWalletView({
   activeWorkspace,
@@ -24,22 +34,29 @@ export default function SettingsWalletView({
 }) {
   const isINR = currency === 'INR';
   const currencySymbol = isINR ? '₹' : '$';
+
+  // Sub-Navigation Tabs
+  const [activeSubTab, setActiveSubTab] = useState('wallet'); // 'wallet' | 'integrations' | 'workspace'
+
+  // Workspace Identity State
   const [name, setName] = useState(activeWorkspace?.name || '');
   const [industry, setIndustry] = useState(activeWorkspace?.industry || 'B2B');
   const [businessCategory, setBusinessCategory] = useState(activeWorkspace?.businessCategory || '');
   const [businessModelDescription, setBusinessModelDescription] = useState(activeWorkspace?.businessModelDescription || '');
   const [domain, setDomain] = useState(activeWorkspace?.domain || '');
+  const [autonomyLevel, setAutonomyLevel] = useState(activeWorkspace?.autonomyLevel || 'L2');
   const [depositAmount, setDepositAmount] = useState('100');
   const [isSavingWs, setIsSavingWs] = useState(false);
   const [wsSaveMessage, setWsSaveMessage] = useState('');
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (activeWorkspace) {
       setName(activeWorkspace.name || '');
       setIndustry(activeWorkspace.industry || 'B2B');
       setDomain(activeWorkspace.domain || '');
       setBusinessCategory(activeWorkspace.businessCategory || '');
       setBusinessModelDescription(activeWorkspace.businessModelDescription || '');
+      setAutonomyLevel(activeWorkspace.autonomyLevel || 'L2');
     }
   }, [activeWorkspace]);
 
@@ -57,10 +74,11 @@ export default function SettingsWalletView({
       domain,
       businessCategory,
       businessModelDescription,
+      autonomyLevel,
     });
     setIsSavingWs(false);
-    setWsSaveMessage('Workspace settings updated successfully!');
-    setTimeout(() => setWsSaveMessage(''), 3000);
+    setWsSaveMessage('Workspace identity & autonomy settings updated!');
+    setTimeout(() => setWsSaveMessage(''), 3500);
   };
 
   const handleDeposit = async () => {
@@ -78,40 +96,598 @@ export default function SettingsWalletView({
     });
   };
 
+  const rawBalance = Number(wallet?.balanceUSD ?? 0);
+  const formattedBalance = isINR
+    ? (exchangeRate ? `₹${Math.round(rawBalance * exchangeRate).toLocaleString('en-IN')}` : '₹--')
+    : `$${rawBalance.toFixed(2)}`;
+
   const integrations = [
-    { name: 'VYUHOX Managed AI Engine', status: 'Active', key: 'Zero-Key Enterprise Gateway (Gemini, Claude, GPT, DeepSeek, Groq)' },
-    { name: 'Bland.ai (Voice Engine)', status: 'Connected', key: 'Live WebRTC Maya Voice' },
-    { name: 'Twilio (Telecom Gateway)', status: 'Connected', key: 'A2P 10DLC Carrier Rail' },
-    { name: 'Resend (Email Gateway)', status: 'Active', key: 'Dedicated IP & SPF/DKIM' },
-    { name: 'Meta Ads Manager API', status: 'Standby', key: 'Pixel & CAPI Synced' },
-    { name: 'Google Ads API', status: 'Standby', key: 'Search & PMax Synced' },
+    {
+      name: 'Bland.ai / Maya Voice WebRTC',
+      category: 'Voice Closer',
+      status: 'Connected',
+      variant: 'success',
+      desc: 'Sub-second real-time conversational telephony agent engine',
+    },
+    {
+      name: 'Twilio / Exotel Carrier Gateway',
+      category: 'Telecom Carrier',
+      status: 'Connected',
+      variant: 'success',
+      desc: 'A2P 10DLC and TRAI certified compliant high-throughput routing',
+    },
+    {
+      name: 'Resend Dedicated Email MX',
+      category: 'Email Deliverability',
+      status: 'Active',
+      variant: 'success',
+      desc: 'Isolated IP reputation pools, SPF/DKIM/DMARC 100% verified',
+    },
+    {
+      name: 'Meta Ads Manager API',
+      category: 'Paid Acquisition',
+      status: 'Standby',
+      variant: 'warning',
+      desc: 'Conversions API (CAPI) & real-time Lead Ads webhook sync',
+    },
+    {
+      name: 'Google Ads API',
+      category: 'Search & PMax',
+      status: 'Standby',
+      variant: 'warning',
+      desc: 'Performance Max attribution & autonomous ROAS optimization',
+    },
   ];
 
   return (
-    <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Header */}
-      <div>
-        <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', fontWeight: '800' }}>
-          Workspace Settings & GTM Wallet
-        </h2>
-        <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-          Manage your multi-tenant organization profile, custom domains, and autonomous API billing
-        </p>
+    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
+      {/* Page Header */}
+      <PageHeader
+        title="Settings & Autonomous Wallet"
+        badge={
+          <span
+            style={{
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              padding: '2px 8px',
+              borderRadius: '9999px',
+              background: 'rgba(56, 189, 248, 0.12)',
+              color: '#38BDF8',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+            }}
+          >
+            Zero-Key Architecture
+          </span>
+        }
+        description="Manage workspace profile, multi-channel carrier integrations, autonomy levels, and pre-paid compute billing."
+      />
+
+      {/* Sub-Navigation Tabs */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          paddingBottom: '12px',
+        }}
+      >
+        {[
+          { id: 'wallet', label: 'Growth Wallet & Ledger', icon: CreditCard },
+          { id: 'integrations', label: 'Channel Integrations', icon: Key },
+          { id: 'workspace', label: 'Workspace & Autonomy', icon: Building2 },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeSubTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveSubTab(tab.id)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                border: 'none',
+                background: isActive ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+                color: isActive ? '#FFFFFF' : '#94A3B8',
+                fontSize: '0.8125rem',
+                fontWeight: isActive ? '700' : '500',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+                  e.currentTarget.style.color = '#FFFFFF';
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.color = '#94A3B8';
+                }
+              }}
+            >
+              <Icon size={16} style={{ color: isActive ? '#38BDF8' : '#64748B' }} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-        {/* Workspace Profile Settings */}
-        <div className="glass-panel" style={{ padding: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
-            <Building2 size={18} color="#06B6D4" />
-            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
-              Workspace Identity
+      {/* SUB-TAB 1: GROWTH WALLET & LEDGER */}
+      {activeSubTab === 'wallet' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
+          {/* Left Column: Wallet Deposit Card */}
+          <SurfaceCard padding="24px" variant="base" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '8px',
+                    background: 'rgba(16, 185, 129, 0.12)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#10B981',
+                  }}
+                >
+                  <CreditCard size={18} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                    Prepaid Autonomous Wallet
+                  </h3>
+                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                    Zero Overdraft Risk • Escrow Safeguarded
+                  </span>
+                </div>
+              </div>
+              <StatusPill status="Secured" variant="success" pulse />
+            </div>
+
+            {/* Current Balance Display */}
+            <div
+              style={{
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(2, 132, 199, 0.08) 100%)',
+                border: '1px solid rgba(16, 185, 129, 0.28)',
+                borderRadius: '12px',
+                padding: '20px',
+              }}
+            >
+              <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+                Available Autonomous Compute Reserve
+              </div>
+              <div
+                className="tabular-nums"
+                style={{
+                  fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                  fontSize: '2.4rem',
+                  fontWeight: '800',
+                  color: '#FFFFFF',
+                  margin: '6px 0',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {formattedBalance}{' '}
+                <span style={{ fontSize: '0.9rem', color: '#10B981', fontWeight: '700' }}>
+                  {isINR ? 'INR (₹)' : 'USD ($)'}
+                </span>
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+                {isINR && (
+                  <span style={{ color: '#38BDF8', fontWeight: '600', marginRight: '6px' }}>
+                    (~${rawBalance.toFixed(2)} USD reserve) •
+                  </span>
+                )}
+                Powers real-time voice calls, AI leads enrichment, and WhatsApp dispatches.
+              </div>
+            </div>
+
+            {/* Quick Deposit Chips */}
+            <div>
+              <label style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
+                Select Recharge Amount
+              </label>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+                {(isINR ? ['2000', '5000', '10000', '25000'] : ['50', '100', '250', '500']).map((amt) => {
+                  const usdTarget = isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt;
+                  const isSelected = depositAmount === usdTarget;
+                  return (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setDepositAmount(usdTarget)}
+                      style={{
+                        flex: 1,
+                        padding: '8px 0',
+                        borderRadius: '8px',
+                        border: isSelected ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
+                        background: isSelected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                        color: isSelected ? '#34D399' : '#EDEDED',
+                        fontSize: '0.8125rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {isINR ? `₹${parseInt(amt).toLocaleString('en-IN')}` : `$${amt}`}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="number"
+                  value={depositAmount}
+                  onChange={(e) => setDepositAmount(e.target.value)}
+                  placeholder="Custom Amount"
+                  className="input-glass"
+                  style={{
+                    flex: 1,
+                    height: '38px',
+                    padding: '0 12px',
+                    background: 'rgba(255, 255, 255, 0.04)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '8px',
+                    color: '#FFFFFF',
+                    fontSize: '0.85rem',
+                  }}
+                />
+                <button
+                  onClick={handleDeposit}
+                  className="btn-primary"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    padding: '0 18px',
+                    height: '38px',
+                    borderRadius: '8px',
+                    background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    fontWeight: '700',
+                    fontSize: '0.8125rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  + Add Funds via Stripe
+                </button>
+              </div>
+            </div>
+
+            {/* Wholesale Rates */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, 1fr)',
+                gap: '8px',
+                background: 'rgba(255, 255, 255, 0.02)',
+                padding: '12px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255, 255, 255, 0.06)',
+                fontSize: '0.72rem',
+              }}
+            >
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ color: '#64748B', fontWeight: '600' }}>AI VOICE</div>
+                <div className="tabular-nums" style={{ color: '#10B981', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                  $0.012/min
+                </div>
+              </div>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ color: '#64748B', fontWeight: '600' }}>WHATSAPP</div>
+                <div className="tabular-nums" style={{ color: '#38BDF8', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                  $0.005/msg
+                </div>
+              </div>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ color: '#64748B', fontWeight: '600' }}>SCRAPER</div>
+                <div className="tabular-nums" style={{ color: '#F59E0B', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                  $0.020/lead
+                </div>
+              </div>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                <div style={{ color: '#64748B', fontWeight: '600' }}>EMAIL MX</div>
+                <div className="tabular-nums" style={{ color: '#818CF8', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                  $0.0008/msg
+                </div>
+              </div>
+            </div>
+
+            {/* Auto-Recharge Guardrail */}
+            <div
+              style={{
+                padding: '14px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid rgba(255, 255, 255, 0.06)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#FFFFFF' }}>
+                    Auto-Recharge Guardrail
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                    Prevents voice calls and scraper pipelines from pausing mid-execution
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={autoRecharge}
+                  onChange={(e) => setAutoRecharge(e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#10B981', cursor: 'pointer' }}
+                />
+              </div>
+
+              {autoRecharge && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>When below:</span>
+                  <input
+                    type="number"
+                    value={rechargeThreshold}
+                    onChange={(e) => setRechargeThreshold(e.target.value)}
+                    className="input-glass"
+                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#FFFFFF', background: 'rgba(0,0,0,0.3)' }}
+                  />
+                  <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Deposit:</span>
+                  <input
+                    type="number"
+                    value={rechargeAmount}
+                    onChange={(e) => setRechargeAmount(e.target.value)}
+                    className="input-glass"
+                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#FFFFFF', background: 'rgba(0,0,0,0.3)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveAutoRecharge}
+                    style={{
+                      padding: '5px 12px',
+                      fontSize: '0.75rem',
+                      borderRadius: '6px',
+                      background: 'rgba(16, 185, 129, 0.2)',
+                      border: '1px solid rgba(16, 185, 129, 0.35)',
+                      color: '#34D399',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                    }}
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
+            </div>
+          </SurfaceCard>
+
+          {/* Right Column: Transaction History Ledger */}
+          <SurfaceCard padding="24px" variant="base" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={18} color="#38BDF8" />
+                <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                  Wallet Transaction Ledger
+                </h3>
+              </div>
+              <span
+                className="tabular-nums"
+                style={{ fontSize: '0.75rem', color: '#64748B', fontFamily: 'var(--font-mono, monospace)' }}
+              >
+                {wallet?.transactions?.length || 0} Events Logged
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '420px', overflowY: 'auto' }}>
+              {!wallet?.transactions || wallet.transactions.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '36px 16px', color: '#64748B', fontSize: '0.8125rem' }}>
+                  No transactions recorded yet.
+                </div>
+              ) : (
+                wallet.transactions.map((tx, idx) => (
+                  <div
+                    key={tx.id || idx}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      background: 'rgba(255, 255, 255, 0.02)',
+                      border: '1px solid rgba(255, 255, 255, 0.04)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span
+                        style={{
+                          fontSize: '0.65rem',
+                          fontWeight: '700',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: tx.type === 'CREDIT' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                          color: tx.type === 'CREDIT' ? '#34D399' : '#FBBF24',
+                          border: `1px solid ${tx.type === 'CREDIT' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
+                        }}
+                      >
+                        {tx.type}
+                      </span>
+                      <div>
+                        <div style={{ fontSize: '0.8125rem', color: '#FFFFFF', fontWeight: '500' }}>
+                          {tx.description}
+                        </div>
+                        <div style={{ fontSize: '0.6875rem', color: '#64748B' }}>
+                          {new Date(tx.timestamp).toLocaleString()} • {tx.referenceId || 'N/A'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className="tabular-nums"
+                      style={{
+                        fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+                        fontSize: '0.875rem',
+                        fontWeight: '700',
+                        color: tx.type === 'DEBIT' ? '#F87171' : '#34D399',
+                      }}
+                    >
+                      {tx.type === 'DEBIT' ? '-' : '+'}
+                      {isINR
+                        ? (exchangeRate ? `₹${Math.round((tx.amountUSD || 0) * exchangeRate).toLocaleString('en-IN')}` : '₹--')
+                        : `$${(tx.amountUSD || 0).toFixed(2)}`}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* SUB-TAB 2: CHANNEL INTEGRATIONS */}
+      {activeSubTab === 'integrations' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Read-Only VYUHOX Managed AI Engine Card */}
+          <SurfaceCard padding="24px" variant="highlight">
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div
+                  style={{
+                    width: '44px',
+                    height: '44px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, #6366F1 0%, #38BDF8 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFFFFF',
+                    boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Cpu size={22} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ fontSize: '1.125rem', fontWeight: '800', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                      VYUHOX Managed AI Engine: Active
+                    </h3>
+                    <StatusPill status="Zero-Key Enterprise Gateway" variant="indigo" pulse />
+                  </div>
+                  <p style={{ fontSize: '0.8125rem', color: '#94A3B8', margin: '4px 0 0 0', maxWidth: '780px', lineHeight: 1.5 }}>
+                    Your workspace is fully connected to VYUHOX&apos;s centrally managed AI Gateway. All workspace intelligence — Sanjaya Co-Founder, Maya Voice Closer, Waterfall Lead Outreach, Social Video Studio, and Paid Ads Optimizer — automatically inherit central multi-model LLM compute. <strong>Zero client API keys required.</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Provider Support Pills */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                flexWrap: 'wrap',
+                marginTop: '18px',
+                paddingTop: '16px',
+                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                Active LLM Providers:
+              </span>
+              {[
+                { name: 'Google Gemini 2.5 Flash / Pro', status: 'Healthy' },
+                { name: 'Anthropic Claude 3.5 Sonnet', status: 'Standby' },
+                { name: 'OpenAI GPT-4o / Whisper', status: 'Standby' },
+                { name: 'DeepSeek V3 / R1', status: 'Standby' },
+                { name: 'Groq Llama 3.3 70B', status: 'Ultra-Fast' },
+              ].map((p) => (
+                <span
+                  key={p.name}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    fontSize: '0.72rem',
+                    color: '#EDEDED',
+                    background: 'rgba(255, 255, 255, 0.04)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '6px',
+                    padding: '3px 8px',
+                  }}
+                >
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10B981' }} />
+                  <strong>{p.name}</strong>
+                  <span style={{ color: '#64748B', fontSize: '0.65rem' }}>({p.status})</span>
+                </span>
+              ))}
+            </div>
+          </SurfaceCard>
+
+          {/* Carrier & Ad Channel Gateways */}
+          <SurfaceCard padding="24px" variant="base">
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: '0 0 16px 0', fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+              Carrier &amp; Media Channel Gateways
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {integrations.map((svc) => (
+                <div
+                  key={svc.name}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 16px',
+                    borderRadius: '8px',
+                    background: 'rgba(255, 255, 255, 0.02)',
+                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#FFFFFF' }}>{svc.name}</span>
+                      <span
+                        style={{
+                          fontSize: '0.65rem',
+                          fontWeight: '700',
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          color: '#94A3B8',
+                        }}
+                      >
+                        {svc.category}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>{svc.desc}</div>
+                  </div>
+                  <StatusPill status={svc.status} variant={svc.variant} />
+                </div>
+              ))}
+            </div>
+          </SurfaceCard>
+        </div>
+      )}
+
+      {/* SUB-TAB 3: WORKSPACE & AUTONOMY */}
+      {activeSubTab === 'workspace' && (
+        <SurfaceCard padding="28px" variant="base" style={{ maxWidth: '800px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+            <Building2 size={20} color="#38BDF8" />
+            <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+              Workspace Identity &amp; Autonomy Controls
             </h3>
           </div>
 
-          <form onSubmit={handleSaveWorkspace} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <form onSubmit={handleSaveWorkspace} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Business / Organization Name
               </label>
               <input
@@ -120,90 +696,103 @@ export default function SettingsWalletView({
                 onChange={(e) => setName(e.target.value)}
                 className="input-glass"
                 required
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
               />
             </div>
 
-            <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                Industry Sector
-              </label>
-              <select
-                value={['B2B', 'Cybersecurity', 'Crypto', 'Fintech', 'Health', 'EdTech', 'Ecommerce', 'D2C', 'Local'].includes(industry) ? industry : 'Custom'}
-                onChange={(e) => {
-                  if (e.target.value !== 'Custom') {
-                    setIndustry(e.target.value);
-                  }
-                }}
-                className="input-glass"
-                style={{ cursor: 'pointer' }}
-              >
-                <option value="B2B">B2B SaaS / Services</option>
-                <option value="Cybersecurity">Cybersecurity & PQC</option>
-                <option value="Crypto">Crypto & Web3</option>
-                <option value="Fintech">Fintech & Capital Markets</option>
-                <option value="Health">Healthcare & Biotech</option>
-                <option value="EdTech">EdTech & Education</option>
-                <option value="Ecommerce">Ecommerce & Retail</option>
-                <option value="D2C">D2C Brand</option>
-                <option value="Local">Local & Professional Services</option>
-                <option value="Custom">Custom / Other Industry (Specify below)</option>
-              </select>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div>
+                <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                  Industry Sector
+                </label>
+                <select
+                  value={['B2B', 'Cybersecurity', 'Crypto', 'Fintech', 'Health', 'EdTech', 'Ecommerce', 'D2C', 'Local'].includes(industry) ? industry : 'Custom'}
+                  onChange={(e) => {
+                    if (e.target.value !== 'Custom') {
+                      setIndustry(e.target.value);
+                    }
+                  }}
+                  className="input-glass"
+                  style={{ width: '100%', height: '40px', padding: '0 10px', background: '#0D1119', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', cursor: 'pointer' }}
+                >
+                  <option value="B2B">B2B SaaS / Services</option>
+                  <option value="Cybersecurity">Cybersecurity &amp; PQC</option>
+                  <option value="Crypto">Crypto &amp; Web3</option>
+                  <option value="Fintech">Fintech &amp; Capital Markets</option>
+                  <option value="Health">Healthcare &amp; Biotech</option>
+                  <option value="EdTech">EdTech &amp; Education</option>
+                  <option value="Ecommerce">Ecommerce &amp; Retail</option>
+                  <option value="D2C">D2C Brand</option>
+                  <option value="Local">Local &amp; Professional Services</option>
+                  <option value="Custom">Custom / Other Industry</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                  Autonomy Level
+                </label>
+                <select
+                  value={autonomyLevel}
+                  onChange={(e) => setAutonomyLevel(e.target.value)}
+                  className="input-glass"
+                  style={{ width: '100%', height: '40px', padding: '0 10px', background: '#0D1119', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', cursor: 'pointer' }}
+                >
+                  <option value="L1">L1 — Manual (Human Approval for every call &amp; message)</option>
+                  <option value="L2">L2 — Semi-Autonomous (Drafts created, human one-click confirm)</option>
+                  <option value="L3">L3 — Conditional (Safe speed-to-lead auto-dial, review edge cases)</option>
+                  <option value="L4">L4 — Autonomous AI Company (Full auto-dial &amp; social optimization)</option>
+                  <option value="L5">L5 — Self-Upgrading Co-Founder (Continuous strategy evolution)</option>
+                </select>
+              </div>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                Custom Business Category & Niche
+              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                Custom Business Category &amp; Niche
               </label>
               <input
                 type="text"
                 value={businessCategory}
-                onChange={(e) => {
-                  setBusinessCategory(e.target.value);
-                  if (industry === 'Custom' || !['B2B', 'Cybersecurity', 'Crypto', 'Fintech', 'Health', 'EdTech', 'Ecommerce', 'D2C', 'Local'].includes(industry)) {
-                    setIndustry(e.target.value || 'Custom');
-                  }
-                }}
+                onChange={(e) => setBusinessCategory(e.target.value)}
                 placeholder="e.g. Post-Quantum Cryptography & Enterprise Risk Readiness"
                 className="input-glass"
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
               />
-              <span style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '4px', display: 'block' }}>
-                Define your exact business niche so autonomous SDRs and Voice Agents tailor their pitch.
-              </span>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                Business Model & Offering Explanation
+              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                Business Model &amp; Offering Description
               </label>
               <textarea
                 value={businessModelDescription}
                 onChange={(e) => setBusinessModelDescription(e.target.value)}
-                placeholder="Explain how your business operates, your revenue model (subscription, commission, retainer), who your target buyers are, and your primary value proposition..."
+                placeholder="Explain how your business operates, revenue models, target buyers, and primary value propositions..."
                 className="input-glass"
                 rows={3}
-                style={{ width: '100%', resize: 'vertical', minHeight: '75px', lineHeight: '1.4', fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '10px 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', resize: 'vertical', minHeight: '80px', lineHeight: 1.5, fontFamily: 'inherit' }}
               />
-              <span style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '4px', display: 'block' }}>
-                Used by Sophia CMO and Marcus SDR to formulate precision outbound hooks and objection handling.
-              </span>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Company Website Domain
               </label>
               <input
                 type="text"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
-                placeholder="e.g. quantumshield.io or yourdomain.com"
+                placeholder="e.g. quantumshield.io"
                 className="input-glass"
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
               />
             </div>
 
             {wsSaveMessage && (
-              <div style={{ fontSize: '0.75rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle size={14} /> {wsSaveMessage}
+              <div style={{ fontSize: '0.7875rem', color: '#10B981', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <CheckCircle size={15} />
+                <span>{wsSaveMessage}</span>
               </div>
             )}
 
@@ -211,302 +800,28 @@ export default function SettingsWalletView({
               type="submit"
               disabled={isSavingWs}
               className="btn-primary"
-              style={{ marginTop: '8px' }}
+              style={{
+                alignSelf: 'flex-start',
+                padding: '10px 22px',
+                borderRadius: '8px',
+                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                fontWeight: '700',
+                fontSize: '0.8125rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginTop: '6px',
+              }}
             >
-              <Save size={15} /> {isSavingWs ? 'Saving...' : 'Save Workspace Changes'}
+              <Save size={15} />
+              <span>{isSavingWs ? 'Saving Changes...' : 'Save Workspace Changes'}</span>
             </button>
           </form>
-        </div>
-
-        {/* GTM Billing & Wallet Card (Mercury / Stripe S-Tier Architecture) */}
-        <div className="specular-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CreditCard size={18} color="#10B981" />
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
-                Prepaid Autonomous Wallet
-              </h3>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span className="badge badge-emerald" style={{ fontSize: '0.675rem' }}>
-                $0.00 Floor Protected
-              </span>
-              <span className="badge badge-cyan" style={{ fontSize: '0.675rem' }}>
-                Stripe Escrow
-              </span>
-            </div>
-          </div>
-
-          {/* Current Balance Display */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(2, 132, 199, 0.12) 100%)',
-            border: '1px solid rgba(16, 185, 129, 0.35)',
-            boxShadow: 'var(--shadow-specular)',
-            borderRadius: '12px',
-            padding: '20px',
-          }}>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: '700' }}>
-              Available Autonomous Reserve
-            </div>
-            <div className="tabular-nums" style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '2.4rem',
-              fontWeight: '900',
-              color: '#F8FAFC',
-              margin: '4px 0',
-              letterSpacing: '-0.02em',
-            }}>
-              {isINR
-                ? (exchangeRate ? `₹${Math.round((wallet?.balanceUSD || 0) * exchangeRate).toLocaleString('en-IN')}` : '₹--')
-                : `$${(wallet?.balanceUSD || 0).toFixed(2)}`}{' '}
-              <span style={{ fontSize: '1rem', color: '#10B981', fontWeight: '700' }}>
-                {isINR ? 'INR (₹)' : 'USD ($)'}
-              </span>
-            </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-              {isINR && (
-                <span style={{ color: '#38BDF8', fontWeight: '600', marginRight: '6px' }}>
-                  (~${(wallet?.balanceUSD || 0).toFixed(2)} USD reserve) •
-                </span>
-              )}
-              Funds sub-700ms voice calls, contact enrichments, and automated messaging with zero overdraft risk.
-            </div>
-          </div>
-
-          {/* Deposit Selector */}
-          <div>
-            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
-              Instant Top-Up Chips
-            </label>
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-              {(isINR ? ['2000', '5000', '10000', '25000'] : ['50', '100', '250', '500']).map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => setDepositAmount(isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt)}
-                  className="specular-card"
-                  style={{
-                    flex: 1,
-                    padding: '8px 0',
-                    borderRadius: '8px',
-                    border: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '1px solid #10B981' : 'var(--border-hairline)',
-                    background: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                    color: depositAmount === (isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt) ? '#34D399' : 'var(--text-primary)',
-                    fontSize: '0.8125rem',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                    transition: 'all var(--duration-fast)',
-                  }}
-                >
-                  {isINR ? `₹${parseInt(amt).toLocaleString('en-IN')}` : `$${amt}`}
-                </button>
-              ))}
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <input
-                type="number"
-                value={depositAmount}
-                onChange={(e) => setDepositAmount(e.target.value)}
-                placeholder="Custom Amount"
-                className="input-glass"
-                style={{ flex: 1 }}
-              />
-              <button onClick={handleDeposit} className="btn-primary" style={{ whiteSpace: 'nowrap' }}>
-                + Add Funds via Stripe
-              </button>
-            </div>
-          </div>
-
-          {/* Transparent Wholesale Carrier Rate Card */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: '8px',
-            background: 'var(--surface-1)',
-            padding: '10px 12px',
-            borderRadius: '8px',
-            border: 'var(--border-hairline)',
-            fontSize: '0.7rem',
-          }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: 'var(--text-dim)', fontWeight: '600' }}>AI VOICE</div>
-              <div className="tabular-nums" style={{ color: '#10B981', fontWeight: '800' }}>$0.012/min</div>
-            </div>
-            <div style={{ textAlign: 'center', borderLeft: 'var(--border-hairline)' }}>
-              <div style={{ color: 'var(--text-dim)', fontWeight: '600' }}>WHATSAPP</div>
-              <div className="tabular-nums" style={{ color: '#38BDF8', fontWeight: '800' }}>$0.005/msg</div>
-            </div>
-            <div style={{ textAlign: 'center', borderLeft: 'var(--border-hairline)' }}>
-              <div style={{ color: 'var(--text-dim)', fontWeight: '600' }}>SCRAPER</div>
-              <div className="tabular-nums" style={{ color: '#F59E0B', fontWeight: '800' }}>$0.020/lead</div>
-            </div>
-            <div style={{ textAlign: 'center', borderLeft: 'var(--border-hairline)' }}>
-              <div style={{ color: 'var(--text-dim)', fontWeight: '600' }}>EMAIL MX</div>
-              <div className="tabular-nums" style={{ color: '#A855F7', fontWeight: '800' }}>$0.0008/msg</div>
-            </div>
-          </div>
-
-          {/* Auto Recharge Settings */}
-          <div className="specular-card" style={{
-            padding: '14px',
-            borderRadius: '10px',
-            background: 'var(--surface-1)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div>
-                <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#F8FAFC' }}>
-                  Auto-Recharge Guardrail
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
-                  Prevent voice calls and scraper pipelines from pausing mid-execution
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={autoRecharge}
-                onChange={(e) => setAutoRecharge(e.target.checked)}
-                style={{ width: '16px', height: '16px', accentColor: '#10B981', cursor: 'pointer' }}
-              />
-            </div>
-
-            {autoRecharge && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>When below:</span>
-                <input
-                  type="number"
-                  value={rechargeThreshold}
-                  onChange={(e) => setRechargeThreshold(e.target.value)}
-                  className="input-glass"
-                  style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem' }}
-                />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Deposit:</span>
-                <input
-                  type="number"
-                  value={rechargeAmount}
-                  onChange={(e) => setRechargeAmount(e.target.value)}
-                  className="input-glass"
-                  style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem' }}
-                />
-                <button
-                  type="button"
-                  onClick={handleSaveAutoRecharge}
-                  className="btn-primary"
-                  style={{ padding: '5px 12px', fontSize: '0.75rem' }}
-                >
-                  Save
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Integration Status & Transaction Ledger */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '24px' }}>
-        {/* Core Integration Services */}
-        <div className="glass-panel" style={{ padding: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-            <Key size={18} color="#8B5CF6" />
-            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
-              Service Gateways & Integrations
-            </h3>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {integrations.map((svc, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '10px 12px',
-                  borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#F8FAFC' }}>{svc.name}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>{svc.key}</div>
-                </div>
-                <span className={`badge ${svc.status === 'Connected' || svc.status === 'Active' ? 'badge-emerald' : 'badge-gray'}`}>
-                  {svc.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Transaction History Ledger */}
-        <div className="glass-panel" style={{ padding: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} color="#06B6D4" />
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700' }}>
-                Wallet Transaction Ledger
-              </h3>
-            </div>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
-              {wallet?.transactions?.length || 0} Events Logged
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '340px', overflowY: 'auto' }}>
-            {!wallet?.transactions || wallet.transactions.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-dim)', fontSize: '0.8rem' }}>
-                No transactions recorded yet.
-              </div>
-            ) : (
-              wallet.transactions.map((tx, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.04)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span className={`badge ${
-                      tx.type === 'CREDIT' ? 'badge-emerald' :
-                      tx.type === 'BONUS' ? 'badge-cyan' : 'badge-amber'
-                    }`}>
-                      {tx.type}
-                    </span>
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', color: '#F8FAFC', fontWeight: '500' }}>
-                        {tx.description}
-                      </div>
-                      <div style={{ fontSize: '0.675rem', color: 'var(--text-dim)' }}>
-                        {new Date(tx.timestamp).toLocaleString()} • {tx.referenceId || 'N/A'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{
-                    fontFamily: 'Outfit, sans-serif',
-                    fontSize: '0.9rem',
-                    fontWeight: '700',
-                    color: tx.type === 'DEBIT' ? '#F43F5E' : '#10B981',
-                  }}>
-                    {tx.type === 'DEBIT' ? '-' : '+'}
-                    {isINR
-                      ? (exchangeRate ? `₹${Math.round((tx.amountUSD || 0) * exchangeRate).toLocaleString('en-IN')}` : '₹--')
-                      : `$${(tx.amountUSD || 0).toFixed(2)}`}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
+        </SurfaceCard>
+      )}
     </div>
   );
 }

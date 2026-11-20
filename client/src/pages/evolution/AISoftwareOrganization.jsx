@@ -338,28 +338,28 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
   ];
 
   return (
-    <div style={{ display: 'flex', height: '100vh', width: '100vw', background: '#0A0F1D', color: '#F1F5F9', fontFamily: 'Inter, system-ui, sans-serif', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100vh', width: '100vw', background: 'var(--surface-0, #06080D)', color: '#F1F5F9', fontFamily: 'var(--font-sans, Inter, sans-serif)', overflow: 'hidden' }}>
       {/* Left Sidebar: 21 Enterprise Blue Navigation Modules */}
-      <aside style={{ width: '280px', minWidth: '280px', background: '#0D1424', borderRight: '1px solid #1E293B', display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <aside style={{ width: '280px', minWidth: '280px', background: 'var(--surface-1, #0D1119)', borderRight: 'var(--border-hairline, 1px solid rgba(255, 255, 255, 0.08))', display: 'flex', flexDirection: 'column', height: '100%' }}>
         {/* Brand Header */}
-        <div style={{ padding: '20px 18px', borderBottom: '1px solid #1E293B', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '20px 18px', borderBottom: 'var(--border-hairline, 1px solid rgba(255, 255, 255, 0.08))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#38BDF8', boxShadow: '0 0 10px #38BDF8' }} />
-              <h1 style={{ fontSize: '1.05rem', fontWeight: '800', letterSpacing: '0.04em', color: '#FFFFFF', margin: 0 }}>VYUHOX AI ORG</h1>
+              <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', letterSpacing: '0.04em', color: '#FFFFFF', margin: 0 }}>VYUHOX AI ORG</h1>
             </div>
             <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '3px' }}>Autonomous Software Enterprise</div>
           </div>
           <button
             onClick={onNavigateHome}
-            style={{ background: '#1E293B', border: '1px solid #334155', color: '#94A3B8', borderRadius: '6px', padding: '4px 8px', fontSize: '0.72rem', cursor: 'pointer' }}
+            style={{ background: 'var(--surface-2, #141A26)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#94A3B8', borderRadius: '6px', padding: '4px 8px', fontSize: '0.72rem', cursor: 'pointer' }}
           >
             ← App
           </button>
         </div>
 
         {/* Live Cycle Pill */}
-        <div style={{ padding: '12px 16px', background: '#0F172A', borderBottom: '1px solid #1E293B', fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '12px 16px', background: 'var(--surface-2, #141A26)', borderBottom: 'var(--border-hairline, 1px solid rgba(255, 255, 255, 0.08))', fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <span style={{ color: '#64748B' }}>Cycle: </span>
             <strong style={{ color: '#38BDF8' }}>{cycle?.cycleId || 'Active Cycle'}</strong>

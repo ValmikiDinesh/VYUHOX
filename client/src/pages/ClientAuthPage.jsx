@@ -174,7 +174,7 @@ export default function ClientAuthPage({
           }}>
             V
           </div>
-          <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '0.05em' }}>
+          <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '0.02em' }}>
             VYUHOX
           </span>
           <span className="badge badge-cyan" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>
@@ -235,7 +235,7 @@ export default function ClientAuthPage({
             )}
           </div>
 
-          <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.6rem', fontWeight: '800', color: '#F8FAFC', margin: '0 0 6px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.6rem', fontWeight: '800', color: '#F8FAFC', margin: '0 0 6px', letterSpacing: '-0.025em' }}>
             {mode === 'signup' ? 'Create Your Client Workspace' : 'Sign In to Your Workspace'}
           </h1>
           <p style={{ margin: 0, fontSize: '0.85rem', color: '#94A3B8', lineHeight: 1.5 }}>

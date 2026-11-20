@@ -10,17 +10,22 @@ import {
   Shield,
   Bot,
   Zap,
+  Building2,
+  Check,
 } from 'lucide-react';
 
 export default function TopBar({
   currentUser,
+  workspaces = [],
   activeWorkspace,
+  onSelectWorkspace,
+  onOpenNewWorkspaceModal,
   operatingMode,
   onToggleOperatingMode,
   onOpenNewLeadModal,
   wallet,
   onOpenAddFundsModal,
-  socketConnected,
+  socketConnected = true,
   onViewLanding,
   onSignOut,
   currency = 'INR',
@@ -31,15 +36,21 @@ export default function TopBar({
   onNavigateTab,
   onOpenSanjayaVoiceModal,
   onOpenCommandPalette,
+  activeTab = 'dashboard',
 }) {
   const isINR = currency === 'INR';
   const [profileOpen, setProfileOpen] = useState(false);
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const profileRef = useRef(null);
+  const workspaceRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setProfileOpen(false);
+      }
+      if (workspaceRef.current && !workspaceRef.current.contains(e.target)) {
+        setWorkspaceMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -51,14 +62,39 @@ export default function TopBar({
     ? (exchangeRate ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '₹--')
     : `$${walletBalance.toFixed(2)}`;
 
+  // Tab label helper for breadcrumbs
+  const tabLabels = {
+    'dashboard': 'Executive Dashboard',
+    'ai-company': 'AI Company HQ',
+    'leads': 'Lead Finder & CRM',
+    'inbox': 'Omnichannel Inbox',
+    'voice': 'Maya Voice Closer',
+    'social': 'Social Video Studio',
+    'ads': 'Paid Ads Optimizer',
+    'seo-aeo': 'SEO & AEO Engine',
+    'calendar': 'Calendar & Bookings',
+    'strategy': 'Strategy & Brain',
+    'integrations': 'Carrier Integrations',
+    'compliance': 'Deliverability & DNC',
+    'settings': 'Settings & Wallet',
+    'admin-plans': 'Super Admin Console',
+    'ai-software-org': 'Autonomous AI Software Org',
+  };
+
+  const activeModuleLabel = tabLabels[activeTab] || 'Workspace';
+
+  // Autonomy level calculation (L1 through L5)
+  const autonomyLevel = activeWorkspace?.autonomyLevel || (operatingMode === 'AI_COMPANY' ? 'L4' : 'L2');
+
   return (
     <header
+      className="vyuhox-topbar"
       style={{
-        height: '48px',
-        background: 'rgba(8, 11, 18, 0.85)',
+        height: '52px',
+        background: 'rgba(13, 17, 25, 0.88)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: 'var(--border-hairline)',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -66,34 +102,159 @@ export default function TopBar({
         position: 'sticky',
         top: 0,
         zIndex: 40,
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans, Inter, sans-serif)',
       }}
     >
-      {/* Left: Breadcrumbs & Living Heartbeat Indicator */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}>
+      {/* Specular hairline top reflection */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: '1px',
+          background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Left: Breadcrumbs & Workspace Selector Dropdown */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem' }}>
           <span style={{ color: '#64748B', fontWeight: '500' }}>VYUHOX</span>
-          <span style={{ color: '#334155' }}>/</span>
-          <span style={{ color: '#F8FAFC', fontWeight: '700' }}>
-            {activeWorkspace?.name || 'Workspace'}
-          </span>
-          <span
-            style={{
-              fontSize: '0.65rem',
-              fontWeight: '700',
-              padding: '1px 6px',
-              borderRadius: '9999px',
-              background: 'rgba(56, 189, 248, 0.1)',
-              color: '#38BDF8',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              marginLeft: '4px',
-            }}
-          >
-            {operatingMode === 'AI_COMPANY' ? 'Autonomous AI' : 'Tool Mode'}
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
+
+          {/* Workspace Selector Dropdown */}
+          <div style={{ position: 'relative' }} ref={workspaceRef}>
+            <button
+              onClick={() => setWorkspaceMenuOpen(!workspaceMenuOpen)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                color: '#FFFFFF',
+                fontWeight: '600',
+                fontSize: '0.8125rem',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)')}
+              onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)')}
+            >
+              <Building2 size={13} style={{ color: '#38BDF8' }} />
+              <span>{activeWorkspace?.name || 'Workspace'}</span>
+              <ChevronDown size={12} style={{ color: '#64748B' }} />
+            </button>
+
+            {/* Workspace Dropdown Flyout */}
+            {workspaceMenuOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: 'calc(100% + 6px)',
+                  width: '240px',
+                  background: 'var(--surface-elevated, #141A26)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '10px',
+                  boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
+                  padding: '6px',
+                  zIndex: 100,
+                  backdropFilter: 'blur(16px)',
+                }}
+              >
+                <div style={{ padding: '6px 8px', fontSize: '0.6875rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase' }}>
+                  Select Workspace
+                </div>
+                <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  {workspaces.length > 0 ? (
+                    workspaces.map((ws) => {
+                      const isCurrent = (activeWorkspace?._id || activeWorkspace?.id) === (ws._id || ws.id);
+                      return (
+                        <button
+                          key={ws._id || ws.id}
+                          onClick={() => {
+                            if (onSelectWorkspace) onSelectWorkspace(ws);
+                            setWorkspaceMenuOpen(false);
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '6px 8px',
+                            background: isCurrent ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+                            border: 'none',
+                            borderRadius: '6px',
+                            color: isCurrent ? '#FFFFFF' : '#94A3B8',
+                            fontSize: '0.7875rem',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!isCurrent) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!isCurrent) e.currentTarget.style.background = 'transparent';
+                          }}
+                        >
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {ws.name}
+                          </span>
+                          {isCurrent && <Check size={13} style={{ color: '#38BDF8' }} />}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <div style={{ padding: '6px 8px', color: '#64748B', fontSize: '0.75rem' }}>
+                      {activeWorkspace?.name || 'Default Workspace'}
+                    </div>
+                  )}
+                </div>
+
+                {onOpenNewWorkspaceModal && (
+                  <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', marginTop: '4px', paddingTop: '4px' }}>
+                    <button
+                      onClick={() => {
+                        setWorkspaceMenuOpen(false);
+                        onOpenNewWorkspaceModal();
+                      }}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 8px',
+                        background: 'transparent',
+                        border: 'none',
+                        borderRadius: '6px',
+                        color: '#38BDF8',
+                        fontSize: '0.75rem',
+                        fontWeight: '600',
+                        cursor: 'pointer',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                    >
+                      <Plus size={13} />
+                      <span>Create New Workspace</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
+          <span style={{ color: '#94A3B8', fontWeight: '500' }}>
+            {activeModuleLabel}
           </span>
         </div>
 
-        {/* Live Socket Telemetry Dot */}
+        {/* Live Cluster Socket Telemetry Dot */}
         <div
           title={socketConnected ? 'Cluster Live & Synchronized' : 'Connecting to Cluster...'}
           style={{
@@ -103,14 +264,23 @@ export default function TopBar({
             padding: '2px 8px',
             borderRadius: '9999px',
             background: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.2)',
-            fontSize: '0.68rem',
+            border: '1px solid rgba(16, 185, 129, 0.22)',
+            fontSize: '0.6875rem',
             color: '#10B981',
             fontWeight: '600',
           }}
         >
-          <span className="pulse-emerald" />
-          <span>{socketConnected ? 'Live' : 'Reconnecting'}</span>
+          <span
+            style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              background: '#10B981',
+              boxShadow: '0 0 6px rgba(16, 185, 129, 0.5)',
+              animation: socketConnected ? 'pulse 2s infinite' : 'none',
+            }}
+          />
+          <span>{socketConnected ? 'Live' : 'Syncing'}</span>
         </div>
       </div>
 
@@ -124,24 +294,24 @@ export default function TopBar({
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          width: '320px',
-          height: '30px',
-          background: 'rgba(255, 255, 255, 0.04)',
-          border: 'var(--border-hairline)',
+          width: '280px',
+          height: '32px',
+          background: 'rgba(255, 255, 255, 0.03)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '8px',
           padding: '0 10px',
           cursor: 'pointer',
           color: '#64748B',
-          fontSize: '0.78rem',
+          fontSize: '0.7875rem',
           transition: 'all 0.15s ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.07)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
           e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
+          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
         }}
       >
         <Search size={14} style={{ color: '#64748B' }} />
@@ -149,50 +319,79 @@ export default function TopBar({
         <kbd
           style={{
             fontSize: '0.65rem',
-            padding: '1px 5px',
+            padding: '2px 5px',
             borderRadius: '4px',
             background: 'rgba(255, 255, 255, 0.08)',
             color: '#94A3B8',
-            fontFamily: 'monospace',
+            fontFamily: 'var(--font-mono, monospace)',
           }}
         >
           ⌘K
         </kbd>
       </div>
 
-      {/* Right: Currency Toggle, Compute Wallet, Quick Action, Profile */}
+      {/* Right: Sanjaya Quick Action, Autonomy Badge, Currency Toggle, Compute Wallet, Profile */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {/* Direct Link to Standalone Autonomous AI Software Organization */}
-        <a
-          href="/AISoftwareOrganization"
+        {/* ⚡ Ask Sanjaya Co-Founder Quick Launcher */}
+        <button
+          onClick={onOpenSanjayaVoiceModal}
+          title="Launch Sanjaya AI Co-Founder (Voice & Intelligence Dock)"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'linear-gradient(90deg, rgba(2, 132, 199, 0.25) 0%, rgba(56, 189, 248, 0.15) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            color: '#38BDF8',
+            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(56, 189, 248, 0.15) 100%)',
+            border: '1px solid rgba(99, 102, 241, 0.35)',
+            color: '#A5B4FC',
             borderRadius: '6px',
-            padding: '5px 10px',
+            padding: '4px 10px',
             fontSize: '0.75rem',
-            fontWeight: '700',
-            textDecoration: 'none',
-            letterSpacing: '0.02em',
+            fontWeight: '600',
+            cursor: 'pointer',
+            transition: 'all 0.15s ease',
           }}
-          title="Open Standalone Autonomous AI Software Organization"
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.6)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(56, 189, 248, 0.22) 100%)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.35)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(56, 189, 248, 0.15) 100%)';
+          }}
         >
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38BDF8', boxShadow: '0 0 6px #38BDF8' }} />
-          AI Software Org
-        </a>
-        {/* Currency Switcher Pill */}
+          <Zap size={13} style={{ color: '#818CF8' }} />
+          <span>Ask Sanjaya</span>
+        </button>
+
+        {/* Autonomy Level Pill */}
+        <div
+          title={`Autonomous Capability: Level ${autonomyLevel} (${operatingMode === 'AI_COMPANY' ? 'Autonomous AI Company' : 'Self-Serve Tool Mode'})`}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+            padding: '3px 8px',
+            borderRadius: '6px',
+            background: 'rgba(56, 189, 248, 0.08)',
+            border: '1px solid rgba(56, 189, 248, 0.22)',
+            fontSize: '0.72rem',
+            fontWeight: '700',
+            color: '#38BDF8',
+          }}
+        >
+          <Bot size={12} />
+          <span>{autonomyLevel}</span>
+        </div>
+
+        {/* Dynamic Currency Toggle ($ USD / ₹ INR) */}
         {onToggleCurrency && (
           <div
             style={{
               display: 'flex',
               background: 'rgba(255, 255, 255, 0.04)',
               borderRadius: '6px',
-              border: 'var(--border-hairline)',
-              padding: '1px',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              padding: '2px',
             }}
           >
             <button
@@ -201,9 +400,9 @@ export default function TopBar({
                 border: 'none',
                 background: !isINR ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
                 color: !isINR ? '#38BDF8' : '#64748B',
-                borderRadius: '5px',
+                borderRadius: '4px',
                 padding: '2px 7px',
-                fontSize: '0.68rem',
+                fontSize: '0.6875rem',
                 fontWeight: '700',
                 cursor: 'pointer',
               }}
@@ -216,9 +415,9 @@ export default function TopBar({
                 border: 'none',
                 background: isINR ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
                 color: isINR ? '#FBBF24' : '#64748B',
-                borderRadius: '5px',
+                borderRadius: '4px',
                 padding: '2px 7px',
-                fontSize: '0.68rem',
+                fontSize: '0.6875rem',
                 fontWeight: '700',
                 cursor: 'pointer',
               }}
@@ -228,7 +427,7 @@ export default function TopBar({
           </div>
         )}
 
-        {/* Compute Wallet Pill */}
+        {/* Compute Wallet Balance Pill with 1-Click Add */}
         <button
           onClick={onOpenAddFundsModal}
           title="Deposit prepaid compute funds"
@@ -239,7 +438,7 @@ export default function TopBar({
             padding: '4px 10px',
             borderRadius: '6px',
             background: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
+            border: '1px solid rgba(16, 185, 129, 0.24)',
             color: '#10B981',
             fontSize: '0.75rem',
             fontWeight: '700',
@@ -250,27 +449,38 @@ export default function TopBar({
           onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(16, 185, 129, 0.08)')}
         >
           <CreditCard size={12} />
-          <span className="tabular-nums">{formattedBalance}</span>
-          <span style={{ fontSize: '0.65rem', color: '#34D399', opacity: 0.8 }}>+ Add</span>
+          <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
+            {formattedBalance}
+          </span>
+          <span style={{ fontSize: '0.65rem', color: '#34D399', opacity: 0.85 }}>+ Add</span>
         </button>
 
-        {/* 1-Click Fast Action */}
-        <button
-          onClick={onOpenNewLeadModal}
-          className="btn-primary"
-          style={{
-            height: '28px',
-            padding: '0 10px',
-            fontSize: '0.75rem',
-            gap: '4px',
-            borderRadius: '6px',
-          }}
-        >
-          <Plus size={13} />
-          <span>New Lead</span>
-        </button>
+        {/* 1-Click New Lead Quick Action */}
+        {onOpenNewLeadModal && (
+          <button
+            onClick={onOpenNewLeadModal}
+            className="btn-primary"
+            style={{
+              height: '30px',
+              padding: '0 10px',
+              fontSize: '0.75rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              borderRadius: '6px',
+              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+              color: '#FFFFFF',
+              border: 'none',
+              cursor: 'pointer',
+              fontWeight: '600',
+            }}
+          >
+            <Plus size={13} />
+            <span>New Lead</span>
+          </button>
+        )}
 
-        {/* Consolidated Profile Popover */}
+        {/* User Identity Popover */}
         <div style={{ position: 'relative' }} ref={profileRef}>
           <button
             onClick={() => setProfileOpen(!profileOpen)}
@@ -286,16 +496,17 @@ export default function TopBar({
           >
             <div
               style={{
-                width: '26px',
-                height: '26px',
+                width: '28px',
+                height: '28px',
                 borderRadius: '50%',
                 background: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '0.7rem',
+                fontSize: '0.72rem',
                 fontWeight: '800',
                 color: '#FFFFFF',
+                boxShadow: '0 0 10px rgba(56, 189, 248, 0.3)',
               }}
             >
               {currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}
@@ -309,103 +520,125 @@ export default function TopBar({
                 position: 'absolute',
                 right: 0,
                 top: 'calc(100% + 8px)',
-                width: '220px',
-                background: '#0B0F19',
-                border: 'var(--border-hairline)',
-                boxShadow: 'var(--specular-top-elevated), 0 20px 40px rgba(0,0,0,0.7)',
+                width: '230px',
+                background: 'var(--surface-elevated, #141A26)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.7)',
                 borderRadius: '10px',
                 padding: '6px',
                 zIndex: 100,
+                backdropFilter: 'blur(20px)',
               }}
             >
               <div style={{ padding: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#FFFFFF' }}>
+                <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#FFFFFF' }}>
                   {currentUser?.name || 'Founder'}
                 </div>
-                <div style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
                   {currentUser?.email || 'client@vyuhox.ai'}
+                </div>
+                <div
+                  style={{
+                    display: 'inline-block',
+                    marginTop: '4px',
+                    fontSize: '0.625rem',
+                    fontWeight: '700',
+                    color: '#38BDF8',
+                    background: 'rgba(56, 189, 248, 0.12)',
+                    padding: '1px 6px',
+                    borderRadius: '4px',
+                  }}
+                >
+                  {rolePersona === 'superadmin' ? 'Super Admin' : 'Workspace Member'}
                 </div>
               </div>
 
-              <div style={{ padding: '4px 0' }}>
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    if (onToggleOperatingMode) onToggleOperatingMode();
-                  }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 8px',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    color: '#94A3B8',
-                    fontSize: '0.75rem',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <Bot size={13} />
-                  <span>Toggle Operating Mode</span>
-                </button>
+              <div style={{ padding: '4px 0', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                {onToggleOperatingMode && (
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onToggleOperatingMode();
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '7px 8px',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: '6px',
+                      color: '#94A3B8',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <Bot size={13} />
+                    <span>Toggle Operating Mode</span>
+                  </button>
+                )}
 
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    if (onViewLanding) onViewLanding();
-                  }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 8px',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    color: '#94A3B8',
-                    fontSize: '0.75rem',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <ExternalLink size={13} />
-                  <span>View Public Marketing Site</span>
-                </button>
+                {onViewLanding && (
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onViewLanding();
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '7px 8px',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: '6px',
+                      color: '#94A3B8',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <ExternalLink size={13} />
+                    <span>View Public Website</span>
+                  </button>
+                )}
 
-                <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    if (onSignOut) onSignOut();
-                  }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '7px 8px',
-                    background: 'transparent',
-                    border: 'none',
-                    borderRadius: '6px',
-                    color: '#EF4444',
-                    fontSize: '0.75rem',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.1)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <LogOut size={13} />
-                  <span>Sign Out</span>
-                </button>
+                {onSignOut && (
+                  <button
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onSignOut();
+                    }}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '7px 8px',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: '6px',
+                      color: '#EF4444',
+                      fontSize: '0.75rem',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      marginTop: '2px',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(239,68,68,0.1)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <LogOut size={13} />
+                    <span>Sign Out</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
