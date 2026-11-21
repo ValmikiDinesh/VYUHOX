@@ -1,5 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import multer from 'multer';
 import { GtmStrategy } from '../models/GtmStrategy.js';
 import { Workspace } from '../models/Workspace.js';
 import { ScannerService } from '../services/ScannerService.js';
@@ -12,8 +13,22 @@ import { PlatformConfig } from '../models/PlatformConfig.js';
 import { vyuhoxMasterBrain } from '../services/ai/VyuhoxMasterBrainService.js';
 import { WhatsAppTemplateService } from '../services/messaging/WhatsAppTemplateService.js';
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
+import { PdfTextExtractor } from '../utils/PdfTextExtractor.js';
+import { BoardroomFlywheelService } from '../services/ai/BoardroomFlywheelService.js';
 
 const router = express.Router();
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB max
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || (file.originalname && file.originalname.toLowerCase().endsWith('.pdf'))) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF brochure documents are allowed.'));
+    }
+  },
+});
 
 // Helper to broadcast socket events to workspace room
 const emitProgress = (req, workspaceId, step, message, progressPercent) => {
@@ -23,6 +38,20 @@ const emitProgress = (req, workspaceId, step, message, progressPercent) => {
       step,
       message,
       progressPercent,
+      timestamp: new Date().toISOString(),
+    });
+  }
+};
+
+// Stage 3 & 4 Live Socket.IO Assembly Theater progress emitter
+const emitStage = (req, workspaceId, stageNumber, stageName, percent, details = {}) => {
+  const io = req.app.get('io');
+  if (io && workspaceId) {
+    io.to(workspaceId.toString()).emit('onboarding:stage', {
+      stageNumber,
+      stageName,
+      percent,
+      details,
       timestamp: new Date().toISOString(),
     });
   }
@@ -281,6 +310,330 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
       message: clientSafeMessage,
       isAiUnavailable: isAiError,
     });
+  }
+});
+
+/**
+ * POST /api/strategy/onboard-brochure
+ * WP-08A: Upload company PDF brochure / pitch deck
+ * Server-side PDF text extraction, 4-Pass Strategy Brain, strictly updates single workspace in place.
+ */
+router.post('/onboard-brochure', authMiddleware, verifyWorkspaceAccess('workspaceId'), (req, res, next) => {
+  pdfUpload.single('file')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'Active workspace required' });
+    }
+
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'Brochure PDF document is required.' });
+    }
+
+    const workspace = await Workspace.findById(workspaceId);
+    if (!workspace) {
+      return res.status(404).json({ success: false, message: 'Workspace not found' });
+    }
+
+    emitStage(req, workspaceId, 1, 'Mapping Site & Extracting Pages', 25, { filename: req.file.originalname });
+
+    // 1. Extract text cleanly from PDF buffer
+    const extractedText = PdfTextExtractor.extractTextFromBuffer(req.file.buffer);
+    if (!extractedText || extractedText.length < 50) {
+      return res.status(422).json({
+        success: false,
+        message: 'Could not extract readable text from PDF brochure. Please upload a text-readable PDF.',
+      });
+    }
+
+    const lines = extractedText.split('\n').map((l) => l.trim()).filter(Boolean);
+    const businessName = req.body.businessName || workspace.name || lines[0] || 'Enterprise Client';
+    const clientIndustry = req.body.businessCategory || workspace.businessCategory || workspace.industry || 'B2B Commercial Services';
+
+    emitStage(req, workspaceId, 2, 'Extracting Visual Brand Kit', 45);
+
+    // 2. Synthesize 4-Pass Strategy
+    emitStage(req, workspaceId, 3, 'Pass 1-4 Executive Strategy Synthesis', 70);
+
+    const syntheticExtractedData = {
+      url: workspace.businessUrl || `https://${businessName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+      domainName: `${businessName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+      businessName,
+      title: `${businessName} Corporate Brochure`,
+      metaDescription: lines.slice(0, 3).join(' ').slice(0, 250),
+      h1List: [businessName, lines[0] || businessName],
+      h2List: lines.filter((l) => l.length > 5 && l.length < 60).slice(0, 8),
+      detectedFeatures: lines.filter((l) => l.length > 20 && l.length < 180).slice(0, 10),
+      detectedPricing: [workspace.currency === 'INR' ? 'Competitive INR ₹ Rates' : 'Competitive USD $ Rates'],
+      keyParagraphs: lines.filter((l) => l.length > 50).slice(0, 6),
+      isLiveCrawl: true,
+      visualBrandKit: {
+        logoUrl: workspace.logo || '',
+        primaryColor: workspace.branding?.primaryColor || '#DAAE62',
+        secondaryColor: '#0369A1',
+        accentColor: '#22C58B',
+      },
+    };
+
+    const strategyData = await ScannerService.synthesizeStrategy(syntheticExtractedData, {
+      workspaceName: businessName,
+      industry: clientIndustry,
+      businessCategory: clientIndustry,
+      currency: workspace.currency || 'INR',
+    });
+
+    emitStage(req, workspaceId, 4, 'Staging First Creative & Prospect Search', 90);
+
+    // Update client's existing single workspace IN PLACE (Strict 1:1 Workspace Invariant)
+    workspace.name = businessName;
+    workspace.industry = clientIndustry;
+    workspace.businessCategory = clientIndustry;
+    workspace.onboardingCompleted = true;
+    await workspace.save();
+
+    // Create GtmStrategy
+    const gtmStrategy = await GtmStrategy.create({
+      workspaceId,
+      targetUrl: syntheticExtractedData.url,
+      businessName,
+      category: clientIndustry,
+      growthEngine: strategyData.growthEngine || 'OUTBOUND_B2B',
+      rawExtractedData: syntheticExtractedData,
+      analysisResult: strategyData,
+      businessPlanDocument: strategyData.businessPlanDocument,
+      status: 'ACTIVE',
+    });
+
+    workspace.currentStrategyId = gtmStrategy._id;
+    await workspace.save();
+
+    // Save 4-Pass Strategy into BusinessBrain
+    await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      {
+        $set: {
+          strategyPasses: strategyData.strategyPasses,
+          crawlEngineUsed: 'BROCHURE_PDF_EXTRACTION',
+          pagesCrawledCount: 1,
+        },
+      },
+      { upsert: false }
+    );
+
+    emitStage(req, workspaceId, 5, 'Ready', 100);
+
+    return res.status(201).json({
+      success: true,
+      workspace,
+      strategy: gtmStrategy,
+      message: 'Brochure onboarding completed successfully. Business Brain calibrated.',
+    });
+  } catch (err) {
+    console.error('[OnboardBrochure Error]:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+/**
+ * POST /api/strategy/onboard-interview
+ * WP-08A: 4-Question Sanjaya Interview Onboarding
+ * Strictly updates existing single workspace in place.
+ */
+router.post('/onboard-interview', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'Active workspace required' });
+    }
+
+    const q1OfferingPrice = req.body.q1OfferingPrice || req.body.productsAndPricing;
+    const q2IdealBuyerRegion = req.body.q2IdealBuyerRegion || req.body.idealBuyerAndCity;
+    const q3CompetitiveMoat = req.body.q3CompetitiveMoat || req.body.competitiveEdge;
+    const q4Goal90Day = req.body.q4Goal90Day || req.body.goal90Days;
+    const inputName = req.body.businessName;
+
+    if (!q1OfferingPrice || !q2IdealBuyerRegion) {
+      return res.status(400).json({
+        success: false,
+        message: 'Questions 1 and 2 (Offering & Ideal Buyer) are mandatory for interview onboarding.',
+      });
+    }
+
+    const workspace = await Workspace.findById(workspaceId);
+    if (!workspace) {
+      return res.status(404).json({ success: false, message: 'Workspace not found' });
+    }
+
+    const businessName = (inputName || workspace.name || 'Local Enterprise').trim();
+    const isIndia = workspace.currency === 'INR' || workspace.billingRegion === 'IN';
+    const currency = isIndia ? 'INR' : 'USD';
+
+    emitStage(req, workspaceId, 1, 'Mapping Site & Extracting Pages', 25, { mode: 'SANJAYA_INTERVIEW' });
+    emitStage(req, workspaceId, 2, 'Extracting Visual Brand Kit', 45);
+    emitStage(req, workspaceId, 3, 'Pass 1-4 Executive Strategy Synthesis', 70);
+
+    const syntheticExtractedData = {
+      url: workspace.businessUrl || `https://${businessName.toLowerCase().replace(/[^a-z0-9]/g, '')}.local`,
+      domainName: `${businessName.toLowerCase().replace(/[^a-z0-9]/g, '')}.local`,
+      businessName,
+      title: `${businessName} Founder Dossier`,
+      metaDescription: `${businessName} specializing in ${q1OfferingPrice}. Target: ${q2IdealBuyerRegion}.`,
+      h1List: [businessName, String(q1OfferingPrice).slice(0, 80)],
+      h2List: ['Core Commercial Offering', 'Ideal Buyer Target', 'Competitive Advantage', '90-Day Execution Goal'],
+      detectedFeatures: [
+        String(q1OfferingPrice),
+        `Moat: ${q3CompetitiveMoat || 'Tailored high-touch execution'}`,
+        `90-Day Goal: ${q4Goal90Day || 'Scale revenue and customer acquisition'}`,
+      ],
+      detectedPricing: [String(q1OfferingPrice).match(/(\$\s*\d+|₹\s*[\d,]+)/)?.[0] || (isIndia ? '₹25,000' : '$1,000')],
+      keyParagraphs: [
+        `Core Offer: ${q1OfferingPrice}`,
+        `Target Market: ${q2IdealBuyerRegion}`,
+        `Moat: ${q3CompetitiveMoat || 'Proprietary domain expertise and verified client delivery.'}`,
+      ],
+      isLiveCrawl: true,
+      visualBrandKit: {
+        logoUrl: workspace.logo || '',
+        primaryColor: workspace.branding?.primaryColor || '#DAAE62',
+        secondaryColor: '#0369A1',
+        accentColor: '#22C58B',
+      },
+    };
+
+    const strategyData = await ScannerService.synthesizeStrategy(syntheticExtractedData, {
+      workspaceName: businessName,
+      industry: workspace.industry || 'Commercial Services',
+      businessCategory: workspace.businessCategory || 'Commercial Services',
+      businessModelDescription: String(q1OfferingPrice),
+      currency,
+    });
+
+    emitStage(req, workspaceId, 4, 'Staging First Creative & Prospect Search', 90);
+
+    // Update client's existing single workspace IN PLACE (Strict 1:1 Workspace Invariant)
+    workspace.name = businessName;
+    workspace.onboardingCompleted = true;
+    await workspace.save();
+
+    // Create GtmStrategy
+    const gtmStrategy = await GtmStrategy.create({
+      workspaceId,
+      targetUrl: syntheticExtractedData.url,
+      businessName,
+      category: workspace.industry || 'Commercial Services',
+      growthEngine: strategyData.growthEngine || (isIndia ? 'OUTBOUND_B2B' : 'HYBRID'),
+      rawExtractedData: syntheticExtractedData,
+      analysisResult: strategyData,
+      businessPlanDocument: strategyData.businessPlanDocument,
+      status: 'ACTIVE',
+    });
+
+    workspace.currentStrategyId = gtmStrategy._id;
+    await workspace.save();
+
+    // Save 4-Pass Strategy into BusinessBrain
+    const brain = await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      {
+        $set: {
+          strategyPasses: strategyData.strategyPasses,
+          crawlEngineUsed: 'SANJAYA_4Q_INTERVIEW',
+          pagesCrawledCount: 1,
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    emitStage(req, workspaceId, 5, 'Ready', 100);
+
+    return res.status(200).json({
+      success: true,
+      workspace,
+      strategy: gtmStrategy,
+      brain,
+      message: 'Founder interview onboarding completed. Business Brain calibrated.',
+    });
+  } catch (err) {
+    console.error('[OnboardInterview Error]:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+/**
+ * PUT /api/strategy/calibrate
+ * WP-08A: 60-Second Founder Calibration
+ * Locks ground truth overrides for all 6 agents.
+ */
+router.put('/calibrate', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'workspaceId required' });
+    }
+
+    const targetLocations = req.body.targetLocations || req.body.targetCities || [];
+    const averageDealValue = Number(req.body.averageDealValue ?? req.body.averageDealSize) || 0;
+    const targetIcpTitle = String(req.body.targetIcpTitle || req.body.targetIcpRole || '').trim();
+    const primaryValueProposition = req.body.primaryValueProposition || '';
+    const icpKeywords = Array.isArray(req.body.icpKeywords) ? req.body.icpKeywords : [];
+
+    const calibration = {
+      targetCities: Array.isArray(targetLocations) ? targetLocations : [],
+      targetLocations: Array.isArray(targetLocations) ? targetLocations : [],
+      averageDealSize: averageDealValue,
+      averageDealValue,
+      targetIcpRole: targetIcpTitle,
+      targetIcpTitle,
+      primaryValueProposition,
+      icpKeywords,
+      calibratedAt: new Date(),
+      calibratedBy: req.user?.email || 'FOUNDER',
+    };
+
+    const brain = await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      { $set: { founderCalibration: calibration } },
+      { new: true, upsert: true }
+    );
+
+    return res.json({
+      success: true,
+      calibration: brain.founderCalibration,
+      founderCalibration: brain.founderCalibration,
+      message: 'Founder calibration locked for all 6 agents.',
+    });
+  } catch (err) {
+    console.error('[Calibrate Error]:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+/**
+ * GET /api/strategy/weekly-brief
+ * WP-08A: Self-Learning Weekly Boardroom Brief
+ * Strictly honors workspace.currency ('INR' vs 'USD').
+ */
+router.get('/weekly-brief', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    if (!workspaceId) {
+      return res.status(400).json({ success: false, message: 'workspaceId required' });
+    }
+
+    const brief = await BoardroomFlywheelService.generateWeeklyBrief(workspaceId);
+    return res.json({
+      success: true,
+      brief,
+    });
+  } catch (err) {
+    console.error('[WeeklyBrief Error]:', err);
+    return res.status(err.code === 'NOT_FOUND' ? 404 : 500).json({ success: false, message: err.message });
   }
 });
 

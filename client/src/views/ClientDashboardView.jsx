@@ -138,6 +138,43 @@ export default function ClientDashboardView({
   const [onboardingError, setOnboardingError] = useState(null);
   const [isOnboardingSaving, setIsOnboardingSaving] = useState(false);
 
+  // WP-08A: First-5-Minute Guided Launchpad & Weekly Boardroom Brief State
+  const [launchpadDismissed, setLaunchpadDismissed] = useState(() => {
+    try {
+      return localStorage.getItem(`vyuhox_launchpad_dismissed_${activeWorkspace?._id}`) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [launchpadCollapsed, setLaunchpadCollapsed] = useState(false);
+  const [weeklyBriefModalOpen, setWeeklyBriefModalOpen] = useState(false);
+  const [weeklyBriefData, setWeeklyBriefData] = useState(null);
+  const [loadingWeeklyBrief, setLoadingWeeklyBrief] = useState(false);
+
+  const handleDismissLaunchpad = () => {
+    setLaunchpadDismissed(true);
+    try {
+      if (activeWorkspace?._id) {
+        localStorage.setItem(`vyuhox_launchpad_dismissed_${activeWorkspace._id}`, 'true');
+      }
+    } catch {}
+  };
+
+  const handleOpenWeeklyBrief = async () => {
+    setWeeklyBriefModalOpen(true);
+    setLoadingWeeklyBrief(true);
+    try {
+      const res = await api.getWeeklyBrief(activeWorkspace?._id);
+      if (res?.success && res.brief) {
+        setWeeklyBriefData(res.brief);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch weekly brief:', err);
+    } finally {
+      setLoadingWeeklyBrief(false);
+    }
+  };
+
   // Sync activeWorkspace name into onboardingForm
   useEffect(() => {
     const compName = activeWorkspace?.name || activeWorkspace?.branding?.companyName || currentUser?.companyName || '';
@@ -921,6 +958,25 @@ export default function ClientDashboardView({
               <span>+ Find Leads</span>
             </button>
             <button
+              onClick={handleOpenWeeklyBrief}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                fontSize: '0.7875rem',
+                borderRadius: '7px',
+                background: 'rgba(218, 174, 98, 0.12)',
+                color: '#ECC986',
+                border: '1px solid rgba(218, 174, 98, 0.3)',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+            >
+              <FileText size={14} />
+              <span>Weekly Boardroom Brief</span>
+            </button>
+            <button
               onClick={() => setShowOnboardingModal(true)}
               style={{
                 display: 'flex',
@@ -942,6 +998,384 @@ export default function ClientDashboardView({
           </div>
         }
       />
+
+      {/* WP-08A: First-5-Minute Sovereign Guided Launchpad */}
+      {leads.length === 0 && !launchpadDismissed && (
+        <div
+          style={{
+            background: '#111114',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '16px',
+            padding: '20px 24px',
+            marginBottom: '24px',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: launchpadCollapsed ? 0 : '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Sparkles size={18} color="#DAAE62" />
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F4F1EA' }}>
+                First-5-Minute Sovereign Launchpad
+              </h3>
+              <span
+                style={{
+                  fontSize: '0.65rem',
+                  fontWeight: '800',
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  background: 'rgba(218, 174, 98, 0.12)',
+                  color: '#DAAE62',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
+                }}
+              >
+                4 Recommended Next Steps
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setLaunchpadCollapsed((prev) => !prev)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#94A3B8',
+                  cursor: 'pointer',
+                  fontSize: '0.78rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                {launchpadCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              </button>
+              <button
+                type="button"
+                onClick={handleDismissLaunchpad}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#64748B',
+                  cursor: 'pointer',
+                  fontSize: '0.75rem',
+                }}
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+
+          {!launchpadCollapsed && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: '12px',
+              }}
+            >
+              {/* Step 1 */}
+              <div
+                style={{
+                  background: '#0C0C0F',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '10px',
+                  padding: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#DAAE62', fontWeight: '800', marginBottom: '4px' }}>
+                    STEP 1 &bull; BRAND ASSETS
+                  </div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA', marginBottom: '4px' }}>
+                    Confirm Visual Brand Kit
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '12px' }}>
+                    Verify auto-extracted logo, primary palette &amp; corporate fonts.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('social')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    background: 'rgba(218, 174, 98, 0.1)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    color: '#ECC986',
+                    fontSize: '0.75rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  Review Brand Kit &rarr;
+                </button>
+              </div>
+
+              {/* Step 2 */}
+              <div
+                style={{
+                  background: '#0C0C0F',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '10px',
+                  padding: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#ECC986', fontWeight: '800', marginBottom: '4px' }}>
+                    STEP 2 &bull; STUDIO CREATIVE
+                  </div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA', marginBottom: '4px' }}>
+                    Open Pre-Staged Creative
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '12px' }}>
+                    Multi-layer ad canvas pre-hydrated with your live commercial offer.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('social')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    background: 'rgba(218, 174, 98, 0.1)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    color: '#ECC986',
+                    fontSize: '0.75rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  Open Canvas Studio &rarr;
+                </button>
+              </div>
+
+              {/* Step 3 */}
+              <div
+                style={{
+                  background: '#0C0C0F',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '10px',
+                  padding: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#22C58B', fontWeight: '800', marginBottom: '4px' }}>
+                    STEP 3 &bull; WATERFALL SCRAPER
+                  </div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA', marginBottom: '4px' }}>
+                    Launch Target Lead Search
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '12px' }}>
+                    Verified enterprise buyers ({isINR ? '₹12.50' : '$0.15'}/lead) pre-filtered for high ICP fit.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('leads')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    background: 'rgba(34, 197, 139, 0.1)',
+                    border: '1px solid rgba(34, 197, 139, 0.3)',
+                    color: '#22C58B',
+                    fontSize: '0.75rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  Find Target Leads &rarr;
+                </button>
+              </div>
+
+              {/* Step 4 */}
+              <div
+                style={{
+                  background: '#0C0C0F',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '10px',
+                  padding: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#DAAE62', fontWeight: '800', marginBottom: '4px' }}>
+                    STEP 4 &bull; REVENUE PLAYBOOKS
+                  </div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA', marginBottom: '4px' }}>
+                    Activate Speed-to-Lead
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginBottom: '12px' }}>
+                    Turn on 60-second inbound callback &amp; 24/7 Maya Vance receptionist.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('playbooks')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    background: 'rgba(218, 174, 98, 0.1)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    color: '#ECC986',
+                    fontSize: '0.75rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  Activate Playbooks &rarr;
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* WP-08A: Weekly Boardroom Brief Modal */}
+      {weeklyBriefModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.8)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              background: '#111114',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
+              borderRadius: '16px',
+              padding: '24px 28px',
+              maxWidth: '680px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxShadow: '0 24px 64px rgba(0, 0, 0, 0.8)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FileText size={20} color="#DAAE62" />
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#F4F1EA' }}>
+                  Weekly Boardroom Brief
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWeeklyBriefModalOpen(false)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#94A3B8',
+                  fontSize: '1.2rem',
+                  cursor: 'pointer',
+                }}
+              >
+                &times;
+              </button>
+            </div>
+
+            {loadingWeeklyBrief ? (
+              <div style={{ textAlign: 'center', padding: '32px 0', color: '#94A3B8' }}>
+                <RefreshCw size={24} className="spin" style={{ margin: '0 auto 8px auto' }} />
+                <div>Aggregating real commercial telemetry...</div>
+              </div>
+            ) : weeklyBriefData ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                  Coverage Window: {new Date(weeklyBriefData.weekWindow?.start).toLocaleDateString()} &ndash; {new Date(weeklyBriefData.weekWindow?.end).toLocaleDateString()}
+                </div>
+
+                {/* Closed Deals & Pipeline */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                  <div style={{ background: '#0C0C0F', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#64748B', fontWeight: '700' }}>CLOSED REVENUE</div>
+                    <div style={{ fontSize: '1.15rem', fontWeight: '800', color: '#22C58B', margin: '2px 0' }}>
+                      {weeklyBriefData.commercialUnitEconomics?.closedRevenueFormatted || `${currencySymbol}0`}
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>{weeklyBriefData.commercialUnitEconomics?.paidQuotesCount || 0} paid quotes</div>
+                  </div>
+
+                  <div style={{ background: '#0C0C0F', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#64748B', fontWeight: '700' }}>QUOTES SENT</div>
+                    <div style={{ fontSize: '1.15rem', fontWeight: '800', color: '#ECC986', margin: '2px 0' }}>
+                      {weeklyBriefData.commercialUnitEconomics?.quotesSentCount || 0}
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>Avg Deal: {weeklyBriefData.commercialUnitEconomics?.averageDealSizeFormatted || `${currencySymbol}0`}</div>
+                  </div>
+
+                  <div style={{ background: '#0C0C0F', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ fontSize: '0.65rem', color: '#64748B', fontWeight: '700' }}>VERIFIED REVIEWS</div>
+                    <div style={{ fontSize: '1.15rem', fontWeight: '800', color: '#DAAE62', margin: '2px 0' }}>
+                      {weeklyBriefData.customerProof?.verifiedReviewsCount || 0}
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>Avg Rating: {weeklyBriefData.customerProof?.averageRating || 5.0} &starf;</div>
+                  </div>
+                </div>
+
+                {/* Ad Hooks & Objections */}
+                <div style={{ background: '#0C0C0F', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                  <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#F4F1EA', marginBottom: '6px' }}>
+                    Top Call Objections Handled by Maya Vance:
+                  </div>
+                  {Array.isArray(weeklyBriefData.frontlineCallObjections?.topObjections) && weeklyBriefData.frontlineCallObjections.topObjections.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      {weeklyBriefData.frontlineCallObjections.topObjections.map((obj, i) => (
+                        <div key={i} style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>
+                          &bull; <strong>{obj.objection}:</strong> {obj.count} times
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Zero call objections recorded this cycle.</div>
+                  )}
+                </div>
+
+                <div style={{ background: 'rgba(34, 197, 139, 0.08)', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(34, 197, 139, 0.25)', fontSize: '0.78rem', color: '#F4F1EA' }}>
+                  <strong style={{ color: '#22C58B' }}>Verified Self-Learning Proof: </strong>
+                  {weeklyBriefData.verifiedMarketLearnings?.proofCount || 0} real market insights persisted into BusinessBrain.
+                </div>
+              </div>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '24px 0', color: '#94A3B8' }}>
+                No telemetry recorded for this cycle yet.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 4-View Segmented Executive Switcher (WP-UI.3) */}
       <div style={{ marginBottom: '24px' }}>

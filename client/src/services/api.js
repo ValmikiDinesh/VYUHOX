@@ -2114,6 +2114,76 @@ export const api = {
       body: JSON.stringify(payload || {}),
     });
   },
+  getInstantDiagnosis: async (url) => {
+    return safeFetchJson(`${API_BASE}/public/instant-diagnosis`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+  },
+  getCrawlerVault: async () => {
+    return safeFetchJson(`${API_BASE}/admin/crawler-vault`, {
+      headers: getAuthHeaders(),
+    });
+  },
+  updateCrawlerVault: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/crawler-vault`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  testCrawlerProvider: async (provider) => {
+    return safeFetchJson(`${API_BASE}/admin/crawler-vault/test-provider`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ provider }),
+    });
+  },
+  getRegionalPricing: async () => {
+    return safeFetchJson(`${API_BASE}/admin/regional-pricing`, {
+      headers: getAuthHeaders(),
+    });
+  },
+  updateRegionalPricing: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/regional-pricing`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  onboardBrochure: async (formData, wsId) => {
+    const token = authStorage.getToken();
+    const activeWs = wsId || authStorage.getActiveWsId();
+    const res = await fetch(`${API_BASE}/strategy/onboard-brochure`, {
+      method: 'POST',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(activeWs ? { 'x-workspace-id': activeWs } : {}),
+      },
+      body: formData,
+    });
+    return res.json().catch(() => ({ success: false, message: 'Upload failed' }));
+  },
+  onboardInterview: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/strategy/onboard-interview`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  calibrateStrategy: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/strategy/calibrate`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getWeeklyBrief: async (wsId) => {
+    return safeFetchJson(`${API_BASE}/strategy/weekly-brief`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
 };
 
 export const getAdminMediaConfig = () => api.getAdminMediaConfig();
@@ -2168,3 +2238,15 @@ export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null, c
 
 export const authorizeSanjayaAction = (actionId, idempotencyKey = null, workspaceId = null) =>
   api.authorizeSanjayaAction(actionId, idempotencyKey, workspaceId);
+
+export const getInstantDiagnosis = (url) => api.getInstantDiagnosis(url);
+export const getCrawlerVault = () => api.getCrawlerVault();
+export const updateCrawlerVault = (payload) => api.updateCrawlerVault(payload);
+export const testCrawlerProvider = (provider) => api.testCrawlerProvider(provider);
+export const getRegionalPricing = () => api.getRegionalPricing();
+export const updateRegionalPricing = (payload) => api.updateRegionalPricing(payload);
+export const onboardBrochure = (formData, wsId) => api.onboardBrochure(formData, wsId);
+export const onboardInterview = (payload, wsId) => api.onboardInterview(payload, wsId);
+export const calibrateStrategy = (payload, wsId) => api.calibrateStrategy(payload, wsId);
+export const getWeeklyBrief = (wsId) => api.getWeeklyBrief(wsId);
+

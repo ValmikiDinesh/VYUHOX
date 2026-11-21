@@ -242,6 +242,7 @@ export default function LeadFinder({
   };
 
   const [enrichmentScope, setEnrichmentScope] = useState('ALL');
+  const [directCorporateOnly, setDirectCorporateOnly] = useState(true);
   const currentTier = ENRICHMENT_TIERS[enrichmentScope] || ENRICHMENT_TIERS.ALL;
   const RATE_PER_LEAD_USD = currentTier.rateUSD;
   const RATE_PER_LEAD_INR = currentTier.rateINR;
@@ -519,6 +520,8 @@ export default function LeadFinder({
         targetRole: aiCalibratedRole, // Pure AI-Calibrated Role
         customKeywords: customKeywords.trim(),
         enrichmentScope,
+        directCorporateOnly,
+        excludeGenericInboxes: directCorporateOnly,
       });
       if (res.success && res.jobId) {
         setActiveJobId(res.jobId);
@@ -1344,6 +1347,35 @@ export default function LeadFinder({
             </select>
           </div>
 
+          {/* Direct Corporate Emails Toggle */}
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
+              <ShieldCheck size={12} color="#22C58B" /> Quality Gate
+            </label>
+            <button
+              type="button"
+              onClick={() => setDirectCorporateOnly((prev) => !prev)}
+              style={{
+                height: '38px',
+                padding: '0 12px',
+                borderRadius: '8px',
+                background: directCorporateOnly ? 'rgba(34, 197, 139, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                border: directCorporateOnly ? '1px solid #22C58B' : '1px solid rgba(255, 255, 255, 0.1)',
+                color: directCorporateOnly ? '#22C58B' : '#94A3B8',
+                fontSize: '0.75rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Check size={14} style={{ opacity: directCorporateOnly ? 1 : 0.3 }} />
+              {directCorporateOnly ? 'Direct Corporate Only' : 'Include Generic (info@)'}
+            </button>
+          </div>
+
           {/* Scraper Run Button */}
           <div>
             <button
@@ -2101,6 +2133,36 @@ export default function LeadFinder({
                             <span style={{ color: '#F8FAFC', fontWeight: '500', fontSize: '0.78rem' }}>{lead.email}</span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px', flexWrap: 'wrap' }}>
+                            {lead.emailType && (
+                              <span
+                                style={{
+                                  fontSize: '0.6rem',
+                                  padding: '1px 5px',
+                                  borderRadius: '4px',
+                                  background: lead.emailType === 'DIRECT_CORPORATE' ? 'rgba(34, 197, 139, 0.15)' : 'rgba(218, 174, 98, 0.15)',
+                                  color: lead.emailType === 'DIRECT_CORPORATE' ? '#22C58B' : '#DAAE62',
+                                  border: lead.emailType === 'DIRECT_CORPORATE' ? '1px solid rgba(34, 197, 139, 0.3)' : '1px solid rgba(218, 174, 98, 0.3)',
+                                  fontWeight: '700',
+                                }}
+                              >
+                                {lead.emailType === 'DIRECT_CORPORATE' ? 'Direct Email' : 'Generic Role'}
+                              </span>
+                            )}
+                            {lead.icpScore !== undefined && (
+                              <span
+                                style={{
+                                  fontSize: '0.6rem',
+                                  padding: '1px 5px',
+                                  borderRadius: '4px',
+                                  background: 'rgba(218, 174, 98, 0.12)',
+                                  color: '#ECC986',
+                                  border: '1px solid rgba(218, 174, 98, 0.28)',
+                                  fontWeight: '700',
+                                }}
+                              >
+                                ICP {lead.icpScore}/100
+                              </span>
+                            )}
                             {isVerified ? (
                               <span className="badge badge-emerald" style={{ fontSize: '0.62rem', padding: '1px 5px' }}>
                                 <ShieldCheck size={9} /> MX Verified
@@ -2331,8 +2393,8 @@ export default function LeadFinder({
                                 <MessageSquare size={14} />
                               </span>
                             )}
-                            {lead.channels?.linkedin && (
-                              <a href={lead.channels.linkedin} target="_blank" rel="noreferrer" title="LinkedIn Profile" style={{ color: '#DAAE62' }}>
+                            {(lead.linkedinUrl || lead.channels?.linkedin) && (
+                              <a href={lead.linkedinUrl || lead.channels.linkedin} target="_blank" rel="noreferrer" title="LinkedIn Profile" style={{ color: '#0A66C2' }}>
                                 <Globe size={14} />
                               </a>
                             )}

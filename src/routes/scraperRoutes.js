@@ -57,6 +57,8 @@ router.post('/start', authMiddleware, verifyWorkspaceAccess('workspaceId'), asyn
       targetRole = 'BUYER',
       customKeywords = '',
       enrichmentScope = 'ALL',
+      directCorporateOnly = false,
+      excludeGenericInboxes = false,
     } = req.body;
 
     const workspaceId = req.workspaceId || bodyWsId;
@@ -149,6 +151,8 @@ router.post('/start', authMiddleware, verifyWorkspaceAccess('workspaceId'), asyn
       targetRole,
       customKeywords: customKeywords.trim(),
       enrichmentScope: tierKey,
+      directCorporateOnly: Boolean(directCorporateOnly || excludeGenericInboxes),
+      excludeGenericInboxes: Boolean(directCorporateOnly || excludeGenericInboxes),
       ratePerLeadUSD,
       ratePerLeadINR,
       io,

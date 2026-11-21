@@ -286,6 +286,85 @@ const businessBrainSchema = new mongoose.Schema(
       doNotShow: [{ type: String }],
       updatedAt: { type: Date, default: Date.now },
     },
+
+    // -------------------------------------------------------------------------
+    // WP-08A: 4-Pass Evidence-Backed Strategy Pipeline
+    // -------------------------------------------------------------------------
+    strategyPasses: {
+      pass1CommercialReality: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+      pass1UnitEconomics: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+      pass2BuyerPsychology: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+      pass3RevenueLeaks: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+      pass4BattlePlan: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null,
+      },
+      synthesizedAt: { type: Date, default: null },
+    },
+
+    // -------------------------------------------------------------------------
+    // WP-08A: Self-Learning Weekly Boardroom Flywheel Telemetry
+    // -------------------------------------------------------------------------
+    liveMarketProof: {
+      totalPaidRevenue: { type: Number, default: 0 },
+      paidQuotesCount: { type: Number, default: 0 },
+      averageDealSize: { type: Number, default: 0 },
+      verifiedReviewsCount: { type: Number, default: 0 },
+      averageReviewRating: { type: Number, default: 0 },
+      winningAdHooks: [{ type: String }],
+      recordedCallObjections: [
+        {
+          objection: { type: String },
+          count: { type: Number, default: 1 },
+          resolutionRate: { type: Number, default: 0.8 },
+        },
+      ],
+      leadReplyRatePercent: { type: Number, default: 0 },
+      marketLearnings: [
+        {
+          fact: { type: String },
+          learnedAt: { type: Date, default: Date.now },
+          source: { type: String, default: 'WEEKLY_FLYWEEL' },
+        },
+      ],
+      lastBriefingGeneratedAt: { type: Date, default: null },
+    },
+
+    // -------------------------------------------------------------------------
+    // WP-08A: Crawl Provenance & 60-Second Founder Calibration Ground Truth
+    // -------------------------------------------------------------------------
+    crawlEngineUsed: {
+      type: String,
+      default: 'BUILTIN_MULTI_PAGE',
+    },
+    pagesCrawledCount: {
+      type: Number,
+      default: 1,
+    },
+    founderCalibration: {
+      targetCities: [{ type: String }],
+      targetLocations: [{ type: String }],
+      averageDealSize: { type: Number, default: 0 },
+      averageDealValue: { type: Number, default: 0 },
+      targetIcpRole: { type: String, default: '' },
+      targetIcpTitle: { type: String, default: '' },
+      primaryValueProposition: { type: String, default: '' },
+      icpKeywords: [{ type: String }],
+      calibratedAt: { type: Date, default: null },
+      calibratedBy: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );

@@ -8,6 +8,7 @@ import { Wallet } from '../models/Wallet.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { LlmGatewayService } from './ai/LlmGatewayService.js';
 import { WalletLedgerService } from './billing/WalletLedgerService.js';
+import { CrawlerEnrichmentVaultService } from './ai/CrawlerEnrichmentVaultService.js';
 
 // In-memory active scraper job registry
 export const scraperJobs = new Map();
@@ -83,6 +84,115 @@ export class LeadScraperService {
     if (!email) return false;
     const domain = email.split('@')[1]?.toLowerCase().trim();
     return DISPOSABLE_DOMAINS.has(domain);
+  }
+
+  /**
+   * WP-08A: Email Quality Gate & Classification
+   * Returns: 'DIRECT_CORPORATE' | 'GENERIC_ROLE' | 'DISPOSABLE' | 'INVALID'
+   */
+  static classifyEmail(email) {
+    if (!email || typeof email !== 'string') return 'INVALID';
+    const clean = email.trim().toLowerCase();
+    if (!this.validateEmailSyntax(clean)) return 'INVALID';
+    if (this.isDisposableEmail(clean)) return 'DISPOSABLE';
+
+    const localPart = clean.split('@')[0];
+    const roleRegex = /^(info|contact|sales|support|hello|admin|noreply|office|team|inquiries|help|billing|general|marketing|service|mail|feedback|careers|press)$/i;
+
+    if (roleRegex.test(localPart)) {
+      return 'GENERIC_ROLE';
+    }
+
+    return 'DIRECT_CORPORATE';
+  }
+
+  /**
+   * WP-08A: Phone & WhatsApp Normalization strictly to E.164
+   */
+  static normalizePhoneE164(phone, defaultCountry = 'US') {
+    if (!phone || typeof phone !== 'string') return '';
+    const digits = phone.replace(/\D/g, '');
+    if (!digits) return '';
+
+    if (phone.trim().startsWith('+')) {
+      return `+${digits}`;
+    }
+
+    if (defaultCountry === 'IN' || (digits.length === 10 && /^[6-9]/.test(digits))) {
+      return `+91${digits}`;
+    }
+
+    if (digits.length === 10) {
+      return `+1${digits}`;
+    }
+
+    if (digits.length === 11 && digits.startsWith('1')) {
+      return `+${digits}`;
+    }
+    if (digits.length === 12 && digits.startsWith('91')) {
+      return `+${digits}`;
+    }
+
+    return `+${digits}`;
+  }
+
+  /**
+   * Extract LinkedIn profile URL from Cheerio HTML or candidate links
+   */
+  static extractLinkedInUrl(html = '', candidate = null) {
+    if (candidate?.linkedinUrl) return candidate.linkedinUrl;
+    if (candidate?.linkedin && !candidate.linkedin.includes('search/results')) return candidate.linkedin;
+    if (!html || typeof html !== 'string') return '';
+
+    try {
+      const $ = cheerio.load(html);
+      let found = '';
+      $('a[href*="linkedin.com"]').each((_, el) => {
+        const href = $(el).attr('href');
+        if (href && (href.includes('/in/') || href.includes('/company/'))) {
+          if (!found || href.includes('/in/')) {
+            found = href.trim();
+          }
+        }
+      });
+      return found;
+    } catch {
+      return '';
+    }
+  }
+
+  /**
+   * WP-08A: Live LLM ICP Fit Scoring BEFORE Wallet Debit
+   */
+  static async scoreCandidateIcp(cand, icpProfile = 'B2B Enterprise Decision Maker') {
+    let score = 75;
+    let reason = 'Qualified commercial alignment with target buyer profile.';
+
+    try {
+      const prompt = `Score candidate lead fit (0-100) against target ICP profile: "${icpProfile}".
+Candidate: ${cand.name || 'Decision Maker'} (${cand.title || 'Executive'}) at ${cand.company || 'Enterprise'}. Email: ${cand.email || 'N/A'}.
+Output strictly JSON: {"score": <0-100>, "reason": "<1-sentence reason>"}`;
+
+      const res = await LlmGatewayService.generateCompletion({
+        module: 'leadScoring',
+        tier: 'fast',
+        messages: [{ role: 'user', content: prompt }],
+        maxTokens: 100,
+      });
+
+      if (res?.content) {
+        const parsed = JSON.parse(res.content.replace(/```json|```/g, '').trim());
+        if (typeof parsed.score === 'number') {
+          score = Math.min(Math.max(parsed.score, 0), 100);
+          reason = parsed.reason || reason;
+        }
+      }
+    } catch {
+      score = this.calculateAiScore(cand);
+      reason = 'Deterministic qualification score based on domain authority and role.';
+    }
+
+    return { icpScore: score, icpMatchReason: reason };
   }
 
   /**
@@ -1268,6 +1378,8 @@ Return a strict JSON object:
     targetRole = 'BUYER',
     customKeywords = '',
     enrichmentScope = 'ALL',
+    directCorporateOnly = false,
+    excludeGenericInboxes = false,
     ratePerLeadUSD = 0.25,
     ratePerLeadINR = 20.00,
     io,
@@ -1388,16 +1500,17 @@ Return a strict JSON object:
         routePlan,
       });
 
-      // Load Super Admin Master Wholesale Provider Keys
+      // Load Super Admin Master Wholesale Provider Keys from AES-256-GCM Vault
       let masterConfig = null;
       try {
         masterConfig = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
       } catch (cfgErr) {
         console.warn('[LeadScraperService] Master config note:', cfgErr.message);
       }
-      const apolloKey = masterConfig?.integrations?.apollo?.apiKey;
-      const outscraperKey = masterConfig?.integrations?.outscraper?.apiKey;
-      const bouncebanKey = masterConfig?.integrations?.bounceban?.apiKey;
+      const apolloKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apollo')) || masterConfig?.integrations?.apollo?.apiKey;
+      const outscraperKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('outscraper')) || masterConfig?.integrations?.outscraper?.apiKey;
+      const bouncebanKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('bounceban')) || masterConfig?.integrations?.bounceban?.apiKey;
+      const apifyKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apify')) || masterConfig?.wholesaleCarrierApiKeys?.apify?.apiToken;
       const twilioSid = masterConfig?.integrations?.twilio?.accountSid;
       const twilioToken = masterConfig?.integrations?.twilio?.authToken;
 
@@ -1971,6 +2084,46 @@ Output strictly a JSON array of up to ${Math.min(limit - verifiedTargetAccounts.
             : Promise.resolve({ phoneStatus: 'NO_PHONE' }),
         ]);
 
+        // WP-08A: Pre-Debit Data Quality & Classification Gate
+        const emailType = this.classifyEmail(p.email);
+        const filterDirectOnly = Boolean(directCorporateOnly || excludeGenericInboxes);
+        if (filterDirectOnly && emailType === 'GENERIC_ROLE') {
+          console.log(`[LeadScraper] Discarded generic role email (${p.email}) for ${p.company} due to Direct Corporate filter.`);
+          continue;
+        }
+        if ((emailType === 'DISPOSABLE' || emailType === 'INVALID') && !p.phone) {
+          console.log(`[LeadScraper] Discarded lead "${p.company}" - Invalid/disposable email (${p.email}) with no phone.`);
+          continue;
+        }
+
+        const wsCountry = (workspace?.currency === 'INR') ? 'IN' : 'US';
+        const normalizedPhone = this.normalizePhoneE164(p.phone, wsCountry);
+        const linkedinUrl = p.linkedinUrl || this.extractLinkedInUrl(p.html || '', p);
+        const phoneVerified = Boolean(p.phone && phoneAudit.phoneStatus !== 'INVALID' && phoneAudit.phoneStatus !== 'NO_PHONE');
+        const whatsappEligible = Boolean(twilioLineRes.isMobile && normalizedPhone);
+
+        // Pre-Debit ICP Fit Score Calculation
+        const targetIcpProfile = buyerMatrix?.archetype || targetRole || `${businessName} ideal customer`;
+        const { icpScore, icpMatchReason } = await this.scoreCandidateIcp(
+          { name: p.name, title: p.title, company: p.company, email: p.email, domain: p.domain },
+          targetIcpProfile
+        );
+
+        // CRITICAL PRE-DEBIT FILTER: Discard any lead with ICP score < 45 before DB save and before wallet debit!
+        if (icpScore < 45) {
+          console.log(`[LeadScraper] Discarded lead "${p.company}" - ICP score ${icpScore}/100 below pre-debit threshold (45). Reason: ${icpMatchReason}`);
+          continue;
+        }
+
+        const dataQualityBadges = [];
+        if (emailType === 'DIRECT_CORPORATE') dataQualityBadges.push('Direct Email');
+        else if (emailType === 'GENERIC_ROLE') dataQualityBadges.push('Generic Role');
+        if (bouncebanRes.verified || mxResult.hasMx) dataQualityBadges.push('MX Verified');
+        dataQualityBadges.push(`ICP ${icpScore}/100`);
+        if (linkedinUrl) dataQualityBadges.push('LinkedIn Profile');
+        if (normalizedPhone) dataQualityBadges.push(twilioLineRes.isMobile ? 'E.164 Mobile' : 'E.164 Line');
+        if (whatsappEligible) dataQualityBadges.push('WhatsApp Eligible');
+
         const leadObj = {
           workspaceId,
           name: p.name,
@@ -1978,7 +2131,7 @@ Output strictly a JSON array of up to ${Math.min(limit - verifiedTargetAccounts.
           website: `https://${p.domain}`,
           title: p.title,
           email: p.email || '',
-          phone: p.phone || '',
+          phone: normalizedPhone || p.phone || '',
           location: p.location,
           stage: 'Prospect',
           source: routePlan?.engine ? `AI Router (${routePlan.engine})` : 'Scraper',
@@ -1990,18 +2143,25 @@ Output strictly a JSON array of up to ${Math.min(limit - verifiedTargetAccounts.
             roleConfidenceScore: roleAudit.roleConfidenceScore || 85,
           },
           verificationStatus,
+          emailType,
+          linkedinUrl,
+          icpScore,
+          icpMatchReason,
+          phoneVerified,
+          whatsappEligible,
+          dataQualityBadges,
           mxHost: mxResult.mxHost || (p.phone ? 'Phone Verified' : 'None'),
           phoneLineType: twilioLineRes.lineType,
           catchAllPassed: bouncebanRes.catchAllPassed,
           readyForMayaVoice: twilioLineRes.readyForMayaVoice,
           channels: {
             email: p.email || '',
-            phone: p.phone || '',
-            whatsapp: p.phone || '',
+            phone: normalizedPhone || p.phone || '',
+            whatsapp: whatsappEligible ? normalizedPhone : (p.phone || ''),
             additionalEmails: p.additionalEmails || [],
             additionalPhones: p.additionalPhones || [],
             telegram: `@${cleanFirst}_${cleanLast}`,
-            linkedin: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
+            linkedin: linkedinUrl || `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
               `${p.company} ${p.title}`
             )}`,
             twitter: p.twitter ? `https://x.com/${p.twitter}` : '',
@@ -2015,6 +2175,7 @@ Output strictly a JSON array of up to ${Math.min(limit - verifiedTargetAccounts.
             twilioLineRes.isMobile ? 'Mobile Line Verified • Maya Vance Ready' : (p.phone ? 'Direct Line' : 'Email Only'),
             p.source || (routePlan?.engine ? `Engine: ${routePlan.engine}` : 'Multi-Source'),
             businessName,
+            ...dataQualityBadges,
           ],
           notes,
           metadata: {

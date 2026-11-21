@@ -49,6 +49,41 @@ const leadSchema = new mongoose.Schema(
       enum: ['VERIFIED', 'UNVERIFIED', 'RISKY', 'DISPOSABLE', 'PHONE_VERIFIED'],
       default: 'UNVERIFIED',
     },
+    emailType: {
+      type: String,
+      enum: ['DIRECT_CORPORATE', 'GENERIC_ROLE', 'DISPOSABLE', 'INVALID'],
+      default: 'DIRECT_CORPORATE',
+      index: true,
+    },
+    linkedinUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    icpScore: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 75,
+      index: true,
+    },
+    icpMatchReason: {
+      type: String,
+      default: '',
+    },
+    phoneVerified: {
+      type: Boolean,
+      default: false,
+    },
+    whatsappEligible: {
+      type: Boolean,
+      default: false,
+    },
+    dataQualityBadges: [
+      {
+        type: String,
+      },
+    ],
     phoneLineType: {
       type: String,
       default: 'CELLULAR',

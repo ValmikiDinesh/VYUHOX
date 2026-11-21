@@ -1,6 +1,7 @@
 import express from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import { MediaConfigService } from '../services/ai/MediaConfigService.js';
+import { CrawlerEnrichmentVaultService } from '../services/ai/CrawlerEnrichmentVaultService.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { Workspace } from '../models/Workspace.js';
 
@@ -71,6 +72,64 @@ router.post('/media-config/test-provider', authMiddleware, requireSuperAdmin, as
     });
   } catch (error) {
     console.error('[AdminMediaRoutes] test-provider error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/admin/crawler-vault
+ * Super Admin: Get sanitized Crawler & Lead Enrichment Vault configuration (zero plaintext keys)
+ */
+router.get('/crawler-vault', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const config = await CrawlerEnrichmentVaultService.getSanitizedConfig();
+    return res.json({
+      success: true,
+      vault: config,
+      config,
+    });
+  } catch (error) {
+    console.error('[AdminMediaRoutes] GET crawler-vault error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * PUT /api/admin/crawler-vault
+ * Super Admin: Update crawler & enrichment provider credentials (AES-256-GCM encrypted)
+ */
+router.put('/crawler-vault', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const updated = await CrawlerEnrichmentVaultService.updateConfig(req.body, req.user?.email || 'SUPER_ADMIN');
+    return res.json({
+      success: true,
+      vault: updated,
+      config: updated,
+      message: 'Crawler & Lead Enrichment Vault updated successfully.',
+    });
+  } catch (error) {
+    console.error('[AdminMediaRoutes] PUT crawler-vault error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/admin/crawler-vault/test-provider
+ * Super Admin: Test ping crawler or enrichment provider
+ */
+router.post('/crawler-vault/test-provider', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const { provider } = req.body;
+    if (!provider) {
+      return res.status(400).json({ success: false, message: 'Provider is required' });
+    }
+    const result = await CrawlerEnrichmentVaultService.testProvider(provider);
+    return res.json({
+      success: result.ok,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[AdminMediaRoutes] test crawler provider error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

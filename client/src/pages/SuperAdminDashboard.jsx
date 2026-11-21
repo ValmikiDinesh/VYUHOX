@@ -58,6 +58,8 @@ import KpiCard from '../components/ui/KpiCard';
 import SparklineChart from '../components/ui/SparklineChart';
 import SlideOverDrawer from '../components/ui/SlideOverDrawer';
 import MediaAiVaultPanel from '../components/admin/MediaAiVaultPanel';
+import DualRegionalPriceBookEditor from '../components/admin/DualRegionalPriceBookEditor';
+import CrawlerEnrichmentVaultPanel from '../components/admin/CrawlerEnrichmentVaultPanel';
 import { GlobalPresenceGlobe3D, DemographicsBreakdownCard } from '../components/visuals';
 
 export default function SuperAdminDashboard({
@@ -1078,7 +1080,7 @@ export default function SuperAdminDashboard({
           { id: 'llm_control', label: 'AI LLM Control Plane', icon: Cpu },
           { id: 'media_vault', label: 'Media AI Vault (12 Providers)', icon: Film },
           { id: 'tenants', label: 'Workspaces & Tenants', icon: Building2 },
-          { id: 'finops', label: 'Billing & FX Rates', icon: DollarSign },
+          { id: 'finops', label: 'Billing & Regional Price Books', icon: DollarSign },
           { id: 'integrations', label: 'Security & Audit Logs', icon: Radio },
         ].map((tab) => {
           const active = activeTab === tab.id;
@@ -3686,6 +3688,12 @@ export default function SuperAdminDashboard({
       {/* ========================================================================= */}
       {activeTab === 'finops' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* WP-08A: Dual Regional Price Book Editor */}
+          <DualRegionalPriceBookEditor showToast={showToast} />
+
+          {/* WP-08A: Encrypted Central Crawler & Lead Enrichment Vault */}
+          <CrawlerEnrichmentVaultPanel showToast={showToast} />
+
           {/* FinOps Wholesale Margin Waterfall Chart */}
           <div className="specular-glass" style={{ padding: '24px 28px', borderRadius: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>

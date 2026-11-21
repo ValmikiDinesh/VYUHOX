@@ -22,6 +22,7 @@ const platformConfigSchema = new mongoose.Schema(
         paymentGateway: { type: String, default: 'razorpay' },
         gstRatePercent: { type: Number, default: 18 },
         gstExclusive: { type: Boolean, default: true },
+        isGstInclusive: { type: Boolean, default: false },
         plans: {
           type: [mongoose.Schema.Types.Mixed],
           default: [
@@ -133,6 +134,61 @@ const platformConfigSchema = new mongoose.Schema(
       enrichmentPerLeadINR: { type: Number, default: 1.65 },
       scrapingPerLeadUSD: { type: Number, default: 0.15 },
       scrapingPerLeadINR: { type: Number, default: 12.50 },
+    },
+
+    // Central Super Admin Crawler & Lead Enrichment Vault (AES-256-GCM encrypted)
+    crawlerEnrichmentVault: {
+      providers: {
+        firecrawl: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.firecrawl.dev' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        jinaReader: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://r.jina.ai' },
+          status: { type: String, default: 'READY' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        crawl4ai: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: '' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        outscraper: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.app.outscraper.com' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        apollo: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.apollo.io/v1' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        apify: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.apify.com/v2' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+        bounceban: {
+          enabled: { type: Boolean, default: false },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.bounceban.com/v1' },
+          status: { type: String, default: 'UNCONFIGURED' },
+          lastTestedAt: { type: Date, default: null },
+        },
+      },
     },
     // Master Provider Integrations
     integrations: {

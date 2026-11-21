@@ -38,15 +38,44 @@ export default function ClientAuthPage({
   onBackToLanding,
 }) {
   const [mode, setMode] = useState(initialMode); // 'signin' | 'signup'
+
+  const [prefilledUrl] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryUrl = params.get('url');
+        if (queryUrl) return queryUrl;
+      } catch {}
+    }
+    if (typeof localStorage !== 'undefined') {
+      return localStorage.getItem('vyuhox_prefill_url') || '';
+    }
+    return '';
+  });
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     companyName: '',
+    businessUrl: prefilledUrl || '',
     mobileNumber: '',
     password: '',
     baseCountry: defaultCurrency === 'INR' ? 'IN' : 'US',
     currency: defaultCurrency,
   });
+
+  React.useEffect(() => {
+    if (prefilledUrl) {
+      try {
+        const domain = prefilledUrl.replace(/^https?:\/\//i, '').split('/')[0].replace(/^www\./i, '');
+        const autoName = domain.split('.')[0];
+        if (autoName && !formData.companyName) {
+          const capitalized = autoName.charAt(0).toUpperCase() + autoName.slice(1);
+          setFormData((prev) => ({ ...prev, companyName: capitalized, businessUrl: prefilledUrl }));
+        }
+      } catch {}
+    }
+  }, [prefilledUrl]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 

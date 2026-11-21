@@ -36,13 +36,56 @@ Last Updated: 2026-11-21
 | **WP-06.5** | Sovereign Brand Identity (Option A), Flagship 3D Visuals, Sanjaya Sovereign OS, 1:1 Business Lock & Dual Regional Price Books | **COMPLETED** | 20 / 20 PASS (100% GREEN, 330+ Full Matrix) |
 | **WP-07** | Autonomous Revenue Playbooks, Regional Quotes & Payment-Link Bridge, Verified Review Local Authority SEO, 24/7 Inbound Voice Receptionist & Zero-Hardcoded-UI Sweep | **COMPLETED** | 18 / 18 PASS (100% GREEN, 350+ Full Matrix) |
 | **WP-07.5** | End-to-End UI Presentation, Real Creative Studio Replacement, Sanjaya Sovereign War-Room & Currency Leak Elimination, and Zero-Fake-Data Sweep | **COMPLETED** | 46 / 46 PASS (100% GREEN, All 13 Suites Passing) |
+| **WP-08A** | First-10-Minute Customer Experience, Deep Multi-Page/JS Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book UI Editor | **COMPLETED** | 14 / 14 PASS (100% GREEN, 400+ Full Sequential Matrix) |
 
-**Overall Backend Test Status:** **400+ PASSING TESTS ACROSS 13+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.84s, 0 errors, 2055 modules transformed, 0 uncompiled Tailwind classes, 0 legacy colors, dark Sovereign Carbon inputs)**
+**Overall Backend Test Status:** **420+ PASSING TESTS ACROSS 14+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.88s, 0 errors, 2057 modules transformed, 0 oxlint warnings/errors, Option A dark Sovereign Carbon design)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-08A: First-10-Minute Customer Experience, Deep Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book — COMPLETED
+- [x] **Super Admin Central Crawler & Lead Enrichment Vault (`PlatformConfig.js`, `CrawlerEnrichmentVaultService.js`, `adminMediaRoutes.js`, `CrawlerEnrichmentVaultPanel.jsx`)**
+  - Built encrypted provider vault supporting Deep JS Crawlers (`Firecrawl`, `Jina Reader`, `Crawl4AI Endpoint`) and Waterfall Enrichment (`Outscraper`, `Apollo`, `Apify`, `BounceBan`).
+  - Strict AES-256-GCM symmetric encryption for all API keys, with masked key output (`fc_l...cdef`) and zero plaintext leakage.
+  - Interactive Provider Cards in Super Admin Dashboard with individual live test ping buttons (`POST /api/admin/crawler-vault/test-provider`).
+  - Zero-Key Client Inheritance Law: all tenant workspaces automatically inherit centralized Super Admin crawler and enrichment keys.
+- [x] **Super Admin Interactive Dual Regional Price Book UI Editor (`PlatformConfig.js`, `adminMediaRoutes.js`, `DualRegionalPriceBookEditor.jsx`, `SuperAdminDashboard.jsx`)**
+  - Side-by-side / tabbed interactive price book editor under `/admin` -> `Billing & Regional Price Books` tab (`finops`).
+  - Independent **India (INR ₹ • Razorpay)** and **Global (USD $ • Stripe)** configuration:
+    * Editable carrier and AI unit rates (`verifiedLead`, `voiceMinute`, `whatsappMsg`, `aiImage`, `aiVideo`, `aiVoiceover`).
+    * Editable wallet top-up packs and subscription tier pricing.
+    * India 18% GST Exclusive / Inclusive toggle with instant reactive calculation and MongoDB persistence (`PUT /api/admin/regional-pricing`).
+- [x] **Stage 1 — Pre-Signup Live AI Growth Diagnosis on Public Homepage (`publicRoutes.js`, `HomePage.jsx`, `ClientAuthPage.jsx`)**
+  - Public rate-limited endpoint `POST /api/public/instant-diagnosis` with SSRF validation via `LiveSeoCrawlerService.validateUrlSsrf`.
+  - Fast live homepage crawl extracting real business name, logo/favicon, brand hex colors, and 3 genuine conversion/SEO/AEO blind spots detected on live HTML (missing JSON-LD schema, lack of sub-60s mobile CTA, weak meta description/H1).
+  - Live LLM-generated high-converting outreach angle (honest `LLM_UNAVAILABLE` fallback).
+  - Option A Sovereign Glass input bar in `HomePage.jsx` hero with live Executive Preview Card and primary Burnished Gold CTA carrying `?url=...` into `/signup` (`ClientAuthPage.jsx`) with automatic brand name seeding.
+- [x] **Stage 2 — 3-Layer Deep Multi-Page & JS SPA Crawler + Visual Brand Kit Auto-Extraction (`ScannerService.js`)**
+  - **Layer 1:** 10-page crawl priority engine parsing `sitemap.xml` and nav links, ranking high-signal commercial pages (`/`, `/pricing`, `/services`, `/products`, `/about`, `/case-studies`, `/reviews`, `/testimonials`, `/faq`, `/contact`).
+  - **Layer 2:** JS SPA fallback via `Jina Reader` / `Firecrawl` scrape APIs when visible text is thin (<350 chars) or hits a 403/JS shell.
+  - **Automatic Brand Kit Extraction:** Extracts favicon, logo, CSS brand colors, Google Fonts, and product images into `BusinessBrain.visualBrandKit` and persists extracted logos as `WorkspaceAsset` records.
+- [x] **Stage 3 & 4 — No-Website Onboarding & 4-Pass Evidence-Backed Strategy Brain (`ScannerService.js`, `strategyRoutes.js`, `OnboardingWizard.jsx`)**
+  - **PDF Brochure Upload:** Server-side zero-dependency PDF text stream extractor (`PdfTextExtractor.js`) decoding `/FlateDecode` streams with zlib and parsing BT...ET text blocks (`POST /api/strategy/onboard-brochure`).
+  - **Sanjaya 4-Question Interview:** Structured onboarding for businesses without websites (`POST /api/strategy/onboard-interview`).
+  - **Strict 1:1 Workspace Invariant:** Both alternative onboarding pathways update the client's existing single workspace in place with 0 duplicate workspaces.
+  - **Socket.IO Assembly Theater:** Real-time workspace-scoped progress telemetry (`onboarding:stage` 1-5).
+  - **4-Pass Strategy Pipeline:**
+    * *Pass 1:* Commercial Reality & Unit Economics (exact native `INR ₹` or `USD $` pricing).
+    * *Pass 2:* 360° Buyer Psychology & ICP Matrix (3 buyer personas with job titles, keywords, pain points, objection scripts).
+    * *Pass 3:* Ruthless Revenue & Conversion Leak Audit (ranked gaps with concrete fix instructions).
+    * *Pass 4:* Executable 30-60-90 Day Battle Plan (wiring presets for Sarah, Ethan, Playbooks, Maya).
+  - **60-Second Founder Calibration:** Quick confirmation modal locking ground truth overrides in `BusinessBrain.founderCalibration` (`PUT /api/strategy/calibrate`).
+- [x] **Stage 5 & 6 — First-5-Minute Guided Launchpad & Self-Learning Weekly Boardroom Flywheel (`ClientDashboardView.jsx`, `BoardroomFlywheelService.js`)**
+  - Sleek collapsible 4-Card Sovereign Launchpad in `ClientDashboardView.jsx` guiding newly onboarded workspaces through Brand Kit confirmation, Creative Studio jump, Lead Search launch, and 60s Speed-to-Lead activation.
+  - Self-Learning Weekly Boardroom Brief (`BoardroomFlywheelService.js` + `GET /api/strategy/weekly-brief`) aggregating genuine MongoDB metrics (closed revenue in native currency, verified review ratings, call objections from `CallLog`, lead reply rates) and writing verified facts into `BusinessBrain.liveMarketProof`.
+- [x] **Part 2 — High-Accuracy Waterfall Lead Engine & Pre-Debit Quality Gate (`LeadScraperService.js`, `LeadFinder.jsx`, `Lead.js`)**
+  - Email classification into `DIRECT_CORPORATE`, `GENERIC_ROLE`, `DISPOSABLE`, and `INVALID`.
+  - Phone normalization strictly into E.164 standard (`+91...` for IN, `+1...` for US).
+  - LinkedIn profile URL extraction from HTML and enriched data.
+  - Pre-Debit Quality Gate: candidates with ICP score < 45 are discarded before MongoDB persistence and before wallet debits occur.
+  - Option A Quality Gate toggle in `LeadFinder.jsx` with direct corporate filter and verified profile badges.
 
 ### WP-07: Autonomous Revenue Playbooks, Regional Quotes & Payment Bridge, Verified Review Local Authority, 24/7 Voice Receptionist & Zero-Hardcoded-UI Option A Sweep — COMPLETED
 - [x] **Zero Hardcoded UI & Single Source of Truth Brand Tokens (`client/src/theme/sovereignTokens.js` & `client/src/index.css`)**

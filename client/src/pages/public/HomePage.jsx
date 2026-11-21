@@ -20,7 +20,9 @@ import {
   Flame,
   Globe,
   Sliders,
+  AlertCircle,
 } from 'lucide-react';
+import { getInstantDiagnosis } from '../../services/api';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
@@ -57,6 +59,41 @@ export default function HomePage({
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     if (onAuthNavigate) onAuthNavigate(mode);
     else if (onNavigate) onNavigate(mode === 'signup' ? '/signup' : '/login');
+  };
+
+  // Live Pre-Signup AI Growth Diagnosis State
+  const [diagUrl, setDiagUrl] = useState('');
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagError, setDiagError] = useState(null);
+  const [diagnosisResult, setDiagnosisResult] = useState(null);
+
+  const handleRunDiagnosis = async () => {
+    if (!diagUrl.trim()) return;
+    try {
+      setDiagLoading(true);
+      setDiagError(null);
+      const res = await getInstantDiagnosis(diagUrl.trim());
+      if (res?.success && res.diagnosis) {
+        setDiagnosisResult(res.diagnosis);
+      } else {
+        setDiagError(res?.message || 'Unable to scan target URL. Please verify address and retry.');
+      }
+    } catch (err) {
+      setDiagError(err.message || 'Diagnosis service timed out.');
+    } finally {
+      setDiagLoading(false);
+    }
+  };
+
+  const handleUnlockStrategy = () => {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('vyuhox_prefill_url', diagUrl.trim());
+    }
+    if (typeof window !== 'undefined') {
+      const targetPath = `/signup?url=${encodeURIComponent(diagUrl.trim())}`;
+      window.history.pushState({}, '', targetPath);
+    }
+    handleAuth('signup');
   };
 
   // Interactive Multi-Agent Showcase Tab
@@ -209,34 +246,238 @@ export default function HomePage({
             A unified digital workforce of 8 specialized agents running your entire revenue engine—from waterfall lead discovery and autonomous paid ads to omnichannel pipeline closing and Sanjaya voice co-founder intelligence.
           </p>
 
-          {/* Action CTAs */}
+          {/* Sovereign Glass Live AI Growth Diagnosis Bar */}
           <div
             style={{
+              maxWidth: '720px',
+              margin: '0 auto 24px auto',
+              background: 'rgba(17, 17, 20, 0.85)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
+              borderRadius: '14px',
+              padding: '6px 8px',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+              backdropFilter: 'blur(16px)',
               display: 'flex',
-              flexWrap: 'wrap',
-              gap: '16px',
-              justifyContent: 'center',
               alignItems: 'center',
-              marginBottom: '48px',
+              gap: '10px',
             }}
           >
-            <Button
-              variant="primary"
-              size="lg"
-              iconRight={ArrowRight}
-              onClick={() => handleAuth('signup')}
+            <Globe size={18} color="#DAAE62" style={{ marginLeft: '8px', flexShrink: 0 }} />
+            <input
+              type="text"
+              placeholder="Enter your website URL — get your live AI Growth Diagnosis in 30 seconds"
+              value={diagUrl}
+              onChange={(e) => {
+                setDiagUrl(e.target.value);
+                if (diagError) setDiagError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleRunDiagnosis();
+              }}
+              style={{
+                flex: 1,
+                background: 'transparent',
+                border: 'none',
+                outline: 'none',
+                color: '#F4F1EA',
+                fontSize: '0.88rem',
+                fontFamily: 'inherit',
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleRunDiagnosis}
+              disabled={diagLoading || !diagUrl.trim()}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '9px 18px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                border: 'none',
+                color: '#09090B',
+                fontSize: '0.82rem',
+                fontWeight: '800',
+                cursor: diagLoading || !diagUrl.trim() ? 'not-allowed' : 'pointer',
+                opacity: diagLoading || !diagUrl.trim() ? 0.6 : 1,
+                whiteSpace: 'nowrap',
+              }}
             >
-              Launch Autonomous Company
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => handleNav('/platform')}
-            >
-              Explore Platform Architecture
-            </Button>
+              {diagLoading ? (
+                <>
+                  <Sparkles size={14} className="spin" /> Scanning DOM...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={14} /> Scan Website
+                </>
+              )}
+            </button>
           </div>
+
+          {diagError && (
+            <div
+              style={{
+                maxWidth: '720px',
+                margin: '-12px auto 20px auto',
+                background: 'rgba(229, 72, 77, 0.12)',
+                border: '1px solid rgba(229, 72, 77, 0.3)',
+                borderRadius: '8px',
+                padding: '10px 14px',
+                color: '#E5484D',
+                fontSize: '0.82rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                textAlign: 'left',
+              }}
+            >
+              <AlertCircle size={16} />
+              {diagError}
+            </div>
+          )}
+
+          {/* Live Executive Preview Card */}
+          {diagnosisResult && (
+            <div
+              style={{
+                maxWidth: '780px',
+                margin: '0 auto 40px auto',
+                background: '#111114',
+                border: '1px solid rgba(218, 174, 98, 0.4)',
+                borderRadius: '16px',
+                padding: '24px',
+                textAlign: 'left',
+                boxShadow: '0 16px 48px rgba(0, 0, 0, 0.6)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  {diagnosisResult.logoUrl ? (
+                    <img
+                      src={diagnosisResult.logoUrl}
+                      alt={diagnosisResult.businessName || 'Business Logo'}
+                      style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'contain', background: '#18181D' }}
+                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    />
+                  ) : (
+                    <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(218, 174, 98, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DAAE62', fontWeight: '800' }}>
+                      {diagnosisResult.businessName ? diagnosisResult.businessName.charAt(0) : 'B'}
+                    </div>
+                  )}
+                  <div>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#F4F1EA' }}>
+                      {diagnosisResult.businessName || 'Live Business Scan'}
+                    </h3>
+                    <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>{diagnosisResult.domain}</div>
+                  </div>
+                </div>
+
+                {/* Extracted Color Swatches */}
+                {Array.isArray(diagnosisResult.extractedColors) && diagnosisResult.extractedColors.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Brand Palette:</span>
+                    {diagnosisResult.extractedColors.slice(0, 4).map((c, i) => (
+                      <div
+                        key={i}
+                        title={c}
+                        style={{
+                          width: '18px',
+                          height: '18px',
+                          borderRadius: '4px',
+                          background: c,
+                          border: '1px solid rgba(255, 255, 255, 0.2)',
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Positioning */}
+              {diagnosisResult.positioning && (
+                <div style={{ background: '#0C0C0F', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.82rem', color: '#CBD5E1' }}>
+                  <strong style={{ color: '#DAAE62' }}>Positioning: </strong>
+                  {diagnosisResult.positioning}
+                </div>
+              )}
+
+              {/* 3 Genuine Blind Spots */}
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F4F1EA', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <AlertCircle size={14} color="#E5484D" />
+                  3 Detected Revenue &amp; AEO Blind Spots:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {(diagnosisResult.blindSpots || []).map((spot, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        background: '#0C0C0F',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        borderRadius: '8px',
+                        padding: '10px 12px',
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: '8px',
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: '0.65rem',
+                          fontWeight: '800',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: spot.severity === 'HIGH' ? 'rgba(229, 72, 77, 0.15)' : 'rgba(218, 174, 98, 0.15)',
+                          color: spot.severity === 'HIGH' ? '#E5484D' : '#DAAE62',
+                          flexShrink: 0,
+                          marginTop: '2px',
+                        }}
+                      >
+                        {spot.type || 'GAP'}
+                      </span>
+                      <div style={{ fontSize: '0.78rem', color: '#CBD5E1', lineHeight: 1.4 }}>
+                        <strong>{spot.title}: </strong> {spot.description}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Outreach Angle */}
+              {diagnosisResult.liveOutreachAngle && (
+                <div style={{ background: 'rgba(34, 197, 139, 0.08)', border: '1px solid rgba(34, 197, 139, 0.25)', borderRadius: '10px', padding: '12px 14px', marginBottom: '18px' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: '800', color: '#22C58B', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Sparkles size={12} />
+                    AI Outreach &amp; Ad Hook Dispatched:
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: '#F4F1EA', fontStyle: 'italic' }}>
+                    "{diagnosisResult.liveOutreachAngle}"
+                  </div>
+                </div>
+              )}
+
+              {/* Unlock Strategy CTA */}
+              <div style={{ textAlign: 'center' }}>
+                <Button
+                  variant="primary"
+                  size="md"
+                  iconRight={ArrowRight}
+                  onClick={handleUnlockStrategy}
+                  style={{
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                    color: '#09090B',
+                    fontWeight: '800',
+                    width: '100%',
+                    justifyContent: 'center',
+                  }}
+                >
+                  Unlock Full 6-Agent Workspace &amp; Strategy &rarr;
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Vyuha 3D Battle-Formation Rings */}
           <div style={{ maxWidth: '640px', margin: '0 auto 32px auto' }}>
