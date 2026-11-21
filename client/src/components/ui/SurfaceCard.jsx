@@ -1,5 +1,31 @@
 import React, { useState } from 'react';
 
+const SURFACE_VARIANTS = {
+  obsidian: {
+    background: 'var(--surface-obsidian, #06080D)',
+    border: '1px solid rgba(255, 255, 255, 0.07)',
+  },
+  base: {
+    background: 'var(--surface-base, #0D1119)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+  },
+  elevated: {
+    background: 'var(--surface-elevated, #141A26)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+  },
+  glass: {
+    background: 'rgba(13, 17, 25, 0.72)',
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    border: '1px solid rgba(255, 255, 255, 0.09)',
+  },
+  highlight: {
+    background: 'linear-gradient(180deg, rgba(218, 174, 98, 0.08) 0%, rgba(13, 17, 25, 0.95) 100%)',
+    border: '1px solid rgba(218, 174, 98, 0.3)',
+    boxShadow: '0 8px 30px rgba(218, 174, 98, 0.12)',
+  },
+};
+
 export default function SurfaceCard({
   children,
   variant = 'base',
@@ -15,31 +41,7 @@ export default function SurfaceCard({
 }) {
   const [isHovered, setIsHovered] = useState(false);
 
-  const variantStyles = {
-    obsidian: {
-      background: 'var(--surface-obsidian, #06080D)',
-      border: '1px solid rgba(255, 255, 255, 0.07)',
-    },
-    base: {
-      background: 'var(--surface-base, #0D1119)',
-      border: '1px solid rgba(255, 255, 255, 0.08)',
-    },
-    elevated: {
-      background: 'var(--surface-elevated, #141A26)',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-    },
-    glass: {
-      background: 'rgba(13, 17, 25, 0.72)',
-      backdropFilter: 'blur(16px)',
-      WebkitBackdropFilter: 'blur(16px)',
-      border: '1px solid rgba(255, 255, 255, 0.09)',
-    },
-    highlight: {
-      background: 'linear-gradient(180deg, rgba(218, 174, 98, 0.08) 0%, rgba(13, 17, 25, 0.95) 100%)',
-      border: '1px solid rgba(218, 174, 98, 0.3)',
-      boxShadow: '0 8px 30px rgba(218, 174, 98, 0.12)',
-    },
-  }[variant] || variantStyles.base;
+  const currentVariantStyles = SURFACE_VARIANTS[variant] || SURFACE_VARIANTS.base;
 
   const hoverEffects = hover && isHovered ? {
     transform: 'translateY(-2px)',
@@ -61,7 +63,7 @@ export default function SurfaceCard({
         transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         cursor: onClick ? 'pointer' : 'default',
         overflow: 'hidden',
-        ...variantStyles,
+        ...currentVariantStyles,
         ...hoverEffects,
         ...style,
       }}

@@ -1,6 +1,69 @@
 import React from 'react';
 import { renderSafeIcon } from './renderSafeIcon';
 
+const SIZE_STYLES = {
+  sm: {
+    padding: '6px 12px',
+    fontSize: '0.8125rem',
+    lineHeight: '1.25rem',
+    borderRadius: '6px',
+  },
+  md: {
+    padding: '10px 18px',
+    fontSize: '0.875rem',
+    lineHeight: '1.25rem',
+    borderRadius: '8px',
+  },
+  lg: {
+    padding: '14px 26px',
+    fontSize: '1rem',
+    lineHeight: '1.5rem',
+    borderRadius: '10px',
+  },
+};
+
+const VARIANT_STYLES = {
+  primary: {
+    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+    color: '#09090B',
+    border: '1px solid rgba(244, 241, 234, 0.2)',
+    boxShadow: '0 2px 8px rgba(218, 174, 98, 0.25)',
+  },
+  secondary: {
+    background: 'rgba(255, 255, 255, 0.05)',
+    color: '#F4F1EA',
+    border: '1px solid rgba(255, 255, 255, 0.12)',
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+  },
+  outline: {
+    background: 'transparent',
+    color: '#F4F1EA',
+    border: '1px solid rgba(244, 241, 234, 0.18)',
+  },
+  ghost: {
+    background: 'transparent',
+    color: 'rgba(244, 241, 234, 0.65)',
+    border: '1px solid transparent',
+  },
+  emerald: {
+    background: 'linear-gradient(180deg, #10B981 0%, #059669 100%)',
+    color: '#FFFFFF',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+  },
+  amber: {
+    background: 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)',
+    color: '#06080D',
+    border: '1px solid rgba(255, 255, 255, 0.25)',
+    boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
+  },
+  subtle: {
+    background: 'rgba(218, 174, 98, 0.1)',
+    color: '#ECC986',
+    border: '1px solid rgba(218, 174, 98, 0.25)',
+  },
+};
+
 export default function Button({
   children,
   variant = 'primary',
@@ -34,73 +97,13 @@ export default function Button({
     ...style,
   };
 
-  const sizeStyles = {
-    sm: {
-      padding: '6px 12px',
-      fontSize: '0.8125rem',
-      lineHeight: '1.25rem',
-      borderRadius: '6px',
-    },
-    md: {
-      padding: '10px 18px',
-      fontSize: '0.875rem',
-      lineHeight: '1.25rem',
-      borderRadius: '8px',
-    },
-    lg: {
-      padding: '14px 26px',
-      fontSize: '1rem',
-      lineHeight: '1.5rem',
-      borderRadius: '10px',
-    },
-  }[size] || sizeStyles.md;
-
-  const variantStyles = {
-    primary: {
-      background: 'linear-gradient(180deg, #DAAE62 0%, #9A7230 100%)',
-      color: '#FFFFFF',
-      border: '1px solid rgba(255, 255, 255, 0.18)',
-      boxShadow: '0 2px 8px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
-    },
-    secondary: {
-      background: 'rgba(255, 255, 255, 0.05)',
-      color: '#F8FAFC',
-      border: '1px solid rgba(255, 255, 255, 0.12)',
-      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-    },
-    outline: {
-      background: 'transparent',
-      color: '#E2E8F0',
-      border: '1px solid rgba(255, 255, 255, 0.16)',
-    },
-    ghost: {
-      background: 'transparent',
-      color: '#94A3B8',
-      border: '1px solid transparent',
-    },
-    emerald: {
-      background: 'linear-gradient(180deg, #10B981 0%, #059669 100%)',
-      color: '#FFFFFF',
-      border: '1px solid rgba(255, 255, 255, 0.2)',
-      boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-    },
-    amber: {
-      background: 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)',
-      color: '#06080D',
-      border: '1px solid rgba(255, 255, 255, 0.25)',
-      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
-    },
-    subtle: {
-      background: 'rgba(218, 174, 98, 0.1)',
-      color: '#ECC986',
-      border: '1px solid rgba(218, 174, 98, 0.25)',
-    },
-  }[variant] || variantStyles.primary;
+  const currentSizeStyles = SIZE_STYLES[size] || SIZE_STYLES.md;
+  const currentVariantStyles = VARIANT_STYLES[variant] || VARIANT_STYLES.primary;
 
   const combinedStyles = {
     ...baseStyles,
-    ...sizeStyles,
-    ...variantStyles,
+    ...currentSizeStyles,
+    ...currentVariantStyles,
     ...style,
   };
 

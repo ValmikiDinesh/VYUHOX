@@ -1,6 +1,12 @@
 import React from 'react';
 import { renderSafeIcon } from './renderSafeIcon';
 
+const SIZE_STYLES = {
+  sm: { padding: '5px 10px', fontSize: '11px', gap: '6px' },
+  md: { padding: '7px 14px', fontSize: '12px', gap: '8px' },
+  lg: { padding: '9px 18px', fontSize: '13px', gap: '10px' },
+};
+
 /**
  * ViewTabsBar
  * Sleek executive segmented multi-view switcher with active gold pill indicator.
@@ -16,13 +22,7 @@ export const ViewTabsBar = ({
 }) => {
   if (!Array.isArray(tabs) || tabs.length === 0) return null;
 
-  const sizeStyles = {
-    sm: { padding: '5px 10px', fontSize: '11px', gap: '6px' },
-    md: { padding: '7px 14px', fontSize: '12px', gap: '8px' },
-    lg: { padding: '9px 18px', fontSize: '13px', gap: '10px' },
-  };
-
-  const currentSize = sizeStyles[size] || sizeStyles.md;
+  const currentSize = SIZE_STYLES[size] || SIZE_STYLES.md;
 
   return (
     <div

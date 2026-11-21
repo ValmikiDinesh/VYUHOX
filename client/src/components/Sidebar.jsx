@@ -102,7 +102,7 @@ export default function Sidebar({
           id: 'playbooks',
           label: 'Revenue Playbooks',
           icon: Zap,
-          badge: 'Autonomous',
+          badge: '6 Live',
         },
         {
           id: 'inbox',
@@ -245,12 +245,12 @@ export default function Sidebar({
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #9A7230 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 boxShadow: '0 0 14px rgba(218, 174, 98, 0.4)',
-                color: '#FFFFFF',
+                color: '#09090B',
                 flexShrink: 0,
                 cursor: onViewLanding ? 'pointer' : 'default',
               }}
@@ -408,7 +408,7 @@ export default function Sidebar({
                         color: isActive
                           ? '#FFFFFF'
                           : isSanjayaAction
-                          ? '#A5B4FC'
+                          ? '#F4F1EA'
                           : '#94A3B8',
                         position: 'relative',
                         cursor: 'pointer',
@@ -430,7 +430,7 @@ export default function Sidebar({
                           e.currentTarget.style.background = isSanjayaAction
                             ? 'rgba(218, 174, 98, 0.08)'
                             : 'transparent';
-                          e.currentTarget.style.color = isSanjayaAction ? '#A5B4FC' : '#94A3B8';
+                          e.currentTarget.style.color = isSanjayaAction ? '#F4F1EA' : '#94A3B8';
                         }
                       }}
                     >
@@ -476,7 +476,7 @@ export default function Sidebar({
                             padding: '1px 5px',
                             borderRadius: '4px',
                             background: 'rgba(218, 174, 98, 0.2)',
-                            color: '#C7D2FE',
+                            color: '#ECC986',
                             border: '1px solid rgba(218, 174, 98, 0.35)',
                           }}
                         >
