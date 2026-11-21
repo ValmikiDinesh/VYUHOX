@@ -1276,20 +1276,24 @@ export default function SanjayaVoiceCommander({
   if (!isOpen) return null;
 
   const isCoPilot = viewMode === 'copilot';
+  const isIndia = activeWorkspace?.region === 'IN' || activeWorkspace?.currency === 'INR';
+  const currencySymbol = isIndia ? '₹' : '$';
+  const nativeCurrency = isIndia ? 'INR' : 'USD';
+  const fxRate = activeWorkspace?.exchangeRate || 85;
 
   const contentCard = (
     <div
       style={{
         width: '100%',
-        maxWidth: isCoPilot ? '480px' : '780px',
-        height: isCoPilot ? '100%' : '85vh',
-        maxHeight: isCoPilot ? 'none' : '740px',
-        background: 'linear-gradient(180deg, #0b1329 0%, #060a17 100%)',
-        borderRadius: '20px',
-        border: '1px solid rgba(245, 158, 11, 0.35)',
+        maxWidth: isCoPilot ? '480px' : '1240px',
+        height: isCoPilot ? '100%' : '88vh',
+        maxHeight: isCoPilot ? 'none' : '860px',
+        background: 'linear-gradient(180deg, #111114 0%, #09090B 100%)',
+        borderRadius: isCoPilot ? '20px' : '18px',
+        border: '1px solid rgba(218, 174, 98, 0.35)',
         boxShadow: isCoPilot
-          ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(245, 158, 11, 0.25)'
-          : '0 25px 60px -15px rgba(245, 158, 11, 0.25), 0 0 40px rgba(218, 174, 98, 0.15)',
+          ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(218, 174, 98, 0.2)'
+          : '0 25px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px rgba(218, 174, 98, 0.2)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -1301,11 +1305,11 @@ export default function SanjayaVoiceCommander({
       <div
         style={{
           padding: '14px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid rgba(244, 241, 234, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(15, 23, 42, 0.65)',
+          background: 'rgba(17, 17, 20, 0.85)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1463,7 +1467,7 @@ export default function SanjayaVoiceCommander({
             }}
             style={{
               background: 'rgba(255, 255, 255, 0.06)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1px solid rgba(244, 241, 234, 0.14)',
               color: '#94A3B8',
               width: '28px',
               height: '28px',
@@ -1531,7 +1535,9 @@ export default function SanjayaVoiceCommander({
                 >
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: urgencyColor }} />
                   <span style={{ fontWeight: '600' }}>{card.title}</span>
-                  <span style={{ fontSize: '0.65rem', color: '#DAAE62' }}>({card.actionLabel})</span>
+                  {(card.metricLabel || card.actionLabel) ? (
+                    <span style={{ fontSize: '0.65rem', color: '#DAAE62' }}>({card.metricLabel || card.actionLabel})</span>
+                  ) : null}
                 </button>
               );
             })}
@@ -1543,8 +1549,8 @@ export default function SanjayaVoiceCommander({
       <div
         style={{
           padding: '8px 18px',
-          background: 'rgba(11, 19, 43, 0.85)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'rgba(17, 17, 20, 0.95)',
+          borderBottom: '1px solid rgba(244, 241, 234, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -1599,14 +1605,22 @@ export default function SanjayaVoiceCommander({
               padding: '3px 8px',
               color: '#94A3B8',
             }}
-            title={`Today Spend: $${governance?.todaySpendUSD || 0} USD / Daily Cap: $${governance?.maxDailySpendUSD || 100} USD`}
+            title={isIndia
+              ? `Today Spend: ₹${Math.round((governance?.todaySpendUSD || 0) * fxRate).toLocaleString('en-IN')} INR / Daily Cap: ₹8,500 INR`
+              : `Today Spend: $${governance?.todaySpendUSD || 0} USD / Daily Cap: $${governance?.maxDailySpendUSD || 100} USD`}
           >
-            <DollarSign size={11} color="#10B981" />
+            {isIndia ? (
+              <span style={{ color: '#22C58B', fontWeight: '800', fontSize: '0.72rem' }}>₹</span>
+            ) : (
+              <DollarSign size={11} color="#10B981" />
+            )}
             <span style={{ color: '#E2E8F0', fontWeight: '600' }}>
-              ${governance?.todaySpendUSD || 0}
+              {isIndia
+                ? `₹${Math.round((governance?.todaySpendUSD || 0) * fxRate).toLocaleString('en-IN')}`
+                : `$${governance?.todaySpendUSD || 0}`}
             </span>
             <span>/</span>
-            <span>${governance?.maxDailySpendUSD || 100} cap</span>
+            <span>{isIndia ? '₹8,500 cap' : `$${governance?.maxDailySpendUSD || 100} cap`}</span>
           </div>
 
           {/* Emergency Stop / Kill Switch */}
@@ -1722,7 +1736,7 @@ export default function SanjayaVoiceCommander({
       {isGovModalOpen && (
         <div
           style={{
-            background: 'rgba(15, 23, 42, 0.98)',
+            background: 'rgba(17, 17, 20, 0.98)',
             borderBottom: '1px solid rgba(218, 174, 98, 0.3)',
             padding: '12px 18px',
             display: 'flex',
@@ -1780,7 +1794,7 @@ export default function SanjayaVoiceCommander({
           style={{
             maxHeight: '160px',
             overflowY: 'auto',
-            background: 'rgba(8, 14, 30, 0.95)',
+            background: 'rgba(17, 17, 20, 0.95)',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             padding: '10px 18px',
             display: 'flex',
@@ -1842,7 +1856,185 @@ export default function SanjayaVoiceCommander({
         </div>
       )}
 
-        {/* Conversation / Execution Feed */}
+        
+      {/* 2-Pane War Room for expanded mode, Single Column for Side HUD */}
+      {!isCoPilot ? (
+        <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          {/* Left 34% Command Board */}
+          <div
+            style={{
+              width: '34%',
+              minWidth: '320px',
+              maxWidth: '380px',
+              borderRight: '1px solid rgba(244, 241, 234, 0.08)',
+              background: 'rgba(12, 12, 15, 0.85)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '14px',
+              padding: '16px',
+              overflowY: 'auto',
+            }}
+          >
+            {/* 1. DivyaDrishtiCore3D state orb */}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                padding: '18px 12px',
+                borderRadius: '12px',
+                background: 'rgba(17, 17, 20, 0.8)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
+                textAlign: 'center',
+              }}
+            >
+              <div style={{ width: '80px', height: '80px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <DivyaDrishtiCore3D
+                  size={80}
+                  state={processing ? 'thinking' : (isListening ? 'listening' : (isSpeaking ? 'executing' : 'idle'))}
+                  onClick={handleToggleListening}
+                />
+              </div>
+              <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986', marginTop: '10px', letterSpacing: '0.04em' }}>
+                {processing ? 'SYNTHESIZING DIRECTIVES...' : (isListening ? 'SOVEREIGN EAR ACTIVE...' : (isSpeaking ? 'VOICE SYNTHESIS ACTIVE...' : 'DIVYA DRISHTI IDLE'))}
+              </div>
+              <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '3px' }}>
+                {isListening ? 'Listening via browser audio channel' : 'Click orb to speak directive'}
+              </div>
+            </div>
+
+            {/* 2. Native Wallet Runway Card */}
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: '10px',
+                background: 'rgba(17, 17, 20, 0.8)',
+                border: '1px solid rgba(244, 241, 234, 0.08)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase' }}>Growth Wallet Runway</span>
+                <span style={{ fontSize: '0.65rem', fontWeight: '700', color: '#22C58B', background: 'rgba(34, 197, 139, 0.12)', padding: '2px 6px', borderRadius: '4px' }}>Funded</span>
+              </div>
+              <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#F4F1EA' }}>
+                {isIndia
+                  ? `₹${Math.round((governance?.walletBalanceUSD ?? 25.89) * fxRate).toLocaleString('en-IN')}`
+                  : `$${Number(governance?.walletBalanceUSD ?? 25.89).toFixed(2)}`}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: '#A1A1AA' }}>
+                {isIndia ? '₹8,500 daily cap • ~18 days autonomous runtime' : '$100 daily cap • ~18 days autonomous runtime'}
+              </div>
+              <button
+                onClick={onOpenAddFundsModal}
+                style={{
+                  marginTop: '4px',
+                  padding: '6px 10px',
+                  borderRadius: '6px',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  color: '#ECC986',
+                  fontSize: '0.72rem',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                + Add Operating Funds
+              </button>
+            </div>
+
+            {/* 3. Proactive Briefs List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Active Briefs ({proactiveBriefCards.length})
+              </div>
+              {proactiveBriefCards.length === 0 ? (
+                <div style={{ fontSize: '0.72rem', color: '#71717A', fontStyle: 'italic', padding: '6px 0' }}>
+                  All systems optimal. Zero urgent bottlenecks.
+                </div>
+              ) : (
+                proactiveBriefCards.map((card, idx) => {
+                  const urgencyColor = card.urgency === 'HIGH' ? '#EF4444' : (card.urgency === 'MEDIUM' ? '#F59E0B' : '#10B981');
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleExecuteCommand(card.command)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: 'rgba(17, 17, 20, 0.8)',
+                        border: '1px solid rgba(244, 241, 234, 0.08)',
+                        color: '#F4F1EA',
+                        fontSize: '0.72rem',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        transition: 'border-color 0.15s ease',
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#DAAE62')}
+                      onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(244, 241, 234, 0.08)')}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: urgencyColor, flexShrink: 0 }} />
+                        <span style={{ fontWeight: '600', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{card.title}</span>
+                      </div>
+                      {(card.metricLabel || card.actionLabel) ? (
+                        <span style={{ fontSize: '0.65rem', color: '#DAAE62', flexShrink: 0, marginLeft: '6px' }}>({card.metricLabel || card.actionLabel})</span>
+                      ) : null}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* 4. Workspace KPI Snapshot */}
+            <div
+              style={{
+                marginTop: 'auto',
+                padding: '12px',
+                borderRadius: '10px',
+                background: 'rgba(17, 17, 20, 0.6)',
+                border: '1px solid rgba(244, 241, 234, 0.06)',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '8px',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.62rem', color: '#71717A', textTransform: 'uppercase' }}>AI SDR</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F4F1EA' }}>Sarah • Ready</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.62rem', color: '#71717A', textTransform: 'uppercase' }}>Voice AI</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F4F1EA' }}>Maya • Sub-800ms</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.62rem', color: '#71717A', textTransform: 'uppercase' }}>Autonomy</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ECC986' }}>L{governance?.autonomyLevel || 2} Bounded</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.62rem', color: '#71717A', textTransform: 'uppercase' }}>Region</div>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#22C58B' }}>{isIndia ? 'IN • ₹' : 'GLOBAL • $'}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right 66% Co-Founder Desk */}
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              minWidth: 0,
+              background: 'rgba(9, 9, 11, 0.95)',
+              overflow: 'hidden',
+            }}
+          >
+            {/* Conversation / Execution Feed */}
         <div
           style={{
             flex: 1,
@@ -2115,18 +2307,20 @@ export default function SanjayaVoiceCommander({
                   <div
                     style={{
                       marginTop: '12px',
-                      background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 0.95) 100%)',
-                      border: '1px solid rgba(245, 158, 11, 0.4)',
+                      background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(17, 17, 20, 0.95) 100%)',
+                      border: '1px solid rgba(218, 174, 98, 0.4)',
                       borderRadius: '12px',
                       padding: '14px 16px',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#FBBF24' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#ECC986' }}>
                         💳 FINANCIAL AUTHORIZATION REQUIRED
                       </span>
                       <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986' }}>
-                        Cost: ${item.authorizationCard.costUSD.toFixed(2)} USD
+                        Cost: {isIndia
+                          ? `₹${Math.round(item.authorizationCard.costUSD * fxRate).toLocaleString('en-IN')} INR`
+                          : `$${item.authorizationCard.costUSD.toFixed(2)} USD`}
                       </span>
                     </div>
                     <div style={{ fontSize: '0.82rem', color: '#F8FAFC', fontWeight: '700', marginBottom: '4px' }}>
@@ -2148,9 +2342,13 @@ export default function SanjayaVoiceCommander({
                         marginBottom: '12px',
                       }}
                     >
-                      <span>Wallet Balance: <strong>${item.authorizationCard.currentBalanceUSD.toFixed(2)}</strong></span>
+                      <span>Wallet Balance: <strong>{isIndia
+                        ? `₹${Math.round(item.authorizationCard.currentBalanceUSD * fxRate).toLocaleString('en-IN')}`
+                        : `$${item.authorizationCard.currentBalanceUSD.toFixed(2)}`}</strong></span>
                       <span>➔</span>
-                      <span>After Debit: <strong style={{ color: '#10B981' }}>${item.authorizationCard.balanceAfterUSD.toFixed(2)}</strong></span>
+                      <span>After Debit: <strong style={{ color: '#22C58B' }}>{isIndia
+                        ? `₹${Math.round(item.authorizationCard.balanceAfterUSD * fxRate).toLocaleString('en-IN')}`
+                        : `$${item.authorizationCard.balanceAfterUSD.toFixed(2)}`}</strong></span>
                     </div>
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <button
@@ -2160,16 +2358,18 @@ export default function SanjayaVoiceCommander({
                           flex: 1,
                           padding: '9px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                          background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
                           border: 'none',
-                          color: '#0F172A',
+                          color: '#09090B',
                           fontWeight: '800',
                           fontSize: '0.78rem',
                           cursor: processing ? 'not-allowed' : 'pointer',
                           opacity: processing ? 0.7 : 1,
                         }}
                       >
-                        ✅ Authorize ${item.authorizationCard.costUSD.toFixed(2)} & Launch
+                        ✅ Authorize {isIndia
+                          ? `₹${Math.round(item.authorizationCard.costUSD * fxRate).toLocaleString('en-IN')}`
+                          : `$${item.authorizationCard.costUSD.toFixed(2)}`} & Launch
                       </button>
                       <button
                         onClick={() => {
@@ -2366,7 +2566,7 @@ export default function SanjayaVoiceCommander({
                   animation: 'spin 0.8s linear infinite',
                 }}
               />
-              <span>Sanjaya is parsing your battlefield command & orchestrating autonomous agents...</span>
+              <span>Sanjaya is synthesizing strategic directive & orchestrating autonomous agents...</span>
             </div>
           )}
 
@@ -2377,7 +2577,7 @@ export default function SanjayaVoiceCommander({
         <div
           style={{
             padding: '8px 20px',
-            background: 'rgba(6, 10, 23, 0.95)',
+            background: 'rgba(12, 12, 15, 0.95)',
             borderTop: '1px solid rgba(255, 255, 255, 0.06)',
             display: 'flex',
             alignItems: 'center',
@@ -2429,7 +2629,7 @@ export default function SanjayaVoiceCommander({
         <div
           style={{
             padding: '16px 24px',
-            background: 'rgba(11, 19, 41, 0.95)',
+            background: 'rgba(17, 17, 20, 0.95)',
             borderTop: '1px solid rgba(245, 158, 11, 0.2)',
             display: 'flex',
             flexDirection: 'column',
@@ -2517,7 +2717,7 @@ export default function SanjayaVoiceCommander({
                 flex: 1,
                 display: 'flex',
                 alignItems: 'center',
-                background: 'rgba(2, 6, 23, 0.6)',
+                background: '#0C0C0F',
                 borderRadius: '12px',
                 border: '1px solid rgba(255, 255, 255, 0.12)',
                 padding: '4px 14px',
@@ -2567,7 +2767,747 @@ export default function SanjayaVoiceCommander({
             </div>
           </div>
         </div>
-      </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Conversation / Execution Feed */}
+        <div
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            padding: '20px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          {/* Active Maya Speaking Live Animation */}
+          {isSpeaking && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '12px 18px',
+                borderRadius: '14px',
+                background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.18) 0%, rgba(16, 185, 129, 0.12) 100%)',
+                border: '1px solid rgba(218, 174, 98, 0.45)',
+                boxShadow: '0 0 25px rgba(218, 174, 98, 0.3)',
+                marginBottom: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 15px rgba(218, 174, 98, 0.8)',
+                  }}
+                >
+                  <Bot size={20} color="#04101A" />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: '-2px',
+                      right: '-2px',
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '50%',
+                      background: '#10B981',
+                      border: '2px solid #060a17',
+                    }}
+                  />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      Maya Vance • Speaking Live
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '0.65rem',
+                        fontWeight: '700',
+                        color: '#10B981',
+                        background: 'rgba(16, 185, 129, 0.15)',
+                        padding: '1px 6px',
+                        borderRadius: '4px',
+                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                      }}
+                    >
+                      Active Voice
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#ECC986', marginTop: '2px' }}>
+                    Sub-800ms Voice Synthesis • Addressing Directive
+                  </div>
+                </div>
+              </div>
+
+              {/* Reactive Soundwave Animation */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                {[14, 28, 20, 36, 24, 16, 32, 18].map((h, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      width: '3px',
+                      height: `${h}px`,
+                      borderRadius: '3px',
+                      background: i % 2 === 0 ? '#DAAE62' : '#10B981',
+                      transition: 'height 0.15s ease',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {responseLog.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                alignSelf: item.role === 'user' ? 'flex-end' : 'flex-start',
+                maxWidth: item.role === 'user' ? '80%' : '90%',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  alignSelf: item.role === 'user' ? 'flex-end' : 'flex-start',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: '700',
+                    color: item.role === 'user' ? '#ECC986' : '#F59E0B',
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {item.role === 'user' ? 'You (Voice Command)' : 'Sanjaya AI'}
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#64748B' }}>{item.timestamp}</span>
+              </div>
+
+              <div
+                style={{
+                  padding: '14px 18px',
+                  borderRadius: item.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+                  background:
+                    item.role === 'user'
+                      ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)'
+                      : 'rgba(15, 23, 42, 0.85)',
+                  border:
+                    item.role === 'user'
+                      ? '1px solid rgba(218, 174, 98, 0.4)'
+                      : '1px solid rgba(245, 158, 11, 0.25)',
+                  color: '#F8FAFC',
+                  fontSize: '0.88rem',
+                  lineHeight: '1.55',
+                  boxShadow:
+                    item.role === 'user'
+                      ? '0 4px 15px rgba(218, 174, 98, 0.2)'
+                      : '0 4px 20px rgba(0, 0, 0, 0.4)',
+                }}
+              >
+                {item.title && item.role === 'sanjaya' && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      marginBottom: '8px',
+                      paddingBottom: '8px',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                    }}
+                  >
+                    <span
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        background: 'rgba(245, 158, 11, 0.15)',
+                        color: '#FBBF24',
+                        fontSize: '0.72rem',
+                        fontWeight: '700',
+                      }}
+                    >
+                      {item.title}
+                    </span>
+                    {item.llmTelemetry && item.llmTelemetry.liveLlm === false && (
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(239, 68, 68, 0.2)',
+                          color: '#FCA5A5',
+                          border: '1px solid rgba(239, 68, 68, 0.35)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        ⚠️ Live LLM Offline
+                      </span>
+                    )}
+                    {item.llmTelemetry && item.llmTelemetry.liveLlm !== false && (
+                      <span
+                        style={{
+                          fontSize: '0.68rem',
+                          padding: '2px 6px',
+                          borderRadius: '4px',
+                          background: 'rgba(218, 174, 98, 0.15)',
+                          color: '#ECC986',
+                          border: '1px solid rgba(218, 174, 98, 0.3)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '3px',
+                        }}
+                      >
+                        ⚡ {item.llmTelemetry.model || 'gemini'} • {item.llmTelemetry.latencyMs || 0}ms
+                      </span>
+                    )}
+                    {item.action && item.action !== 'ERROR' && item.action !== 'EXECUTING' && item.title !== 'Perception Obscured' && item.title !== 'Communication Disrupted' && item.title !== 'Authorization Rejected' && (
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          color: '#34D399',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}
+                      >
+                        <CheckCircle2 size={12} /> Auto-Executed
+                      </span>
+                    )}
+                  </div>
+                )}
+                {item.role === 'sanjaya' ? (
+                  <SafeMarkdownRenderer text={item.message} />
+                ) : (
+                  <div style={{ whiteSpace: 'pre-line' }}>{item.message}</div>
+                )}
+
+                {/* Structured metrics summary card if available */}
+                
+                {/* Generated Media Assets Card (WP-05.5) */}
+                {item.generatedAssets && item.generatedAssets.length > 0 && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      background: 'rgba(15, 23, 42, 0.85)',
+                      border: '1px solid rgba(218, 174, 98, 0.35)',
+                      borderRadius: '12px',
+                      padding: '12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#A5B4FC', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Sparkles size={14} /> Generated Media Assets ({item.generatedAssets.length})
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
+                      {item.generatedAssets.map((asset, aIdx) => (
+                        <div key={aIdx} style={{ borderRadius: '8px', overflow: 'hidden', background: '#000000', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                          {asset.assetType === 'VIDEO' ? (
+                            <video src={asset.url} controls style={{ width: '100%', maxHeight: '120px', display: 'block' }} />
+                          ) : asset.assetType === 'AUDIO' ? (
+                            <div style={{ padding: '8px' }}>
+                              <audio src={asset.url} controls style={{ width: '100%' }} />
+                            </div>
+                          ) : (
+                            <img src={asset.url} alt="Generated visual" style={{ width: '100%', height: '100px', objectFit: 'cover', display: 'block' }} />
+                          )}
+                          <div style={{ padding: '6px', fontSize: '0.68rem', color: '#CBD5E1' }}>
+                            <div style={{ fontWeight: '700' }}>{asset.provider || 'AI'} • {asset.aspectRatio || '1:1'}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {item.authorizationCard && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(17, 17, 20, 0.95) 100%)',
+                      border: '1px solid rgba(218, 174, 98, 0.4)',
+                      borderRadius: '12px',
+                      padding: '14px 16px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#ECC986' }}>
+                        💳 FINANCIAL AUTHORIZATION REQUIRED
+                      </span>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986' }}>
+                        Cost: {isIndia
+                          ? `₹${Math.round(item.authorizationCard.costUSD * fxRate).toLocaleString('en-IN')} INR`
+                          : `$${item.authorizationCard.costUSD.toFixed(2)} USD`}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: '#F8FAFC', fontWeight: '700', marginBottom: '4px' }}>
+                      {item.authorizationCard.title}
+                    </div>
+                    <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginBottom: '10px' }}>
+                      {item.authorizationCard.description}
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: 'rgba(0, 0, 0, 0.35)',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        fontSize: '0.72rem',
+                        color: '#CBD5E1',
+                        marginBottom: '12px',
+                      }}
+                    >
+                      <span>Wallet Balance: <strong>{isIndia
+                        ? `₹${Math.round(item.authorizationCard.currentBalanceUSD * fxRate).toLocaleString('en-IN')}`
+                        : `$${item.authorizationCard.currentBalanceUSD.toFixed(2)}`}</strong></span>
+                      <span>➔</span>
+                      <span>After Debit: <strong style={{ color: '#22C58B' }}>{isIndia
+                        ? `₹${Math.round(item.authorizationCard.balanceAfterUSD * fxRate).toLocaleString('en-IN')}`
+                        : `$${item.authorizationCard.balanceAfterUSD.toFixed(2)}`}</strong></span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '10px' }}>
+                      <button
+                        onClick={() => handleAuthorizeAction(item.actionId || item.authorizationCard?.actionId, item.idempotencyKey)}
+                        disabled={processing}
+                        style={{
+                          flex: 1,
+                          padding: '9px',
+                          borderRadius: '8px',
+                          background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+                          border: 'none',
+                          color: '#09090B',
+                          fontWeight: '800',
+                          fontSize: '0.78rem',
+                          cursor: processing ? 'not-allowed' : 'pointer',
+                          opacity: processing ? 0.7 : 1,
+                        }}
+                      >
+                        ✅ Authorize {isIndia
+                          ? `₹${Math.round(item.authorizationCard.costUSD * fxRate).toLocaleString('en-IN')}`
+                          : `$${item.authorizationCard.costUSD.toFixed(2)}`} & Launch
+                      </button>
+                      <button
+                        onClick={() => {
+                          setResponseLog(prev => prev.filter(msg => msg.id !== item.id));
+                        }}
+                        style={{
+                          padding: '9px 14px',
+                          borderRadius: '8px',
+                          background: 'rgba(255, 255, 255, 0.08)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)',
+                          color: '#94A3B8',
+                          fontWeight: '700',
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {item.executedTask && (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                      border: '1px solid rgba(218, 174, 98, 0.35)',
+                      borderRadius: '12px',
+                      padding: '14px 16px',
+                      boxShadow: '0 4px 20px rgba(218, 174, 98, 0.15)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#DAAE62', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 8px #10B981' }} />
+                        ⚡ JARVIS EXECUTION RECEIPT
+                      </span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.2)', color: '#ECC986' }}>
+                        {item.executedTask.agentName} • {item.executedTask.agentRole}
+                      </span>
+                    </div>
+
+                    <div style={{ fontSize: '0.85rem', color: '#F8FAFC', fontWeight: '800', marginBottom: '4px' }}>
+                      {item.executedTask.title}
+                    </div>
+
+                    <div style={{ fontSize: '0.76rem', color: '#94A3B8', marginBottom: '10px', lineHeight: 1.4 }}>
+                      {item.executedTask.summary}
+                    </div>
+
+                    {item.executedTask.metrics && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '8px',
+                          background: 'rgba(0, 0, 0, 0.3)',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          marginBottom: '12px',
+                        }}
+                      >
+                        {Object.entries(item.executedTask.metrics).map(([key, val]) => (
+                          <div key={key} style={{ fontSize: '0.7rem', color: '#CBD5E1' }}>
+                            <span style={{ color: '#64748B' }}>{key}: </span>
+                            <strong style={{ color: typeof val === 'boolean' && val ? '#10B981' : '#F8FAFC' }}>
+                              {String(val)}
+                            </strong>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <button
+                        onClick={() => {
+                          if (item.executedTask.targetTab && onNavigateTab) {
+                            onNavigateTab(item.executedTask.targetTab);
+                            onClose();
+                          }
+                        }}
+                        style={{
+                          padding: '7px 14px',
+                          borderRadius: '8px',
+                          background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                          border: 'none',
+                          color: '#030712',
+                          fontWeight: '800',
+                          fontSize: '0.75rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <span>Open in Dashboard</span>
+                        <span>→</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {item.authorized && (
+                  <div
+                    style={{
+                      marginTop: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '8px',
+                      background: 'rgba(16, 185, 129, 0.15)',
+                      border: '1px solid rgba(16, 185, 129, 0.3)',
+                      color: '#34D399',
+                      fontSize: '0.75rem',
+                      fontWeight: '700',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                    }}
+                  >
+                    <CheckCircle2 size={14} /> Action Authorized & Dispatched
+                  </div>
+                )}
+
+
+
+                {/* Interactive Clickable Recommended Action Pills */}
+                {item.recommendedActions && item.recommendedActions.length > 0 && (
+                  <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span style={{ fontSize: '0.68rem', fontWeight: '800', color: '#94A3B8', letterSpacing: '0.04em' }}>
+                      RECOMMENDED ACTIONS:
+                    </span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {item.recommendedActions.map((act, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => handleExecuteCommand(act.command)}
+                          style={{
+                            background: 'rgba(218, 174, 98, 0.15)',
+                            border: '1px solid rgba(218, 174, 98, 0.4)',
+                            color: '#67E8F9',
+                            borderRadius: '16px',
+                            padding: '4px 10px',
+                            fontSize: '0.72rem',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            transition: 'all 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = 'rgba(218, 174, 98, 0.3)';
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'rgba(218, 174, 98, 0.15)';
+                            e.currentTarget.style.transform = 'translateY(0)';
+                          }}
+                        >
+                          <span>{act.label}</span>
+                          <ArrowRight size={11} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {/* Processing Indicator */}
+          {processing && (
+            <div
+              style={{
+                alignSelf: 'flex-start',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '12px 18px',
+                borderRadius: '14px',
+                background: 'rgba(245, 158, 11, 0.1)',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                color: '#FBBF24',
+                fontSize: '0.85rem',
+              }}
+            >
+              <div
+                style={{
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '50%',
+                  border: '2px solid rgba(245, 158, 11, 0.3)',
+                  borderTopColor: '#F59E0B',
+                  animation: 'spin 0.8s linear infinite',
+                }}
+              />
+              <span>Sanjaya is synthesizing strategic directive & orchestrating autonomous agents...</span>
+            </div>
+          )}
+
+          <div ref={logEndRef} />
+        </div>
+
+        {/* Suggestion Chips */}
+        <div
+          style={{
+            padding: '8px 20px',
+            background: 'rgba(12, 12, 15, 0.95)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            overflowX: 'auto',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <span style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '700' }}>Try saying:</span>
+          {quickCommands.map((item, idx) => {
+            const displayLabel = typeof item === 'string'
+              ? item
+              : (typeof item?.label === 'string' ? item.label : (item?.text || item?.command || ''));
+            const commandStr = typeof item === 'string'
+              ? item
+              : (item?.cmd || item?.command || item?.text || displayLabel);
+            if (!displayLabel) return null;
+            return (
+              <button
+                key={idx}
+                onClick={() => handleExecuteCommand(typeof commandStr === 'string' ? commandStr : String(commandStr))}
+                disabled={processing}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: '20px',
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  color: '#CBD5E1',
+                  fontSize: '0.72rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#F59E0B';
+                  e.currentTarget.style.color = '#FBBF24';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                  e.currentTarget.style.color = '#CBD5E1';
+                }}
+              >
+                {displayLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Voice Control & Input Bar */}
+        <div
+          style={{
+            padding: '16px 24px',
+            background: 'rgba(17, 17, 20, 0.95)',
+            borderTop: '1px solid rgba(245, 158, 11, 0.2)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          {/* Active Listening Visualizer Bar */}
+          {isListening && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '8px',
+                borderRadius: '10px',
+                background: 'rgba(245, 158, 11, 0.12)',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+              }}
+            >
+              <span style={{ fontSize: '0.75rem', color: '#FBBF24', fontWeight: '700', marginRight: '8px' }}>
+                Listening to your divine command...
+              </span>
+              {audioWaves.map((h, i) => (
+                <div
+                  key={i}
+                  style={{
+                    width: '4px',
+                    height: `${Math.max(6, (h / 100) * 26)}px`,
+                    borderRadius: '2px',
+                    background: i % 2 === 0 ? '#F59E0B' : '#DAAE62',
+                    transition: 'height 0.1s ease',
+                  }}
+                />
+              ))}
+              <span
+                style={{
+                  fontSize: '0.75rem',
+                  color: '#94A3B8',
+                  fontStyle: 'italic',
+                  marginLeft: '8px',
+                  maxWidth: '300px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {interimTranscript || 'Speak naturally...'}
+              </span>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {/* Primary Voice Mic Trigger Orb */}
+            <button
+              onClick={handleToggleListening}
+              disabled={processing}
+              style={{
+                width: '52px',
+                height: '52px',
+                borderRadius: '50%',
+                background: isListening
+                  ? 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)'
+                  : 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                border: 'none',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: isListening
+                  ? '0 0 25px rgba(239, 68, 68, 0.7)'
+                  : '0 0 20px rgba(245, 158, 11, 0.5)',
+                transition: 'all 0.2s',
+                flexShrink: 0,
+              }}
+              title={isListening ? 'Click to stop listening' : 'Click to speak to Sanjaya'}
+            >
+              {isListening ? <MicOff size={24} /> : <Mic size={24} />}
+            </button>
+
+            {/* Text Input Fallback */}
+            <div
+              style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                background: '#0C0C0F',
+                borderRadius: '12px',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                padding: '4px 14px',
+              }}
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder={
+                  isListening
+                    ? interimTranscript || 'Listening...'
+                    : 'Speak via microphone or type your voice command (e.g. "Find 10 leads")...'
+                }
+                value={transcript}
+                onChange={(e) => setTranscript(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleExecuteCommand(transcript);
+                  }
+                }}
+                disabled={processing || isListening}
+                style={{
+                  flex: 1,
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontSize: '0.88rem',
+                  outline: 'none',
+                  padding: '8px 0',
+                }}
+              />
+              <button
+                onClick={() => handleExecuteCommand(transcript)}
+                disabled={processing || !transcript.trim()}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: transcript.trim() ? '#F59E0B' : '#64748B',
+                  cursor: transcript.trim() ? 'pointer' : 'default',
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '4px',
+                }}
+              >
+                <Send size={18} />
+              </button>
+            </div>
+          </div>
+        </div>
+        </>
+      )}
+
+    </div>
   );
 
   if (isCoPilot) {

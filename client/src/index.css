@@ -222,8 +222,55 @@ html, body {
 }
 
 /* ==========================================================================
-   High-Precision Form Controls & Inputs
+   High-Precision Form Controls & Inputs (Option A Sovereign Carbon Inputs)
    ========================================================================== */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+textarea,
+select {
+  background-color: #0C0C0F !important;
+  color: #F4F1EA !important;
+  border: 1px solid rgba(244, 241, 234, 0.14) !important;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color var(--duration-fast) var(--ease-spring),
+              box-shadow var(--duration-fast) var(--ease-spring),
+              background-color var(--duration-fast) var(--ease-spring);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):hover,
+textarea:hover,
+select:hover {
+  border-color: rgba(218, 174, 98, 0.35) !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #DAAE62 !important;
+  box-shadow: 0 0 0 2px rgba(218, 174, 98, 0.22) !important;
+  background-color: #0C0C0F !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #F4F1EA !important;
+  -webkit-box-shadow: 0 0 0px 1000px #0C0C0F inset !important;
+  box-shadow: 0 0 0px 1000px #0C0C0F inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+select option {
+  background-color: #111114 !important;
+  color: #F4F1EA !important;
+}
 
 .input-glass, .specular-input {
   width: 100%;

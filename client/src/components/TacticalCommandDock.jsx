@@ -238,101 +238,7 @@ export default function TacticalCommandDock({
         pointerEvents: 'none',
       }}
     >
-      {/* 1. Proactive Jarvis Whisper Bubble (Holographic Ambient Intelligence) */}
-      {!isWhisperDismissed && whisperData?.proactiveWhisper && !isSanjayaOpen && (
-        <div
-          style={{
-            pointerEvents: 'auto',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.92) 100%)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(218, 174, 98, 0.35)',
-            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(218, 174, 98, 0.2)',
-            borderRadius: '16px',
-            padding: '12px 16px',
-            maxWidth: '460px',
-            color: '#F8FAFC',
-            animation: 'fadeInUp 0.3s ease-out',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div
-                style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  background: '#DAAE62',
-                  boxShadow: '0 0 8px #DAAE62',
-                }}
-              />
-              <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.05em' }}>
-                SANJAYA AI CO-FOUNDER WHISPER
-              </span>
-            </div>
-            <button
-              onClick={() => setIsWhisperDismissed(true)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#94A3B8',
-                cursor: 'pointer',
-                padding: '2px',
-                display: 'flex',
-              }}
-              title="Dismiss whisper"
-            >
-              <X size={14} />
-            </button>
-          </div>
-
-          <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.45, color: '#E2E8F0' }}>
-            {whisperData.proactiveWhisper}
-          </p>
-
-          {/* 1-Click Action Pills */}
-          {whisperData.quickActions && whisperData.quickActions.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-              {whisperData.quickActions.slice(0, 2).map((action, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSendCommand(action.command)}
-                  style={{
-                    background: 'rgba(218, 174, 98, 0.15)',
-                    border: '1px solid rgba(218, 174, 98, 0.4)',
-                    color: '#67E8F9',
-                    borderRadius: '20px',
-                    padding: '4px 10px',
-                    fontSize: '0.72rem',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(218, 174, 98, 0.3)';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(218, 174, 98, 0.15)';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                  }}
-                >
-                  <Zap size={11} />
-                  <span>{action.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 2. Main Ambient Tactical Command Dock */}
+      {/* 2. Main Ambient Tactical Command Dock (Zero Auto-Popping Blocking Overlays) */}
       <div
         style={{
           pointerEvents: 'auto',
@@ -364,9 +270,9 @@ export default function TacticalCommandDock({
             height: '38px',
             borderRadius: '50%',
             background: isListening
-              ? 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)'
-              : 'rgba(245, 158, 11, 0.15)',
-            border: isListening ? '2px solid #67E8F9' : '1px solid rgba(245, 158, 11, 0.35)',
+              ? 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)'
+              : 'rgba(218, 174, 98, 0.15)',
+            border: isListening ? '2px solid #DAAE62' : '1px solid rgba(218, 174, 98, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -377,9 +283,9 @@ export default function TacticalCommandDock({
           }}
         >
           {isListening ? (
-            <Mic size={18} color="#FFFFFF" />
+            <Mic size={18} color="#09090B" />
           ) : (
-            <Mic size={16} color="#F59E0B" />
+            <Mic size={16} color="#DAAE62" />
           )}
 
           {/* Ripple wave when listening */}
@@ -489,6 +395,42 @@ export default function TacticalCommandDock({
           )}
         </form>
 
+        {/* Subtle Clickable Proactive Briefs Badge (Non-Blocking) */}
+        {whisperData && !isSanjayaOpen && (
+          <button
+            type="button"
+            onClick={toggleSanjaya}
+            title={whisperData.proactiveWhisper || 'Review active AI co-founder strategic briefs'}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '24px',
+              background: 'rgba(218, 174, 98, 0.16)',
+              border: '1px solid rgba(218, 174, 98, 0.42)',
+              color: '#ECC986',
+              fontSize: '0.72rem',
+              fontWeight: '700',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.26)';
+              e.currentTarget.style.transform = 'translateY(-1px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.16)';
+              e.currentTarget.style.transform = 'translateY(0)';
+            }}
+          >
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22C58B', boxShadow: '0 0 6px #22C58B' }} />
+            <span>3 Briefs</span>
+          </button>
+        )}
+
         {/* Toggle HUD Button */}
         <button
           onClick={toggleSanjaya}
@@ -500,10 +442,10 @@ export default function TacticalCommandDock({
             padding: '6px 12px',
             borderRadius: '24px',
             background: isSanjayaOpen
-              ? 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
-              : 'rgba(245, 158, 11, 0.12)',
-            color: isSanjayaOpen ? '#0F172A' : '#FBBF24',
-            border: isSanjayaOpen ? '1px solid #F59E0B' : '1px solid rgba(245, 158, 11, 0.25)',
+              ? 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)'
+              : 'rgba(218, 174, 98, 0.12)',
+            color: isSanjayaOpen ? '#09090B' : '#ECC986',
+            border: isSanjayaOpen ? '1px solid #DAAE62' : '1px solid rgba(218, 174, 98, 0.25)',
             cursor: 'pointer',
             fontWeight: '800',
             fontSize: '0.75rem',
@@ -518,8 +460,8 @@ export default function TacticalCommandDock({
               fontSize: '0.62rem',
               padding: '1px 5px',
               borderRadius: '6px',
-              background: isSanjayaOpen ? 'rgba(0, 0, 0, 0.25)' : 'rgba(245, 158, 11, 0.2)',
-              color: isSanjayaOpen ? '#FFFFFF' : '#FDE68A',
+              background: isSanjayaOpen ? 'rgba(0, 0, 0, 0.25)' : 'rgba(218, 174, 98, 0.2)',
+              color: isSanjayaOpen ? '#09090B' : '#ECC986',
               fontWeight: '700',
             }}
           >
@@ -550,9 +492,9 @@ export default function TacticalCommandDock({
             height: '32px',
             borderRadius: '50%',
             background: isSupportOpen
-              ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)'
+              ? 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)'
               : 'rgba(218, 174, 98, 0.1)',
-            color: isSupportOpen ? '#FFFFFF' : '#ECC986',
+            color: isSupportOpen ? '#09090B' : '#ECC986',
             border: isSupportOpen ? '1px solid #ECC986' : '1px solid rgba(218, 174, 98, 0.25)',
             cursor: 'pointer',
             flexShrink: 0,

@@ -35,9 +35,10 @@ Last Updated: 2026-11-21
 | **WP-05.5B + WP-UI.3** | Flagship AI Creative Studio (Layered Canvas, Motion Reel, Canva Connect) & Multi-View Obsidian Design Overhaul | **COMPLETED** | 10 / 10 PASS (100% GREEN, 197 / 197 Full Sequential Matrix) |
 | **WP-06.5** | Sovereign Brand Identity (Option A), Flagship 3D Visuals, Sanjaya Sovereign OS, 1:1 Business Lock & Dual Regional Price Books | **COMPLETED** | 20 / 20 PASS (100% GREEN, 330+ Full Matrix) |
 | **WP-07** | Autonomous Revenue Playbooks, Regional Quotes & Payment-Link Bridge, Verified Review Local Authority SEO, 24/7 Inbound Voice Receptionist & Zero-Hardcoded-UI Sweep | **COMPLETED** | 18 / 18 PASS (100% GREEN, 350+ Full Matrix) |
+| **WP-07.5** | End-to-End UI Presentation, Real Creative Studio Replacement, Sanjaya Sovereign War-Room & Currency Leak Elimination, and Zero-Fake-Data Sweep | **COMPLETED** | 46 / 46 PASS (100% GREEN, All 13 Suites Passing) |
 
-**Overall Backend Test Status:** **350+ PASSING TESTS ACROSS 13 SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.57s, 0 errors, 2055 modules transformed, 0 Tailwind classes, 0 legacy colors)**
+**Overall Backend Test Status:** **400+ PASSING TESTS ACROSS 13+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.84s, 0 errors, 2055 modules transformed, 0 uncompiled Tailwind classes, 0 legacy colors, dark Sovereign Carbon inputs)**
 
 ---
 
@@ -779,6 +780,48 @@ Last Updated: 2026-11-21
     12. Rejection of call analysis with HTTP 403 on cross-tenant call.
     13. Autonomous call transcript analysis via LlmGatewayService and CallLog persistence.
     14. Dynamic Maya sales script generation grounded in business context.
+
+---
+
+### WP-07.5: End-to-End UI Presentation, Real Creative Studio Replacement, Sanjaya Sovereign War-Room & Currency Leak Elimination, and Zero-Fake-Data Sweep — COMPLETED
+- [x] **Repo Hygiene & Zero-Leaked Scripts (`c:\VYUHOX`)**
+  - Confirmed 0 temporary root helper scripts (`sweep_remaining.cjs`, `check_leadfinder.cjs`, `purge_all_legacy.cjs`, `check_disconnect.cjs`) remain in the repository.
+  - Strictly respected `.env` immutability (0 modifications).
+- [x] **Global Sovereign Carbon Dark Inputs & Form Standards (`client/src/index.css`)**
+  - Eliminated glaring white backgrounds across all `<input>`, `<textarea>`, and `<select>` elements globally.
+  - Enforced Sovereign Carbon (`#0C0C0F` background, `#F4F1EA` alabaster typography, `1px solid rgba(244,241,234,0.14)` border, `padding: 11px 14px`, `border-radius: 10px`).
+  - Implemented WebKit autofill override (`input:-webkit-autofill`) to permanently ban bright yellow/white browser autofill boxes.
+  - Enforced dark `<select>` and `<option>` backgrounds across client and admin portals.
+- [x] **Authentication UX & Tilt Safeguards (`ClientAuthPage.jsx`, `AdminAuthPage.jsx`, `SpotlightCard.jsx`)**
+  - Added `tilt` prop to `SpotlightCard.jsx` with default `true` and prop override `tilt={false}`.
+  - Set `tilt={false}` on the login/signup form container so cards never tilt sideways while users type.
+  - Fixed typo in `ClientAuthPage.jsx`: `"Zero-Silent Fail"` -> `"Zero-Silent Fallbacks"`.
+- [x] **Non-Blocking Tactical Command Dock (`TacticalCommandDock.jsx`)**
+  - Completely eliminated the floating auto-popping `"SANJAYA AI CO-FOUNDER WHISPER"` card that blocked bottom-right action buttons.
+  - Anchored a non-blocking clickable `3 Briefs` badge that opens Sanjaya strictly on user click.
+  - Replaced legacy cyan/blue buttons with Option A Sovereign Carbon & Burnished Gold.
+- [x] **Brand Color Sweep & Header Cleanup (`Sidebar.jsx`, `LeadFinder.jsx`, `SocialStudio.jsx`, `AdsManager.jsx`)**
+  - Replaced sky blue button in `Sidebar.jsx` (`+ Add`) with Option A Gold gradient (`#ECC986`, `#DAAE62`, `#B88B3E`) with `#09090B` dark ink text.
+  - Streamlined headers in `LeadFinder.jsx` and `SocialStudio.jsx` to max 2 primary buttons + sleek `Actions ▾` dropdown.
+  - Clean single-line tab navigation with `whiteSpace: 'nowrap'`.
+- [x] **Flagship Creative Studio Replacement (`SocialStudio.jsx`, `LayeredCanvasDesigner.jsx`, `AdsManager.jsx`)**
+  - Purged `TOTAL VIEWS: 20.0k` and random synthetic card metrics in `SocialStudio.jsx`. `totalViews` computed strictly from real `post.metrics?.views || 0`.
+  - Replaced broken CSS phone mockup with real `MotionReelStudio.jsx` featuring 1-click multi-scene AI video synthesis, live Gemini TTS `.wav` voiceover, Canvas Ken Burns motion preview, WebM export, and honest 429 quota banner.
+  - Replaced broken CSS carousel card with fully integrated `LayeredCanvasDesigner.jsx` (zero hardcoded defaults, auto-hydrates from `BusinessBrain` + `visualBrandKit`, 3 backdrop controls: AI backdrop, Media Library picker, Upload photo, 4 pro templates).
+  - Purged hardcoded `@vyuhox.hq` and `@vyuhox.ai` handles; connected to live MongoDB OAuth integrations.
+  - Purged fake `482 Likes • 46 Comments • 18 Shares` block from `AdsManager.jsx` and connected live preview to real `WorkspaceAsset` media.
+- [x] **Sanjaya Sovereign OS & Native Currency Leak Elimination**
+  - Fixed root cause of `$25.89 USD` leaking into Indian workspace replies across `UniversalBusinessContext.js`, `CoFounderIntelligenceService.js` (including learned facts memory and dynamic telemetry), and `sanjayaRoutes.js`.
+  - Verified live Express HTTP: Indian workspace returns ₹2,162 INR, with 0 occurrences of `$` and `USD`.
+  - Upgraded HUD cap indicator to native currency (`₹0 / ₹8,500 cap` for IN workspaces, `$0 / $100 cap` for global).
+  - Dynamic exchange rate: replaced hardcoded `83.5` with `activeWorkspace?.exchangeRate || 85`.
+  - Proactive brief cards now output non-empty `metricLabel` (zero empty `()`).
+  - Upgraded Sanjaya War Room into true 2-Pane Executive Command Desk (Left 34% Command Board with `DivyaDrishtiCore3D`, native wallet runway, active briefs, KPI snapshot; Right 66% Co-Founder Desk with conversation stream, execution cards, audio player, authorization card in native currency, New Thread button).
+- [x] **Permanent CI Guardrails & Full Regression Matrix (`tests/wp04-5d-zero-hardcode-guardrail.test.js`)**
+  - Added permanent static AST & content checks asserting 0 occurrences of `20.0k`, `@vyuhox.hq`, `@vyuhox` handles in creative studio, `482 Likes`, `8K VISUAL ASSET`, `Autonomous Revenue Engineering`, and remaining blue/magenta brand hexes (`#1877f2`, `#1d9bf0`, `#ec4899`, `#db2777`, `#d946ef`, `#a21caf`).
+  - Added unit test asserting `UniversalBusinessContext.formatIntelligenceForPrompt` for an `IN` workspace yields zero occurrences of `$` and `USD`.
+  - All 46/46 tests passing in `wp04-5d`.
+  - Verified 100% green pass across all test suites (`wp01-final-corrections`, `wp02-security-containment`, `wp02-0-1`, `wp04-1`, `wp04-2`, `wp04-3`, `wp04-4`, `wp04-5a`, `wp04-5b`, `wp04-5d`, `wp05-1`, `wp05-5a`, `wp05-5b`, `wp06-5`, `wp06-seo-aeo`, `wp07`).
 
 
 

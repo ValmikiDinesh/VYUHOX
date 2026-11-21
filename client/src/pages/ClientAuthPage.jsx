@@ -323,7 +323,7 @@ export default function ClientAuthPage({
               {renderSafeIcon(Sparkles, { size: 18 })}
             </div>
             <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
-              Zero-Silent Fail
+              Zero-Silent Fallbacks
             </h5>
             <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
               Always dynamic AI intelligence. Never canned spam.
@@ -346,6 +346,7 @@ export default function ClientAuthPage({
         }}
       >
         <SpotlightCard
+          tilt={false}
           style={{
             width: '100%',
             maxWidth: '460px',

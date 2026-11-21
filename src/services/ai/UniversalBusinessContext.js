@@ -342,8 +342,11 @@ export class UniversalBusinessContext {
       ? data.targetLocations
       : ['Global / National Reach'];
     const bookingLink = data.bookingLink || `${domain}/contact`;
+    const isIndia = data.billingRegion === 'IN' || data.currency === 'INR';
     const targetsSummary = data.businessTargets?.day30
-      ? `30-Day: ${data.businessTargets.day30.targetRevenue || '$10k'} | 60-Day: ${data.businessTargets?.day60?.targetRevenue || '$25k'} | 90-Day: ${data.businessTargets?.day90?.targetRevenue || '$60k'}`
+      ? (isIndia
+          ? `30-Day: ${data.businessTargets.day30.targetRevenue || '₹10,00,000'} | 60-Day: ${data.businessTargets?.day60?.targetRevenue || '₹25,00,000'} | 90-Day: ${data.businessTargets?.day90?.targetRevenue || '₹60,00,000'}`
+          : `30-Day: ${data.businessTargets.day30.targetRevenue || '$10k'} | 60-Day: ${data.businessTargets?.day60?.targetRevenue || '$25k'} | 90-Day: ${data.businessTargets?.day90?.targetRevenue || '$60k'}`)
       : '30-Day Milestone: Accelerate Pipeline & Achieve 3.5x Blended ROAS';
 
     const objections = Array.isArray(data.topObjections) && data.topObjections.length > 0
@@ -387,7 +390,7 @@ ${(bvp.commonObjections && bvp.commonObjections.length > 0) ? bvp.commonObjectio
     const vbk = data.visualBrandKit;
     if (vbk) {
       vbkBlock = `\n=== VISUAL BRAND KIT & CREATIVE DNA ===
-Primary Brand Palette: Primary=${vbk.primaryColor || '#06080D'}, Secondary=${vbk.secondaryColor || '#3B82F6'}, Accent=${vbk.accentColor || '#10B981'}
+Primary Brand Palette: Primary=${vbk.primaryColor || '#06080D'}, Secondary=${vbk.secondaryColor || '#DAAE62'}, Accent=${vbk.accentColor || '#22C58B'}
 Visual Mood & Aesthetic: ${vbk.visualMood || 'premium_executive'} | Photography Style: ${vbk.photographyStyle || 'editorial_studio'}
 Background & Typography: ${vbk.backgroundStyle || 'dark_obsidian'} | ${vbk.typographyStyle || 'modern_geometric'}
 Logo Asset URL: ${vbk.logoUrl || 'Default workspace vector'}
@@ -395,12 +398,11 @@ Do Not Show / Negative Visual Rules: ${(vbk.doNotShow && vbk.doNotShow.length > 
 ======================================`;
     }
 
-    const isIndia = data.billingRegion === 'IN' || data.currency === 'INR';
     const currencyLawBlock = isIndia
       ? `=== STRICT WORKSPACE CURRENCY LAW ===
 REGION: INDIA (IN)
 NATIVE CURRENCY: INR (₹) ONLY via Razorpay
-MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in Indian Rupees (₹/INR). NEVER quote or mention US Dollars ($/USD) to this business.`
+MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in Indian Rupees (₹/INR). NEVER quote or mention US Dollars to this business.`
       : `=== STRICT WORKSPACE CURRENCY LAW ===
 REGION: GLOBAL
 NATIVE CURRENCY: USD ($) ONLY via Stripe

@@ -14,6 +14,7 @@
 
 import { BusinessBrain } from '../../models/BusinessBrain.js';
 import { Workspace } from '../../models/Workspace.js';
+import { Wallet } from '../../models/Wallet.js';
 import { UniversalBusinessContext } from './UniversalBusinessContext.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
 
@@ -435,8 +436,18 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
 
         // Merge new facts
         if (Array.isArray(parsed.newFacts) && parsed.newFacts.length > 0) {
+          const isIndia = workspace?.currency === 'INR' || workspace?.billingRegion === 'IN' || workspace?.region === 'IN';
           for (const f of parsed.newFacts) {
-            const cleanF = String(f).trim();
+            let cleanF = String(f).trim();
+            // Never store dynamic telemetry like wallet balance as static memory fact
+            if (/wallet balance/i.test(cleanF)) continue;
+            if (isIndia) {
+              cleanF = cleanF.replace(/\$([0-9,.]+)\s*(?:USD)?/gi, (match, num) => {
+                const val = parseFloat(num.replace(/,/g, ''));
+                const inr = Math.round(val * (workspace?.exchangeRate || 85)).toLocaleString('en-IN');
+                return `₹${inr} INR`;
+              }).replace(/\bUSD\b/gi, 'INR');
+            }
             if (cleanF && !brain.cofounderMemory.learnedBusinessFacts.includes(cleanF)) {
               brain.cofounderMemory.learnedBusinessFacts.push(cleanF);
               updated = true;
@@ -482,18 +493,40 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
     }
 
     const intel = await UniversalBusinessContext.getCompleteIntelligence(workspaceId);
-    const wsName = intel.workspace?.name || 'Our Enterprise';
-    const category = intel.workspace?.businessCategory || intel.workspace?.industry || 'Commercial Enterprise';
+    const [workspaceDoc, walletDoc] = await Promise.all([
+      Workspace.findById(workspaceId).lean().catch(() => null),
+      Wallet.findOne({ workspaceId }).lean().catch(() => null),
+    ]);
+
+    const wsName = intel.businessName || workspaceDoc?.name || 'Our Enterprise';
+    const category = intel.category || workspaceDoc?.businessCategory || workspaceDoc?.industry || 'Commercial Enterprise';
     const dossier = brain?.cofounderDossier || {};
     const memory = brain?.cofounderMemory || {};
     const playbooks = Array.isArray(brain?.recommendedPlaybooks) ? brain.recommendedPlaybooks : [];
 
-    const leadsCount = intel.leads?.totalLeads || 0;
-    const verifiedCount = intel.leads?.verifiedLeads || 0;
-    const unreadCount = intel.inbox?.unreadCount || 0;
-    const activeAds = intel.ads?.activeCampaigns || 0;
-    const walletUSD = Number(intel.wallet?.balanceUSD || 0).toFixed(2);
-    const walletINR = Number(intel.wallet?.balanceINR || 0).toFixed(0);
+    const leadsCount = intel.telemetry?.totalLeads ?? 0;
+    const verifiedCount = (intel.telemetry?.recentLeads || []).length;
+    const unreadCount = intel.telemetry?.activeConversationsCount ?? 0;
+    const activeAds = intel.telemetry?.activeCampaignAngles?.length ?? 0;
+
+    const isIndia = intel.billingRegion === 'IN' || intel.currency === 'INR' ||
+      workspaceDoc?.billingRegion === 'IN' || workspaceDoc?.currency === 'INR' || workspaceDoc?.region === 'IN';
+    const fxRate = workspaceDoc?.exchangeRate || 85;
+    const balanceUSD = walletDoc ? (walletDoc.balanceUSD || 0) : 0;
+    const balanceINR = Math.round(balanceUSD * fxRate);
+    const growthWalletText = isIndia
+      ? `₹${balanceINR.toLocaleString('en-IN')} INR`
+      : `$${balanceUSD.toFixed(2)} USD`;
+
+    const currencyLawHeader = isIndia
+      ? `=== STRICT WORKSPACE CURRENCY LAW ===
+REGION: INDIA (IN)
+NATIVE CURRENCY: INR (₹) ONLY via Razorpay
+MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in Indian Rupees (₹/INR). NEVER quote or mention foreign denominations ($/USD) to this business.`
+      : `=== STRICT WORKSPACE CURRENCY LAW ===
+REGION: GLOBAL
+NATIVE CURRENCY: USD ($) ONLY via Stripe
+MANDATORY DIRECTIVE: All prices, budgets, wallet figures, ROI calculations, commercial offers, and financial proposals must be strictly quoted in US Dollars ($/USD). NEVER quote or mention Indian Rupees (₹/INR) to this business.`;
 
     const playbookSummary = playbooks
       .slice(0, 4)
@@ -502,7 +535,21 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
 
     const levers = (dossier.topGrowthLevers || []).slice(0, 3).join(', ');
     const bottlenecks = (dossier.funnelBottlenecks || []).slice(0, 2).join(', ');
-    const facts = (memory.learnedBusinessFacts || []).slice(-3).join('; ');
+
+    const rawFacts = memory.learnedBusinessFacts || [];
+    const sanitizedFacts = rawFacts
+      .filter((f) => !/wallet balance/i.test(f)) // wallet balance is dynamic live telemetry, never stale memory fact
+      .map((f) => {
+        if (isIndia) {
+          return f.replace(/\$([0-9,.]+)\s*(?:USD)?/gi, (match, num) => {
+            const val = parseFloat(num.replace(/,/g, ''));
+            const inr = Math.round(val * fxRate).toLocaleString('en-IN');
+            return `₹${inr} INR`;
+          }).replace(/\bUSD\b/gi, 'INR');
+        }
+        return f;
+      });
+    const facts = sanitizedFacts.slice(-3).join('; ');
 
     const bvp = brain?.brandVoiceAndProof;
     let bvpBlock = '';
@@ -515,7 +562,9 @@ ${banned ? `- Banned Words: ${banned}` : ''}
 ${proof ? `- Verified Proof: ${proof}` : ''}`;
     }
 
-    const contextBlock = `ENTERPRISE LIVING BUSINESS DOSSIER & CO-FOUNDER MEMORY:
+    const contextBlock = `${currencyLawHeader}
+
+ENTERPRISE LIVING BUSINESS DOSSIER & CO-FOUNDER MEMORY:
 - Company: ${wsName} | Industry: ${category}
 - Value Proposition: ${dossier.valueProposition || 'High-velocity bespoke commercial solutions'}
 - Business Model & Unit Economics: ${dossier.businessModel || 'Direct sales'} | ${dossier.unitEconomicsAssumptions || 'High margin'}
@@ -530,7 +579,7 @@ ${playbookSummary || '• [HIGH] Speed-to-Lead Under 60s (PHONE): Instant contac
 
 LIVE DATABASE TELEMETRY & WALLET:
 - Total Leads in CRM: ${leadsCount} (${verifiedCount} verified)
-- Growth Wallet: $${walletUSD} USD (₹${walletINR} INR)
+- Growth Wallet: ${growthWalletText}
 - Active Paid Campaigns: ${activeAds} | Unread Inbox Conversations: ${unreadCount}`;
 
     // Ensure strict bound to preserve LLM prompt budget

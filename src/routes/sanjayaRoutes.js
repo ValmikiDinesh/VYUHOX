@@ -150,6 +150,9 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
     const currency = workspace?.currency || (workspace?.billingRegion === 'IN' ? 'INR' : 'USD');
     const currencySymbol = currency === 'INR' ? '₹' : '$';
     const balance = wallet ? (wallet.balanceUSD || 0) : 0;
+    const isIndia = currency === 'INR' || workspace?.billingRegion === 'IN';
+    const nativeBalance = isIndia ? Math.round(balance * 83) : Number(balance.toFixed(2));
+    const formattedBalance = isIndia ? `₹${nativeBalance.toLocaleString('en-IN')}` : `$${nativeBalance.toFixed(2)}`;
     const pendingTotal = pendingCampaigns + pendingSocial;
 
     const cards = [];
@@ -160,7 +163,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: 'warning',
         category: 'PIPELINE',
         title: `${staleLeads} Aging Leads Awaiting Follow-Up`,
-        metricLabel: `${staleLeads} Stale Prospects`,
+        metricLabel: `${staleLeads} Aging Leads`,
         insight: `Uncontacted prospects older than 48 hours show a significant drop in response rate. Recommend initiating re-engagement sequences now.`,
         oneClickPrompt: `Draft high-priority personalized outreach for my ${staleLeads} aging leads`,
         targetTab: 'leads',
@@ -173,7 +176,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: 'info',
         category: 'ACQUISITION',
         title: 'Zero Paid Ad Campaigns Running',
-        metricLabel: '0 Active Campaigns',
+        metricLabel: '0 Active Ads',
         insight: 'Paid inbound pipeline is currently idle. Launching an autonomous Meta or Google RSA campaign will re-accelerate inbound lead velocity.',
         oneClickPrompt: 'Draft an autonomous ad campaign focused on high-intent decision makers',
         targetTab: 'ads',
@@ -187,7 +190,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: score < 50 ? 'warning' : 'info',
         category: 'SEO_AEO',
         title: latestSeo ? `SEO & AEO Readiness at ${score}%` : 'Technical Website & AEO Audit Needed',
-        metricLabel: latestSeo ? `${score}% Readiness` : 'No Audit Yet',
+        metricLabel: latestSeo ? `${score}% Readiness` : 'Audit Needed',
         insight: latestSeo
           ? `Technical health and schema readiness is at ${score}%. Optimize metadata and verify /llms.txt for ChatGPT and Perplexity visibility.`
           : 'Website has not been audited for AI search readiness (ChatGPT, Perplexity, Gemini).',
@@ -202,7 +205,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: 'warning',
         category: 'GOVERNANCE',
         title: `${pendingTotal} Creative & Campaign Drafts Awaiting Review`,
-        metricLabel: `${pendingTotal} Pending Approval`,
+        metricLabel: `${pendingTotal} Drafts Pending`,
         insight: 'Autonomous agents staged new ad or social variations. Client authorization is required before campaigns activate.',
         oneClickPrompt: 'Review and approve pending campaign creatives to activate outreach',
         targetTab: 'ads',
@@ -215,7 +218,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: balance === 0 ? 'critical' : 'warning',
         category: 'FINOPS',
         title: 'Compute Credit Balance Low',
-        metricLabel: `${currencySymbol}${balance.toFixed(2)} Available`,
+        metricLabel: `${formattedBalance} Available`,
         insight: `Autonomous SDR scraping and Maya Voice Closer calls require sufficient compute runway in ${currency}.`,
         oneClickPrompt: `Open compute wallet to replenish balance in ${currency}`,
         targetTab: 'wallet',
@@ -269,7 +272,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         severity: 'success',
         category: 'EXECUTIVE',
         title: 'All Systems Operating Nominally',
-        metricLabel: '100% Operational',
+        metricLabel: '100% Nominal',
         insight: `CRM pipeline active, campaigns running smoothly, and workspace health is optimal for ${workspace?.name || 'your enterprise'}.`,
         oneClickPrompt: 'Analyze this week\'s pipeline velocity and conversion bottlenecks',
         targetTab: 'overview',
@@ -308,6 +311,7 @@ router.get('/welcome', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
     const welcomePrompt = `You are an elite AI Co-Founder greeting the founder (${userName}) opening a new strategy session.
 Using the business dossier and live telemetry below, formulate a warm, razor-sharp, peer-to-peer opening greeting (max 2 concise sentences) and 3-4 context-specific high-ROI starter commands tailored specifically to what this business needs right now.
 ZERO robotic "Commander" roleplay. ZERO chatbot fluff.
+STRICT CURRENCY RULE: Strictly obey the WORKSPACE CURRENCY LAW in the context below. If region is India / INR, quote all wallet, budget, and CAC figures in Indian Rupees (₹/INR) only — NEVER mention $ or USD!
 
 CONTEXT:
 ${contextBlock}
@@ -384,7 +388,7 @@ router.post('/command', authMiddleware, verifyWorkspaceAccess('workspaceId'), as
     const { commandText, confirmed, customParams, actionId, uiContext } = req.body;
     const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotencyKey;
     const workspaceId = req.workspaceId;
-    const userName = req.user?.name || 'Commander';
+    const userName = req.user?.name || 'Founder';
     const io = req.app.get('io');
 
     if (!workspaceId) {
@@ -489,7 +493,7 @@ router.post('/authorize-action', authMiddleware, verifyWorkspaceAccess('workspac
     const { commandText, parameters, actionId } = req.body;
     const idempotencyKey = req.headers['idempotency-key'] || req.body.idempotencyKey;
     const workspaceId = req.workspaceId;
-    const userName = req.user?.name || 'Commander';
+    const userName = req.user?.name || 'Founder';
     const io = req.app.get('io');
 
     if (!workspaceId) {
@@ -506,7 +510,7 @@ router.post('/authorize-action', authMiddleware, verifyWorkspaceAccess('workspac
         success: false,
         error: 'EMERGENCY_STOP_ACTIVE',
         message: 'Emergency Stop Kill Switch is currently ACTIVE. All action authorizations are frozen.',
-        speechResponse: 'Commander, the Emergency Stop Kill Switch is active. All action authorizations are frozen.',
+        speechResponse: `${userName}, the Emergency Stop Kill Switch is active. All action authorizations are currently paused.`,
       });
     }
 
@@ -568,7 +572,7 @@ router.get('/suggestions', authMiddleware, verifyWorkspaceAccess('workspaceId'),
     return res.json({
       success: true,
       agentName: 'SANJAYA (सञ्जय)',
-      title: 'Autonomous Voice Commander & Strategist',
+      title: 'Autonomous AI Co-Founder & Growth Partner',
       origin: 'Indian Puranas • Divya-Drishti Celestial Vision',
       ...briefingData,
     });
@@ -587,7 +591,7 @@ router.get('/suggestions', authMiddleware, verifyWorkspaceAccess('workspaceId'),
     return res.json({
       success: true,
       agentName: 'SANJAYA (सञ्जय)',
-      title: 'Autonomous Voice Commander & Strategist',
+      title: 'Autonomous AI Co-Founder & Growth Partner',
       origin: 'Indian Puranas • Divya-Drishti Celestial Vision',
       suggestions: defaultSuggestions,
     });
@@ -793,7 +797,7 @@ router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId')
   try {
     const workspaceId = req.workspaceId;
     const userId = req.user?._id;
-    const userName = req.user?.name || 'Commander';
+    const userName = req.user?.name || 'Founder';
 
     if (!workspaceId) {
       return res.status(400).json({ success: false, message: 'Workspace context is required.' });

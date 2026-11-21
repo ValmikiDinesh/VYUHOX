@@ -98,6 +98,7 @@ export default function LeadFinder({
   const [coachData, setCoachData] = useState(null);
   const [isCoachLoading, setIsCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState(null);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
   const [copiedDraftKey, setCopiedDraftKey] = useState(null);
 
   const handleOpenDealCoach = async (lead) => {
@@ -879,80 +880,125 @@ export default function LeadFinder({
 
         {/* Global Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            onClick={handleExportCsv}
-            disabled={isExportingCsv}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#CBD5E1',
-              fontSize: '0.8rem',
-              fontWeight: '600',
-              cursor: isExportingCsv ? 'wait' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'all 0.15s ease',
-              opacity: isExportingCsv ? 0.7 : 1,
-            }}
-          >
-            {isExportingCsv ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}
-            {isExportingCsv ? 'Exporting...' : 'Export CSV'}
-          </button>
-          <button
-            onClick={onOpenBulkImportModal}
-            style={{
-              padding: '8px 14px',
-              borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: '#CBD5E1',
-              fontSize: '0.8rem',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <Upload size={14} /> Bulk Ingest
-          </button>
+          {/* Actions Dropdown */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setActionsMenuOpen(!actionsMenuOpen)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                color: '#CBD5E1',
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              Actions ▾
+            </button>
+            {actionsMenuOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: '6px',
+                  background: '#111114',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  borderRadius: '10px',
+                  padding: '6px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  zIndex: 99,
+                  minWidth: '160px',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.8)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => { setActionsMenuOpen(false); handleExportCsv(); }}
+                  disabled={isExportingCsv}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F4F1EA',
+                    fontSize: '0.76rem',
+                    textAlign: 'left',
+                    cursor: isExportingCsv ? 'wait' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Download size={13} />
+                  <span>{isExportingCsv ? 'Exporting...' : 'Export CSV'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setActionsMenuOpen(false); onOpenBulkImportModal(); }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F4F1EA',
+                    fontSize: '0.76rem',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <Upload size={13} />
+                  <span>Bulk Ingest</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           <button
             onClick={onOpenNewLeadModal}
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
               border: 'none',
-              color: '#021C11',
+              color: '#09090B',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)',
+              boxShadow: '0 4px 14px rgba(218, 174, 98, 0.25)',
             }}
           >
             <Plus size={15} /> Add Lead
           </button>
+
           <button
             onClick={() => setIsBatchSendModalOpen(true)}
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
-              border: 'none',
-              color: '#FFFFFF',
+              background: 'rgba(218, 174, 98, 0.15)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
+              color: '#ECC986',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 16px rgba(218, 174, 98, 0.35)',
               transition: 'all 0.2s ease',
             }}
             title="Review and dispatch customized scripts to all pending prospects in 1 click"

@@ -12,6 +12,7 @@ export const SpotlightCard = ({
   style = {},
   spotlightColor = 'rgba(218, 174, 98, 0.14)',
   borderColor = 'rgba(244, 241, 234, 0.08)',
+  tilt = true,
   tiltIntensity = 8,
   glowSize = 350,
   as = 'div',
@@ -23,6 +24,8 @@ export const SpotlightCard = ({
   const [opacity, setOpacity] = useState(0);
   const [transform, setTransform] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg)');
 
+  const effectiveTilt = tilt === false ? 0 : tiltIntensity;
+
   const handleMouseMove = (e) => {
     if (typeof window === 'undefined' || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -32,12 +35,14 @@ export const SpotlightCard = ({
     setPosition({ x, y });
     setOpacity(1);
 
-    if (tiltIntensity > 0) {
+    if (effectiveTilt > 0) {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -tiltIntensity;
-      const rotateY = ((x - centerX) / centerX) * tiltIntensity;
+      const rotateX = ((y - centerY) / centerY) * -effectiveTilt;
+      const rotateY = ((x - centerX) / centerX) * effectiveTilt;
       setTransform(`perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`);
+    } else {
+      setTransform('perspective(1000px) rotateX(0deg) rotateY(0deg)');
     }
   };
 

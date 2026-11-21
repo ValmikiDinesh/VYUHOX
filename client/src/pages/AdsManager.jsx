@@ -655,7 +655,7 @@ export default function AdsManager({
             width: '46px',
             height: '46px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 50%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 50%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -835,7 +835,7 @@ export default function AdsManager({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: '0 4px 18px rgba(236, 72, 153, 0.35)',
+                boxShadow: '0 4px 18px rgba(218, 174, 98, 0.35)',
                 letterSpacing: '0.01em',
               }}
               title="Autonomous CMO & Creative Director: SWOT analysis, psychological hooks, multi-provider visual generation"
@@ -848,7 +848,7 @@ export default function AdsManager({
               style={{
                 padding: '9px 18px',
                 borderRadius: '9px',
-                background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)', color: '#09090B',
                 border: 'none',
                 color: '#FFFFFF',
                 fontSize: '0.8rem',
@@ -857,7 +857,7 @@ export default function AdsManager({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: '0 4px 18px rgba(24, 119, 242, 0.35)',
+                boxShadow: '0 4px 18px rgba(218, 174, 98, 0.35)',
                 letterSpacing: '0.01em',
               }}
             >
@@ -1059,7 +1059,7 @@ export default function AdsManager({
                   padding: '4px 10px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: previewPlatform.startsWith('META') ? '#1877F2' : 'transparent',
+                  background: previewPlatform.startsWith('META') ? '#DAAE62' : 'transparent',
                   color: previewPlatform.startsWith('META') ? '#FFFFFF' : '#94A3B8',
                   fontSize: '0.72rem',
                   fontWeight: '700',
@@ -1175,7 +1175,7 @@ export default function AdsManager({
                 height: '52px',
                 borderRadius: '12px',
                 background: 'rgba(24, 119, 242, 0.15)',
-                border: '1px solid rgba(24, 119, 242, 0.35)',
+                border: '1px solid rgba(218, 174, 98, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1205,7 +1205,7 @@ export default function AdsManager({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 0 20px rgba(236, 72, 153, 0.35)',
+                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
                   }}
                 >
                   <Sparkles size={14} />
@@ -1262,7 +1262,7 @@ export default function AdsManager({
                     <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>
                       {activeWorkspace?.name || 'Enterprise Workspace'}
                     </span>
-                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#1877F2', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.5rem', color: '#FFF' }}>✓</span>
+                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#DAAE62', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.5rem', color: '#FFF' }}>✓</span>
                   </div>
                   <div style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span>Sponsored</span> • <Globe size={11} />
@@ -1308,7 +1308,7 @@ export default function AdsManager({
                   <button style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
-                    background: '#1877F2',
+                    background: '#DAAE62',
                     border: 'none',
                     color: '#FFF',
                     fontWeight: '700',
@@ -1321,23 +1321,17 @@ export default function AdsManager({
               </div>
 
               {/* Social Engagement Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '10px', fontSize: '0.75rem', color: '#94A3B8' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
-                  <Heart size={14} color="#F43F5E" /> 482 Likes
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
-                  <MessageSquare size={14} /> 46 Comments
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
-                  <Share2 size={14} /> 18 Shares
-                </span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(244, 241, 234, 0.08)', paddingTop: '10px', fontSize: '0.72rem', color: '#A1A1AA' }}>
+                <span>Status: <strong style={{ color: '#22C58B' }}>{activeCampaign?.status || 'LIVE'}</strong></span>
+                <span>Placement: <strong style={{ color: '#ECC986' }}>{previewPlatform}</strong></span>
+                <span>Target: <strong style={{ color: '#F4F1EA' }}>{activeCampaign?.objective || 'CONVERSIONS'}</strong></span>
               </div>
             </div>
           ) : previewPlatform === 'META_REELS' ? (
             /* 2. INSTAGRAM REELS & STORIES (9:16 VERTICAL IMMERSIVE) */
             <div style={{
               background: '#000000',
-              border: '2px solid rgba(236, 72, 153, 0.4)',
+              border: '2px solid rgba(218, 174, 98, 0.4)',
               borderRadius: '24px',
               padding: '16px',
               maxWidth: '340px',
@@ -1503,7 +1497,7 @@ export default function AdsManager({
                   <button style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: '#1877F2',
+                    background: '#DAAE62',
                     border: 'none',
                     color: '#FFF',
                     fontWeight: '800',
@@ -1968,7 +1962,7 @@ export default function AdsManager({
                   ? '#10B981'
                   : '#F59E0B';
                 const badgeBorder = isHeal
-                  ? 'rgba(236, 72, 153, 0.4)'
+                  ? 'rgba(218, 174, 98, 0.4)'
                   : isAudit
                   ? 'rgba(218, 174, 98, 0.4)'
                   : isKill
@@ -2132,7 +2126,7 @@ export default function AdsManager({
                             : isWhatsapp
                             ? '#25D366'
                             : isMeta
-                            ? '#1877F2'
+                            ? '#DAAE62'
                             : isYoutube
                             ? '#EF4444'
                             : isShopping
@@ -2394,7 +2388,7 @@ export default function AdsManager({
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2452,7 +2446,7 @@ export default function AdsManager({
                       borderRadius: '8px',
                       border: 'none',
                       background: isActive
-                        ? 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)'
+                        ? 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)'
                         : isPassed
                         ? 'rgba(16, 185, 129, 0.15)'
                         : 'transparent',
@@ -2488,7 +2482,7 @@ export default function AdsManager({
                         padding: '12px 16px',
                         borderRadius: '10px',
                         background: formPlatform === 'META' ? 'rgba(24, 119, 242, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `1.5px solid ${formPlatform === 'META' ? '#1877F2' : 'rgba(255, 255, 255, 0.08)'}`,
+                        border: `1.5px solid ${formPlatform === 'META' ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
                         color: formPlatform === 'META' ? '#ECC986' : '#94A3B8',
                         cursor: 'pointer',
                         textAlign: 'left',
@@ -2497,7 +2491,7 @@ export default function AdsManager({
                         gap: '10px',
                       }}
                     >
-                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#1877F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '800', fontSize: '0.75rem' }}>f</div>
+                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#DAAE62', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '800', fontSize: '0.75rem' }}>f</div>
                       <div>
                         <div style={{ fontWeight: '700', fontSize: '0.85rem', color: '#F8FAFC' }}>Meta Advertising</div>
                         <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Facebook, Instagram Feed &amp; Reels, WhatsApp</div>
@@ -2552,7 +2546,7 @@ export default function AdsManager({
                             padding: '12px',
                             borderRadius: '10px',
                             background: formFormat === fmt.id ? 'rgba(24, 119, 242, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                            border: `1.5px solid ${formFormat === fmt.id ? '#1877F2' : 'rgba(255, 255, 255, 0.08)'}`,
+                            border: `1.5px solid ${formFormat === fmt.id ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
                             cursor: 'pointer',
                           }}
                         >
@@ -2628,7 +2622,7 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#1877F2',
+                      background: '#DAAE62',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '700',
@@ -2730,7 +2724,7 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#1877F2',
+                      background: '#DAAE62',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '700',
@@ -2851,7 +2845,7 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#1877F2',
+                      background: '#DAAE62',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '700',
@@ -2876,7 +2870,7 @@ export default function AdsManager({
                   padding: '12px 16px',
                   borderRadius: '10px',
                   background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)',
-                  border: '1px solid rgba(236, 72, 153, 0.35)',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -3064,7 +3058,7 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#1877F2',
+                      background: '#DAAE62',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '700',
@@ -3201,7 +3195,7 @@ export default function AdsManager({
                     style={{
                       padding: '11px 28px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '800',
@@ -3447,7 +3441,7 @@ export default function AdsManager({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(236, 72, 153, 0.4)',
+                  boxShadow: '0 4px 12px rgba(218, 174, 98, 0.4)',
                 }}>
                   <BrainCircuit size={20} color="#FFFFFF" />
                 </div>
@@ -3662,7 +3656,7 @@ export default function AdsManager({
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
-                      boxShadow: '0 4px 18px rgba(236, 72, 153, 0.4)',
+                      boxShadow: '0 4px 18px rgba(218, 174, 98, 0.4)',
                     }}
                   >
                     <Sparkles size={16} className={aiDirectorLoading ? 'animate-spin' : ''} />
@@ -4059,7 +4053,7 @@ export default function AdsManager({
 
                               <div style={{ marginTop: 'auto', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontSize: '0.7rem', color: '#64748B' }}>CTA Button:</span>
-                                <span style={{ padding: '4px 10px', borderRadius: '6px', background: '#1877F2', color: '#FFF', fontSize: '0.7rem', fontWeight: '700' }}>
+                                <span style={{ padding: '4px 10px', borderRadius: '6px', background: '#DAAE62', color: '#FFF', fontSize: '0.7rem', fontWeight: '700' }}>
                                   {creative.callToAction || creative.ctaText || 'LEARN_MORE'}
                                 </span>
                               </div>
@@ -4166,7 +4160,7 @@ export default function AdsManager({
         }}>
           <div style={{
             background: '#0B1120',
-            border: '1px solid rgba(236, 72, 153, 0.35)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '750px',

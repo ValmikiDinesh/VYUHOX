@@ -51,6 +51,7 @@ import { PromptContentAgent } from '../src/services/social/PromptContentAgent.js
 import { CreativeDirectorAgent } from '../src/services/ads/CreativeDirectorAgent.js';
 import { DailyBriefingJob } from '../src/cron/dailyBriefingJob.js';
 import { SentimentClassifier } from '../src/services/messaging/SentimentClassifier.js';
+import { UniversalBusinessContext } from '../src/services/ai/UniversalBusinessContext.js';
 
 dotenv.config();
 process.env.NODE_ENV = 'test';
@@ -481,6 +482,117 @@ describe('WP-04.5D: Automated Zero-Hardcode CI Guardrail & WP-04.6 Multi-Tenancy
       assert.ok(tokens.canvas.includes('var(--vy-bg-canvas'));
       assert.ok(tokens.accentGold.includes('var(--vy-accent-gold'));
       assert.ok(tokens.textPrimary.includes('var(--vy-text-primary'));
+    });
+
+    it('1.27. Asserts 0 occurrences of "20.0k" across client/src/ files', () => {
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('20.0k')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found hardcoded "20.0k" in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.28. Asserts 0 occurrences of "@vyuhox.hq" across all codebase files', () => {
+      const violations = [];
+      for (const file of allProdFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('@vyuhox.hq')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found "@vyuhox.hq" in production files: ${violations.join(', ')}`);
+    });
+
+    it('1.29. Asserts 0 occurrences of hardcoded "@vyuhox" handles in creative studio components', () => {
+      const studioFiles = [
+        'client/src/pages/SocialStudio.jsx',
+        'client/src/components/media/LayeredCanvasDesigner.jsx',
+        'client/src/components/media/MotionReelStudio.jsx',
+        'client/src/pages/AdsManager.jsx',
+      ];
+      const violations = [];
+      for (const relPath of studioFiles) {
+        const fullPath = path.resolve(relPath);
+        if (fs.existsSync(fullPath)) {
+          const content = fs.readFileSync(fullPath, 'utf8');
+          if (content.includes('@vyuhox')) {
+            violations.push(relPath);
+          }
+        }
+      }
+      assert.deepEqual(violations, [], `Found hardcoded "@vyuhox" handles in creative studio: ${violations.join(', ')}`);
+    });
+
+    it('1.30. Asserts 0 occurrences of "482 Likes" across client/src/ files', () => {
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('482 Likes')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found "482 Likes" in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.31. Asserts 0 occurrences of "8K VISUAL ASSET" across client/src/ files', () => {
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('8K VISUAL ASSET')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found "8K VISUAL ASSET" in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.32. Asserts 0 occurrences of "Autonomous Revenue Engineering" across client/src/ files', () => {
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('Autonomous Revenue Engineering')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found "Autonomous Revenue Engineering" in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.33. Asserts 0 occurrences of remaining blue/magenta brand hexes across client/src/ files', () => {
+      const hexRegex = /#(1877f2|1d9bf0|ec4899|db2777|d946ef|a21caf)\b/i;
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (hexRegex.test(content)) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found remaining blue/magenta hexes in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.34. Asserts UniversalBusinessContext formatIntelligenceForPrompt output for an IN workspace contains 0 occurrences of $ and USD', () => {
+      const mockInData = {
+        businessName: 'Bharat Tech Solutions',
+        category: 'B2B Enterprise',
+        billingRegion: 'IN',
+        currency: 'INR',
+        domain: 'https://bharattech.in',
+        valueProp: 'Enterprise AI',
+        differentiators: 'Autonomous delivery',
+        services: ['Custom AI Agents'],
+        targetPersonas: ['Founders', 'CTOs'],
+        painPoints: ['Manual sales outreach'],
+        targetLocations: ['India', 'Southeast Asia'],
+        bookingLink: 'https://bharattech.in/book',
+        telemetry: { totalLeads: 42, blendedRoas: 4.2 },
+      };
+
+      const promptText = UniversalBusinessContext.formatIntelligenceForPrompt(mockInData);
+      assert.equal(/USD/i.test(promptText), false, 'Prompt for IN workspace must not contain "USD"');
+      assert.equal(/\$/.test(promptText), false, 'Prompt for IN workspace must not contain "$"');
+      assert.ok(promptText.includes('₹'), 'Prompt for IN workspace must contain native currency symbol "₹"');
+      assert.ok(promptText.includes('INR'), 'Prompt for IN workspace must contain native currency code "INR"');
     });
   });
 

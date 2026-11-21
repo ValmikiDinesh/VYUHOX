@@ -556,11 +556,11 @@ export default function Sidebar({
                   padding: '3px 8px',
                   fontSize: '0.72rem',
                   borderRadius: '5px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
-                  color: '#FFFFFF',
+                  background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
+                  color: '#09090B',
                   border: 'none',
                   cursor: 'pointer',
-                  fontWeight: '600',
+                  fontWeight: '700',
                 }}
               >
                 + Add

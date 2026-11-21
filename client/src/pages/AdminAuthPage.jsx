@@ -237,6 +237,7 @@ export default function AdminAuthPage({
 
       {/* Main Admin Vault Monolith Card */}
       <SpotlightCard
+        tilt={false}
         style={{
           width: '100%',
           maxWidth: '480px',

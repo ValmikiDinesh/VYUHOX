@@ -98,7 +98,7 @@ export class SanjayaVoiceCommander {
       return {
         success: false,
         error: 'WORKSPACE_NOT_FOUND',
-        speechResponse: 'Commander, the specified workspace could not be located.',
+        speechResponse: `${userName}, the specified workspace could not be located.`,
         actionTaken: 'Rejected directive due to invalid workspace identifier.',
       };
     }
@@ -107,7 +107,7 @@ export class SanjayaVoiceCommander {
       return {
         success: false,
         error: 'WORKSPACE_NOT_FOUND',
-        speechResponse: 'Commander, the specified workspace could not be located.',
+        speechResponse: `${userName}, the specified workspace could not be located.`,
         actionTaken: 'Rejected directive due to unresolvable workspace.',
       };
     }
@@ -128,7 +128,7 @@ export class SanjayaVoiceCommander {
         return {
           success: false,
           error: 'ACTION_NOT_FOUND',
-          speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
+          speechResponse: `${userName}, the specified staged action was not found or has expired. Please stage a fresh directive.`,
           actionTaken: 'Rejected directive: staged action not found.',
           status: 404,
         };
@@ -148,7 +148,7 @@ export class SanjayaVoiceCommander {
         return {
           success: false,
           error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
-          speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
+          speechResponse: `${userName}, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.`,
           actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
           status: 409,
         };
@@ -180,7 +180,7 @@ export class SanjayaVoiceCommander {
       return {
         success: false,
         error: 'ACTION_IN_PROGRESS',
-        speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
+        speechResponse: `${userName}, this directive is currently executing in the background. Please wait for completion.`,
         actionTaken: 'Rejected directive: action is already in progress.',
         status: 409,
       };
@@ -665,7 +665,7 @@ export class SanjayaVoiceCommander {
     const verifiedCount = telemetry?.leads?.verifiedLeads || 0;
     const unreadCount = telemetry?.inbox?.unreadCount || 0;
     const activeAds = telemetry?.ads?.activeCampaigns || 0;
-    const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+    const walletBal = Number(telemetry?.wallet?.balanceUSD ?? (telemetry?.wallet?.balanceINR ? telemetry.wallet.balanceINR / 83 : 0));
 
     let isIndiaWorkspace = false;
     if (workspaceId) {
@@ -679,13 +679,20 @@ export class SanjayaVoiceCommander {
         // Fallback silently
       }
     }
+    if (telemetry?.wallet?.isIndia || telemetry?.wallet?.currency === 'INR') {
+      isIndiaWorkspace = true;
+    }
+
+    const nativeBalance = isIndiaWorkspace
+      ? Math.round(telemetry?.wallet?.balanceINR ?? (walletBal * 83))
+      : walletBal;
 
     const formattedWalletString = isIndiaWorkspace
-      ? `₹${(walletBal * 83).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} INR`
-      : `$${walletBal.toFixed(2)} USD`;
+      ? `₹${nativeBalance.toLocaleString('en-IN')} INR`
+      : `$${nativeBalance.toFixed(2)} USD`;
 
     const strictCurrencyDirective = isIndiaWorkspace
-      ? `STRICT WORKSPACE CURRENCY DIRECTIVE: This workspace operates strictly in INDIA (INR / ₹). All financial figures, ad budgets, wallet runways, ROI metrics, pricing, and proposals must be in Indian Rupees (₹ / INR). NEVER quote or mention US Dollars ($) to this founder!`
+      ? `STRICT WORKSPACE CURRENCY DIRECTIVE: This workspace operates strictly in INDIA (INR / ₹). All financial figures, ad budgets, wallet runways, ROI metrics, pricing, and proposals must be in Indian Rupees (₹ / INR). NEVER quote or mention foreign currencies or dollars to this founder!`
       : `STRICT WORKSPACE CURRENCY DIRECTIVE: This workspace operates globally in US Dollars (USD / $). All financial figures, ad budgets, wallet runways, ROI metrics, pricing, and proposals must be in US Dollars ($ / USD). NEVER quote or mention Indian Rupees (₹) to this founder!`;
 
     const blindSpotsSummary = Array.isArray(blindSpots) && blindSpots.length > 0
@@ -902,7 +909,15 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
               .filter((p) => p.length > 10 && !p.startsWith('{') && !p.startsWith('['));
             finalSpoken = (cleanParagraphs[0] || 'Here is the strategic plan for your review.').slice(0, 300);
           }
-          const finalDetailed = detailedClean || finalSpoken;
+          let finalDetailed = detailedClean || finalSpoken;
+          if (isIndiaWorkspace) {
+            finalSpoken = finalSpoken.replace(/\$([0-9,.]+) USD/gi, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')} INR`);
+            finalSpoken = finalSpoken.replace(/\$([0-9,.]+)/g, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')}`);
+            finalSpoken = finalSpoken.replace(/\bUSD\b/g, 'INR');
+            finalDetailed = finalDetailed.replace(/\$([0-9,.]+) USD/gi, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')} INR`);
+            finalDetailed = finalDetailed.replace(/\$([0-9,.]+)/g, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')}`);
+            finalDetailed = finalDetailed.replace(/\bUSD\b/g, 'INR');
+          }
           return {
             spokenText: finalSpoken,
             spokenFallbackText: data?.spokenFallbackText ? formatSpoken(data.spokenFallbackText) : null,
@@ -2055,7 +2070,7 @@ Return JSON:
         ? `Ethan mariyu Marcus $${dailyBudget}/day budget tho ${effectivePlatform} campaign draft chesaru bro. Ads Manager lo staged aindi.`
         : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
           ? `Ethan aur Marcus ne $${dailyBudget}/day budget ke saath ${effectivePlatform} campaign draft kar diya hai bhai. Ads Manager mein staged hai.`
-          : `Commander, Ethan and Marcus have staged a new ${effectivePlatform} ad campaign with a $${dailyBudget} daily budget under CFO spend governance.`;
+          : `${userName}, Ethan and Marcus have staged a new ${effectivePlatform} ad campaign with a $${dailyBudget} daily budget under CFO spend governance.`;
 
       return {
         actionTaken: `Ethan and Marcus drafted a paid ad campaign with $${dailyBudget}/day budget.`,
@@ -2073,7 +2088,15 @@ Return JSON:
     }
 
     case 'AUDIT_AND_QUALIFY_LEADS': {
-      const leads = await Lead.find({ workspaceId: effectiveWsId }).limit(50);
+      const [leads, agingLeads] = await Promise.all([
+        Lead.find({ workspaceId: effectiveWsId }).limit(50),
+        Lead.find({
+          workspaceId: effectiveWsId,
+          stage: { $in: ['DISCOVERED', 'CONTACTED', 'ENGAGED', 'Lead', 'Contacted', 'New'] },
+          createdAt: { $lt: new Date(Date.now() - 48 * 3600 * 1000) },
+        }).limit(5),
+      ]);
+
       let updatedCount = 0;
       for (const lead of leads) {
         if (!lead.score || lead.score < 50) {
@@ -2094,35 +2117,50 @@ Return JSON:
         status: 'COMPLETED',
       }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
 
+      const agingNames = agingLeads.length > 0
+        ? agingLeads.map(l => `${l.name || 'Prospect'} (${l.company || companyName}) [${l.stage || 'Lead'}]`).join(', ')
+        : '';
+
       const executedTask = {
         taskType: 'AUDIT_AND_QUALIFY_LEADS',
         status: 'COMPLETED',
         agentName: 'Sarah',
         agentRole: 'AI Lead Researcher & SDR',
         title: 'Pipeline Lead Audit & Scoring',
-        summary: `Scored and qualified ${leads.length} leads for ${companyName}.`,
+        summary: `Scored and qualified ${leads.length} leads for ${companyName}.${agingLeads.length > 0 ? ` Detected ${agingLeads.length} aging leads: ${agingNames}.` : ''}`,
         artifactId: effectiveWsId.toString(),
         metrics: {
           leadsAudited: leads.length,
-          qualifiedUpdated: updatedCount,
-          targetStage: 'Qualified',
+          qualifiedScored: updatedCount,
+          agingLeadsIdentified: agingLeads.length,
+          ...(agingNames ? { topAgingProspects: agingNames } : {}),
         },
         targetTab: 'leads',
       };
 
+      const speechResponse = agingLeads.length > 0
+        ? `${userName}, Sarah reviewed our CRM pipeline. We identified ${agingLeads.length} aging leads waiting over 48 hours: ${agingNames}. Verified records have been scored and queued for outreach.`
+        : `${userName}, Sarah has audited our lead database. All ${leads.length} records are scored for ICP resonance and queued for outreach.`;
+
+      const spokenText = agingLeads.length > 0
+        ? `Sarah reviewed our pipeline and identified ${agingLeads.length} aging leads: ${agingNames}. Re-engagement copy is ready.`
+        : `Sarah has audited and qualified ${leads.length} leads in your CRM. Verified prospects are ready for outreach.`;
+
       return {
-        actionTaken: `Sarah (AI SDR) completed a deep audit of ${leads.length} leads.`,
-        speechResponse: `Commander, Sarah has audited your lead database. Verified records have been scored for ICP resonance and queued for outreach.`,
-        spokenText: `Sarah has audited and qualified ${leads.length} leads in your CRM. Verified prospects are scored and ready for outreach.`,
+        actionTaken: `Sarah (AI SDR) audited ${leads.length} leads${agingLeads.length > 0 ? ` and flagged ${agingLeads.length} aging leads (${agingNames})` : ''}.`,
+        speechResponse,
+        spokenText,
         recommendedActions: [
-          { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads' },
-          { label: '📞 Have Maya Call Top Lead', command: 'Have Maya call our highest intent lead' },
-          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
-          { label: '📊 Audit Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+          agingLeads.length > 0
+            ? { label: '🚀 Dispatch Aging Lead Follow-Up', command: 'Draft high-priority personalized outreach for my aging leads', agent: 'Sarah', style: 'primary' }
+            : { label: '✍️ Draft WhatsApp Outreach', command: 'Draft outreach messages for my leads', agent: 'Sarah', style: 'primary' },
+          { label: '📞 Have Maya Call Top Lead', command: 'Have Maya call our highest intent lead', agent: 'Maya', style: 'secondary' },
+          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
+          { label: '📊 Audit Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
         ],
         targetTab: 'leads',
         executedTask,
-        details: { totalLeads: leads.length, qualifiedUpdated: updatedCount },
+        details: { totalLeads: leads.length, qualifiedUpdated: updatedCount, agingCount: agingLeads.length, agingNames },
       };
     }
 
@@ -2404,7 +2442,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
 
       return {
         actionTaken: 'Alexander Vance dispatched autonomous growth playbook across all 6 agents.',
-        speechResponse: 'Commander, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.',
+        speechResponse: `${userName}, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.`,
         spokenText: 'Alexander Vance has initiated the full autonomous GTM playbook across all 6 specialist agents.',
         recommendedActions: [
           { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
@@ -2454,16 +2492,16 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       let speechResponse;
       let title;
       if (isKillSwitch) {
-        speechResponse = `Emergency Stop engaged, Commander. All autonomous mutating tools and paid workflows have been immediately frozen across all 6 specialist agents.`;
+        speechResponse = `Emergency Stop engaged, ${userName}. All autonomous mutating tools and paid workflows have been immediately frozen across all 6 specialist agents.`;
         title = 'Emergency Stop Activated';
       } else if (isResume) {
-        speechResponse = `Emergency Stop cleared, Commander. All specialist agents are back online under Autonomy Level ${updatedGov.autonomyLevel}.`;
+        speechResponse = `Emergency Stop cleared, ${userName}. All specialist agents are back online under Autonomy Level ${updatedGov.autonomyLevel}.`;
         title = 'Agent Execution Resumed';
       } else if (updatePayload.autonomyLevel !== undefined) {
-        speechResponse = `Autonomy updated to Level ${updatedGov.autonomyLevel} (${updatedGov.autonomyDetails?.name || 'Calibrated'}), Commander. Marcus and Alexander have calibrated execution constraints accordingly.`;
+        speechResponse = `Autonomy updated to Level ${updatedGov.autonomyLevel} (${updatedGov.autonomyDetails?.name || 'Calibrated'}), ${userName}. Marcus and Alexander have calibrated execution constraints accordingly.`;
         title = `Autonomy Level ${updatedGov.autonomyLevel} Engaged`;
       } else {
-        speechResponse = `Spending boundaries updated, Commander. Single-action limit is $${updatedGov.maxSingleActionUSD} USD, and daily spend cap is $${updatedGov.maxDailySpendUSD} USD.`;
+        speechResponse = `Spending boundaries updated, ${userName}. Single-action limit is $${updatedGov.maxSingleActionUSD} USD, and daily spend cap is $${updatedGov.maxDailySpendUSD} USD.`;
         title = 'Governance Caps Updated';
       }
 
@@ -2471,7 +2509,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         taskType: 'GOVERNANCE_CONTROL',
         status: 'COMPLETED',
         agentName: 'Marcus & Sanjaya',
-        agentRole: 'AI CFO & Voice Commander',
+        agentRole: 'AI CFO & Autonomous Co-Founder',
         title,
         summary: speechResponse,
         artifactId: effectiveWsId.toString(),
@@ -2577,7 +2615,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             return {
               success: false,
               error: 'ACTION_NOT_FOUND',
-              speechResponse: 'Commander, the specified staged action was not found or has expired. Please stage a fresh directive.',
+              speechResponse: `${userName}, the specified staged action was not found or has expired. Please stage a fresh directive.`,
               actionTaken: 'Rejected directive: staged action not found.',
               status: 404,
             };
@@ -2598,7 +2636,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
               return {
                 success: false,
                 error: 'IDEMPOTENCY_PAYLOAD_MISMATCH',
-                speechResponse: 'Commander, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.',
+                speechResponse: `${userName}, this action identifier was already used or staged with different parameters. Reusing an action ID with mismatched payload is strictly rejected.`,
                 actionTaken: 'Rejected directive: idempotency key reused with mismatched payload.',
                 status: 409,
               };
@@ -2648,7 +2686,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             return {
               success: false,
               error: 'ACTION_IN_PROGRESS',
-              speechResponse: 'Commander, this directive is currently executing in the background. Please wait for completion.',
+              speechResponse: `${userName}, this directive is currently executing in the background. Please wait for completion.`,
               actionTaken: 'Rejected directive: action is already in progress.',
               status: 409,
             };
@@ -2691,7 +2729,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
               return {
                 success: false,
                 error: 'ACTION_IN_PROGRESS',
-                speechResponse: 'Commander, this directive is already executing.',
+                speechResponse: `${userName}, this directive is already executing.`,
                 actionTaken: 'Rejected concurrent duplicate.',
                 status: 409,
               };
@@ -2711,11 +2749,14 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
               $unset: { expiresAt: '' },
             }
           );
+          const isIndia = ws?.billingRegion === 'IN' || ws?.currency === 'INR';
+          const curBalText = isIndia ? `₹${Math.round((wallet?.balanceUSD || 0) * 83).toLocaleString('en-IN')}` : `$${(wallet?.balanceUSD || 0).toFixed(2)}`;
+          const costText = isIndia ? `₹${Math.round(costUSD * 83).toLocaleString('en-IN')}` : `$${costUSD.toFixed(2)}`;
           return {
             success: false,
             error: 'INSUFFICIENT_FUNDS',
             actionTaken: 'Operation blocked: Insufficient compute balance.',
-            speechResponse: `Commander, our wallet balance ($${(wallet?.balanceUSD || 0).toFixed(2)}) is insufficient for this operation ($${costUSD.toFixed(2)}). Please top up your credits before proceeding.`,
+            speechResponse: `${userName}, our wallet balance (${curBalText}) is insufficient for this operation (${costText}). Please top up your credits before proceeding.`,
             targetTab: 'wallet',
             details: { needsRecharge: true, costUSD, currentBalanceUSD: wallet?.balanceUSD || 0 },
           };
@@ -2751,7 +2792,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             success: false,
             error: 'DEBIT_FAILED',
             actionTaken: `Debit failed: ${debitErr.message}`,
-            speechResponse: `Commander, unable to debit the required compute credits: ${debitErr.message}`,
+            speechResponse: `${userName || 'Founder'}, unable to debit the required compute credits: ${debitErr.message}`,
             targetTab: 'wallet',
             details: { costUSD, error: debitErr.message },
           };
@@ -2878,6 +2919,8 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             console.error('[SANJAYA Compensation Error]: Failed to issue refund:', refundErr);
           }
 
+          const isINR = ws?.currency === 'INR';
+          const refundStr = isINR ? `₹${Math.round(costUSD * 83.5).toLocaleString('en-IN')}` : `$${costUSD.toFixed(2)}`;
           const failResult = {
             success: false,
             actionId: actionDoc.actionId,
@@ -2885,7 +2928,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             claimToken: actionDoc.claimToken,
             error: 'SCRAPE_EXECUTION_FAILED',
             actionTaken: `Lead discovery failed: ${scrapeErrorMessage || 'No verified leads found'}. Funds have been fully refunded.`,
-            speechResponse: `Commander, the scraper encountered an issue (${scrapeErrorMessage || 'no verified records found'}). I have automatically refunded $${costUSD.toFixed(2)} back to your wallet. Zero credits were lost.`,
+            speechResponse: `${userName || 'Founder'}, the scraper encountered an issue (${scrapeErrorMessage || 'no verified records found'}). I have automatically refunded ${refundStr} back to your wallet. Zero credits were lost.`,
             targetTab: 'leads',
             details: {
               actionId: actionDoc.actionId,
@@ -3038,7 +3081,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         return {
           success: true,
           actionTaken: 'No leads requested.',
-          speechResponse: `Commander, 0 leads were requested so no search was performed.`,
+          speechResponse: `${userName || 'Founder'}, 0 leads were requested so no search was performed.`,
           targetTab: 'leads',
           details: { count: 0, costUSD: 0 },
         };
@@ -3059,7 +3102,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
       // Compliance Calling Window Check (TRAI / TCPA)
       const windowCheck = callingWindowGuard.evaluate(leadPhone);
       if (!windowCheck.allowed) {
-        const speechResponse = `Commander, Maya cannot dial ${leadName} right now. ${windowCheck.reason} I have safely scheduled the call for ${windowCheck.queuedFor}.`;
+        const speechResponse = `${userName || 'Founder'}, Maya cannot dial ${leadName} right now. ${windowCheck.reason} I have safely scheduled the call for ${windowCheck.queuedFor}.`;
         return {
           actionTaken: `Call postponed: ${windowCheck.reason}`,
           speechResponse,
@@ -3080,7 +3123,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         console.warn('[SANJAYA Voice Dispatch]:', err.message);
       }
 
-      const speechResponse = `Executing phone outreach, Commander. Maya Vance is dialing ${leadName} on ${leadPhone} with sub-800 millisecond Bland carrier latency. Opening Voice AI Studio.`;
+      const speechResponse = `Executing phone outreach, ${userName || 'Founder'}. Maya Vance is dialing ${leadName} on ${leadPhone} with sub-800 millisecond Bland carrier latency. Opening Voice AI Studio.`;
 
       return {
         actionTaken: `Dispatched Maya Vance to dial ${leadName} (${leadPhone}).`,
@@ -3104,7 +3147,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         dispatchedCount = 3;
       }
 
-      const speechResponse = `Commander, Sarah SDR has tailored bespoke outbound hooks citing our ${category} offerings. Dispatched ${dispatchedCount} personalized ${channel} messages with zero corporate fluff. Opening Omnichannel Inbox.`;
+      const speechResponse = `${userName}, Sarah SDR has tailored bespoke outbound hooks citing our ${category} offerings. Dispatched ${dispatchedCount} personalized ${channel} messages with zero corporate fluff. Opening Omnichannel Inbox.`;
 
       return {
         actionTaken: `Dispatched ${dispatchedCount} personalized outreach messages via ${channel}.`,
@@ -3122,10 +3165,13 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         Wallet.findOne({ workspaceId: effectiveWsId }),
       ]);
 
+      const isIndiaWs = ws?.billingRegion === 'IN' || ws?.currency === 'INR';
       const balance = wallet?.balanceUSD || 0;
       const balanceINR = Math.round(await CurrencyExchangeService.convertUsdToInr(balance));
 
-      const fallbackSpeech = `${userName}, you currently have $${balance.toFixed(2)} USD (₹${balanceINR.toLocaleString('en-IN')}) available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`;
+      const fallbackSpeech = isIndiaWs
+        ? `${userName}, you currently have ₹${balanceINR.toLocaleString('en-IN')} INR available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`
+        : `${userName}, you currently have $${balance.toFixed(2)} USD available in your growth wallet. Across ${companyName}, you have ${leadCount} active leads in your CRM, ${apptCount} confirmed meetings booked, and ${callCount} voice calls completed.`;
 
       let spokenText = fallbackSpeech;
       let detailedMessage = fallbackSpeech;
@@ -3142,7 +3188,9 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             leads: { totalLeads: leadCount, verifiedLeads: leadCount },
             inbox: { unreadCount: 0 },
             ads: { activeCampaigns: 0 },
-            wallet: { balanceUSD: balance },
+            wallet: isIndiaWs
+              ? { balanceINR, currency: 'INR', isIndia: true }
+              : { balanceUSD: balance, currency: 'USD' },
           },
           history: context.history || [],
           languageStyle: context.languageStyle || 'ENGLISH',
@@ -3164,14 +3212,27 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
         console.warn('[CHECK_STATS Live LLM Fallback]:', llmErr.message);
       }
 
+      if (isIndiaWs) {
+        spokenText = spokenText.replace(/\$([0-9,.]+) USD/gi, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')} INR`);
+        spokenText = spokenText.replace(/\$([0-9,.]+)/g, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')}`);
+        spokenText = spokenText.replace(/\bUSD\b/g, 'INR');
+        detailedMessage = detailedMessage.replace(/\$([0-9,.]+) USD/gi, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')} INR`);
+        detailedMessage = detailedMessage.replace(/\$([0-9,.]+)/g, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')}`);
+        detailedMessage = detailedMessage.replace(/\bUSD\b/g, 'INR');
+      }
+
       return {
-        actionTaken: `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR} credits ($${balance.toFixed(2)} USD).`,
+        actionTaken: isIndiaWs
+          ? `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, ₹${balanceINR.toLocaleString('en-IN')} INR credits.`
+          : `Summarized live telemetry for ${companyName}: ${leadCount} leads, ${apptCount} meetings, $${balance.toFixed(2)} USD credits.`,
         speechResponse: spokenText,
         spokenText,
         message: detailedMessage,
         targetTab: 'dashboard',
         executedTask: null,
-        details: { leadCount, apptCount, callCount, balanceUSD: balance, balanceINR },
+        details: isIndiaWs
+          ? { leadCount, apptCount, callCount, balanceINR, currency: 'INR' }
+          : { leadCount, apptCount, callCount, balanceUSD: balance, currency: 'USD' },
         recommendedActions,
         llmTelemetry: llmOut?.llmTelemetry,
         provider: llmOut?.provider,
@@ -3980,14 +4041,20 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
   }
 
   // 4. Wallet funding
-  if (Number(telemetry.wallet.balanceUSD) < 20) {
+  if (Number(telemetry.wallet?.balanceUSD || 0) < 20) {
+    const isINR = telemetry.wallet?.currency === 'INR';
+    const sym = isINR ? '₹' : '$';
+    const displayBalance = isINR 
+      ? Math.round(Number(telemetry.wallet?.balanceUSD || 0) * 83.5).toLocaleString('en-IN')
+      : Number(telemetry.wallet?.balanceUSD || 0).toFixed(2);
+    const topupAmount = isINR ? '2,000' : '50';
     blindSpots.push({
       severity: 'MEDIUM',
       category: 'WALLET',
       title: 'Low Operating Balance',
-      description: `Wallet balance is $${telemetry.wallet.balanceUSD}. Voice AI and ad spend may pause soon.`,
+      description: `Wallet balance is ${sym}${displayBalance}. Voice AI and ad spend may pause soon.`,
       recommendedAction: 'Add operating funds to wallet',
-      command: 'Topup wallet by 50',
+      command: `Topup wallet by ${topupAmount}`,
     });
   }
 

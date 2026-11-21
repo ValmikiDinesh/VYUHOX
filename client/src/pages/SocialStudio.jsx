@@ -79,6 +79,103 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
   // Selected Post for Inspector / Player
   const [selectedPost, setSelectedPost] = useState(null);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
+  const [reelBrief, setReelBrief] = useState('');
+  const [reelLanguage, setReelLanguage] = useState('en-IN');
+  const [reelAspectRatio, setReelAspectRatio] = useState('9:16');
+  const [generatingReel, setGeneratingReel] = useState(false);
+  const [reelQuotaBanner, setReelQuotaBanner] = useState(null);
+  const [activeReelPackage, setActiveReelPackage] = useState(null);
+
+  const handleGenerateAiReelAndVoiceover = async () => {
+    if (!activeWorkspace?._id) return;
+    setGeneratingReel(true);
+    setReelQuotaBanner(null);
+    try {
+      const topic = reelBrief || selectedPost?.caption || activeWorkspace?.tagline || 'Autonomous High-Velocity Growth';
+      const [videoRes, voiceRes] = await Promise.allSettled([
+        api.generateVisualVideo({
+          workspaceId: activeWorkspace._id,
+          prompt: topic,
+          language: reelLanguage,
+          aspectRatio: reelAspectRatio,
+        }),
+        api.generateVoiceover({
+          workspaceId: activeWorkspace._id,
+          text: `Introducing the next tier of performance for ${activeWorkspace?.name || 'your business'}. Autonomous acquisition engineered for velocity.`,
+          language: reelLanguage,
+        }),
+      ]);
+
+      let audioUrl = null;
+      if (voiceRes.status === 'fulfilled' && voiceRes.value?.success && voiceRes.value?.audioUrl) {
+        audioUrl = voiceRes.value.audioUrl;
+      }
+
+      let scenes = null;
+      if (videoRes.status === 'fulfilled' && videoRes.value?.success && videoRes.value?.scenes) {
+        scenes = videoRes.value.scenes;
+      } else if (videoRes.status === 'fulfilled' && videoRes.value?.error?.includes('MEDIA_PROVIDER_UNAVAILABLE')) {
+        setReelQuotaBanner(
+          'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
+        );
+      }
+
+      setActiveReelPackage({
+        title: `${activeWorkspace?.name || 'Enterprise'} 9:16 Motion Reel`,
+        hook: selectedPost?.caption || topic,
+        valueProp: selectedPost?.hook || 'Autonomous Multi-Agent Speed',
+        proof: '3.8x Qualified Pipeline',
+        cta: 'Scale with VYUHOX Today',
+        audioUrl,
+        scenes: scenes || [
+          {
+            id: 'scene-1',
+            name: '1. Hook',
+            headline: topic,
+            subtext: 'Your manual follow-up is costing you pipeline.',
+            durationSec: 3.5,
+            bgColor: '#0B0F19',
+            accentColor: '#DAAE62',
+          },
+          {
+            id: 'scene-2',
+            name: '2. Value Proposition',
+            headline: 'Autonomous Speed & Scale',
+            subtext: 'Instant 60-second outreach with human-grade empathy.',
+            durationSec: 4.0,
+            bgColor: '#0F172A',
+            accentColor: '#ECC986',
+          },
+          {
+            id: 'scene-3',
+            name: '3. Proof Point',
+            headline: '3.8x Pipeline Velocity',
+            subtext: 'Zero manual data entry. 100% verified compliance.',
+            durationSec: 3.5,
+            bgColor: '#111827',
+            accentColor: '#22C58B',
+          },
+          {
+            id: 'scene-4',
+            name: '4. Call to Action',
+            headline: 'Scale Today',
+            subtext: 'Get started in under 3 minutes.',
+            durationSec: 3.0,
+            bgColor: '#0D1119',
+            accentColor: '#ECC986',
+          },
+        ],
+      });
+    } catch (err) {
+      console.warn('Reel generation error:', err.message);
+      setReelQuotaBanner(
+        'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
+      );
+    } finally {
+      setGeneratingReel(false);
+    }
+  };
 
   // Video Reel Player Interactive State
   const [isPlayingReel, setIsPlayingReel] = useState(false);
@@ -775,7 +872,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(236, 72, 153, 0.4)',
+            boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
           }}>
             <Video size={22} color="#FFFFFF" />
           </div>
@@ -789,8 +886,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 fontWeight: '700',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                background: 'rgba(236, 72, 153, 0.15)',
-                color: '#F472B6',
+                background: 'rgba(218, 174, 98, 0.15)',
+                color: '#ECC986',
                 border: '1px solid rgba(236, 72, 153, 0.3)',
                 display: 'flex',
                 alignItems: 'center',
@@ -838,7 +935,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             textAlign: 'center',
           }}>
             <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Total Views</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F472B6' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#ECC986' }}>
               {analytics.totalViews > 0 ? (analytics.totalViews >= 1000 ? `${(analytics.totalViews / 1000).toFixed(1)}k` : analytics.totalViews) : '0'}
             </div>
           </div>
@@ -875,38 +972,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {config?.autopilotEnabled ? 'Autopilot: ON' : 'Review & Approve'}
           </button>
 
-          {/* 1-Click 30-Day Batch Button */}
-          <button
-            onClick={() => setIs30DayModalOpen(true)}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
-              border: 'none',
-              color: '#FFFFFF',
-              fontWeight: '700',
-              fontSize: '0.78rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
-            }}
-          >
-            <Sparkles size={14} />
-            Generate 30 Days
-          </button>
-
-          {/* New Reel Button */}
+          {/* Primary CTA: Generate New AI Visual / Reel */}
           <button
             onClick={() => setIsCreatingReelModalOpen(true)}
             style={{
-              padding: '7px 14px',
+              padding: '8px 16px',
               borderRadius: '8px',
-              background: '#DAAE62',
+              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
               border: 'none',
-              color: '#040710',
-              fontWeight: '700',
+              color: '#09090B',
+              fontWeight: '800',
               fontSize: '0.78rem',
               cursor: 'pointer',
               display: 'flex',
@@ -916,52 +991,96 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             }}
           >
             <Plus size={14} />
-            Create Reel / Graphic
+            + Generate New AI Visual / Reel
           </button>
 
-          {/* AI Prompt Studio Button */}
-          <button
-            onClick={() => setIsPromptModalOpen(true)}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
-              border: 'none',
-              color: '#FFFFFF',
-              fontWeight: '800',
-              fontSize: '0.78rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 0 18px rgba(236, 72, 153, 0.45)',
-            }}
-          >
-            <Sparkles size={14} />
-            AI Prompt Studio
-          </button>
-
-          {/* Business Owner Upload & Automated Publishing Button */}
-          <button
-            onClick={() => setIsUploadModalOpen(true)}
-            style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-              border: 'none',
-              color: '#FFFFFF',
-              fontWeight: '800',
-              fontSize: '0.78rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 0 16px rgba(16, 185, 129, 0.4)',
-            }}
-          >
-            <UploadCloud size={14} />
-            Upload &amp; Auto-Publish
-          </button>
+          {/* Clean Executive Actions Menu */}
+          <div style={{ position: 'relative' }}>
+            <button
+              onClick={() => setActionsMenuOpen(!actionsMenuOpen)}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '8px',
+                background: 'rgba(244, 241, 234, 0.05)',
+                border: '1px solid rgba(244, 241, 234, 0.15)',
+                color: '#F4F1EA',
+                fontWeight: '700',
+                fontSize: '0.78rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              Actions ▾
+            </button>
+            {actionsMenuOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: '6px',
+                  background: '#111114',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  borderRadius: '10px',
+                  padding: '6px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  zIndex: 99,
+                  minWidth: '180px',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.8)',
+                }}
+              >
+                <button
+                  onClick={() => { setActionsMenuOpen(false); setIs30DayModalOpen(true); }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F4F1EA',
+                    fontSize: '0.76rem',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                  }}
+                >
+                  ⚡ Generate 30 Days
+                </button>
+                <button
+                  onClick={() => { setActionsMenuOpen(false); setIsPromptModalOpen(true); }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F4F1EA',
+                    fontSize: '0.76rem',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                  }}
+                >
+                  ✨ AI Prompt Studio
+                </button>
+                <button
+                  onClick={() => { setActionsMenuOpen(false); setIsUploadModalOpen(true); }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F4F1EA',
+                    fontSize: '0.76rem',
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                  }}
+                >
+                  ☁ Upload &amp; Auto-Publish
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -979,9 +1098,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
             { id: 'calendar', label: 'Visual Content Calendar', icon: CalendarIcon },
-            { id: 'reel_player', label: '9:16 Video Reel Studio', icon: Smartphone, badge: 'Interactive' },
-            { id: 'carousels', label: 'Carousels & Graphics', icon: Layers },
-            { id: 'canvas_studio', label: 'Layered Canvas Studio', icon: Palette, badge: 'Canva Autofill' },
+            { id: 'reel_player', label: '9:16 Video & Motion Reel Studio', icon: Smartphone, badge: 'Interactive' },
+            { id: 'canvas_studio', label: 'Layered Canvas & Carousel Studio', icon: Palette, badge: 'Deck Studio' },
             { id: 'config', label: 'Brand Voice & Channels', icon: Settings },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -993,9 +1111,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  background: isActive ? 'rgba(236, 72, 153, 0.15)' : 'transparent',
-                  border: `1px solid ${isActive ? 'rgba(236, 72, 153, 0.4)' : 'transparent'}`,
-                  color: isActive ? '#F472B6' : '#94A3B8',
+                  background: isActive ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
+                  border: `1px solid ${isActive ? 'rgba(218, 174, 98, 0.45)' : 'transparent'}`,
+                  color: isActive ? '#ECC986' : '#94A3B8',
                   fontSize: '0.78rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -1228,7 +1346,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           padding: '2px 8px',
                           borderRadius: '4px',
                           background: 'rgba(0, 0, 0, 0.75)',
-                          color: isReel ? '#F472B6' : '#FACC15',
+                          color: isReel ? '#ECC986' : '#FACC15',
                           border: `1px solid ${isReel ? 'rgba(244, 114, 182, 0.3)' : 'rgba(250, 204, 21, 0.3)'}`,
                         }}>
                           {post.type}
@@ -1352,48 +1470,55 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              window.dispatchEvent(
-                                new CustomEvent('vyuhox:ask-sanjaya', {
-                                  detail: {
-                                    prompt: `Review social post "${post.title}" (${post.type}) and suggest how to optimize the hook and engagement.`,
-                                    uiContext: {
-                                      activeTab: 'social',
-                                      viewLabel: `Social Post: ${post.title}`,
-                                    },
-                                    autoSend: true,
-                                  },
-                                })
-                              );
+                              setSelectedPost(post);
+                              setActiveTab('canvas_studio');
                             }}
                             style={{
-                              padding: '3px 8px',
+                              padding: '4px 8px',
                               borderRadius: '4px',
-                              background: 'rgba(245, 158, 11, 0.15)',
-                              border: '1px solid rgba(245, 158, 11, 0.35)',
-                              color: '#FBBF24',
+                              background: 'rgba(218, 174, 98, 0.15)',
+                              border: '1px solid rgba(218, 174, 98, 0.35)',
+                              color: '#ECC986',
                               fontSize: '0.68rem',
                               fontWeight: '700',
                               cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '3px',
                             }}
-                            title="Ask Sanjaya to critique and optimize this social post"
+                            title="Edit in Layered Canvas Designer"
                           >
-                            <Sparkles size={10} /> ⚡ Ask Sanjaya
+                            Edit in Canvas
                           </button>
-                          {post.status === 'DRAFT' && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedPost(post);
+                              setActiveTab('reel_player');
+                            }}
+                            style={{
+                              padding: '4px 8px',
+                              borderRadius: '4px',
+                              background: 'rgba(244, 241, 234, 0.05)',
+                              border: '1px solid rgba(244, 241, 234, 0.15)',
+                              color: '#F4F1EA',
+                              fontSize: '0.68rem',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                            }}
+                            title="Open in Motion Reel Studio"
+                          >
+                            Open Reel Studio
+                          </button>
+                          {post.status === 'DRAFT' ? (
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleApprovePost(post._id);
                               }}
                               style={{
-                                padding: '3px 8px',
+                                padding: '4px 8px',
                                 borderRadius: '4px',
-                                background: 'rgba(16, 185, 129, 0.15)',
-                                border: '1px solid #10B981',
-                                color: '#10B981',
+                                background: 'rgba(34, 197, 139, 0.15)',
+                                border: '1px solid #22C58B',
+                                color: '#22C58B',
                                 fontSize: '0.68rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
@@ -1401,27 +1526,26 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             >
                               Approve
                             </button>
-                          )}
-                          {!isPublished && (
+                          ) : !isPublished ? (
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handlePublishNow(post._id);
                               }}
                               style={{
-                                padding: '3px 8px',
+                                padding: '4px 8px',
                                 borderRadius: '4px',
-                                background: isAwaitingOAuth ? 'rgba(245, 158, 11, 0.15)' : 'rgba(218, 174, 98, 0.15)',
-                                border: `1px solid ${isAwaitingOAuth ? '#F59E0B' : '#DAAE62'}`,
-                                color: isAwaitingOAuth ? '#FBBF24' : '#ECC986',
+                                background: 'rgba(218, 174, 98, 0.15)',
+                                border: '1px solid #DAAE62',
+                                color: '#ECC986',
                                 fontSize: '0.68rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
                               }}
                             >
-                              {isAwaitingOAuth ? 'Retry Publish' : 'Publish Now'}
+                              Publish
                             </button>
-                          )}
+                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -1435,1093 +1559,170 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         {/* ========================================================================= */}
         {/* TAB 2: 9:16 VIDEO REEL STUDIO & PLAYER */}
         {/* ========================================================================= */}
-        {activeTab === 'reel_player' && (!selectedPost ? (
-          <div style={{
-            padding: '60px 30px',
-            textAlign: 'center',
-            background: 'rgba(2, 6, 23, 0.65)',
-            borderRadius: '16px',
-            border: '1px dashed rgba(255, 255, 255, 0.15)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '14px',
-            maxWidth: '600px',
-            margin: '40px auto',
-          }}>
-            <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '14px',
-              background: 'rgba(218, 174, 98, 0.15)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#ECC986',
-            }}>
-              <Sparkles size={26} />
-            </div>
-            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
-              No Reel Selected or Generated Yet for {activeWorkspace?.name || 'This Workspace'}
-            </h3>
-            <p style={{ margin: 0, fontSize: '0.84rem', color: '#94A3B8', lineHeight: '1.5' }}>
-              Synthesize a viral 9:16 vertical reel with 4-phase script architecture, word-by-word kinetic subtitles, and tailored B-roll calibrated specifically to {activeWorkspace?.name || 'your business'}.
-            </p>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '6px' }}>
-              <button
-                type="button"
-                onClick={() => setIsCreatingReelModalOpen(true)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
-                  border: 'none',
-                  color: '#040710',
-                  fontWeight: '800',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
-                }}
-              >
-                <Plus size={14} />
-                Create Reel / Graphic
-              </button>
-              <button
-                type="button"
-                onClick={() => setIs30DayModalOpen(true)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  fontWeight: '700',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Sparkles size={14} />
-                Generate 30 Days
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
-            {/* Left: Smartphone Vertical Mockup Frame (9:16) */}
-            <div style={{
-              width: '340px',
-              height: '604px',
-              borderRadius: '36px',
-              border: '6px solid #1E293B',
-              boxShadow: '0 24px 70px rgba(0, 0, 0, 0.95), 0 0 50px rgba(218, 174, 98, 0.25)',
-              background: '#020617',
-              position: 'relative',
-              overflow: 'hidden',
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-            }}>
-              <style>{`
-                @keyframes kenBurnsSlow {
-                  0% { transform: scale(1.0) translate(0px, 0px); }
-                  50% { transform: scale(1.12) translate(-6px, -10px); }
-                  100% { transform: scale(1.05) translate(8px, 6px); }
-                }
-                @keyframes tickerSlide {
-                  0% { transform: translateX(0%); }
-                  100% { transform: translateX(-50%); }
-                }
-                @keyframes ctaGlow {
-                  0%, 100% { box-shadow: 0 0 12px rgba(218, 174, 98, 0.4); border-color: rgba(218, 174, 98, 0.5); }
-                  50% { box-shadow: 0 0 26px rgba(218, 174, 98, 0.9); border-color: rgba(218, 174, 98, 0.9); }
-                }
-              `}</style>
-
-              {/* Phone Camera Notch */}
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: '120px',
-                height: '18px',
-                background: '#1E293B',
-                borderBottomLeftRadius: '12px',
-                borderBottomRightRadius: '12px',
-                zIndex: 35,
-              }} />
-
-              {/* Live Market Ticker Tape Marquee */}
-              <div style={{
-                position: 'absolute',
-                top: '18px',
-                left: 0,
-                right: 0,
-                overflow: 'hidden',
-                zIndex: 25,
-                background: 'rgba(2, 6, 23, 0.88)',
-                borderBottom: '1px solid rgba(218, 174, 98, 0.35)',
-                padding: '4px 0',
-              }}>
-                <div style={{
-                  display: 'inline-flex',
-                  whiteSpace: 'nowrap',
-                  animation: 'tickerSlide 20s linear infinite',
-                  fontSize: '0.6rem',
-                  fontWeight: '800',
-                  fontFamily: 'monospace',
-                  color: isWeddingOrLuxury ? '#F59E0B' : '#ECC986',
-                  gap: '20px',
-                }}>
-                  <span>✨ {activeWorkspace?.name?.toUpperCase() || 'VYUHOX'} OFFICIAL</span>
-                  <span>⭐ 100% BESPOKE SATISFACTION</span>
-                  <span>🚀 AUTONOMOUS REACH</span>
-                  <span>💫 {activeWorkspace?.industry?.toUpperCase() || 'PREMIUM'} SPOTLIGHT</span>
-                  <span>💎 VERIFIED CLIENT TRUST</span>
-                  <span>✨ {activeWorkspace?.name?.toUpperCase() || 'VYUHOX'} OFFICIAL</span>
-                  <span>⭐ 100% BESPOKE SATISFACTION</span>
-                </div>
-              </div>
-
-              {/* Verified Brand Header */}
-              <div style={{
-                position: 'absolute',
-                top: '46px',
-                left: '14px',
-                zIndex: 25,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                background: 'rgba(0, 0, 0, 0.72)',
-                backdropFilter: 'blur(8px)',
-                padding: '4px 10px',
+        {activeTab === 'reel_player' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Top 1-Click Multi-Scene Generator Controls */}
+            <div
+              style={{
+                background: '#111114',
+                border: '1px solid rgba(244, 241, 234, 0.08)',
                 borderRadius: '16px',
-                border: '1px solid rgba(250, 204, 21, 0.35)',
-              }}>
-                <div style={{
-                  width: '16px',
-                  height: '16px',
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #F59E0B 0%, #DAAE62 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.6rem',
-                  fontWeight: '900',
-                  color: '#FFFFFF',
-                }}>
-                  {activeWorkspace?.name?.charAt(0) || 'W'}
-                </div>
-                <span style={{ fontSize: '0.68rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  {activeWorkspace?.name || 'Workspace'}
-                </span>
-                <Check size={12} color="#FACC15" style={{ strokeWidth: 3 }} />
-                <span style={{
-                  fontSize: '0.52rem',
-                  padding: '1px 5px',
-                  borderRadius: '4px',
-                  background: 'rgba(16, 185, 129, 0.25)',
-                  color: '#34D399',
-                  fontWeight: '800',
-                }}>
-                  {isWeddingOrLuxury ? 'EXCLUSIVE' : 'VERIFIED'}
-                </span>
-              </div>
-
-              {/* Photorealistic 8K Cinematic Backdrop or User Uploaded Video */}
-              {selectedPost.mediaUrl?.match(/\.(mp4|mov|webm)$/i) && isSafeMediaUrl(selectedPost.mediaUrl) ? (
-                <video
-                  ref={reelVideoRef}
-                  src={resolveSafeSocialMediaUrl(selectedPost.mediaUrl, activeWorkspace, true)}
-                  loop
-                  muted
-                  playsInline
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    zIndex: 2,
-                    filter: 'brightness(0.96) contrast(1.05)',
-                  }}
-                />
-              ) : (
-                <img
-                  src={resolveSafeSocialMediaUrl(selectedPost.mediaUrl || selectedPost.thumbnailUrl, activeWorkspace, true)}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = getDynamicSocialPlaceholder(activeWorkspace, true);
-                  }}
-                  alt="Cinematic B-Roll Backdrop"
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    zIndex: 1,
-                    animation: 'kenBurnsSlow 20s ease-in-out infinite alternate',
-                    filter: 'brightness(0.92) contrast(1.1)',
-                  }}
-                />
-              )}
-
-              {/* 60FPS Interactive Motion Canvas (Candlesticks, Depth Waves, Particles, Spectrum) */}
-              <canvas
-                ref={reelCanvasRef}
-                width={340}
-                height={604}
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  pointerEvents: 'none',
-                  zIndex: 4,
-                }}
-              />
-
-              {/* Gradient Vignette Overlays for Maximum Subtitle Legibility */}
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                background: 'linear-gradient(180deg, rgba(2,6,23,0.75) 0%, rgba(2,6,23,0.15) 25%, rgba(2,6,23,0.25) 60%, rgba(2,6,23,0.96) 100%)',
-                zIndex: 3,
-                pointerEvents: 'none',
-              }} />
-
-              {/* CENTER: High-Impact Word-By-Word Kinetic Subtitle Overlay */}
-              <div style={{
-                position: 'absolute',
-                top: '46%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '90%',
-                textAlign: 'center',
-                zIndex: 15,
-                pointerEvents: 'none',
-              }}>
-                {activeKaraoke ? (
-                  <div style={{
-                    fontSize: '1.25rem',
-                    fontWeight: '900',
-                    fontFamily: 'Montserrat, Inter, sans-serif',
-                    textTransform: 'uppercase',
-                    lineHeight: '1.4',
-                    textShadow: '0 4px 20px rgba(0,0,0,1), 0 0 30px rgba(218, 174, 98,0.8)',
-                    letterSpacing: '-0.01em',
-                  }}>
-                    {activeKaraoke.chunkText.split(' ').map((word, idx) => {
-                      const isCurrent = activeKaraoke.activeWord && word.toLowerCase().includes(activeKaraoke.activeWord.toLowerCase());
-                      return (
-                        <span
-                          key={idx}
-                          style={{
-                            display: 'inline-block',
-                            margin: '0 3px',
-                            color: isCurrent ? '#FACC15' : '#FFFFFF',
-                            background: isCurrent ? 'rgba(0, 0, 0, 0.9)' : 'rgba(0, 0, 0, 0.4)',
-                            padding: isCurrent ? '3px 8px' : '2px 4px',
-                            borderRadius: '6px',
-                            border: isCurrent ? '1.5px solid #FACC15' : '1px solid rgba(255, 255, 255, 0.1)',
-                            transform: isCurrent ? 'scale(1.15)' : 'scale(1)',
-                            boxShadow: isCurrent ? '0 0 18px rgba(250, 204, 21, 0.7)' : 'none',
-                            transition: 'all 0.1s ease',
-                          }}
-                        >
-                          {word}
-                        </span>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div style={{
-                    fontSize: '1.05rem',
-                    fontWeight: '900',
-                    color: '#FACC15',
-                    textTransform: 'uppercase',
-                    background: 'rgba(0, 0, 0, 0.75)',
-                    padding: '10px 16px',
-                    borderRadius: '10px',
-                    border: '1.5px solid rgba(250, 204, 21, 0.4)',
-                    boxShadow: '0 0 20px rgba(0, 0, 0, 0.8)',
-                  }}>
-                    {selectedPost.scriptHook || selectedPost.title}
-                  </div>
-                )}
-              </div>
-
-              {/* Right Side Social Actions Column */}
-              <div style={{
-                position: 'absolute',
-                right: '12px',
-                bottom: '100px',
+                padding: '18px 20px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '14px',
-                zIndex: 10,
-                alignItems: 'center',
-              }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Heart size={18} color="#FFFFFF" />
-                  </div>
-                  <span style={{ fontSize: '0.62rem', color: '#F8FAFC', fontWeight: '700' }}>14.2k</span>
-                </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <MessageCircle size={18} color="#FFFFFF" />
-                  </div>
-                  <span style={{ fontSize: '0.62rem', color: '#F8FAFC', fontWeight: '700' }}>382</span>
-                </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Share2 size={18} color="#FFFFFF" />
-                  </div>
-                  <span style={{ fontSize: '0.62rem', color: '#F8FAFC', fontWeight: '700' }}>1.4k</span>
-                </div>
-              </div>
-
-              {/* Conversion Call-To-Action Pill */}
-              <div style={{
-                position: 'absolute',
-                bottom: '82px',
-                left: '14px',
-                right: '14px',
-                zIndex: 14,
-                textAlign: 'center',
-              }}>
-                <div style={{
-                  background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(236, 72, 153, 0.25) 100%)',
-                  border: '1px solid rgba(218, 174, 98, 0.6)',
-                  backdropFilter: 'blur(10px)',
-                  padding: '7px 12px',
-                  borderRadius: '12px',
-                  fontSize: '0.66rem',
-                  fontWeight: '800',
-                  color: '#F8FAFC',
-                  letterSpacing: '0.02em',
-                  animation: 'ctaGlow 2.5s infinite',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                }}>
-                  <Sparkles size={12} color="#FACC15" />
-                  <span>
-                    {selectedPost?.scriptCta && !selectedPost.scriptCta.toUpperCase().includes('ALPHA') && !selectedPost.scriptCta.toUpperCase().includes('DOSSIER')
-                      ? selectedPost.scriptCta.slice(0, 36).toUpperCase()
-                      : (isWeddingOrLuxury ? 'COMMENT "PREVIEW" FOR VIP ACCESS' : 'TAP TO DISCOVER MORE')}
-                  </span>
-                </div>
-              </div>
-
-              {/* Bottom Caption & Audio Pill */}
-              <div style={{
-                position: 'absolute',
-                bottom: '20px',
-                left: '16px',
-                right: '60px',
-                zIndex: 10,
-              }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F8FAFC', marginBottom: '3px' }}>
-                  @{activeWorkspace?.name?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'workspace'}
-                </div>
-                <div style={{
-                  fontSize: '0.68rem',
-                  color: '#CBD5E1',
-                  lineHeight: '1.3',
-                  overflow: 'hidden',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                }}>
-                  {selectedPost.caption || selectedPost.scriptHook}
-                </div>
-              </div>
-
-              {/* Bottom Scrubber Progress Bar */}
-              <div style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: '4px',
-                background: 'rgba(255, 255, 255, 0.2)',
-                zIndex: 25,
-              }}>
-                <div style={{
-                  width: `${(reelCurrentTime / (reelDuration || 30)) * 100}%`,
-                  height: '100%',
-                  background: '#FACC15',
-                }} />
-              </div>
-            </div>
-
-            {/* Right: Reel Editor, Script Breakdown & Controls */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {/* Playback Controls Card */}
-              <div style={{
-                padding: '16px 20px',
-                background: 'rgba(11, 17, 32, 0.85)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '16px',
-              }}>
-                <button
-                  onClick={togglePlayReel}
-                  style={{
-                    width: '46px',
-                    height: '46px',
-                    borderRadius: '50%',
-                    background: isPlayingReel ? '#10B981' : '#DAAE62',
-                    border: 'none',
-                    color: '#FFFFFF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    boxShadow: isPlayingReel ? '0 0 20px rgba(16, 185, 129, 0.5)' : '0 0 20px rgba(236, 72, 153, 0.5)',
-                    flexShrink: 0,
-                  }}
-                >
-                  {isPlayingReel ? <Pause size={20} /> : <Play size={20} style={{ marginLeft: '2px' }} />}
-                </button>
-
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#94A3B8' }}>
-                    <span style={{ fontWeight: '700', color: '#F8FAFC' }}>
-                      {isPlayingReel ? 'Playing Audio & Kinetic Captions...' : 'Interactive Reel Simulator'}
-                    </span>
-                    <span style={{ fontFamily: 'monospace' }}>
-                      {formatSeconds(reelCurrentTime)} / {formatSeconds(reelDuration || 30)}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max={reelDuration || 30}
-                    step="0.1"
-                    value={reelCurrentTime}
-                    onChange={handleReelSeek}
-                    style={{
-                      width: '100%',
-                      accentColor: '#DAAE62',
-                      cursor: 'pointer',
-                      height: '5px',
-                    }}
-                  />
-                </div>
-
-                <button
-                  onClick={() => handlePublishNow(selectedPost._id)}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
-                    border: 'none',
-                    color: '#040710',
-                    fontSize: '0.78rem',
-                    fontWeight: '800',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Send size={14} />
-                  Publish Reel Live
-                </button>
-
-                <button
-                  onClick={() => handleBoostToAds(selectedPost._id)}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)',
-                    border: 'none',
-                    color: '#FFFFFF',
-                    fontSize: '0.78rem',
-                    fontWeight: '800',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    boxShadow: '0 0 16px rgba(24, 119, 242, 0.4)',
-                    flexShrink: 0,
-                  }}
-                  title="Boost this reel directly to Facebook & Instagram Ad campaigns"
-                >
-                  <Megaphone size={14} />
-                  Boost to Meta Ads
-                </button>
-              </div>
-
-              {/* Persona, Voice & Localization Indicator */}
-              <div style={{
-                padding: '10px 16px',
-                borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '8px',
-                fontSize: '0.74rem',
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Mic size={14} color="#DAAE62" />
-                  <span style={{ color: '#94A3B8' }}>Studio Voice Talent:</span>
-                  <strong style={{ color: '#ECC986', textTransform: 'capitalize' }}>
-                    {selectedPost?.metadata?.voiceId || 'Maya (US High-Conversion)'}
-                  </strong>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ color: '#94A3B8' }}>
-                    Tone: <strong style={{ color: '#FACC15', textTransform: 'capitalize' }}>
-                      {selectedPost?.metadata?.tone ? selectedPost.metadata.tone.replace(/_/g, ' ') : 'Aggressive Challenger'}
-                    </strong>
-                  </span>
-                  <span style={{ color: '#94A3B8' }}>
-                    Lang: <strong style={{ color: '#10B981' }}>{selectedPost?.metadata?.language || 'en-US'}</strong>
-                  </span>
-                </div>
-              </div>
-
-              {/* 4-Phase Viral Script Breakdown */}
-              <div style={{
-                background: 'rgba(11, 17, 32, 0.85)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '16px',
-                padding: '20px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '14px',
-              }}>
-                <h3 style={{ margin: 0, fontSize: '0.94rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  4-Phase Viral Script Architecture
-                </h3>
-
-                {/* 1. Hook */}
-                <div style={{
-                  padding: '12px 14px',
-                  borderRadius: '10px',
-                  background: 'rgba(236, 72, 153, 0.1)',
-                  border: '1px solid rgba(236, 72, 153, 0.3)',
-                }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#F472B6', textTransform: 'uppercase', marginBottom: '4px' }}>
-                    Phase 1: Pattern Interrupt Hook (0-3s)
-                  </div>
-                  <div style={{ fontSize: '0.82rem', color: '#F8FAFC', fontWeight: '600', lineHeight: '1.4' }}>
-                    {selectedPost.scriptHook || 'Stop manually checking order books.'}
-                  </div>
-                </div>
-
-                {/* 2. Body */}
-                <div style={{
-                  padding: '12px 14px',
-                  borderRadius: '10px',
-                  background: 'rgba(218, 174, 98, 0.08)',
-                  border: '1px solid rgba(218, 174, 98, 0.25)',
-                }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', marginBottom: '4px' }}>
-                    Phase 2: Agitation &amp; Autonomous Mechanism (3-25s)
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.45' }}>
-                    {selectedPost.scriptBody || (isWeddingOrLuxury
-                      ? 'Every invitation should reflect the timeless elegance of your celebration, crafted to leave every guest speechless.'
-                      : 'Discover how our tailored solutions deliver exceptional quality and seamless results for your business.')}
-                  </div>
-                </div>
-
-                {/* 3. CTA */}
-                <div style={{
-                  padding: '12px 14px',
-                  borderRadius: '10px',
-                  background: 'rgba(16, 185, 129, 0.08)',
-                  border: '1px solid rgba(16, 185, 129, 0.25)',
-                }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#10B981', textTransform: 'uppercase', marginBottom: '4px' }}>
-                    Phase 3: Conversion Call-To-Action (25-35s)
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#F8FAFC', fontWeight: '600' }}>
-                    {selectedPost.scriptCta || "Send us a direct message or tap the link in bio to preview our bespoke collection."}
-                  </div>
-                </div>
-
-                {/* Caption & Hashtags Editor */}
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                    Generated Caption &amp; Hashtags
-                  </label>
-                  <textarea
-                    rows={4}
-                    defaultValue={selectedPost.caption}
-                    style={{
-                      width: '100%',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      borderRadius: '8px',
-                      padding: '10px',
-                      color: '#F8FAFC',
-                      fontSize: '0.78rem',
-                      fontFamily: 'inherit',
-                      resize: 'none',
-                    }}
-                  />
+                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#F4F1EA' }}>
+                    Multi-Scene AI Motion Reel &amp; Live Voiceover Studio
+                  </h3>
+                  <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: '#A1A1AA' }}>
+                    Autonomous storyboard architecture with real HTML5 Ken Burns canvas compositor and Gemini TTS voiceover.
+                  </p>
                 </div>
-              </div>
-            </div>
-          </div>
-        ))}
-
-        {/* ========================================================================= */}
-        {/* TAB 3: CAROUSELS & GRAPHIC STUDIO */}
-        {/* ========================================================================= */}
-        {activeTab === 'carousels' && (!selectedPost ? (
-          <div style={{
-            padding: '60px 30px',
-            textAlign: 'center',
-            background: 'rgba(2, 6, 23, 0.65)',
-            borderRadius: '16px',
-            border: '1px dashed rgba(255, 255, 255, 0.15)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '14px',
-            maxWidth: '600px',
-            margin: '40px auto',
-          }}>
-            <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '14px',
-              background: 'rgba(16, 185, 129, 0.15)',
-              border: '1px solid rgba(16, 185, 129, 0.35)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#34D399',
-            }}>
-              <Layers size={26} />
-            </div>
-            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
-              No Carousel Deck Selected or Generated Yet for {activeWorkspace?.name || 'This Workspace'}
-            </h3>
-            <p style={{ margin: 0, fontSize: '0.84rem', color: '#94A3B8', lineHeight: '1.5' }}>
-              Generate a multi-slide swipeable educational carousel, institutional infographic deck, or photorealistic brand showcase tailored to {activeWorkspace?.name || 'your business'}.
-            </p>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '6px' }}>
-              <button
-                type="button"
-                onClick={() => setIsPromptModalOpen(true)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #10B981 0%, #DAAE62 100%)',
-                  border: 'none',
-                  color: '#040710',
-                  fontWeight: '800',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 0 20px rgba(16, 185, 129, 0.35)',
-                }}
-              >
-                <Sparkles size={14} />
-                AI Prompt Studio
-              </button>
-              <button
-                type="button"
-                onClick={() => setIs30DayModalOpen(true)}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#F8FAFC',
-                  fontWeight: '700',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Plus size={14} />
-                Generate 30 Days
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {/* View Mode Switcher */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', gap: '8px' }}>
                 <button
-                  onClick={() => setCarouselViewMode('RENDER')}
+                  type="button"
+                  onClick={handleGenerateAiReelAndVoiceover}
+                  disabled={generatingReel}
                   style={{
-                    padding: '6px 14px',
+                    padding: '9px 18px',
                     borderRadius: '8px',
-                    background: carouselViewMode === 'RENDER' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                    border: `1px solid ${carouselViewMode === 'RENDER' ? '#10B981' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: carouselViewMode === 'RENDER' ? '#34D399' : '#94A3B8',
-                    fontSize: '0.74rem',
-                    fontWeight: '700',
-                    cursor: 'pointer',
+                    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+                    border: 'none',
+                    color: '#09090B',
+                    fontWeight: '800',
+                    fontSize: '0.8rem',
+                    cursor: generatingReel ? 'wait' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
+                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
                   }}
                 >
-                  <Sparkles size={14} />
-                  AI Studio Render
+                  <Sparkles size={15} />
+                  {generatingReel ? 'Synthesizing Storyboard & Audio...' : '✨ Generate Multi-Scene AI Reel + Live Voiceover'}
                 </button>
-                <button
-                  onClick={() => setCarouselViewMode('SLIDES')}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '12px', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  placeholder="Enter strategic topic or campaign hook..."
+                  value={reelBrief}
+                  onChange={(e) => setReelBrief(e.target.value)}
                   style={{
-                    padding: '6px 14px',
+                    background: '#0C0C0F',
+                    color: '#F4F1EA',
+                    border: '1px solid rgba(244, 241, 234, 0.14)',
+                    padding: '9px 14px',
                     borderRadius: '8px',
-                    background: carouselViewMode === 'SLIDES' ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                    border: `1px solid ${carouselViewMode === 'SLIDES' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: carouselViewMode === 'SLIDES' ? '#ECC986' : '#94A3B8',
-                    fontSize: '0.74rem',
-                    fontWeight: '700',
+                    fontSize: '0.82rem',
+                    outline: 'none',
+                  }}
+                />
+
+                <select
+                  value={reelLanguage}
+                  onChange={(e) => setReelLanguage(e.target.value)}
+                  style={{
+                    background: '#0C0C0F',
+                    color: '#F4F1EA',
+                    border: '1px solid rgba(244, 241, 234, 0.14)',
+                    padding: '9px 12px',
+                    borderRadius: '8px',
+                    fontSize: '0.8rem',
+                    outline: 'none',
                     cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
                   }}
                 >
-                  <Layers size={14} />
-                  Presentation Slide Deck ({selectedPost.carouselSlides?.length || 5} Slides)
-                </button>
-              </div>
+                  <option value="en-IN">English (India)</option>
+                  <option value="te-IN">Telugu (తెలుగు)</option>
+                  <option value="hi-IN">Hindi (हिन्दी)</option>
+                  <option value="ta-IN">Tamil (தமிழ்)</option>
+                </select>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '0.72rem', color: isWeddingOrLuxury ? '#F59E0B' : '#10B981', fontWeight: '800' }}>
-                  ⭐ 100% Bespoke Craftsmanship • Verified Client Satisfaction
-                </span>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '24px' }}>
-              {/* Carousel Slide Card or 8K Photorealistic Graphic */}
-              {carouselViewMode === 'RENDER' ? (
-                <div style={{
-                  width: '420px',
-                  height: '520px',
-                  borderRadius: '20px',
-                  position: 'relative',
-                  overflow: 'hidden',
-                  boxShadow: '0 24px 70px rgba(0, 0, 0, 0.9), 0 0 40px rgba(16, 185, 129, 0.25)',
-                  border: `2px solid ${isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.4)' : 'rgba(16, 185, 129, 0.4)'}`,
-                  flexShrink: 0,
-                }}>
-                  <img
-                    src={resolveSafeSocialMediaUrl(selectedPost.mediaUrl || selectedPost.thumbnailUrl, activeWorkspace, false)}
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = getDynamicSocialPlaceholder(activeWorkspace, false);
-                    }}
-                    alt="Brand Visual Asset"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      filter: 'contrast(1.08) brightness(0.95)',
-                    }}
-                  />
-                  <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'linear-gradient(180deg, rgba(2,6,23,0.7) 0%, rgba(2,6,23,0.08) 40%, rgba(2,6,23,0.88) 100%)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '24px',
-                    pointerEvents: 'none',
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{
-                        background: 'rgba(0, 0, 0, 0.75)',
-                        backdropFilter: 'blur(8px)',
-                        border: '1px solid rgba(16, 185, 129, 0.4)',
-                        padding: '4px 10px',
-                        borderRadius: '20px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}>
-                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 10px #10B981' }} />
-                        <span style={{ fontSize: '0.68rem', fontWeight: '800', color: '#F8FAFC' }}>
-                          {activeWorkspace?.name?.toUpperCase() || 'WORKSPACE'} • BRAND ASSET
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '0.64rem', color: '#34D399', fontWeight: '800', background: 'rgba(16, 185, 129, 0.2)', padding: '2px 8px', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                        8K VISUAL ASSET
-                      </span>
-                    </div>
-
-                    <div>
-                      <div style={{
-                        display: 'inline-block',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        background: 'rgba(16, 185, 129, 0.3)',
-                        border: '1px solid #10B981',
-                        fontSize: '0.8rem',
-                        fontWeight: '900',
-                        color: '#A7F3D0',
-                        marginBottom: '8px',
-                      }}>
-                        {selectedPost?.carouselSlides?.[0]?.statCallout || '✨ FEATURED COLLECTION'}
-                      </div>
-                      <h2 style={{ margin: '0 0 8px', fontSize: '1.25rem', fontWeight: '900', color: '#F8FAFC', textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
-                        {selectedPost.title || activeWorkspace?.name || 'Exclusive Showcase'}
-                      </h2>
-                      <p style={{ margin: 0, fontSize: '0.76rem', color: '#CBD5E1', lineHeight: '1.4' }}>
-                        {selectedPost.scriptHook || selectedPost.caption?.slice(0, 140) || 'Custom designed for discerning clients.'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div style={{
-                  width: '420px',
-                  height: '520px',
-                  borderRadius: '20px',
-                  background: 'linear-gradient(135deg, #064E3B 0%, #022C22 50%, #020617 100%)',
-                  border: '2px solid rgba(16, 185, 129, 0.4)',
-                  boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(16, 185, 129, 0.2)',
-                  padding: '36px 30px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  position: 'relative',
-                  flexShrink: 0,
-                }}>
-                  {/* Header Badge */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#10B981', letterSpacing: '0.04em' }}>
-                      {activeWorkspace?.name?.toUpperCase() || 'VYUHOX'} • {activeWorkspace?.industry?.toUpperCase() || 'EXCLUSIVE'}
-                    </span>
-                    <span style={{
-                      fontSize: '0.7rem',
-                      fontWeight: '700',
-                      padding: '2px 8px',
-                      borderRadius: '12px',
-                      background: 'rgba(0, 0, 0, 0.5)',
-                      color: '#A7F3D0',
-                    }}>
-                      Slide {(currentSlideIndex % (selectedPost.carouselSlides?.length || 5)) + 1} of {selectedPost.carouselSlides?.length || 5}
-                    </span>
-                  </div>
-
-                  {/* Main Headline & Stat Callout */}
-                  <div>
-                    <div style={{
-                      display: 'inline-block',
-                      padding: '4px 10px',
-                      borderRadius: '6px',
-                      background: 'rgba(16, 185, 129, 0.2)',
-                      border: '1px solid rgba(16, 185, 129, 0.4)',
-                      fontSize: '0.8rem',
-                      fontWeight: '800',
-                      color: '#34D399',
-                      marginBottom: '16px',
-                    }}>
-                      {selectedPost.carouselSlides?.[currentSlideIndex]?.statCallout || '100% Handcrafted'}
-                    </div>
-
-                    <h2 style={{
-                      margin: '0 0 14px',
-                      fontSize: '1.45rem',
-                      fontWeight: '800',
-                      lineHeight: '1.25',
-                      color: '#F8FAFC',
-                    }}>
-                      {selectedPost.carouselSlides?.[currentSlideIndex]?.headline || selectedPost.title}
-                    </h2>
-
-                    <p style={{
-                      margin: 0,
-                      fontSize: '0.88rem',
-                      color: '#CBD5E1',
-                      lineHeight: '1.5',
-                    }}>
-                      {selectedPost.carouselSlides?.[currentSlideIndex]?.subtext || selectedPost.caption}
-                    </p>
-                  </div>
-
-                  {/* Footer CTA & Swipe Prompt */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '16px' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>Swipe to see the breakdown 👉</span>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                      <button
-                        onClick={() => setCurrentSlideIndex((prev) => Math.max(0, prev - 1))}
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          border: 'none',
-                          color: '#FFFFFF',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <button
-                        onClick={() => setCurrentSlideIndex((prev) => Math.min((selectedPost.carouselSlides?.length || 5) - 1, prev + 1))}
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          border: 'none',
-                          color: '#FFFFFF',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-            {/* Slide Thumbnails & Publishing Drawer */}
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{
-                background: 'rgba(11, 17, 32, 0.85)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '16px',
-                padding: '20px',
-              }}>
-                <h3 style={{ margin: '0 0 12px', fontSize: '0.94rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  Slide Deck Navigator ({selectedPost.carouselSlides?.length || 5} Slides)
-                </h3>
-                <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '10px' }}>
-                  {(selectedPost.carouselSlides || [1, 2, 3, 4, 5]).map((slide, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setCurrentSlideIndex(idx)}
+                <div style={{ display: 'flex', gap: '4px', background: 'rgba(255, 255, 255, 0.05)', padding: '2px', borderRadius: '8px' }}>
+                  {['9:16', '16:9'].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setReelAspectRatio(r)}
                       style={{
-                        width: '110px',
-                        height: '140px',
-                        borderRadius: '10px',
-                        background: currentSlideIndex === idx ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `2px solid ${currentSlideIndex === idx ? '#10B981' : 'rgba(255, 255, 255, 0.08)'}`,
-                        padding: '10px',
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        background: reelAspectRatio === r ? '#DAAE62' : 'transparent',
+                        border: 'none',
+                        color: reelAspectRatio === r ? '#09090B' : '#A1A1AA',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
                         cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        flexShrink: 0,
                       }}
                     >
-                      <span style={{ fontSize: '0.65rem', fontWeight: '700', color: '#10B981' }}>Slide {idx + 1}</span>
-                      <span style={{ fontSize: '0.68rem', color: '#F8FAFC', fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical' }}>
-                        {slide.headline || `Slide #${idx + 1}`}
-                      </span>
-                    </div>
+                      {r}
+                    </button>
                   ))}
                 </div>
               </div>
 
-              {/* Publish / Download Strip */}
-              <div style={{
-                padding: '16px 20px',
-                background: 'rgba(11, 17, 32, 0.85)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}>
-                <div>
-                  <span style={{ fontWeight: '700', color: '#F8FAFC', display: 'block', fontSize: '0.86rem' }}>
-                    Publish to LinkedIn &amp; Instagram
-                  </span>
-                  <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
-                    Formats automatically as a swipeable multi-page PDF/Carousel asset.
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
+              {/* Honest Sovereign Alert Banner */}
+              {reelQuotaBanner && (
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    background: 'rgba(218, 174, 98, 0.08)',
+                    border: '1px solid rgba(218, 174, 98, 0.35)',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '10px',
+                    fontSize: '0.78rem',
+                    color: '#F4F1EA',
+                    lineHeight: '1.45',
+                  }}
+                >
+                  <AlertCircle size={16} color="#DAAE62" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <div style={{ flex: 1 }}>{reelQuotaBanner}</div>
                   <button
-                    onClick={() => showToast('📥 Downloading high-res carousel PDF...')}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
-                      color: '#F8FAFC',
-                      fontSize: '0.78rem',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
+                    onClick={() => setReelQuotaBanner(null)}
+                    style={{ background: 'transparent', border: 'none', color: '#A1A1AA', cursor: 'pointer', padding: 0 }}
                   >
-                    <Download size={14} /> Download PDF
-                  </button>
-                  <button
-                    onClick={() => handlePublishNow(selectedPost._id)}
-                    style={{
-                      padding: '8px 16px',
-                      borderRadius: '8px',
-                      background: '#10B981',
-                      border: 'none',
-                      color: '#040710',
-                      fontSize: '0.78rem',
-                      fontWeight: '800',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      boxShadow: '0 0 16px rgba(16, 185, 129, 0.4)',
-                    }}
-                  >
-                    <Send size={14} /> Publish Carousel
+                    <X size={14} />
                   </button>
                 </div>
-              </div>
+              )}
+            </div>
+
+            {/* Motion Reel Studio Component */}
+            <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
+              <MotionReelStudio
+                reelPackage={activeReelPackage}
+                activeWorkspace={activeWorkspace}
+                onSaveAsset={() => {
+                  loadSocialData();
+                }}
+              />
             </div>
           </div>
-        </div>
-        ))}
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 3: LAYERED CANVAS & CAROUSEL STUDIO */}
+        {/* ========================================================================= */}
+        {activeTab === 'canvas_studio' && (
+          <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
+            <LayeredCanvasDesigner
+              activeWorkspace={activeWorkspace}
+              initialHeadline={selectedPost?.caption || ''}
+              initialSubheadline={selectedPost?.hook || ''}
+              initialCta="Learn More"
+              onSaveToLibrary={() => {
+                loadSocialData();
+              }}
+            />
+          </div>
+        )}
 
         {/* ========================================================================= */}
         {/* TAB 4: BRAND VOICE & SOCIAL ACCOUNTS CONFIG */}
@@ -2602,7 +1803,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 </label>
                 <input
                   type="text"
-                  defaultValue={config.brandVoice?.tone || 'Authoritative, Data-Driven & Visionary'}
+                  defaultValue={config.brandVoice?.tone || activeWorkspace?.brandVoiceAndProof?.tone || 'Strategic, Authoritative & Executive'}
                   style={{
                     width: '100%',
                     background: 'rgba(255, 255, 255, 0.04)',
@@ -2621,7 +1822,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 </label>
                 <input
                   type="text"
-                  defaultValue={config.defaultHashtags?.join(' ') || (isWeddingOrLuxury ? '#WeddingInvitations #LuxuryStationery #Bespoke' : '#Growth #BrandStrategy #Excellence')}
+                  defaultValue={config.defaultHashtags?.join(' ') || activeWorkspace?.brandVoiceAndProof?.hashtags?.join(' ') || '#Growth #BrandStrategy #Excellence'}
                   style={{
                     width: '100%',
                     background: 'rgba(255, 255, 255, 0.04)',
@@ -2659,7 +1860,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             width: '540px',
             maxWidth: '92vw',
             background: '#0B1120',
-            border: '1px solid rgba(236, 72, 153, 0.4)',
+            border: '1px solid rgba(218, 174, 98, 0.45)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.9)',
             padding: '24px',
@@ -2734,7 +1935,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 0 16px rgba(236, 72, 153, 0.4)',
+                  boxShadow: '0 0 16px rgba(218, 174, 98, 0.45)',
                 }}
               >
                 {isGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
@@ -3392,7 +2593,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             maxHeight: '92vh',
             overflowY: 'auto',
             background: '#0B1120',
-            border: '1px solid rgba(236, 72, 153, 0.4)',
+            border: '1px solid rgba(218, 174, 98, 0.45)',
             borderRadius: '20px',
             boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(236, 72, 153, 0.25)',
             padding: '26px 30px',
@@ -3411,7 +2612,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 0 16px rgba(236, 72, 153, 0.4)',
+                  boxShadow: '0 0 16px rgba(218, 174, 98, 0.45)',
                 }}>
                   <Sparkles size={20} color="#FFFFFF" />
                 </div>
@@ -3741,7 +2942,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     padding: '10px 14px',
                     borderRadius: '10px',
                     border: `2px solid ${promptPublishMode === 'AUTOMATIC_NOW' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: promptPublishMode === 'AUTOMATIC_NOW' ? 'rgba(236, 72, 153, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    background: promptPublishMode === 'AUTOMATIC_NOW' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -3867,7 +3068,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: '0 0 20px rgba(236, 72, 153, 0.45)',
+                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
                   }}
                 >
                   {isPromptGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
