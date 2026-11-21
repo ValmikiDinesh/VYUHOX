@@ -61,6 +61,19 @@ const leadSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    dncStatus: {
+      type: String,
+      default: 'ACTIVE',
+      index: true,
+    },
+    optedOut: {
+      type: Boolean,
+      default: false,
+    },
+    dnc: {
+      type: Boolean,
+      default: false,
+    },
     mxHost: {
       type: String,
       default: '',

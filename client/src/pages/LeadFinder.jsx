@@ -848,9 +848,9 @@ export default function LeadFinder({
               fontWeight: '600',
               padding: '3px 10px',
               borderRadius: '999px',
-              background: 'rgba(56, 189, 248, 0.1)',
-              color: '#38BDF8',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
+              background: 'rgba(218, 174, 98, 0.1)',
+              color: '#ECC986',
+              border: '1px solid rgba(218, 174, 98, 0.25)',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -863,7 +863,7 @@ export default function LeadFinder({
               padding: '3px 10px',
               borderRadius: '999px',
               background: 'rgba(168, 85, 247, 0.1)',
-              color: '#C084FC',
+              color: '#ECC986',
               border: '1px solid rgba(168, 85, 247, 0.25)',
             }}>
               ✨ AI LLM Strategy-Calibrated
@@ -924,7 +924,7 @@ export default function LeadFinder({
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+              background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
               border: 'none',
               color: '#021C11',
               fontSize: '0.8rem',
@@ -943,7 +943,7 @@ export default function LeadFinder({
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%)',
+              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
               border: 'none',
               color: '#FFFFFF',
               fontSize: '0.8rem',
@@ -952,7 +952,7 @@ export default function LeadFinder({
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 16px rgba(139, 92, 246, 0.35)',
+              boxShadow: '0 4px 16px rgba(218, 174, 98, 0.35)',
               transition: 'all 0.2s ease',
             }}
             title="Review and dispatch customized scripts to all pending prospects in 1 click"
@@ -1007,7 +1007,7 @@ export default function LeadFinder({
               <ShieldCheck size={11} /> {allCurrentLeads.filter((l) => l.verificationStatus === 'VERIFIED').length} Mailserver Validated
             </div>
           </div>
-          <Users size={20} color="#38BDF8" />
+          <Users size={20} color="#ECC986" />
         </div>
 
         <div style={{
@@ -1048,14 +1048,14 @@ export default function LeadFinder({
             <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               LLM Fit Conviction
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#C084FC', marginTop: '2px' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
               94.8%
             </div>
             <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '1px' }}>
               ICP Persona Matrix Calibrated
             </div>
           </div>
-          <Target size={20} color="#C084FC" />
+          <Target size={20} color="#ECC986" />
         </div>
 
         <div style={{
@@ -1086,8 +1086,8 @@ export default function LeadFinder({
       <div style={{
         padding: '16px 20px',
         borderRadius: '14px',
-        background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.07) 0%, rgba(15, 23, 42, 0.88) 100%)',
-        border: '1px solid rgba(6, 182, 212, 0.28)',
+        background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.07) 0%, rgba(15, 23, 42, 0.88) 100%)',
+        border: '1px solid rgba(218, 174, 98, 0.28)',
         boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25)',
       }}>
         {/* Card Header with ICP Summary */}
@@ -1097,7 +1097,7 @@ export default function LeadFinder({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+              background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1116,9 +1116,9 @@ export default function LeadFinder({
                   fontSize: '0.675rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  background: 'rgba(6, 182, 212, 0.15)',
-                  color: '#38BDF8',
-                  border: '1px solid rgba(6, 182, 212, 0.3)',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  color: '#ECC986',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
                   fontWeight: '700',
                 }}>
                   ✨ AI ICP: {currentBusinessName} ({currentCategory})
@@ -1217,7 +1217,7 @@ export default function LeadFinder({
           {/* Optional Niche */}
           <div>
             <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
-              <Sparkles size={12} color="#A78BFA" /> Optional Niche / Focus
+              <Sparkles size={12} color="#DAAE62" /> Optional Niche / Focus
             </label>
             <input
               type="text"
@@ -1242,9 +1242,9 @@ export default function LeadFinder({
           <div>
             <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontWeight: '600' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Sliders size={12} color="#38BDF8" /> Required Channels
+                <Sliders size={12} color="#ECC986" /> Required Channels
               </span>
-              <span style={{ fontSize: '0.68rem', color: '#38BDF8', fontWeight: '700' }}>
+              <span style={{ fontSize: '0.68rem', color: '#ECC986', fontWeight: '700' }}>
                 {currency === 'INR' ? `₹${currentTier.rateINR.toFixed(2)}` : `$${currentTier.rateUSD.toFixed(2)}`}/lead
               </span>
             </label>
@@ -1259,7 +1259,7 @@ export default function LeadFinder({
                 fontSize: '0.78rem',
                 color: '#F8FAFC',
                 background: 'rgba(15, 23, 42, 0.95)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
+                border: '1px solid rgba(218, 174, 98, 0.35)',
                 borderRadius: '8px',
                 outline: 'none',
               }}
@@ -1307,7 +1307,7 @@ export default function LeadFinder({
                 height: '38px',
                 padding: '0 20px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                 border: 'none',
                 color: '#021C11',
                 fontWeight: '800',
@@ -1407,12 +1407,12 @@ export default function LeadFinder({
             ? 'rgba(16, 185, 129, 0.05)'
             : freeBatch > 0
             ? 'rgba(245, 158, 11, 0.06)'
-            : 'rgba(56, 189, 248, 0.06)',
+            : 'rgba(218, 174, 98, 0.06)',
           border: overageBatch === 0
             ? '1px solid rgba(16, 185, 129, 0.18)'
             : freeBatch > 0
             ? '1px solid rgba(245, 158, 11, 0.25)'
-            : '1px solid rgba(56, 189, 248, 0.25)',
+            : '1px solid rgba(218, 174, 98, 0.25)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -1439,8 +1439,8 @@ export default function LeadFinder({
               </>
             ) : (
               <>
-                <CreditCard size={13} color="#38BDF8" />
-                <strong style={{ color: '#38BDF8' }}>💳 Paid Volume Batch ({isNoPlan ? 'No Plan Active' : 'Quota Exhausted'})</strong>
+                <CreditCard size={13} color="#ECC986" />
+                <strong style={{ color: '#ECC986' }}>💳 Paid Volume Batch ({isNoPlan ? 'No Plan Active' : 'Quota Exhausted'})</strong>
                 <span style={{ color: '#CBD5E1' }}>
                   {limit} leads debited from Wallet ({currency === 'INR' ? `₹${overageCostINR}` : `$${overageCostUSD}`} at {currency === 'INR' ? `₹${RATE_PER_LEAD_INR}` : `$${RATE_PER_LEAD_USD}`}/lead).
                 </span>
@@ -1460,7 +1460,7 @@ export default function LeadFinder({
             marginTop: '12px',
             padding: '12px 16px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
             border: '1px solid rgba(16, 185, 129, 0.28)',
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '10px' }}>
@@ -1476,12 +1476,12 @@ export default function LeadFinder({
                       background: isPassed
                         ? 'rgba(16, 185, 129, 0.15)'
                         : isCurrent
-                        ? 'rgba(6, 182, 212, 0.15)'
+                        ? 'rgba(218, 174, 98, 0.15)'
                         : 'rgba(255, 255, 255, 0.02)',
                       border: isPassed
                         ? '1px solid rgba(16, 185, 129, 0.35)'
                         : isCurrent
-                        ? '1px solid rgba(6, 182, 212, 0.35)'
+                        ? '1px solid rgba(218, 174, 98, 0.35)'
                         : '1px solid rgba(255, 255, 255, 0.05)',
                       display: 'flex',
                       alignItems: 'center',
@@ -1491,14 +1491,14 @@ export default function LeadFinder({
                     {isPassed ? (
                       <CheckCircle2 size={13} color="#10B981" />
                     ) : isCurrent ? (
-                      <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#06B6D4' }} />
+                      <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#DAAE62' }} />
                     ) : (
                       <span style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: '700' }}>{step.id}</span>
                     )}
                     <span style={{
                       fontSize: '0.68rem',
                       fontWeight: isPassed || isCurrent ? '600' : '400',
-                      color: isPassed ? '#34D399' : isCurrent ? '#38BDF8' : '#94A3B8',
+                      color: isPassed ? '#34D399' : isCurrent ? '#ECC986' : '#94A3B8',
                     }}>
                       {step.label}
                     </span>
@@ -1519,7 +1519,7 @@ export default function LeadFinder({
               <div style={{
                 width: `${progressData.percent}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #06B6D4 0%, #10B981 100%)',
+                background: 'linear-gradient(90deg, #DAAE62 0%, #10B981 100%)',
                 transition: 'width 0.3s ease',
               }} />
             </div>
@@ -1532,7 +1532,7 @@ export default function LeadFinder({
             marginTop: '12px',
             borderRadius: '10px',
             background: 'rgba(3, 7, 18, 0.95)',
-            border: '1px solid rgba(6, 182, 212, 0.35)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
             padding: '12px 16px',
             fontFamily: 'monospace',
             boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.6)',
@@ -1540,7 +1540,7 @@ export default function LeadFinder({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="pulse-emerald" />
-                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#38BDF8', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.04em' }}>
                   VYUHOX AUTONOMOUS LEAD ROUTING TERMINAL
                 </span>
               </div>
@@ -1554,7 +1554,7 @@ export default function LeadFinder({
                 <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.72rem', lineHeight: '1.4' }}>
                   <span style={{ color: '#64748B', flexShrink: 0 }}>[{step.time || 'NOW'}]</span>
                   <span style={{
-                    color: step.step === 'BRAIN' ? '#A78BFA' : step.step === 'ROUTING' ? '#38BDF8' : '#34D399',
+                    color: step.step === 'BRAIN' ? '#DAAE62' : step.step === 'ROUTING' ? '#ECC986' : '#34D399',
                     fontWeight: '600',
                   }}>
                     {step.message}
@@ -1563,7 +1563,7 @@ export default function LeadFinder({
               ))}
               {isScraping && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: '#94A3B8' }}>
-                  <RefreshCw size={11} className="animate-spin text-cyan-400" />
+                  <RefreshCw size={11} className="spin-animation" color="#DAAE62" />
                   <span>Harvesting &amp; executing waterfall clean...</span>
                 </div>
               )}
@@ -1630,9 +1630,9 @@ export default function LeadFinder({
                   fontSize: '0.685rem',
                   padding: '2px 8px',
                   borderRadius: '999px',
-                  background: 'rgba(6, 182, 212, 0.15)',
-                  color: '#38BDF8',
-                  border: '1px solid rgba(6, 182, 212, 0.3)',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  color: '#ECC986',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
                   fontWeight: '600',
                 }}>
                   50 Clients per page
@@ -1691,7 +1691,7 @@ export default function LeadFinder({
               style={{
                 padding: '6px 14px',
                 borderRadius: '7px',
-                background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                 border: 'none',
                 color: '#021C11',
                 fontSize: '0.75rem',
@@ -1710,8 +1710,8 @@ export default function LeadFinder({
         {selectedLeadIds.length > 0 && (
           <div style={{
             padding: '12px 20px',
-            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(16, 185, 129, 0.15))',
-            borderBottom: '1px solid rgba(6, 182, 212, 0.25)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15), rgba(16, 185, 129, 0.15))',
+            borderBottom: '1px solid rgba(218, 174, 98, 0.25)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1727,7 +1727,7 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  background: 'linear-gradient(135deg, #8B5CF6, #3B82F6)',
+                  background: 'linear-gradient(135deg, #ECC986, #DAAE62)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontSize: '0.74rem',
@@ -1736,7 +1736,7 @@ export default function LeadFinder({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 2px 8px rgba(139, 92, 246, 0.3)',
+                  boxShadow: '0 2px 8px rgba(218, 174, 98, 0.3)',
                 }}
               >
                 <Send size={13} /> Approve &amp; Send Selected ({selectedLeadIds.length})
@@ -1747,9 +1747,9 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(6, 182, 212, 0.15)',
-                  border: '1px solid rgba(6, 182, 212, 0.35)',
-                  color: '#38BDF8',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  color: '#ECC986',
                   fontSize: '0.74rem',
                   fontWeight: '600',
                   cursor: isGeneratingAllScripts ? 'wait' : 'pointer',
@@ -1839,9 +1839,9 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '7px',
-                  border: stageFilter === stage ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid transparent',
-                  background: stageFilter === stage ? 'rgba(6, 182, 212, 0.15)' : 'transparent',
-                  color: stageFilter === stage ? '#38BDF8' : '#94A3B8',
+                  border: stageFilter === stage ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
+                  background: stageFilter === stage ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
+                  color: stageFilter === stage ? '#ECC986' : '#94A3B8',
                   fontSize: '0.74rem',
                   fontWeight: stageFilter === stage ? '700' : '500',
                   cursor: 'pointer',
@@ -1865,7 +1865,7 @@ export default function LeadFinder({
               step="5"
               value={minScore}
               onChange={(e) => setMinScore(parseInt(e.target.value))}
-              style={{ width: '80px', accentColor: '#06B6D4' }}
+              style={{ width: '80px', accentColor: '#DAAE62' }}
             />
           </div>
 
@@ -1978,7 +1978,7 @@ export default function LeadFinder({
                         className={`grid-row-interactive ${isChecked ? 'table-row-selected' : ''}`}
                         style={{
                           borderBottom: 'var(--border-hairline)',
-                          background: isChecked ? 'rgba(2, 132, 199, 0.08)' : 'transparent',
+                          background: isChecked ? 'rgba(218, 174, 98, 0.08)' : 'transparent',
                           transition: 'background var(--duration-fast) var(--ease-spring)',
                           cursor: 'pointer',
                         }}
@@ -2005,11 +2005,11 @@ export default function LeadFinder({
                               width: '28px',
                               height: '28px',
                               borderRadius: '7px',
-                              background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(16, 185, 129, 0.25))',
+                              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25), rgba(16, 185, 129, 0.25))',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: '#38BDF8',
+                              color: '#ECC986',
                               fontWeight: '700',
                               fontSize: '0.78rem',
                             }}>
@@ -2017,7 +2017,7 @@ export default function LeadFinder({
                             </div>
                             <div>
                               <div style={{ fontWeight: '600', color: '#EDEDED', fontSize: '0.8125rem' }}>{lead.name}</div>
-                              <div style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '500' }}>
+                              <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '500' }}>
                                 {lead.title || 'Decision Maker'}
                               </div>
                             </div>
@@ -2036,7 +2036,7 @@ export default function LeadFinder({
                               rel="noreferrer"
                               style={{
                                 fontSize: '0.68rem',
-                                color: '#06B6D4',
+                                color: '#DAAE62',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '3px',
@@ -2071,9 +2071,9 @@ export default function LeadFinder({
                                   fontSize: '0.6rem',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  background: 'rgba(56, 189, 248, 0.12)',
-                                  color: '#38BDF8',
-                                  border: '1px solid rgba(56, 189, 248, 0.28)',
+                                  background: 'rgba(218, 174, 98, 0.12)',
+                                  color: '#ECC986',
+                                  border: '1px solid rgba(218, 174, 98, 0.28)',
                                   cursor: 'help',
                                   fontWeight: '600',
                                 }}
@@ -2176,13 +2176,13 @@ export default function LeadFinder({
                               <div style={{
                                 width: `${lead.score}%`,
                                 height: '100%',
-                                background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#06B6D4' : '#F59E0B',
+                                background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#DAAE62' : '#F59E0B',
                               }} />
                             </div>
                             <span style={{
                               fontSize: '0.74rem',
                               fontWeight: '700',
-                              color: lead.score >= 80 ? '#34D399' : '#38BDF8',
+                              color: lead.score >= 80 ? '#34D399' : '#ECC986',
                             }}>
                               {lead.score}
                             </span>
@@ -2271,7 +2271,7 @@ export default function LeadFinder({
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             {lead.email && (
-                              <a href={`mailto:${lead.email}`} title={`Email: ${lead.email}`} style={{ color: '#38BDF8' }}>
+                              <a href={`mailto:${lead.email}`} title={`Email: ${lead.email}`} style={{ color: '#ECC986' }}>
                                 <Mail size={14} />
                               </a>
                             )}
@@ -2286,7 +2286,7 @@ export default function LeadFinder({
                               </span>
                             )}
                             {lead.channels?.linkedin && (
-                              <a href={lead.channels.linkedin} target="_blank" rel="noreferrer" title="LinkedIn Profile" style={{ color: '#06B6D4' }}>
+                              <a href={lead.channels.linkedin} target="_blank" rel="noreferrer" title="LinkedIn Profile" style={{ color: '#DAAE62' }}>
                                 <Globe size={14} />
                               </a>
                             )}
@@ -2341,7 +2341,7 @@ export default function LeadFinder({
                                 borderRadius: '6px',
                                 background: 'rgba(168, 85, 247, 0.12)',
                                 border: '1px solid rgba(168, 85, 247, 0.28)',
-                                color: '#C084FC',
+                                color: '#ECC986',
                                 fontSize: '0.72rem',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -2359,9 +2359,9 @@ export default function LeadFinder({
                               style={{
                                 padding: '5px 10px',
                                 borderRadius: '6px',
-                                background: lead.metadata?.outreachStatus === 'SENT' ? 'rgba(16, 185, 129, 0.15)' : 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.2))',
-                                border: lead.metadata?.outreachStatus === 'SENT' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(6, 182, 212, 0.4)',
-                                color: lead.metadata?.outreachStatus === 'SENT' ? '#34D399' : '#38BDF8',
+                                background: lead.metadata?.outreachStatus === 'SENT' ? 'rgba(16, 185, 129, 0.15)' : 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
+                                border: lead.metadata?.outreachStatus === 'SENT' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(218, 174, 98, 0.4)',
+                                color: lead.metadata?.outreachStatus === 'SENT' ? '#34D399' : '#ECC986',
                                 fontSize: '0.72rem',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -2379,9 +2379,9 @@ export default function LeadFinder({
                               style={{
                                 padding: '5px 8px',
                                 borderRadius: '6px',
-                                background: 'rgba(56, 189, 248, 0.1)',
-                                border: '1px solid rgba(56, 189, 248, 0.25)',
-                                color: '#38BDF8',
+                                background: 'rgba(218, 174, 98, 0.1)',
+                                border: '1px solid rgba(218, 174, 98, 0.25)',
+                                color: '#ECC986',
                                 fontSize: '0.72rem',
                                 fontWeight: '600',
                                 display: 'flex',
@@ -2400,7 +2400,7 @@ export default function LeadFinder({
                                 width: '28px',
                                 height: '28px',
                                 borderRadius: '6px',
-                                background: isNotesExpanded ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                                background: isNotesExpanded ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.05)',
                                 border: '1px solid rgba(255, 255, 255, 0.08)',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -2409,7 +2409,7 @@ export default function LeadFinder({
                               }}
                               title="View Strategy Outreach Pitch"
                             >
-                              <Info size={13} color={isNotesExpanded ? '#38BDF8' : '#94A3B8'} />
+                              <Info size={13} color={isNotesExpanded ? '#ECC986' : '#94A3B8'} />
                             </button>
                             <button
                               onClick={() => handleDeleteLead(lead._id)}
@@ -2434,7 +2434,7 @@ export default function LeadFinder({
 
                       {/* Expanded Strategy Notes Row */}
                       {isNotesExpanded && (
-                        <tr style={{ background: 'rgba(6, 182, 212, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                        <tr style={{ background: 'rgba(218, 174, 98, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
                           <td colSpan={11} style={{ padding: '14px 20px' }}>
                             <div style={{
                               display: 'flex',
@@ -2445,9 +2445,9 @@ export default function LeadFinder({
                               lineHeight: '1.5',
                             }}>
                               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                                <Zap size={14} color="#06B6D4" style={{ flexShrink: 0, marginTop: '2px' }} />
+                                <Zap size={14} color="#DAAE62" style={{ flexShrink: 0, marginTop: '2px' }} />
                                 <div>
-                                  <span style={{ color: '#38BDF8', fontWeight: '700' }}>Strategy-Calibrated Pitch Angle: </span>
+                                  <span style={{ color: '#ECC986', fontWeight: '700' }}>Strategy-Calibrated Pitch Angle: </span>
                                   {lead.notes || 'No specific outreach memo generated.'}
                                 </div>
                               </div>
@@ -2459,12 +2459,12 @@ export default function LeadFinder({
                                   padding: '12px 16px',
                                   borderRadius: '8px',
                                   background: 'rgba(15, 23, 42, 0.7)',
-                                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                                  border: '1px solid rgba(218, 174, 98, 0.25)',
                                 }}>
                                   <div style={{
                                     fontSize: '0.72rem',
                                     fontWeight: '800',
-                                    color: '#38BDF8',
+                                    color: '#ECC986',
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.04em',
                                     marginBottom: '8px',
@@ -2472,7 +2472,7 @@ export default function LeadFinder({
                                     alignItems: 'center',
                                     gap: '6px',
                                   }}>
-                                    <Globe size={13} color="#38BDF8" /> All Available Contact Desks Discovered On Website ({lead.metadata.allDiscoveredContacts.length})
+                                    <Globe size={13} color="#ECC986" /> All Available Contact Desks Discovered On Website ({lead.metadata.allDiscoveredContacts.length})
                                   </div>
                                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '8px' }}>
                                     {lead.metadata.allDiscoveredContacts.map((c, cIdx) => (
@@ -2483,20 +2483,20 @@ export default function LeadFinder({
                                           alignItems: 'center',
                                           justifyContent: 'space-between',
                                           padding: '6px 10px',
-                                          background: c.isPrimary ? 'rgba(6, 182, 212, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                                          background: c.isPrimary ? 'rgba(218, 174, 98, 0.12)' : 'rgba(255, 255, 255, 0.03)',
                                           borderRadius: '6px',
-                                          border: c.isPrimary ? '1px solid rgba(6, 182, 212, 0.35)' : '1px solid rgba(255, 255, 255, 0.06)',
+                                          border: c.isPrimary ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid rgba(255, 255, 255, 0.06)',
                                           fontSize: '0.75rem',
                                         }}
                                       >
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                          {c.type === 'EMAIL' ? <Mail size={12} color="#38BDF8" /> : <Phone size={12} color="#10B981" />}
+                                          {c.type === 'EMAIL' ? <Mail size={12} color="#ECC986" /> : <Phone size={12} color="#10B981" />}
                                           <span style={{ color: '#F1F5F9', fontWeight: '600' }}>{c.value}</span>
                                         </div>
                                         <span style={{
                                           fontSize: '0.66rem',
-                                          color: c.isPrimary ? '#38BDF8' : '#94A3B8',
-                                          background: c.isPrimary ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+                                          color: c.isPrimary ? '#ECC986' : '#94A3B8',
+                                          background: c.isPrimary ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.06)',
                                           padding: '1px 6px',
                                           borderRadius: '4px',
                                           fontWeight: '700',
@@ -2543,9 +2543,9 @@ export default function LeadFinder({
                 fontSize: '0.7rem',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                background: 'rgba(6, 182, 212, 0.12)',
-                color: '#38BDF8',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                background: 'rgba(218, 174, 98, 0.12)',
+                color: '#ECC986',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 fontWeight: '600',
               }}>
                 Page {safePage} of {totalPages}
@@ -2570,9 +2570,9 @@ export default function LeadFinder({
                   fontSize: '0.72rem',
                   fontWeight: '600',
                   cursor: 'pointer',
-                  background: pageSize === size ? '#06B6D4' : 'rgba(255, 255, 255, 0.04)',
+                  background: pageSize === size ? '#DAAE62' : 'rgba(255, 255, 255, 0.04)',
                   color: pageSize === size ? '#021C11' : '#94A3B8',
-                  border: pageSize === size ? '1px solid #06B6D4' : '1px solid rgba(255, 255, 255, 0.08)',
+                  border: pageSize === size ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -2669,7 +2669,7 @@ export default function LeadFinder({
               style={{
                 padding: '6px 14px',
                 borderRadius: '6px',
-                background: safePage >= totalPages ? 'rgba(255, 255, 255, 0.02)' : 'linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(16, 185, 129, 0.25))',
+                background: safePage >= totalPages ? 'rgba(255, 255, 255, 0.02)' : 'linear-gradient(135deg, rgba(218, 174, 98, 0.25), rgba(16, 185, 129, 0.25))',
                 border: safePage >= totalPages ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #10B981',
                 color: safePage >= totalPages ? '#475569' : '#34D399',
                 fontSize: '0.76rem',
@@ -2781,9 +2781,9 @@ export default function LeadFinder({
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    background: 'rgba(6, 182, 212, 0.15)',
-                    color: '#38BDF8',
-                    border: '1px solid rgba(6, 182, 212, 0.3)',
+                    background: 'rgba(218, 174, 98, 0.15)',
+                    color: '#ECC986',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -2844,7 +2844,7 @@ export default function LeadFinder({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Building2 size={13} color="#06B6D4" />
+                  <Building2 size={13} color="#DAAE62" />
                   <span style={{ color: '#E2E8F0', fontWeight: '600' }}>{selectedLeadForScript.company || 'Enterprise'}</span>
                   {selectedLeadForScript.industry && (
                     <span style={{ color: '#64748B' }}>• {selectedLeadForScript.industry}</span>
@@ -2858,20 +2858,20 @@ export default function LeadFinder({
                     <span style={{ color: '#34D399', fontWeight: '600' }}>📞 {selectedLeadForScript.phone}</span>
                   )}
                   {selectedLeadForScript.email && (
-                    <span style={{ color: '#38BDF8' }}>✉️ {selectedLeadForScript.email}</span>
+                    <span style={{ color: '#ECC986' }}>✉️ {selectedLeadForScript.email}</span>
                   )}
                 </div>
               </div>
 
               <div style={{
-                background: 'rgba(6, 182, 212, 0.08)',
-                border: '1px solid rgba(6, 182, 212, 0.18)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.18)',
                 borderRadius: '6px',
                 padding: '6px 10px',
                 color: '#CBD5E1',
                 fontSize: '0.74rem',
               }}>
-                <span style={{ color: '#38BDF8', fontWeight: '700' }}>🎯 Cross-Matched Offerings: </span>
+                <span style={{ color: '#ECC986', fontWeight: '700' }}>🎯 Cross-Matched Offerings: </span>
                 {selectedLeadForScript.metadata?.matchedServices?.join(', ') ||
                   (strategy?.analysisResult?.coreOfferings ? strategy.analysisResult.coreOfferings.slice(0, 3).join(', ') : 'GTM Acceleration & Automation')}
               </div>
@@ -2881,9 +2881,9 @@ export default function LeadFinder({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '10px' }}>
               {[
                 { id: 'WHATSAPP', label: 'WhatsApp', icon: MessageSquare, color: '#10B981', available: !!selectedLeadForScript.phone },
-                { id: 'EMAIL', label: 'Email', icon: Mail, color: '#06B6D4', available: !!selectedLeadForScript.email },
-                { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: '#0EA5E9', available: true },
-                { id: 'SMS', label: 'SMS', icon: Smartphone, color: '#A855F7', available: !!selectedLeadForScript.phone },
+                { id: 'EMAIL', label: 'Email', icon: Mail, color: '#DAAE62', available: !!selectedLeadForScript.email },
+                { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: '#DAAE62', available: true },
+                { id: 'SMS', label: 'SMS', icon: Smartphone, color: '#ECC986', available: !!selectedLeadForScript.phone },
               ].map((ch) => {
                 const isActive = scriptModalChannel === ch.id;
                 const IconComponent = ch.icon;
@@ -3022,9 +3022,9 @@ export default function LeadFinder({
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.25)',
-                    color: '#38BDF8',
+                    background: 'rgba(218, 174, 98, 0.1)',
+                    border: '1px solid rgba(218, 174, 98, 0.25)',
+                    color: '#ECC986',
                     fontSize: '0.78rem',
                     fontWeight: '600',
                     display: 'flex',
@@ -3064,7 +3064,7 @@ export default function LeadFinder({
                   style={{
                     padding: '9px 20px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                     border: 'none',
                     color: '#021C11',
                     fontSize: '0.825rem',
@@ -3129,9 +3129,9 @@ export default function LeadFinder({
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    background: 'rgba(139, 92, 246, 0.15)',
-                    color: '#C084FC',
-                    border: '1px solid rgba(139, 92, 246, 0.3)',
+                    background: 'rgba(218, 174, 98, 0.15)',
+                    color: '#ECC986',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -3180,7 +3180,7 @@ export default function LeadFinder({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Target Prospects:</span>
-                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#38BDF8' }}>
+                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#ECC986' }}>
                   {selectedLeadIds.length > 0
                     ? `${selectedLeadIds.length} Selected Leads`
                     : `${allCurrentLeads.filter((l) => l.stage !== 'Contacted' && l.metadata?.outreachStatus !== 'SENT').length} Pending Leads`}
@@ -3215,8 +3215,8 @@ export default function LeadFinder({
               </div>
 
               <div style={{
-                background: 'rgba(6, 182, 212, 0.06)',
-                border: '1px solid rgba(6, 182, 212, 0.15)',
+                background: 'rgba(218, 174, 98, 0.06)',
+                border: '1px solid rgba(218, 174, 98, 0.15)',
                 borderRadius: '8px',
                 padding: '10px 12px',
                 fontSize: '0.74rem',
@@ -3254,7 +3254,7 @@ export default function LeadFinder({
                 style={{
                   padding: '10px 22px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%)',
+                  background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontSize: '0.825rem',
@@ -3263,7 +3263,7 @@ export default function LeadFinder({
                   alignItems: 'center',
                   gap: '7px',
                   cursor: isBatchSending ? 'wait' : 'pointer',
-                  boxShadow: '0 4px 14px rgba(139, 92, 246, 0.35)',
+                  boxShadow: '0 4px 14px rgba(218, 174, 98, 0.35)',
                 }}
               >
                 <Send size={14} />
@@ -3284,7 +3284,7 @@ export default function LeadFinder({
       >
         {isCoachLoading ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '14px' }}>
-            <Sparkles size={28} className="animate-spin" color="#A855F7" />
+            <Sparkles size={28} className="animate-spin" color="#ECC986" />
             <div style={{ fontSize: '0.875rem', color: '#CBD5E1', fontWeight: '600' }}>
               Synthesizing Brand Voice, Lead Intel &amp; Objection Strategy...
             </div>
@@ -3378,11 +3378,11 @@ export default function LeadFinder({
                 style={{
                   padding: '14px 18px',
                   borderRadius: '10px',
-                  background: 'rgba(56, 189, 248, 0.08)',
-                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  background: 'rgba(218, 174, 98, 0.08)',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
                 }}
               >
-                <div style={{ fontSize: '0.72rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <Zap size={13} /> Recommended Next Move
                 </div>
                 <div style={{ fontSize: '0.825rem', color: '#F8FAFC', lineHeight: '1.5', fontWeight: '500' }}>
@@ -3432,7 +3432,7 @@ export default function LeadFinder({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: copiedDraftKey === 'wa' ? '#34D399' : '#38BDF8',
+                      color: copiedDraftKey === 'wa' ? '#34D399' : '#ECC986',
                       fontSize: '0.7rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -3466,7 +3466,7 @@ export default function LeadFinder({
             {coachData.tailoredEmailDraft && (
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <Mail size={13} /> Tailored Executive Cold Email
                   </span>
                   <button
@@ -3474,7 +3474,7 @@ export default function LeadFinder({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: copiedDraftKey === 'email' ? '#34D399' : '#38BDF8',
+                      color: copiedDraftKey === 'email' ? '#34D399' : '#ECC986',
                       fontSize: '0.7rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -3491,7 +3491,7 @@ export default function LeadFinder({
                     padding: '12px 14px',
                     borderRadius: '8px',
                     background: 'rgba(6, 8, 13, 0.7)',
-                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    border: '1px solid rgba(218, 174, 98, 0.25)',
                     fontSize: '0.8rem',
                     color: '#F8FAFC',
                     lineHeight: '1.5',

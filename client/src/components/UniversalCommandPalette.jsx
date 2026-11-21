@@ -41,7 +41,7 @@ export default function UniversalCommandPalette({
       title: 'Talk with SANJAYA (सञ्जय) Co-Founder',
       category: 'AI Co-Founder',
       icon: Sparkles,
-      color: '#38BDF8',
+      color: '#ECC986',
       action: () => {
         onClose();
         if (onOpenSanjaya) onOpenSanjaya();
@@ -52,7 +52,7 @@ export default function UniversalCommandPalette({
       title: 'Find New High-Intent Leads',
       category: 'Prospecting',
       icon: Users,
-      color: '#0284C7',
+      color: '#DAAE62',
       action: () => {
         onClose();
         if (onNavigateTab) onNavigateTab('leads');
@@ -85,7 +85,7 @@ export default function UniversalCommandPalette({
       title: 'AI Company Boardroom & Digital HQ',
       category: 'Autonomous Workforce',
       icon: Bot,
-      color: '#A855F7',
+      color: '#ECC986',
       action: () => {
         onClose();
         if (onNavigateTab) onNavigateTab('ai-company');
@@ -96,7 +96,7 @@ export default function UniversalCommandPalette({
       title: 'Strategy & Value Proposition Synthesizer',
       category: 'Strategic Brain',
       icon: Globe,
-      color: '#38BDF8',
+      color: '#ECC986',
       action: () => {
         onClose();
         if (onNavigateTab) onNavigateTab('strategy');
@@ -129,7 +129,7 @@ export default function UniversalCommandPalette({
       title: 'Add New Custom Lead Manually',
       category: 'CRM',
       icon: Users,
-      color: '#38BDF8',
+      color: '#ECC986',
       action: () => {
         onClose();
         if (onOpenNewLead) onOpenNewLead();
@@ -247,7 +247,7 @@ export default function UniversalCommandPalette({
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
-          <Search size={18} style={{ color: '#38BDF8', flexShrink: 0 }} />
+          <Search size={18} style={{ color: '#ECC986', flexShrink: 0 }} />
           <input
             ref={inputRef}
             type="text"
@@ -306,8 +306,8 @@ export default function UniversalCommandPalette({
                     justifyContent: 'space-between',
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    background: isSelected ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
-                    border: isSelected ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid transparent',
+                    background: isSelected ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
+                    border: isSelected ? '1px solid rgba(218, 174, 98, 0.25)' : '1px solid transparent',
                     cursor: 'pointer',
                     transition: 'all 0.1s ease',
                   }}
@@ -339,7 +339,7 @@ export default function UniversalCommandPalette({
                   </div>
 
                   {isSelected && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38BDF8', fontSize: '0.72rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ECC986', fontSize: '0.72rem' }}>
                       <span>Run</span>
                       <ArrowRight size={13} />
                     </div>
@@ -368,7 +368,7 @@ export default function UniversalCommandPalette({
             <span><strong style={{ color: '#94A3B8' }}>↵</strong> to select</span>
             <span><strong style={{ color: '#94A3B8' }}>esc</strong> to dismiss</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#38BDF8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#ECC986' }}>
             <Zap size={11} />
             <span>VYUHOX Omnibar</span>
           </div>

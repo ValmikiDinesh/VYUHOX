@@ -11,7 +11,7 @@ export default function KpiCard({
   change,
   isPositive = true,
   icon: Icon,
-  accentColor = '#38BDF8',
+  accentColor = '#ECC986',
   badge,
   subtitle,
   loading = false,

@@ -1,5 +1,83 @@
 import React from 'react';
 
+const SIZE_STYLES = {
+  sm: {
+    padding: '2px 8px',
+    fontSize: '0.6875rem',
+    lineHeight: '1rem',
+    gap: '4px',
+  },
+  md: {
+    padding: '4px 10px',
+    fontSize: '0.75rem',
+    lineHeight: '1rem',
+    gap: '6px',
+  },
+  lg: {
+    padding: '6px 14px',
+    fontSize: '0.8125rem',
+    lineHeight: '1.25rem',
+    gap: '8px',
+  },
+};
+
+const BADGE_VARIANTS = {
+  default: {
+    background: 'rgba(244, 241, 234, 0.06)',
+    color: 'var(--vy-text-secondary, #A1A1AA)',
+    border: '1px solid rgba(244, 241, 234, 0.12)',
+    dotColor: '#A1A1AA',
+  },
+  gold: {
+    background: 'rgba(218, 174, 98, 0.14)',
+    color: 'var(--vy-accent-gold-hi, #ECC986)',
+    border: '1px solid rgba(218, 174, 98, 0.42)',
+    dotColor: '#DAAE62',
+  },
+  indigo: {
+    background: 'rgba(218, 174, 98, 0.14)',
+    color: '#ECC986',
+    border: '1px solid rgba(218, 174, 98, 0.35)',
+    dotColor: '#DAAE62',
+  },
+  emerald: {
+    background: 'rgba(34, 197, 139, 0.12)',
+    color: '#34D399',
+    border: '1px solid rgba(34, 197, 139, 0.3)',
+    dotColor: '#22C58B',
+  },
+  amber: {
+    background: 'rgba(245, 158, 11, 0.12)',
+    color: '#FCD34D',
+    border: '1px solid rgba(245, 158, 11, 0.3)',
+    dotColor: '#F59E0B',
+  },
+  cyan: {
+    background: 'rgba(218, 174, 98, 0.14)',
+    color: '#ECC986',
+    border: '1px solid rgba(218, 174, 98, 0.35)',
+    dotColor: '#DAAE62',
+  },
+  purple: {
+    background: 'rgba(218, 174, 98, 0.14)',
+    color: '#ECC986',
+    border: '1px solid rgba(218, 174, 98, 0.35)',
+    dotColor: '#DAAE62',
+  },
+  neutral: {
+    background: 'rgba(24, 24, 29, 0.6)',
+    color: '#A1A1AA',
+    border: '1px solid rgba(244, 241, 234, 0.08)',
+    dotColor: '#63636E',
+  },
+  outline: {
+    background: 'transparent',
+    color: 'var(--vy-text-primary, #F4F1EA)',
+    border: '1px solid rgba(244, 241, 234, 0.16)',
+    dotColor: '#F4F1EA',
+  },
+};
+
 export default function Badge({
   children,
   variant = 'default',
@@ -11,79 +89,9 @@ export default function Badge({
   style = {},
   ...props
 }) {
-  const sizeStyles = {
-    sm: {
-      padding: '2px 8px',
-      fontSize: '0.6875rem',
-      lineHeight: '1rem',
-      gap: '4px',
-    },
-    md: {
-      padding: '4px 10px',
-      fontSize: '0.75rem',
-      lineHeight: '1rem',
-      gap: '6px',
-    },
-    lg: {
-      padding: '6px 14px',
-      fontSize: '0.8125rem',
-      lineHeight: '1.25rem',
-      gap: '8px',
-    },
-  }[size] || sizeStyles.md;
-
-  const variantStyles = {
-    default: {
-      background: 'rgba(255, 255, 255, 0.05)',
-      color: '#CBD5E1',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-      dotColor: '#94A3B8',
-    },
-    indigo: {
-      background: 'rgba(99, 102, 241, 0.12)',
-      color: '#A5B4FC',
-      border: '1px solid rgba(99, 102, 241, 0.3)',
-      dotColor: '#6366F1',
-    },
-    emerald: {
-      background: 'rgba(16, 185, 129, 0.12)',
-      color: '#6EE7B7',
-      border: '1px solid rgba(16, 185, 129, 0.3)',
-      dotColor: '#10B981',
-    },
-    amber: {
-      background: 'rgba(245, 158, 11, 0.12)',
-      color: '#FCD34D',
-      border: '1px solid rgba(245, 158, 11, 0.3)',
-      dotColor: '#F59E0B',
-    },
-    cyan: {
-      background: 'rgba(6, 182, 212, 0.12)',
-      color: '#67E8F9',
-      border: '1px solid rgba(6, 182, 212, 0.3)',
-      dotColor: '#06B6D4',
-    },
-    purple: {
-      background: 'rgba(168, 85, 247, 0.12)',
-      color: '#D8B4FE',
-      border: '1px solid rgba(168, 85, 247, 0.3)',
-      dotColor: '#A855F7',
-    },
-    neutral: {
-      background: 'rgba(15, 23, 42, 0.6)',
-      color: '#94A3B8',
-      border: '1px solid rgba(51, 65, 85, 0.5)',
-      dotColor: '#64748B',
-    },
-    outline: {
-      background: 'transparent',
-      color: '#E2E8F0',
-      border: '1px solid rgba(255, 255, 255, 0.16)',
-      dotColor: '#E2E8F0',
-    },
-  }[variant] || variantStyles.default;
-
-  const activeDotColor = dotColor || variantStyles.dotColor;
+  const currentSizeStyles = SIZE_STYLES[size] || SIZE_STYLES.md;
+  const currentVariantStyles = BADGE_VARIANTS[variant] || BADGE_VARIANTS.default;
+  const activeDotColor = dotColor || currentVariantStyles.dotColor;
 
   return (
     <span
@@ -94,10 +102,10 @@ export default function Badge({
         letterSpacing: '0.02em',
         borderRadius: '9999px',
         whiteSpace: 'nowrap',
-        ...sizeStyles,
-        background: variantStyles.background,
-        color: variantStyles.color,
-        border: variantStyles.border,
+        ...currentSizeStyles,
+        background: currentVariantStyles.background,
+        color: currentVariantStyles.color,
+        border: currentVariantStyles.border,
         ...style,
       }}
       className={`vyuhox-badge vyuhox-badge-${variant} ${className}`}

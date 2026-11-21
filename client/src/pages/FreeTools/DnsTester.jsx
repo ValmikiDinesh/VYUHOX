@@ -48,7 +48,7 @@ export default function DnsTester({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -88,7 +88,7 @@ export default function DnsTester({ onNavigateHome }) {
         <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
           <form onSubmit={handleTest} style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: '280px' }}>
-              <Globe size={18} color="#06B6D4" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+              <Globe size={18} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
               <input
                 type="text"
                 required
@@ -146,7 +146,7 @@ export default function DnsTester({ onNavigateHome }) {
               <div style={{ textAlign: 'right' }}>
                 <span style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block' }}>Tested Domain</span>
                 <span style={{ fontSize: '1.1rem', fontWeight: '700', color: '#CBD5E1' }}>{result.domain}</span>
-                <span style={{ fontSize: '0.75rem', color: '#38BDF8', display: 'block', marginTop: '2px' }}>
+                <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'block', marginTop: '2px' }}>
                   Primary MX: {result.primaryMx}
                 </span>
               </div>
@@ -227,8 +227,8 @@ export default function DnsTester({ onNavigateHome }) {
             <div style={{
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

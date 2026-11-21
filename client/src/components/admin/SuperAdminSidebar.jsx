@@ -89,11 +89,11 @@ export default function SuperAdminSidebar({
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(2, 132, 199, 0.45)',
+              boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
               color: '#FFFFFF',
             }}
           >
@@ -103,7 +103,7 @@ export default function SuperAdminSidebar({
             <div style={{ fontSize: '1.05rem', fontWeight: '900', color: '#FFFFFF', letterSpacing: '-0.02em' }}>
               VYUHOX
             </div>
-            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#38BDF8', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
               Master Platform Console
             </div>
           </div>
@@ -150,9 +150,9 @@ export default function SuperAdminSidebar({
                 gap: '12px',
                 padding: '11px 14px',
                 borderRadius: '10px',
-                border: active ? '1px solid rgba(56, 189, 248, 0.35)' : '1px solid transparent',
+                border: active ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid transparent',
                 background: active
-                  ? 'linear-gradient(90deg, rgba(2, 132, 199, 0.2) 0%, rgba(15, 23, 42, 0.4) 100%)'
+                  ? 'linear-gradient(90deg, rgba(218, 174, 98, 0.2) 0%, rgba(15, 23, 42, 0.4) 100%)'
                   : 'transparent',
                 color: active ? '#FFFFFF' : '#94A3B8',
                 cursor: 'pointer',
@@ -177,11 +177,11 @@ export default function SuperAdminSidebar({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: active ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                  background: active ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.04)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: active ? '#38BDF8' : '#64748B',
+                  color: active ? '#ECC986' : '#64748B',
                 }}
               >
                 <Icon size={17} />

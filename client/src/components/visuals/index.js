@@ -9,3 +9,5 @@ export { ActivityHeatmap } from './ActivityHeatmap';
 export { RadialScoreRing } from './RadialScoreRing';
 export { ConversionFunnelGraphic } from './ConversionFunnelGraphic';
 export { DemographicsBreakdownCard } from './DemographicsBreakdownCard';
+export { SovereignShaderBackdrop } from './SovereignShaderBackdrop';
+export { MagneticButton } from './MagneticButton';

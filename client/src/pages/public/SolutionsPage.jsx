@@ -45,7 +45,7 @@ export default function SolutionsPage({
       id: 'saas',
       icon: Briefcase,
       badge: 'B2B SAAS & SCALE-UPS',
-      color: '#38BDF8',
+      color: '#ECC986',
       title: 'Accelerate High-ACV Enterprise Pipeline',
       challenge: 'Long sales cycles, fragmented SDR outreach tools, and inconsistent demo qualification lead to high CAC and pipeline stagnation.',
       blueprint: [
@@ -65,7 +65,7 @@ export default function SolutionsPage({
       id: 'agencies',
       icon: Layers,
       badge: 'GROWTH & PERFORMANCE AGENCIES',
-      color: '#818CF8',
+      color: '#ECC986',
       title: 'Run 10x More Client Accounts Without Hiring Army of Juniors',
       challenge: 'Managing 20+ client ad accounts manually results in staff burnout, missed ad fatigue signals, and high operational overhead.',
       blueprint: [
@@ -105,7 +105,7 @@ export default function SolutionsPage({
       id: 'd2c',
       icon: ShoppingBag,
       badge: 'D2C & ECOMMERCE',
-      color: '#C084FC',
+      color: '#ECC986',
       title: 'High-Velocity Creative Testing & Abandoned Cart Recovery',
       challenge: 'Rapid ad fatigue on Meta/TikTok coupled with high cart abandonment eats into gross margins.',
       blueprint: [
@@ -158,11 +158,11 @@ export default function SolutionsPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             INDUSTRY-SPECIFIC BLUEPRINTS
           </Badge>
 
@@ -180,7 +180,7 @@ export default function SolutionsPage({
             Autonomous Playbooks for{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -202,8 +202,8 @@ export default function SolutionsPage({
                   key={p.id}
                   onClick={() => setActiveVertical(p.id)}
                   style={{
-                    background: active ? '#4F46E5' : 'rgba(255, 255, 255, 0.05)',
-                    border: active ? '1px solid #818CF8' : '1px solid rgba(255, 255, 255, 0.1)',
+                    background: active ? '#9A7230' : 'rgba(255, 255, 255, 0.05)',
+                    border: active ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.1)',
                     color: '#FFFFFF',
                     padding: '8px 16px',
                     borderRadius: '8px',
@@ -225,7 +225,7 @@ export default function SolutionsPage({
       <section style={{ padding: '0 24px 80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
         <SurfaceCard variant="highlight" padding="40px" glow>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <Badge variant="indigo" size="sm">
+            <Badge variant="gold" size="sm">
               {currentPlaybook.badge}
             </Badge>
             <span style={{ fontSize: '0.8125rem', color: '#64748B' }}>Verified Production Playbook</span>
@@ -264,8 +264,8 @@ export default function SolutionsPage({
                         width: '24px',
                         height: '24px',
                         borderRadius: '50%',
-                        background: 'rgba(99, 102, 241, 0.2)',
-                        color: '#818CF8',
+                        background: 'rgba(218, 174, 98, 0.2)',
+                        color: '#ECC986',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         display: 'flex',
@@ -315,7 +315,7 @@ export default function SolutionsPage({
                 <span style={{ fontSize: '0.8125rem', color: '#94A3B8' }}>Primary AI Executives Deployed:</span>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                   {currentPlaybook.executives.map((ex, eIdx) => (
-                    <Badge key={eIdx} variant="indigo" size="sm">
+                    <Badge key={eIdx} variant="gold" size="sm">
                       {ex}
                     </Badge>
                   ))}
@@ -358,13 +358,13 @@ export default function SolutionsPage({
               <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
                 Scan your outbound email pitch against 120+ trigger words, spam patterns, and spam-trap triggers before hitting send.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#818CF8', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open Free Spam Checker <ArrowRight size={14} />
               </span>
             </SurfaceCard>
 
             <SurfaceCard variant="elevated" hover padding="28px" onClick={() => handleNav('/tools/icp-calculator')}>
-              <Badge variant="indigo" size="sm" style={{ marginBottom: '12px' }}>
+              <Badge variant="gold" size="sm" style={{ marginBottom: '12px' }}>
                 MARKET SIZING
               </Badge>
               <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '8px' }}>
@@ -373,7 +373,7 @@ export default function SolutionsPage({
               <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
                 Calculate your Total Addressable Market (TAM), target ACV conversion velocity, and outbound quota models.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#818CF8', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open ICP Calculator <ArrowRight size={14} />
               </span>
             </SurfaceCard>
@@ -388,7 +388,7 @@ export default function SolutionsPage({
               <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
                 Verify SPF, DKIM, and DMARC record alignments to ensure outbound emails never land in recipient junk folders.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#818CF8', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open DNS Tester <ArrowRight size={14} />
               </span>
             </SurfaceCard>

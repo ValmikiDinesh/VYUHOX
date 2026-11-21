@@ -162,20 +162,20 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.2))',
-              border: '1px solid rgba(6, 182, 212, 0.4)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
+              border: '1px solid rgba(218, 174, 98, 0.4)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <ShoppingBag size={22} color="#38BDF8" />
+              <ShoppingBag size={22} color="#ECC986" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC' }}>
                   AI Employee Store & "Hire As You Grow" Switchboard
                 </h1>
-                <span className="badge badge-cyan" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                <span className="badge badge-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
                   Phase 10 Engine
                 </span>
                 <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -194,7 +194,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
           className="btn-secondary"
           style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}
         >
-          <Sparkles size={15} color="#38BDF8" />
+          <Sparkles size={15} color="#ECC986" />
           <span>Autonomous AI Engine</span>
         </button>
       </div>
@@ -223,7 +223,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#10B981' }}>
               {isAiCompanyMode ? '5' : billingSummary?.activeHiredCount || 0}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Users size={13} /> of 5 Available
             </span>
           </div>
@@ -255,10 +255,10 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
             Prepaid Usage Wallet
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#A855F7' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
               ${(billingSummary?.walletBalanceUSD ?? 0).toFixed(2)}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#A855F7', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Zap size={13} /> Telephony Reserve
             </span>
           </div>
@@ -419,9 +419,9 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
         {/* Right: Business Complexity Scanner & Team Sizing Widget */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Complexity Scanner Card */}
-          <div className="glass-panel" style={{ padding: '24px', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+          <div className="glass-panel" style={{ padding: '24px', border: '1px solid rgba(218, 174, 98, 0.3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Calculator size={18} color="#06B6D4" />
+              <Calculator size={18} color="#DAAE62" />
               <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
                 Business Complexity & Team Sizing Scanner
               </h3>
@@ -436,7 +436,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: '600', color: '#F8FAFC' }}>
                   <span>Monthly Lead Outbound Target</span>
-                  <span style={{ color: '#38BDF8', fontWeight: '800' }}>{scannerInputs.monthlyLeads.toLocaleString()} Leads</span>
+                  <span style={{ color: '#ECC986', fontWeight: '800' }}>{scannerInputs.monthlyLeads.toLocaleString()} Leads</span>
                 </div>
                 <input
                   type="range"
@@ -450,7 +450,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
                     setScannerInputs(newInputs);
                     runTeamScanner(newInputs);
                   }}
-                  style={{ width: '100%', marginTop: '6px', accentColor: '#06B6D4' }}
+                  style={{ width: '100%', marginTop: '6px', accentColor: '#DAAE62' }}
                 />
               </div>
 
@@ -505,14 +505,14 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
                 marginTop: '20px',
                 padding: '16px',
                 borderRadius: '10px',
-                background: 'rgba(6, 182, 212, 0.08)',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.725rem', color: '#38BDF8', fontWeight: '700', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '0.725rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
                     Recommended Architecture
                   </span>
                   <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
@@ -548,7 +548,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
                 }}>
                   <div>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>Hours Saved / Mo</div>
-                    <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#38BDF8' }}>
+                    <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#ECC986' }}>
                       ~{teamRecommendation.hoursSavedPerMonth} Hours
                     </div>
                   </div>

@@ -262,7 +262,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                     border: '1px solid rgba(255, 255, 255, 0.06)',
                     fontSize: '0.75rem',
                   }}>
-                    <strong style={{ color: '#38BDF8' }}>Inbound Webhook URL (Paste in Meta Developer Portal):</strong>
+                    <strong style={{ color: '#ECC986' }}>Inbound Webhook URL (Paste in Meta Developer Portal):</strong>
                     <div style={{ color: '#F8FAFC', fontFamily: 'monospace', marginTop: '4px' }}>
                       https://api.vyuhox.com/api/webhooks/whatsapp
                     </div>
@@ -312,7 +312,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                       <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Telegram Bot API • Webhook Active</div>
                     </div>
                   </div>
-                  <span className="badge badge-cyan">Active</span>
+                  <span className="badge badge-gold">Active</span>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
@@ -430,7 +430,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                       <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Organization ID: 88192 • Auto-Publishing Enabled</div>
                     </div>
                   </div>
-                  <span className="badge badge-cyan">Active</span>
+                  <span className="badge badge-gold">Active</span>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
@@ -529,7 +529,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                       <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Conversions API Connected • YouTube Ready</div>
                     </div>
                   </div>
-                  <span className="badge badge-blue">Active</span>
+                  <span className="badge badge-gold">Active</span>
                 </div>
 
                 <button

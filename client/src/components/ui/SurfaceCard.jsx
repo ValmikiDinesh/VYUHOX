@@ -35,17 +35,17 @@ export default function SurfaceCard({
       border: '1px solid rgba(255, 255, 255, 0.09)',
     },
     highlight: {
-      background: 'linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, rgba(13, 17, 25, 0.95) 100%)',
-      border: '1px solid rgba(99, 102, 241, 0.3)',
-      boxShadow: '0 8px 30px rgba(99, 102, 241, 0.12)',
+      background: 'linear-gradient(180deg, rgba(218, 174, 98, 0.08) 0%, rgba(13, 17, 25, 0.95) 100%)',
+      border: '1px solid rgba(218, 174, 98, 0.3)',
+      boxShadow: '0 8px 30px rgba(218, 174, 98, 0.12)',
     },
   }[variant] || variantStyles.base;
 
   const hoverEffects = hover && isHovered ? {
     transform: 'translateY(-2px)',
-    borderColor: glow ? 'rgba(99, 102, 241, 0.45)' : 'rgba(255, 255, 255, 0.18)',
+    borderColor: glow ? 'rgba(218, 174, 98, 0.45)' : 'rgba(255, 255, 255, 0.18)',
     boxShadow: glow
-      ? '0 12px 36px rgba(99, 102, 241, 0.18), 0 0 0 1px rgba(99, 102, 241, 0.3)'
+      ? '0 12px 36px rgba(218, 174, 98, 0.18), 0 0 0 1px rgba(218, 174, 98, 0.3)'
       : '0 12px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12)',
   } : {};
 

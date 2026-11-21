@@ -45,7 +45,7 @@ export default function SecurityPage({
         'Customer leads, prompt history, and contacts are strictly siloed per workspace',
         'Zero cross-tenant data leakage across all 6 core platform pillars',
       ],
-      color: '#38BDF8',
+      color: '#ECC986',
     },
     {
       icon: Lock,
@@ -69,7 +69,7 @@ export default function SecurityPage({
         'Automatic recovery from server restarts or worker interruptions',
         'Safe parallel worker fan-out with guaranteed at-most-once execution',
       ],
-      color: '#818CF8',
+      color: '#ECC986',
     },
     {
       icon: FileText,
@@ -93,7 +93,7 @@ export default function SecurityPage({
         'Super Admin role-based access control with audited key rotation',
         'Token encryption utilizing authenticated Galois/Counter Mode (GCM)',
       ],
-      color: '#EC4899',
+      color: '#DAAE62',
     },
     {
       icon: Sliders,
@@ -105,7 +105,7 @@ export default function SecurityPage({
         'Immediate global kill switch halts all agent activities in sub-100ms',
         'Human-in-the-loop review triggers whenever outlier thresholds are crossed',
       ],
-      color: '#C084FC',
+      color: '#ECC986',
     },
   ];
 
@@ -122,7 +122,7 @@ export default function SecurityPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -144,7 +144,7 @@ export default function SecurityPage({
             Engineered for Radical Safety &{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #10B981 0%, #38BDF8 50%, #818CF8 100%)',
+                background: 'linear-gradient(135deg, #10B981 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -286,7 +286,7 @@ export default function SecurityPage({
           <p style={{ fontSize: '0.9375rem', color: '#94A3B8', lineHeight: 1.6, marginBottom: '24px' }}>
             We prioritize platform integrity and welcome vulnerability reports from independent security researchers.
           </p>
-          <div style={{ display: 'inline-flex', padding: '10px 18px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: '#818CF8' }}>
+          <div style={{ display: 'inline-flex', padding: '10px 18px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: '#ECC986' }}>
             security@vyuhox.com
           </div>
         </div>

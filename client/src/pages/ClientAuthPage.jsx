@@ -7,20 +7,32 @@ import {
   Lock,
   User,
   Building,
-  Phone,
   ArrowRight,
-  CheckCircle,
+  ShieldCheck,
+  CheckCircle2,
   AlertCircle,
   ArrowLeft,
-  Shield,
-  Zap,
+  Globe,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 import PhoneInputWithCountry from '../components/common/PhoneInputWithCountry';
+import { SovereignShaderBackdrop } from '../components/visuals/SovereignShaderBackdrop';
+import { VyuhaFormation3D } from '../components/visuals/VyuhaFormation3D';
+import { SpotlightCard } from '../components/visuals/SpotlightCard';
+import { MagneticButton } from '../components/visuals/MagneticButton';
+import { renderSafeIcon } from '../components/ui/renderSafeIcon';
 
+/**
+ * ClientAuthPage
+ * Luxury Option A Split-Screen Sovereign Authentication Portal.
+ * 
+ * Features:
+ * - Left Pane: SovereignShaderBackdrop + VyuhaFormation3D + Burnished Gold Monogram + 3 Executive Pillars.
+ * - Right Pane: Machined SpotlightCard Monolith + Autofill-proof dark inputs + Regional Currency Lock + 1:1 Tenancy Notice.
+ */
 export default function ClientAuthPage({
-  initialMode = 'signin', // 'signin' | 'signup'
+  initialMode = 'signin',
   onAuthSuccess,
   defaultCurrency = 'INR',
   onBackToLanding,
@@ -32,10 +44,21 @@ export default function ClientAuthPage({
     companyName: '',
     mobileNumber: '',
     password: '',
+    baseCountry: defaultCurrency === 'INR' ? 'IN' : 'US',
     currency: defaultCurrency,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  const isIndia = formData.baseCountry === 'IN';
+
+  const handleCountryToggle = (country) => {
+    setFormData((prev) => ({
+      ...prev,
+      baseCountry: country,
+      currency: country === 'IN' ? 'INR' : 'USD',
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -50,12 +73,12 @@ export default function ClientAuthPage({
           return;
         }
         if (!formData.email.trim()) {
-          setError('Email ID is required.');
+          setError('Corporate Email is required.');
           setLoading(false);
           return;
         }
         if (!formData.companyName.trim()) {
-          setError('Company / Business Name is required.');
+          setError('Company / Enterprise Name is required.');
           setLoading(false);
           return;
         }
@@ -64,8 +87,8 @@ export default function ClientAuthPage({
           setLoading(false);
           return;
         }
-        if (!formData.password) {
-          setError('Password is required.');
+        if (!formData.password || formData.password.length < 6) {
+          setError('Password must be at least 6 characters.');
           setLoading(false);
           return;
         }
@@ -75,13 +98,16 @@ export default function ClientAuthPage({
           email: formData.email.trim(),
           companyName: formData.companyName.trim(),
           mobileNumber: formData.mobileNumber.trim(),
-          baseCountry: formData.baseCountry || 'IN',
+          baseCountry: formData.baseCountry,
           password: formData.password,
         });
 
         if (res.success) {
           authStorage.setSession(res.token, res.user, res.workspace);
-          const isAiCompanyPaid = res.workspace?.operatingMode === 'AI_COMPANY' && res.workspace?.subscription?.planTier && res.workspace?.subscription?.planTier !== 'NONE';
+          const isAiCompanyPaid =
+            res.workspace?.operatingMode === 'AI_COMPANY' &&
+            res.workspace?.subscription?.planTier &&
+            res.workspace?.subscription?.planTier !== 'NONE';
           const signupPersona = isAiCompanyPaid ? 'client_ai' : 'client_tool';
           if (onAuthSuccess) {
             onAuthSuccess(res.user, res.workspace, formData.currency, signupPersona, res.token);
@@ -98,8 +124,12 @@ export default function ClientAuthPage({
 
         if (res.success) {
           authStorage.setSession(res.token, res.user, res.workspace);
-          const isAiCompanyPaid = res.workspace?.operatingMode === 'AI_COMPANY' && res.workspace?.subscription?.planTier && res.workspace?.subscription?.planTier !== 'NONE';
-          const persona = res.user.role === 'superadmin' ? 'superadmin' : (isAiCompanyPaid ? 'client_ai' : 'client_tool');
+          const isAiCompanyPaid =
+            res.workspace?.operatingMode === 'AI_COMPANY' &&
+            res.workspace?.subscription?.planTier &&
+            res.workspace?.subscription?.planTier !== 'NONE';
+          const persona =
+            res.user.role === 'superadmin' ? 'superadmin' : isAiCompanyPaid ? 'client_ai' : 'client_tool';
           if (onAuthSuccess) {
             onAuthSuccess(res.user, res.workspace, formData.currency, persona, res.token);
           }
@@ -117,435 +147,462 @@ export default function ClientAuthPage({
 
   return (
     <div
-      className="liquid-mesh-canvas"
       style={{
         minHeight: '100vh',
-        background: 'var(--surface-0)',
+        background: '#09090B',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: '32px 20px',
         position: 'relative',
         overflow: 'hidden',
+        color: '#F4F1EA',
       }}
     >
-      {/* Decorative background glows */}
-      <div style={{
-        position: 'absolute',
-        top: '-150px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: '600px',
-        height: '400px',
-        background: 'radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, transparent 70%)',
-        filter: 'blur(50px)',
-        pointerEvents: 'none',
-      }} />
-
-      {/* Top Navigation / Brand */}
-      <div style={{
-        position: 'absolute',
-        top: '24px',
-        left: '32px',
-        right: '32px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        maxWidth: '1200px',
-        margin: '0 auto',
-      }}>
-        <div
-          onClick={onBackToLanding}
-          style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
-        >
-          <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '10px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: '900',
-            color: '#030712',
-            fontSize: '1.1rem',
-            boxShadow: '0 0 20px rgba(6, 182, 212, 0.4)',
-          }}>
-            V
-          </div>
-          <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '0.02em' }}>
-            VYUHOX
-          </span>
-          <span className="badge badge-cyan" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>
-            Client Portal
-          </span>
-        </div>
-
+      {/* Top Header Back Navigation */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '20px',
+          left: '28px',
+          zIndex: 50,
+        }}
+      >
         <button
+          type="button"
           onClick={onBackToLanding}
           style={{
-            display: 'flex',
+            display: 'inline-flex',
             alignItems: 'center',
-            gap: '6px',
-            background: 'transparent',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            color: '#CBD5E1',
-            borderRadius: '8px',
-            padding: '7px 14px',
-            fontSize: '0.8rem',
-            fontWeight: '600',
+            gap: '8px',
+            background: 'rgba(17, 17, 20, 0.75)',
+            border: '1px solid rgba(244, 241, 234, 0.12)',
+            borderRadius: '10px',
+            padding: '8px 14px',
+            color: '#A1A1AA',
+            fontSize: '13px',
             cursor: 'pointer',
-            transition: 'all 0.15s',
+            backdropFilter: 'blur(10px)',
+            transition: 'all 160ms ease',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#38BDF8'; e.currentTarget.style.color = '#38BDF8'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)'; e.currentTarget.style.color = '#CBD5E1'; }}
         >
-          <ArrowLeft size={14} />
-          <span>Back to Website</span>
+          {renderSafeIcon(ArrowLeft, { size: 14 })}
+          <span>Public Portal</span>
         </button>
       </div>
 
-      {/* Main Authentication Card */}
-      <div className="specular-glass-hero" style={{
-        width: '100%',
-        maxWidth: '480px',
-        padding: '36px 32px',
-        position: 'relative',
-        zIndex: 10,
-        marginTop: '40px',
-      }}>
-        {/* Header Icon & Title */}
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <div style={{
-            width: '52px',
-            height: '52px',
-            borderRadius: '14px',
-            background: 'linear-gradient(135deg, #0284C7 0%, #10B981 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '0 auto 14px',
-            boxShadow: '0 0 25px rgba(2, 132, 199, 0.45)',
-          }}>
-            {mode === 'signup' ? (
-              <Sparkles size={26} color="#FFFFFF" />
-            ) : (
-              <LogIn size={26} color="#FFFFFF" />
-            )}
+      {/* LEFT SHOWCASE PANE (Hidden on Small Screens) */}
+      <div
+        style={{
+          flex: 1.1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '60px 48px',
+          position: 'relative',
+          background: 'linear-gradient(135deg, #09090B 0%, #111114 100%)',
+          borderRight: '1px solid rgba(244, 241, 234, 0.08)',
+        }}
+      >
+        {/* WebGL2 GLSL Fluid Waves Backdrop */}
+        <SovereignShaderBackdrop />
+
+        {/* Brand Header */}
+        <div style={{ position: 'relative', zIndex: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
+            <div
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #9A7230 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: '900',
+                color: '#09090B',
+                fontSize: '1.25rem',
+                boxShadow: '0 0 24px rgba(218, 174, 98, 0.45)',
+              }}
+            >
+              V
+            </div>
+            <div>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
+                  fontSize: '1.35rem',
+                  fontWeight: '800',
+                  color: '#F4F1EA',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                VYUHOX
+              </span>
+              <span
+                style={{
+                  display: 'block',
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-mono, monospace)',
+                  color: '#DAAE62',
+                  letterSpacing: '0.12em',
+                }}
+              >
+                SOVEREIGN REVENUE OS
+              </span>
+            </div>
           </div>
 
-          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.6rem', fontWeight: '800', color: '#F8FAFC', margin: '0 0 6px', letterSpacing: '-0.025em' }}>
-            {mode === 'signup' ? 'Create Your Client Workspace' : 'Sign In to Your Workspace'}
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#94A3B8', lineHeight: 1.5 }}>
-            {mode === 'signup'
-              ? 'Create your account to unlock your dedicated business revenue engine.'
-              : 'Access your live leads, voice closer, and autonomous C-Suite dashboard.'}
+          <h2
+            style={{
+              fontSize: '2.1rem',
+              fontWeight: 800,
+              lineHeight: 1.2,
+              background: 'linear-gradient(135deg, #F4F1EA 0%, #ECC986 60%, #DAAE62 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              maxWidth: '460px',
+              margin: '0 0 12px 0',
+            }}
+          >
+            Autonomous Full-Funnel Go-To-Market Execution.
+          </h2>
+          <p
+            style={{
+              fontSize: '14px',
+              lineHeight: 1.6,
+              color: '#A1A1AA',
+              maxWidth: '440px',
+              margin: 0,
+            }}
+          >
+            Sanjaya 360° AI Commander orchestrates speed-to-lead, missed-call text-backs, regional quotes, and verified local authority with zero manual drag.
           </p>
         </div>
 
-        {/* Tab Switcher: Sign In vs Create Account */}
-        <div style={{
-          display: 'flex',
-          background: 'rgba(255, 255, 255, 0.04)',
-          borderRadius: '12px',
-          padding: '4px',
-          marginBottom: '24px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-        }}>
-          <button
-            type="button"
-            onClick={() => { setMode('signin'); setError(null); }}
-            style={{
-              flex: 1,
-              padding: '10px',
-              borderRadius: '9px',
-              border: 'none',
-              background: mode === 'signin' ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
-              color: mode === 'signin' ? '#34D399' : '#94A3B8',
-              fontWeight: '700',
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.15s',
-            }}
-          >
-            <LogIn size={15} />
-            <span>Sign In</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMode('signup'); setError(null); }}
-            style={{
-              flex: 1,
-              padding: '10px',
-              borderRadius: '9px',
-              border: 'none',
-              background: mode === 'signup' ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
-              color: mode === 'signup' ? '#38BDF8' : '#94A3B8',
-              fontWeight: '700',
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.15s',
-            }}
-          >
-            <UserPlus size={15} />
-            <span>Create Account</span>
-          </button>
+        {/* 3D Formation Visual */}
+        <div style={{ position: 'relative', zIndex: 10, margin: '20px 0', minHeight: '180px' }}>
+          <VyuhaFormation3D interactive={false} height={200} />
         </div>
 
-        {/* Error Alert */}
-        {error && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '10px 14px',
-            borderRadius: '8px',
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#F87171',
-            fontSize: '0.825rem',
-            marginBottom: '18px',
-          }}>
-            <AlertCircle size={16} />
-            <span>{error}</span>
+        {/* 3 Executive Pillars */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '16px',
+            paddingTop: '24px',
+            borderTop: '1px solid rgba(244, 241, 234, 0.08)',
+          }}
+        >
+          <div>
+            <div style={{ color: '#ECC986', marginBottom: '6px' }}>
+              {renderSafeIcon(ShieldCheck, { size: 18 })}
+            </div>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+              1:1 Business Lock
+            </h5>
+            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+              Strict multi-tenant cryptographic isolation.
+            </p>
           </div>
-        )}
 
-        {/* Form Fields */}
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {mode === 'signup' && (
+          <div>
+            <div style={{ color: '#DAAE62', marginBottom: '6px' }}>
+              {renderSafeIcon(Globe, { size: 18 })}
+            </div>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+              Dual Price Books
+            </h5>
+            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+              INR ₹ Razorpay + GST or USD $ Stripe.
+            </p>
+          </div>
+
+          <div>
+            <div style={{ color: '#22C58B', marginBottom: '6px' }}>
+              {renderSafeIcon(Sparkles, { size: 18 })}
+            </div>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+              Zero-Silent Fail
+            </h5>
+            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+              Always dynamic AI intelligence. Never canned spam.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT AUTH MONOLITH PANE */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '48px 24px',
+          position: 'relative',
+          zIndex: 10,
+        }}
+      >
+        <SpotlightCard
+          style={{
+            width: '100%',
+            maxWidth: '460px',
+            padding: '36px',
+            borderRadius: '20px',
+            background: 'var(--vy-bg-surface, #111114)',
+            border: '1px solid rgba(244, 241, 234, 0.1)',
+            boxShadow: '0 24px 60px -12px rgba(0, 0, 0, 0.85)',
+          }}
+        >
+          {/* Header Mode Switcher */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-                Full Name <span style={{ color: '#F87171' }}>*</span>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+                {mode === 'signin' ? 'Sign In to Workspace' : 'Create New Business'}
+              </h3>
+              <p style={{ fontSize: '12px', color: '#A1A1AA', margin: 0 }}>
+                {mode === 'signin'
+                  ? 'Access your autonomous GTM growth suite'
+                  : '1 Account binds strictly to 1 Enterprise Workspace'}
+              </p>
+            </div>
+
+            <div
+              style={{
+                display: 'inline-flex',
+                background: 'var(--vy-bg-input, #0C0C0F)',
+                padding: '4px',
+                borderRadius: '10px',
+                border: '1px solid rgba(244, 241, 234, 0.08)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => { setMode('signin'); setError(null); }}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '7px',
+                  fontSize: '11px',
+                  fontFamily: 'inherit',
+                  fontWeight: 600,
+                  border: 'none',
+                  background: mode === 'signin' ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
+                  color: mode === 'signin' ? '#ECC986' : '#A1A1AA',
+                  cursor: 'pointer',
+                  transition: 'all 150ms ease',
+                }}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => { setMode('signup'); setError(null); }}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '7px',
+                  fontSize: '11px',
+                  fontFamily: 'inherit',
+                  fontWeight: 600,
+                  border: 'none',
+                  background: mode === 'signup' ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
+                  color: mode === 'signup' ? '#ECC986' : '#A1A1AA',
+                  cursor: 'pointer',
+                  transition: 'all 150ms ease',
+                }}
+              >
+                Sign Up
+              </button>
+            </div>
+          </div>
+
+          {/* Regional Currency Lock Selector (Signup Mode) */}
+          {mode === 'signup' && (
+            <div style={{ marginBottom: '18px' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#A1A1AA', marginBottom: '6px' }}>
+                BUSINESS REGION & CURRENCY LOCK
               </label>
-              <div style={{ position: 'relative' }}>
-                <User size={15} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Alex Morgan"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="input-glass"
-                  style={{ width: '100%', paddingLeft: '36px', height: '40px', fontSize: '0.85rem', boxSizing: 'border-box' }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => handleCountryToggle('IN')}
+                  style={{
+                    padding: '8px',
+                    borderRadius: '10px',
+                    border: isIndia ? '1px solid #DAAE62' : '1px solid rgba(244, 241, 234, 0.08)',
+                    background: isIndia ? 'rgba(218, 174, 98, 0.12)' : 'var(--vy-bg-input, #0C0C0F)',
+                    color: isIndia ? '#ECC986' : '#A1A1AA',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    transition: 'all 150ms ease',
+                  }}
+                >
+                  🇮🇳 India • INR ₹
+                  <span style={{ display: 'block', fontSize: '10px', fontWeight: 400, opacity: 0.8 }}>
+                    Razorpay + 18% GST
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCountryToggle('US')}
+                  style={{
+                    padding: '8px',
+                    borderRadius: '10px',
+                    border: !isIndia ? '1px solid #DAAE62' : '1px solid rgba(244, 241, 234, 0.08)',
+                    background: !isIndia ? 'rgba(218, 174, 98, 0.12)' : 'var(--vy-bg-input, #0C0C0F)',
+                    color: !isIndia ? '#ECC986' : '#A1A1AA',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                    transition: 'all 150ms ease',
+                  }}
+                >
+                  🌐 Global • USD $
+                  <span style={{ display: 'block', fontSize: '10px', fontWeight: 400, opacity: 0.8 }}>
+                    Stripe Direct
+                  </span>
+                </button>
               </div>
             </div>
           )}
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-              Email ID <span style={{ color: '#F87171' }}>*</span>
-            </label>
-            <div style={{ position: 'relative' }}>
-              <Mail size={15} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
-              <input
-                type="email"
-                required
-                placeholder="you@company.com"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="input-glass"
-                style={{ width: '100%', paddingLeft: '36px', height: '40px', fontSize: '0.85rem', boxSizing: 'border-box' }}
-              />
+          {error && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: 'rgba(229, 72, 77, 0.12)',
+                border: '1px solid rgba(229, 72, 77, 0.3)',
+                color: '#E5484D',
+                fontSize: '12px',
+                marginBottom: '16px',
+              }}
+            >
+              {renderSafeIcon(AlertCircle, { size: 16, style: { flexShrink: 0 } })}
+              <span>{error}</span>
             </div>
-          </div>
+          )}
 
-          {mode === 'signup' && (
-            <>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-                  Company / Business Name <span style={{ color: '#F87171' }}>*</span>
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Building size={15} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {mode === 'signup' && (
+              <>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                    Founder / Executive Name
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Apex Flow AI"
-                    value={formData.companyName}
-                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                    className="input-glass"
-                    style={{ width: '100%', paddingLeft: '36px', height: '40px', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                    placeholder="e.g. Elena Rostova"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    style={{ width: '100%', boxSizing: 'border-box' }}
                   />
                 </div>
-              </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-                  Verified Business Mobile Number <span style={{ color: '#F87171' }}>*</span>
-                </label>
-                <PhoneInputWithCountry
-                  value={formData.mobileNumber}
-                  onChange={(fullPhone, country) => {
-                    setFormData((prev) => ({
-                      ...prev,
-                      mobileNumber: fullPhone,
-                      baseCountry: country.iso,
-                    }));
-                  }}
-                  required
-                  placeholder="98765 43210"
-                />
-                <span style={{ fontSize: '0.68rem', color: '#64748B', display: 'block', marginTop: '4px' }}>
-                  Used for verified outbound caller ID & WhatsApp communications
-                </span>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-                  Billing Jurisdiction & Regional Currency <span style={{ color: '#F87171' }}>*</span>
-                </label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, baseCountry: 'IN', currency: 'INR' })}
-                    style={{
-                      flex: 1,
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      background: (formData.baseCountry || 'IN') === 'IN' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                      border: (formData.baseCountry || 'IN') === 'IN' ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
-                      color: (formData.baseCountry || 'IN') === 'IN' ? '#ECC986' : '#9E9B93',
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🇮🇳 India (INR ₹ • Razorpay)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, baseCountry: 'US', currency: 'USD' })}
-                    style={{
-                      flex: 1,
-                      padding: '8px 10px',
-                      borderRadius: '8px',
-                      background: formData.baseCountry === 'US' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                      border: formData.baseCountry === 'US' ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
-                      color: formData.baseCountry === 'US' ? '#ECC986' : '#9E9B93',
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🌐 Global (USD $ • Stripe)
-                  </button>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                    Company / Enterprise Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Vanguard Logistics"
+                    value={formData.companyName}
+                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                    style={{ width: '100%', boxSizing: 'border-box' }}
+                  />
                 </div>
-                <span style={{ fontSize: '0.65rem', color: '#6E6B64', display: 'block', marginTop: '4px' }}>
-                  Strict 1:1 business lock: regional currency and single workspace are immutable upon creation.
-                </span>
-              </div>
-            </>
-          )}
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.78rem', color: '#94A3B8', fontWeight: '600', marginBottom: '6px' }}>
-              Password <span style={{ color: '#F87171' }}>*</span>
-            </label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={15} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                    Mobile Number
+                  </label>
+                  <PhoneInputWithCountry
+                    value={formData.mobileNumber}
+                    onChange={(phone) => setFormData({ ...formData, mobileNumber: phone })}
+                    defaultCountry={isIndia ? 'IN' : 'US'}
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                Corporate Email Address
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="name@enterprise.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                style={{ width: '100%', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                Security Password
+              </label>
               <input
                 type="password"
                 required
                 placeholder="••••••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="input-glass"
-                style={{ width: '100%', paddingLeft: '36px', height: '40px', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', boxSizing: 'border-box' }}
               />
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn btn-primary"
-            style={{
-              width: '100%',
-              height: '44px',
-              fontSize: '0.9rem',
-              fontWeight: '700',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              marginTop: '6px',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.7 : 1,
-            }}
-          >
-            {loading ? (
-              <span>Authenticating...</span>
-            ) : mode === 'signup' ? (
-              <>
-                <span>Create Account & Continue</span>
-                <ArrowRight size={16} />
-              </>
-            ) : (
-              <>
-                <span>Sign In to Dashboard</span>
-                <ArrowRight size={16} />
-              </>
-            )}
-          </button>
-        </form>
+            {/* 1:1 Business Tenancy Notice */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 10px',
+                borderRadius: '8px',
+                background: 'rgba(244, 241, 234, 0.04)',
+                border: '1px solid rgba(244, 241, 234, 0.06)',
+                fontSize: '11px',
+                color: '#A1A1AA',
+              }}
+            >
+              {renderSafeIcon(ShieldCheck, { size: 14, color: '#22C58B' })}
+              <span>1 Client Account = 1 Immutable Business Tenancy</span>
+            </div>
 
-        {/* Feature Highlights Footer */}
-        <div style={{
-          marginTop: '24px',
-          paddingTop: '18px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: '#64748B' }}>
-            <CheckCircle size={14} color="#10B981" />
-            <span>One user • One dashboard • Dedicated business intelligence engine</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: '#64748B' }}>
-            <Zap size={14} color="#06B6D4" />
-            <span>Autonomous GTM strategy &amp; deep web/maps analysis</span>
-          </div>
-        </div>
-
-        {/* Switch Mode Prompt */}
-        <div style={{ textAlign: 'center', marginTop: '18px', fontSize: '0.825rem', color: '#94A3B8' }}>
-          {mode === 'signup' ? (
-            <span>
-              Already have an account?{' '}
-              <button
-                type="button"
-                onClick={() => { setMode('signin'); setError(null); }}
-                style={{ background: 'transparent', border: 'none', color: '#38BDF8', fontWeight: '700', cursor: 'pointer', padding: 0 }}
-              >
-                Sign In here →
-              </button>
-            </span>
-          ) : (
-            <span>
-              New to VYUHOX?{' '}
-              <button
-                type="button"
-                onClick={() => { setMode('signup'); setError(null); }}
-                style={{ background: 'transparent', border: 'none', color: '#34D399', fontWeight: '700', cursor: 'pointer', padding: 0 }}
-              >
-                Create an account →
-              </button>
-            </span>
-          )}
-        </div>
+            <MagneticButton
+              type="submit"
+              disabled={loading}
+              variant="primary"
+              style={{ width: '100%', marginTop: '8px', padding: '12px' }}
+            >
+              {loading ? (
+                'Processing Request...'
+              ) : mode === 'signin' ? (
+                <>
+                  Enter Workspace
+                  {renderSafeIcon(ArrowRight, { size: 16, style: { marginLeft: '8px' } })}
+                </>
+              ) : (
+                <>
+                  Launch Workspace in {formData.currency}
+                  {renderSafeIcon(Sparkles, { size: 16, style: { marginLeft: '8px' } })}
+                </>
+              )}
+            </MagneticButton>
+          </form>
+        </SpotlightCard>
       </div>
     </div>
   );

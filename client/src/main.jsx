@@ -54,7 +54,7 @@ class GlobalErrorBoundary extends Component {
                 style={{
                   padding: '10px 20px',
                   borderRadius: '8px',
-                  background: '#06B6D4',
+                  background: '#DAAE62',
                   color: '#04101A',
                   fontWeight: '700',
                   border: 'none',

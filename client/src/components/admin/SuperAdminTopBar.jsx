@@ -153,11 +153,11 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            background: 'rgba(99, 102, 241, 0.08)',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
+            background: 'rgba(218, 174, 98, 0.08)',
+            border: '1px solid rgba(218, 174, 98, 0.25)',
           }}
         >
-          <Cpu size={12} style={{ color: '#818CF8' }} />
+          <Cpu size={12} style={{ color: '#ECC986' }} />
           <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>LLM:</span>
           <span style={{ fontSize: '0.74rem', color: '#C7D2FE', fontWeight: '700' }}>
             Gemini Flash 2.5
@@ -195,7 +195,7 @@ export default function SuperAdminTopBar({
             border: '1px solid rgba(255, 255, 255, 0.08)',
           }}
         >
-          <Building2 size={12} style={{ color: '#38BDF8' }} />
+          <Building2 size={12} style={{ color: '#ECC986' }} />
           <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '600' }}>Tenants:</span>
           <span style={{ fontSize: '0.74rem', color: '#F8FAFC', fontWeight: '800' }}>
             {activeTenantsCount}
@@ -262,7 +262,7 @@ export default function SuperAdminTopBar({
               onClick={() => onToggleCurrency('USD')}
               style={{
                 border: 'none',
-                background: !isINR ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' : 'transparent',
+                background: !isINR ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)' : 'transparent',
                 color: !isINR ? '#FFFFFF' : '#94A3B8',
                 borderRadius: '6px',
                 padding: '4px 9px',
@@ -278,7 +278,7 @@ export default function SuperAdminTopBar({
               onClick={() => onToggleCurrency('INR')}
               style={{
                 border: 'none',
-                background: isINR ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' : 'transparent',
+                background: isINR ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)' : 'transparent',
                 color: isINR ? '#FFFFFF' : '#94A3B8',
                 borderRadius: '6px',
                 padding: '4px 9px',
@@ -303,16 +303,16 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '6px 12px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.25) 0%, rgba(56, 189, 248, 0.15) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            color: '#38BDF8',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(218, 174, 98, 0.15) 100%)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
+            color: '#ECC986',
             fontSize: '0.75rem',
             fontWeight: '700',
             textDecoration: 'none',
             letterSpacing: '0.02em',
           }}
         >
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38BDF8', boxShadow: '0 0 6px #38BDF8' }} />
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ECC986', boxShadow: '0 0 6px #ECC986' }} />
           <span>AI Software Org</span>
         </a>
 
@@ -324,26 +324,26 @@ export default function SuperAdminTopBar({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(56, 189, 248, 0.1) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
-            color: '#38BDF8',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.1) 100%)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
+            color: '#ECC986',
             borderRadius: '9999px',
             padding: '7px 16px',
             fontSize: '0.78rem',
             fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: '0 0 15px rgba(2, 132, 199, 0.25)',
+            boxShadow: '0 0 15px rgba(218, 174, 98, 0.25)',
             transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)';
             e.currentTarget.style.color = '#FFFFFF';
-            e.currentTarget.style.boxShadow = '0 0 25px rgba(56, 189, 248, 0.5)';
+            e.currentTarget.style.boxShadow = '0 0 25px rgba(218, 174, 98, 0.5)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(56, 189, 248, 0.1) 100%)';
-            e.currentTarget.style.color = '#38BDF8';
-            e.currentTarget.style.boxShadow = '0 0 15px rgba(2, 132, 199, 0.25)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.1) 100%)';
+            e.currentTarget.style.color = '#ECC986';
+            e.currentTarget.style.boxShadow = '0 0 15px rgba(218, 174, 98, 0.25)';
           }}
         >
           <Sparkles size={14} />
@@ -372,14 +372,14 @@ export default function SuperAdminTopBar({
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: '900',
                 fontSize: '0.82rem',
                 color: '#FFFFFF',
-                boxShadow: '0 0 10px rgba(56, 189, 248, 0.4)',
+                boxShadow: '0 0 10px rgba(218, 174, 98, 0.4)',
               }}
             >
               SA
@@ -388,7 +388,7 @@ export default function SuperAdminTopBar({
               <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F8FAFC' }}>
                 {currentUser?.name || 'Super Admin'}
               </div>
-              <div style={{ fontSize: '0.65rem', color: '#38BDF8', fontWeight: '700' }}>
+              <div style={{ fontSize: '0.65rem', color: '#ECC986', fontWeight: '700' }}>
                 Founder & Owner
               </div>
             </div>
@@ -426,8 +426,8 @@ export default function SuperAdminTopBar({
                     marginTop: '6px',
                     padding: '2px 8px',
                     borderRadius: '4px',
-                    background: 'rgba(2, 132, 199, 0.2)',
-                    color: '#38BDF8',
+                    background: 'rgba(218, 174, 98, 0.2)',
+                    color: '#ECC986',
                     fontSize: '0.65rem',
                     fontWeight: '800',
                     textTransform: 'uppercase',

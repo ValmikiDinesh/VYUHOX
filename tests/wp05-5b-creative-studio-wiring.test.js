@@ -349,4 +349,8 @@ describe('WP-05.5B + WP-UI.3 Creative Studio & Media Gateway Wiring Suite', () =
       assert.equal(sameTenantAsset.filename, 'cybershield-poster.png');
     });
   });
+
+  after(async () => {
+    await mongoose.disconnect();
+  });
 });

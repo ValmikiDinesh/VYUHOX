@@ -31,6 +31,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
@@ -445,6 +446,41 @@ describe('WP-04.5D: Automated Zero-Hardcode CI Guardrail & WP-04.6 Multi-Tenancy
         }
       }
       assert.deepEqual(violations, [], `Found "8K Photorealistic 3D Render" in: ${violations.join(', ')}`);
+    });
+
+    it('1.24. Asserts 0 occurrences of legacy brand color hexes/RGBAs across all client/src/ files', () => {
+      const legacyHexRegex = /#(6366f1|8b5cf6|7c3aed|4f46e5|a855f7|818cf8|c084fc|3b82f6|2563eb|1d4ed8|0ea5e9|0284c7|38bdf8|06b6d4|0891b2|14b8a6|0d9488|2dd4bf)\b|rgba\(\s*(99,\s*102,\s*241|139,\s*92,\s*246|14,\s*165,\s*233|6,\s*182,\s*212|59,\s*130,\s*246|20,\s*184,\s*166|2,\s*132,\s*199|56,\s*189,\s*248)/i;
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (legacyHexRegex.test(content)) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found legacy brand hexes/RGBAs in client files: ${violations.join(', ')}`);
+    });
+
+    it('1.25. Asserts 0 uncompiled Tailwind utility classes across all client/src/ files', () => {
+      const tailwindRegex = /class(Name)?="[^"]*\b(bg-(slate|indigo|violet|purple|blue|sky|cyan|teal|zinc|gray|neutral)-[0-9]+|text-(slate|indigo|violet|purple|blue|sky|cyan|teal)-[0-9]+|space-y-[0-9]+|space-x-[0-9]+|grid-cols-[0-9]+)\b[^"]*"/;
+      const violations = [];
+      for (const file of clientFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (tailwindRegex.test(content)) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found uncompiled Tailwind utility classes in: ${violations.join(', ')}`);
+    });
+
+    it('1.26. Asserts SOVEREIGN_TOKENS exists and exports canonical Option A theme tokens', async () => {
+      const tokensPath = path.resolve('client/src/theme/sovereignTokens.js');
+      assert.ok(fs.existsSync(tokensPath), 'sovereignTokens.js must exist');
+      const mod = await import(pathToFileURL(tokensPath).href);
+      const tokens = mod.SOVEREIGN_TOKENS || mod.default;
+      assert.ok(tokens, 'SOVEREIGN_TOKENS must be exported');
+      assert.ok(tokens.canvas.includes('var(--vy-bg-canvas'));
+      assert.ok(tokens.accentGold.includes('var(--vy-accent-gold'));
+      assert.ok(tokens.textPrimary.includes('var(--vy-text-primary'));
     });
   });
 

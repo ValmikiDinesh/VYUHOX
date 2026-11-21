@@ -36,6 +36,7 @@ import ClientAuthPage from './pages/ClientAuthPage';
 import AdminAuthPage from './pages/AdminAuthPage';
 import SetupPassword from './pages/auth/SetupPassword';
 import SeoAeoStudio from './pages/SeoAeoStudio';
+import RevenuePlaybooksStudio from './pages/RevenuePlaybooksStudio';
 import SpamChecker from './pages/FreeTools/SpamChecker';
 import IcpCalculator from './pages/FreeTools/IcpCalculator';
 import DnsTester from './pages/FreeTools/DnsTester';
@@ -68,7 +69,16 @@ export default function App() {
   const [stats, setStats] = useState(null);
   const [wallet, setWallet] = useState(null);
   const [operatingMode, setOperatingMode] = useState('AI_COMPANY');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const path = (window.location.pathname || '').toLowerCase();
+      if (path.includes('playbooks')) return 'playbooks';
+      if (path.includes('leads')) return 'leads';
+      if (path.includes('inbox')) return 'inbox';
+      if (path.includes('voice')) return 'voice';
+    } catch (e) {}
+    return 'dashboard';
+  });
   const [uiContext, setUiContext] = useState({
     activeTab: 'dashboard',
     selectedLeadId: null,
@@ -155,18 +165,27 @@ export default function App() {
     // Super Admin routes: if already logged in as superadmin, stay in 'app'
     if (path === '/admin' || path === '/admin/login' || path.startsWith('/admin')) {
       if (storedToken && isSuperAdmin) {
+        if (typeof window !== 'undefined' && window.history?.replaceState && path === '/admin/login') {
+          window.history.replaceState({}, '', '/admin');
+        }
         return 'app';
       }
       return 'admin_login';
     }
     if (path === '/login' || path === '/signin') {
       if (storedToken && storedUser) {
+        if (typeof window !== 'undefined' && window.history?.replaceState) {
+          window.history.replaceState({}, '', isSuperAdmin ? '/admin' : '/app');
+        }
         return 'app';
       }
       return 'client_login';
     }
     if (path === '/signup' || path === '/register') {
       if (storedToken && storedUser) {
+        if (typeof window !== 'undefined' && window.history?.replaceState) {
+          window.history.replaceState({}, '', isSuperAdmin ? '/admin' : '/app');
+        }
         return 'app';
       }
       return 'client_signup';
@@ -186,7 +205,7 @@ export default function App() {
     if (path === '/aisoftwareorganization' || path.startsWith('/aisoftwareorganization')) {
       return 'ai_software_organization';
     }
-    if (path === '/app' || path === '/admin/app') {
+    if (path === '/app' || path === '/admin/app' || path === '/playbooks' || path.startsWith('/app/playbooks')) {
       return 'app';
     }
     // Public Marketing & Architecture Pages
@@ -767,6 +786,9 @@ export default function App() {
       setActiveWorkspace(workspace);
       authStorage.setActiveWorkspace(workspace);
     }
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState({}, '', '/app');
+    }
     navigateTo('/app');
   };
 
@@ -786,7 +808,10 @@ export default function App() {
     }
     setOperatingMode(workspace?.operatingMode || 'TOOL');
     setActiveTab('dashboard');
-    navigateTo('/app');
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState({}, '', user?.role === 'superadmin' ? '/admin' : '/app');
+    }
+    navigateTo(user?.role === 'superadmin' ? '/admin' : '/app');
   };
 
   const handleSignOut = () => {
@@ -1060,7 +1085,7 @@ export default function App() {
                       ? 'linear-gradient(90deg, #DC2626 0%, #991B1B 100%)'
                       : globalAnnouncement.severity === 'WARNING'
                       ? 'linear-gradient(90deg, #D97706 0%, #B45309 100%)'
-                      : 'linear-gradient(90deg, #0284C7 0%, #0369A1 100%)',
+                      : 'linear-gradient(90deg, #DAAE62 0%, #0369A1 100%)',
                   color: '#FFFFFF',
                   padding: '10px 24px',
                   fontSize: '0.82rem',
@@ -1178,7 +1203,7 @@ export default function App() {
                   ? 'linear-gradient(90deg, #DC2626 0%, #991B1B 100%)'
                   : globalAnnouncement.severity === 'WARNING'
                   ? 'linear-gradient(90deg, #D97706 0%, #B45309 100%)'
-                  : 'linear-gradient(90deg, #0284C7 0%, #0369A1 100%)',
+                  : 'linear-gradient(90deg, #DAAE62 0%, #0369A1 100%)',
               color: '#FFFFFF',
               padding: '10px 24px',
               fontSize: '0.82rem',
@@ -1215,7 +1240,7 @@ export default function App() {
           <div style={{
             position: 'sticky',
             top: 0,
-            background: 'linear-gradient(90deg, #B45309 0%, #D97706 50%, #0284C7 100%)',
+            background: 'linear-gradient(90deg, #B45309 0%, #D97706 50%, #DAAE62 100%)',
             color: '#FFFFFF',
             padding: '10px 24px',
             display: 'flex',
@@ -1250,8 +1275,8 @@ export default function App() {
               }}
               style={{
                 background: '#0F172A',
-                color: '#38BDF8',
-                border: '1px solid #38BDF8',
+                color: '#ECC986',
+                border: '1px solid #ECC986',
                 borderRadius: '8px',
                 padding: '6px 14px',
                 fontWeight: '700',
@@ -1359,6 +1384,15 @@ export default function App() {
               setTargetChatConversationId(conversationId);
               setActiveTab('inbox');
             }}
+          />
+        )}
+
+        {activeTab === 'playbooks' && (
+          <RevenuePlaybooksStudio
+            activeWorkspace={activeWorkspace}
+            socket={socket}
+            currency={currency}
+            exchangeRate={exchangeRate}
           />
         )}
 

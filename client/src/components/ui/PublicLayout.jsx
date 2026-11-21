@@ -143,7 +143,7 @@ export default function PublicLayout({
           gap: '10px',
         }}
       >
-        <Badge variant="indigo" size="sm" dot pulsing>
+        <Badge variant="gold" size="sm" dot pulsing>
           NEW IN VYUHOX 2.0
         </Badge>
         <span>
@@ -153,7 +153,7 @@ export default function PublicLayout({
             style={{
               background: 'none',
               border: 'none',
-              color: '#818CF8',
+              color: '#ECC986',
               fontWeight: '600',
               cursor: 'pointer',
               textDecoration: 'underline',
@@ -208,12 +208,12 @@ export default function PublicLayout({
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #6366F1 0%, #4338CA 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #4338CA 100%)',
                 border: '1px solid rgba(255, 255, 255, 0.25)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 2px 10px rgba(99, 102, 241, 0.4)',
+                boxShadow: '0 2px 10px rgba(218, 174, 98, 0.4)',
               }}
             >
               <Sparkles size={18} color="#FFFFFF" />
@@ -236,7 +236,7 @@ export default function PublicLayout({
                   fontSize: '0.625rem',
                   fontWeight: '600',
                   letterSpacing: '0.12em',
-                  color: '#818CF8',
+                  color: '#ECC986',
                   textTransform: 'uppercase',
                   lineHeight: 1.2,
                 }}
@@ -262,7 +262,7 @@ export default function PublicLayout({
                 style={{
                   background: platformMenuOpen ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                   border: 'none',
-                  color: activePath.startsWith('/platform') ? '#818CF8' : '#CBD5E1',
+                  color: activePath.startsWith('/platform') ? '#ECC986' : '#CBD5E1',
                   fontSize: '0.875rem',
                   fontWeight: '500',
                   padding: '8px 12px',
@@ -320,8 +320,8 @@ export default function PublicLayout({
                           alignItems: 'flex-start',
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)';
-                          e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.3)';
+                          e.currentTarget.style.background = 'rgba(218, 174, 98, 0.1)';
+                          e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.3)';
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)';
@@ -333,14 +333,14 @@ export default function PublicLayout({
                             width: '32px',
                             height: '32px',
                             borderRadius: '6px',
-                            background: 'rgba(99, 102, 241, 0.15)',
+                            background: 'rgba(218, 174, 98, 0.15)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             flexShrink: 0,
                           }}
                         >
-                          {renderSafeIcon(item.icon, { size: 16, color: '#818CF8' })}
+                          {renderSafeIcon(item.icon, { size: 16, color: '#ECC986' })}
                         </div>
                         <div>
                           <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#F8FAFC' }}>
@@ -371,7 +371,7 @@ export default function PublicLayout({
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#818CF8',
+                        color: '#ECC986',
                         fontSize: '0.75rem',
                         fontWeight: '600',
                         cursor: 'pointer',
@@ -392,7 +392,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/sanjaya' || activePath === '/agents' ? '#818CF8' : '#CBD5E1',
+                color: activePath === '/sanjaya' || activePath === '/agents' ? '#ECC986' : '#CBD5E1',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -408,7 +408,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/solutions' ? '#818CF8' : '#CBD5E1',
+                color: activePath === '/solutions' ? '#ECC986' : '#CBD5E1',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -424,7 +424,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/pricing' ? '#818CF8' : '#CBD5E1',
+                color: activePath === '/pricing' ? '#ECC986' : '#CBD5E1',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -440,7 +440,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/security' ? '#818CF8' : '#CBD5E1',
+                color: activePath === '/security' ? '#ECC986' : '#CBD5E1',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -456,7 +456,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/about' ? '#818CF8' : '#CBD5E1',
+                color: activePath === '/about' ? '#ECC986' : '#CBD5E1',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -493,7 +493,7 @@ export default function PublicLayout({
                 <button
                   onClick={() => setCurrency('USD')}
                   style={{
-                    background: currency === 'USD' ? '#4F46E5' : 'transparent',
+                    background: currency === 'USD' ? '#9A7230' : 'transparent',
                     color: currency === 'USD' ? '#FFFFFF' : '#94A3B8',
                     border: 'none',
                     borderRadius: '4px',
@@ -509,7 +509,7 @@ export default function PublicLayout({
                 <button
                   onClick={() => setCurrency('INR')}
                   style={{
-                    background: currency === 'INR' ? '#4F46E5' : 'transparent',
+                    background: currency === 'INR' ? '#9A7230' : 'transparent',
                     color: currency === 'INR' ? '#FFFFFF' : '#94A3B8',
                     border: 'none',
                     borderRadius: '4px',
@@ -703,7 +703,7 @@ export default function PublicLayout({
                   <button
                     onClick={() => setCurrency('USD')}
                     style={{
-                      background: currency === 'USD' ? '#4F46E5' : 'rgba(255,255,255,0.05)',
+                      background: currency === 'USD' ? '#9A7230' : 'rgba(255,255,255,0.05)',
                       color: '#FFF',
                       border: 'none',
                       borderRadius: '4px',
@@ -717,7 +717,7 @@ export default function PublicLayout({
                   <button
                     onClick={() => setCurrency('INR')}
                     style={{
-                      background: currency === 'INR' ? '#4F46E5' : 'rgba(255,255,255,0.05)',
+                      background: currency === 'INR' ? '#9A7230' : 'rgba(255,255,255,0.05)',
                       color: '#FFF',
                       border: 'none',
                       borderRadius: '4px',
@@ -775,7 +775,7 @@ export default function PublicLayout({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #6366F1 0%, #4338CA 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #4338CA 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1008,7 +1008,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/spam-checker')}
-                  style={{ background: 'none', border: 'none', color: '#818CF8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free Cold Email Spam Checker
                 </button>
@@ -1016,7 +1016,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/icp-calculator')}
-                  style={{ background: 'none', border: 'none', color: '#818CF8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free B2B ICP Persona Calculator
                 </button>
@@ -1024,7 +1024,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/dns-lookup')}
-                  style={{ background: 'none', border: 'none', color: '#818CF8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free DNS & Deliverability Tester
                 </button>
@@ -1125,7 +1125,7 @@ export default function PublicLayout({
             <span>Double-Entry Financial Ledger</span>
             <span>&bull;</span>
             {exchangeRate ? (
-              <span style={{ color: '#818CF8' }}>
+              <span style={{ color: '#ECC986' }}>
                 1 USD = &#8377;{exchangeRate.toFixed(2)}
               </span>
             ) : null}

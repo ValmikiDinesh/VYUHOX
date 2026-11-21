@@ -51,7 +51,7 @@ export default function SpamChecker({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -77,7 +77,7 @@ export default function SpamChecker({ onNavigateHome }) {
       <div style={{ maxWidth: '840px', width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         {/* Title Card */}
         <div style={{ textAlign: 'center', padding: '10px 0 20px' }}>
-          <span className="badge badge-cyan" style={{ marginBottom: '10px', display: 'inline-flex', gap: '6px' }}>
+          <span className="badge badge-gold" style={{ marginBottom: '10px', display: 'inline-flex', gap: '6px' }}>
             <Sparkles size={13} /> FREE PROGRAMMATIC LINK MAGNET • ZERO SIGNUP REQUIRED
           </span>
           <h1 style={{ fontSize: '2.4rem', fontWeight: '900', letterSpacing: '-0.03em', margin: '8px 0' }}>
@@ -144,7 +144,7 @@ export default function SpamChecker({ onNavigateHome }) {
           <div className="glass-panel" style={{
             padding: '28px',
             borderRadius: '16px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(6, 182, 212, 0.08) 100%)',
+            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(218, 174, 98, 0.08) 100%)',
             border: `1px solid ${getScoreColor(result.deliverabilityScore)}44`,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
@@ -195,7 +195,7 @@ export default function SpamChecker({ onNavigateHome }) {
             {/* AI Optimization Suggestions */}
             {result.suggestions?.length > 0 && (
               <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)', marginBottom: '20px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '8px' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase', marginBottom: '8px' }}>
                   💡 Deliverability Optimization Tips
                 </div>
                 <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.6' }}>
@@ -210,8 +210,8 @@ export default function SpamChecker({ onNavigateHome }) {
             <div style={{
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

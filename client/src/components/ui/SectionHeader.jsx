@@ -56,7 +56,7 @@ export default function SectionHeader({
           {titleHighlight && (
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 display: 'inline-block',

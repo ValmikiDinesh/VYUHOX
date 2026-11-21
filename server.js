@@ -41,6 +41,7 @@ import supportRoutes from './src/routes/supportRoutes.js';
 import evolutionRoutes from './src/routes/evolutionRoutes.js';
 import adminMediaRoutes from './src/routes/adminMediaRoutes.js';
 import assetRoutes from './src/routes/assetRoutes.js';
+import playbookRoutes from './src/routes/playbookRoutes.js';
 import { AssetDeliveryService } from './src/services/media/AssetDeliveryService.js';
 import { VoiceWebhookOutboxService } from './src/services/voice/VoiceWebhookOutboxService.js';
 import { EvolutionOrchestrator } from './src/services/evolution/EvolutionOrchestrator.js';
@@ -48,6 +49,7 @@ import { agentEventBus } from './src/services/agents/AgentEventBus.js';
 import { initSocialPublisher } from './src/cron/socialPublisher.js';
 import { initAdOptimizerCron } from './src/cron/adOptimizer.js';
 import { initCalendarReminderCron } from './src/cron/calendarReminderCron.js';
+import { initPlaybookSchedulerCron } from './src/cron/playbookSchedulerCron.js';
 
 dotenv.config();
 
@@ -293,6 +295,7 @@ app.use('/api/sanjaya', sanjayaRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/evolution', evolutionRoutes);
 app.use('/api/admin', adminMediaRoutes);
+app.use('/api/playbooks', playbookRoutes);
 
 // Serve static client production build & SPA fallback (Render / Production)
 const distPath = path.resolve(__dirname, 'client', 'dist');
@@ -375,6 +378,7 @@ const startServer = async () => {
       initSocialPublisher(app);
       initAdOptimizerCron(io);
       initCalendarReminderCron(io);
+      initPlaybookSchedulerCron();
     });
   } catch (err) {
     console.error('Failed to start server:', err);

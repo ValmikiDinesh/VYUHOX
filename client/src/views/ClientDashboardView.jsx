@@ -479,7 +479,7 @@ export default function ClientDashboardView({
       desc: 'Bespoke business strategy synthesized from your verified business URL, offering models, and value proposition.',
       tab: 'strategy',
       icon: Globe,
-      color: '#06B6D4',
+      color: '#DAAE62',
       badge: hasStrategy ? 'Strategy Active' : 'Start Here (Step 1)',
       actionText: hasStrategy ? 'View AI Strategy' : 'Configure Strategy',
       isCompleted: hasStrategy,
@@ -490,7 +490,7 @@ export default function ClientDashboardView({
       desc: 'Discover verified CEOs, founders & decision makers matching your ICP with verified phone numbers & direct business emails.',
       tab: 'leads',
       icon: Users,
-      color: '#38BDF8',
+      color: '#ECC986',
       badge: `${leads.length} Leads in CRM`,
       actionText: leads.length === 0 ? 'Find Leads' : 'Search Leads',
       isCompleted: leads.length > 0,
@@ -512,7 +512,7 @@ export default function ClientDashboardView({
       desc: 'Maya Vance dials hot inbound leads in 45s, qualifies budget & handles objections using your crawled pitch before booking.',
       tab: 'voice',
       icon: PhoneCall,
-      color: '#8B5CF6',
+      color: '#ECC986',
       badge: '<800ms Bland.ai',
       actionText: 'Test Voice Closer',
       isCompleted: false,
@@ -536,7 +536,7 @@ export default function ClientDashboardView({
       role: 'Voice Account Executive',
       name: 'Maya Vance',
       avatar: 'MV',
-      color: '#06B6D4',
+      color: '#DAAE62',
       status: 'Online & Dials Inbounds in <45s',
       specialty: 'Speed-to-lead calling, objection handling, slot booking',
       liveDials: 'Sub-second Carrier Active',
@@ -554,7 +554,7 @@ export default function ClientDashboardView({
       role: 'Chief Marketing Officer',
       name: 'Ethan CMO',
       avatar: 'EC',
-      color: '#8B5CF6',
+      color: '#ECC986',
       status: 'Auto-pilot Social & Ads',
       specialty: 'Automated Flux.1 graphics, 60fps reels & ad optimization',
       liveDials: 'Creative Suite Active',
@@ -591,14 +591,14 @@ export default function ClientDashboardView({
           <div
             style={{
               background: 'linear-gradient(135deg, rgba(11, 17, 32, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%)',
-              border: '1px solid rgba(6, 182, 212, 0.45)',
+              border: '1px solid rgba(218, 174, 98, 0.45)',
               borderRadius: '20px',
               padding: '32px 36px',
               maxWidth: '780px',
               width: '100%',
               maxHeight: '92vh',
               overflowY: 'auto',
-              boxShadow: '0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(6, 182, 212, 0.2)',
+              boxShadow: '0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(218, 174, 98, 0.2)',
               position: 'relative',
             }}
           >
@@ -634,18 +634,18 @@ export default function ClientDashboardView({
                 width: '52px',
                 height: '52px',
                 borderRadius: '14px',
-                background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(6, 182, 212, 0.45)',
+                boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
                 flexShrink: 0,
               }}>
                 <Globe size={26} color="#030712" strokeWidth={2.5} />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <span className="badge badge-cyan" style={{ fontSize: '0.72rem', padding: '2px 8px' }}>
+                  <span className="badge badge-gold" style={{ fontSize: '0.72rem', padding: '2px 8px' }}>
                     ⚡ One-Time Setup • Tour
                   </span>
                   <span className="badge badge-emerald" style={{ fontSize: '0.72rem', padding: '2px 8px' }}>
@@ -688,12 +688,12 @@ export default function ClientDashboardView({
                   <label style={{ fontSize: '0.8rem', color: '#F1F5F9', fontWeight: '700' }}>
                     Business URL or Google Maps URL <span style={{ color: '#F87171' }}>*</span>
                   </label>
-                  <span style={{ fontSize: '0.7rem', color: '#38BDF8' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#ECC986' }}>
                     Locked after save (No synthetic/dummy URLs)
                   </span>
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <Globe size={16} color="#06B6D4" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+                  <Globe size={16} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
                   <input
                     type="url"
                     required
@@ -785,7 +785,7 @@ export default function ClientDashboardView({
                       </option>
                     ))}
                   </select>
-                  <span style={{ fontSize: '0.7rem', color: '#38BDF8', marginTop: '4px', display: 'block' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#ECC986', marginTop: '4px', display: 'block' }}>
                     {onboardingForm.targetCountries?.[0] === 'IN'
                       ? '🇮🇳 TRAI Window Active: Calls restricted to 9:30 AM – 6:30 PM IST via Exotel'
                       : onboardingForm.targetCountries?.[0] === 'US'
@@ -821,17 +821,17 @@ export default function ClientDashboardView({
 
               {/* AI Autonomous Crawler Intelligence Badge */}
               <div style={{
-                background: 'rgba(6, 182, 212, 0.08)',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 borderRadius: '10px',
                 padding: '12px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
               }}>
-                <Sparkles size={20} color="#06B6D4" />
+                <Sparkles size={20} color="#DAAE62" />
                 <div style={{ fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.4' }}>
-                  <strong style={{ color: '#38BDF8' }}>Automated Deep Crawl Active:</strong> Your business description, offerings, tagline, and product/service taxonomy are fetched and synthesized automatically from your submitted website or Google Maps link.
+                  <strong style={{ color: '#ECC986' }}>Automated Deep Crawl Active:</strong> Your business description, offerings, tagline, and product/service taxonomy are fetched and synthesized automatically from your submitted website or Google Maps link.
                 </div>
               </div>
 
@@ -888,9 +888,9 @@ export default function ClientDashboardView({
               fontWeight: '700',
               padding: '2px 8px',
               borderRadius: '9999px',
-              background: isAiMode ? 'rgba(56, 189, 248, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-              color: isAiMode ? '#38BDF8' : '#10B981',
-              border: isAiMode ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+              background: isAiMode ? 'rgba(218, 174, 98, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: isAiMode ? '#ECC986' : '#10B981',
+              border: isAiMode ? '1px solid rgba(218, 174, 98, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
             }}
           >
             {isAiMode ? 'Autonomous AI Company' : 'Modular Tool Mode'}
@@ -909,7 +909,7 @@ export default function ClientDashboardView({
                 padding: '7px 14px',
                 fontSize: '0.7875rem',
                 borderRadius: '7px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 cursor: 'pointer',
@@ -980,7 +980,7 @@ export default function ClientDashboardView({
               </div>
               <span style={{ color: '#475569' }}>|</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-                <span style={{ color: '#38BDF8', fontWeight: '700' }}>Your Website &amp; Services:</span>
+                <span style={{ color: '#ECC986', fontWeight: '700' }}>Your Website &amp; Services:</span>
                 <span>Learned ✓</span>
               </div>
               <span style={{ color: '#475569' }}>•</span>
@@ -989,8 +989,8 @@ export default function ClientDashboardView({
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>SPF/DKIM/DMARC 100% Valid • A2P 10DLC Pre-Approved</span>
               </div>
               <span style={{ color: '#475569' }}>•</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#A78BFA', fontWeight: '700' }}>
-                <span style={{ color: '#A78BFA', fontWeight: '700' }}>AI Phone Closer:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#DAAE62', fontWeight: '700' }}>
+                <span style={{ color: '#DAAE62', fontWeight: '700' }}>AI Phone Closer:</span>
                 <span>Ready to Call Leads</span>
               </div>
             </div>
@@ -999,9 +999,9 @@ export default function ClientDashboardView({
               <button
                 onClick={() => onNavigateTab('leads')}
                 style={{
-                  background: 'rgba(6, 182, 212, 0.15)',
-                  border: '1px solid rgba(6, 182, 212, 0.4)',
-                  color: '#38BDF8',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  border: '1px solid rgba(218, 174, 98, 0.4)',
+                  color: '#ECC986',
                   borderRadius: '6px',
                   padding: '6px 14px',
                   fontSize: '0.75rem',
@@ -1059,7 +1059,7 @@ export default function ClientDashboardView({
                   </div>
                 </div>
 
-                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(6, 182, 212, 0.25)', padding: '18px' }}>
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(218, 174, 98, 0.25)', padding: '18px' }}>
                   <KpiCard
                     title="Contacts Discovered"
                     value={`${leads.length}`}
@@ -1067,11 +1067,11 @@ export default function ClientDashboardView({
                     isPositive={leads.length > 0}
                     subtitle={leads.length > 0 ? 'Verified emails & phone numbers' : 'Click to discover first batch'}
                     icon={Users}
-                    accentColor="#06B6D4"
+                    accentColor="#DAAE62"
                     onClick={() => onNavigateTab('leads')}
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[0, Math.max(1, Math.floor(leads.length * 0.3)), Math.max(2, Math.floor(leads.length * 0.6)), leads.length]} color="#06B6D4" height={24} />
+                    <SparklineChart data={[0, Math.max(1, Math.floor(leads.length * 0.3)), Math.max(2, Math.floor(leads.length * 0.6)), leads.length]} color="#DAAE62" height={24} />
                   </div>
                 </div>
 
@@ -1083,11 +1083,11 @@ export default function ClientDashboardView({
                     isPositive={(stats?.meetingsBooked || 0) > 0}
                     subtitle="Synced to connected calendars"
                     icon={Calendar}
-                    accentColor="#818CF8"
+                    accentColor="#ECC986"
                     onClick={() => onNavigateTab('calendar')}
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[0, 0, 1, 1, 2, (stats?.meetingsBooked || 0)]} color="#818CF8" height={24} />
+                    <SparklineChart data={[0, 0, 1, 1, 2, (stats?.meetingsBooked || 0)]} color="#ECC986" height={24} />
                   </div>
                 </div>
 
@@ -1114,7 +1114,7 @@ export default function ClientDashboardView({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Bot size={18} color="#6366F1" />
+                  <Bot size={18} color="#DAAE62" />
                   <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     Autonomous Workforce Fleet (6 Specialized AI Agents)
                   </h3>
@@ -1128,11 +1128,11 @@ export default function ClientDashboardView({
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
               {[
-                { name: 'Sanjaya Co-Founder', role: 'Executive Strategy & HUD', color: '#6366F1', latency: '45ms' },
+                { name: 'Sanjaya Co-Founder', role: 'Executive Strategy & HUD', color: '#DAAE62', latency: '45ms' },
                 { name: 'Maya Voice Closer', role: 'Telephony & WebRTC', color: '#10B981', latency: '350ms' },
-                { name: 'Outbound Scout', role: 'Lead Enrichment', color: '#38BDF8', latency: '120ms' },
-                { name: 'Omnichannel Inbox', role: 'Email / WhatsApp Concierge', color: '#EC4899', latency: '80ms' },
-                { name: 'Creative Studio', role: 'Multi-Engine Media', color: '#8B5CF6', latency: '180ms' },
+                { name: 'Outbound Scout', role: 'Lead Enrichment', color: '#ECC986', latency: '120ms' },
+                { name: 'Omnichannel Inbox', role: 'Email / WhatsApp Concierge', color: '#DAAE62', latency: '80ms' },
+                { name: 'Creative Studio', role: 'Multi-Engine Media', color: '#ECC986', latency: '180ms' },
                 { name: 'Technical SEO Engine', role: 'AEO Crawl & Schemas', color: '#F59E0B', latency: '90ms' },
               ].map((agent, aIdx) => (
                 <div
@@ -1183,7 +1183,7 @@ export default function ClientDashboardView({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <BarChart3 size={18} color="#06B6D4" />
+                  <BarChart3 size={18} color="#DAAE62" />
                   <h3 style={{ margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                     Your Sales Progress &amp; Customer Journey
                   </h3>
@@ -1192,7 +1192,7 @@ export default function ClientDashboardView({
                   See exactly how strangers turn into verified contacts, interested buyers, and booked meetings.
                 </p>
               </div>
-              <span style={{ fontSize: '0.725rem', color: '#38BDF8', fontWeight: '700' }}>
+              <span style={{ fontSize: '0.725rem', color: '#ECC986', fontWeight: '700' }}>
                 Updated Live
               </span>
             </div>
@@ -1214,10 +1214,10 @@ export default function ClientDashboardView({
 
               <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.06)', borderRadius: '10px', padding: '14px' }}>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>2. Verified Emails &amp; Phones</div>
-                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#38BDF8', margin: '4px 0' }}>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#ECC986', margin: '4px 0' }}>
                   {leads.length > 0 ? leads.length : 0}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#38BDF8', fontWeight: '600' }}>
+                <div style={{ fontSize: '0.72rem', color: '#ECC986', fontWeight: '600' }}>
                   ● Real decision-maker contacts
                 </div>
               </div>
@@ -1232,12 +1232,12 @@ export default function ClientDashboardView({
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(139, 92, 246, 0.25)', borderRadius: '10px', padding: '14px' }}>
-                <div style={{ fontSize: '0.7rem', color: '#C4B5FD', textTransform: 'uppercase', fontWeight: '700' }}>4. Meetings Scheduled</div>
-                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#A78BFA', margin: '4px 0' }}>
+              <div style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(218, 174, 98, 0.25)', borderRadius: '10px', padding: '14px' }}>
+                <div style={{ fontSize: '0.7rem', color: '#ECC986', textTransform: 'uppercase', fontWeight: '700' }}>4. Meetings Scheduled</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#DAAE62', margin: '4px 0' }}>
                   {stats?.meetingsBooked || 0}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#A78BFA', fontWeight: '600' }}>
+                <div style={{ fontSize: '0.72rem', color: '#DAAE62', fontWeight: '600' }}>
                   ● Ready for client consultation
                 </div>
               </div>
@@ -1320,7 +1320,7 @@ export default function ClientDashboardView({
 
                 <div style={{
                   background: 'rgba(11, 17, 32, 0.8)',
-                  border: '1px solid rgba(6, 182, 212, 0.25)',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
                   borderRadius: '10px',
                   padding: '12px 16px',
                   display: 'flex',
@@ -1329,7 +1329,7 @@ export default function ClientDashboardView({
                   gap: '12px',
                 }}>
                   <div>
-                    <div style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '800', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '800', textTransform: 'uppercase' }}>
                       🛡️ Ready for Follow-up Message
                     </div>
                     <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
@@ -1380,7 +1380,7 @@ export default function ClientDashboardView({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Target size={16} color="#06B6D4" />
+                  <Target size={16} color="#DAAE62" />
                   <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
                     Interested Prospects Right Now
                   </h3>
@@ -1438,9 +1438,9 @@ export default function ClientDashboardView({
                           <button
                             onClick={() => onNavigateTab && onNavigateTab('voice')}
                             style={{
-                              background: 'rgba(6, 182, 212, 0.15)',
-                              border: '1px solid rgba(6, 182, 212, 0.3)',
-                              color: '#38BDF8',
+                              background: 'rgba(218, 174, 98, 0.15)',
+                              border: '1px solid rgba(218, 174, 98, 0.3)',
+                              color: '#ECC986',
                               padding: '3px 8px',
                               borderRadius: '5px',
                               fontSize: '0.7rem',
@@ -1475,7 +1475,7 @@ export default function ClientDashboardView({
           <SurfaceCard>
             <div style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Cpu size={18} color="#6366F1" />
+                <Cpu size={18} color="#DAAE62" />
                 <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Live Multi-Agent Autonomous Orchestration Pipeline
                 </h3>
@@ -1511,7 +1511,7 @@ export default function ClientDashboardView({
               lineHeight: '1.8',
               color: '#CBD5E1',
             }}>
-              <div style={{ color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ color: '#ECC986', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>✓</span> <strong>Sanjaya Co-Founder:</strong> Grounded in {activeWorkspace?.name || 'Workspace'} Brand Voice &amp; Proof Library
               </div>
               <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1520,7 +1520,7 @@ export default function ClientDashboardView({
               <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>✓</span> <strong>Deliverability Pre-Flight:</strong> SPF/DKIM/DMARC 100% Valid • Carrier Reputation High
               </div>
-              <div style={{ color: '#A78BFA', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ color: '#DAAE62', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>✓</span> <strong>Maya Voice Telephony:</strong> Sub-second latency active, 0ms idle cost
               </div>
               <div style={{ color: '#FBBF24', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1539,7 +1539,7 @@ export default function ClientDashboardView({
           {/* Top Cards: ROAS & SEO Velocity */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             <SurfaceCard>
-              <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '4px' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase', marginBottom: '4px' }}>
                 Paid Acquisition &amp; Self-Healing
               </div>
               <div style={{ fontSize: '1.5rem', fontWeight: '900', color: '#FFFFFF', margin: '4px 0' }}>
@@ -1574,7 +1574,7 @@ export default function ClientDashboardView({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Film size={18} color="#EC4899" />
+                  <Film size={18} color="#DAAE62" />
                   <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                     Recent Workspace Media Assets ({recentAssets.length})
                   </h3>
@@ -1611,7 +1611,7 @@ export default function ClientDashboardView({
                         />
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                          <Film size={24} color="#6366F1" />
+                          <Film size={24} color="#DAAE62" />
                         </div>
                       )}
                     </div>

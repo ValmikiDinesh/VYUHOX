@@ -175,7 +175,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
       case 'meta_ads':
         return <MetaLogo size={24} />;
       case 'google_ads':
-        return <TrendingUp size={24} color="#38BDF8" />;
+        return <TrendingUp size={24} color="#ECC986" />;
       case 'telegram':
         return <TelegramLogo size={24} />;
       case 'linkedin':
@@ -221,11 +221,11 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
             width: '48px',
             height: '48px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(6, 182, 212, 0.35)',
+            boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
           }}>
             <Link2 size={26} color="#040710" />
           </div>
@@ -265,7 +265,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
           <Lock size={14} color="#10B981" />
           <div style={{ fontSize: '0.74rem' }}>
             <span style={{ color: '#64748B' }}>Workspace Tenant: </span>
-            <strong style={{ color: '#38BDF8' }}>{activeWorkspace?.name || 'Default Workspace'}</strong>
+            <strong style={{ color: '#ECC986' }}>{activeWorkspace?.name || 'Default Workspace'}</strong>
           </div>
         </div>
       </div>
@@ -354,7 +354,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   }}>
                     {item.oauthDetails?.accountEmail && (
                       <div style={{ color: '#E2E8F0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Mail size={12} color="#38BDF8" />
+                        <Mail size={12} color="#ECC986" />
                         <span><strong>Account:</strong> {item.oauthDetails.accountEmail}</span>
                       </div>
                     )}
@@ -389,7 +389,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         borderRadius: '8px',
                         background: 'rgba(255, 255, 255, 0.04)',
                         border: '1px solid rgba(255, 255, 255, 0.12)',
-                        color: '#38BDF8',
+                        color: '#ECC986',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         cursor: isPingingThis ? 'not-allowed' : 'pointer',
@@ -428,7 +428,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '9px 16px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                       border: 'none',
                       color: '#040710',
                       fontSize: '0.78rem',
@@ -438,7 +438,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
-                      boxShadow: '0 0 16px rgba(6, 182, 212, 0.3)',
+                      boxShadow: '0 0 16px rgba(218, 174, 98, 0.3)',
                     }}
                   >
                     <span>Connect 2-Click OAuth</span>
@@ -466,14 +466,14 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
         }}>
           <div style={{
             background: '#0B1120',
-            border: '1px solid rgba(6, 182, 212, 0.4)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
             borderRadius: '20px',
             width: '100%',
             maxWidth: '680px',
             padding: '28px',
             maxHeight: '92vh',
             overflowY: 'auto',
-            boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(6, 182, 212, 0.25)',
+            boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(218, 174, 98, 0.25)',
           }}>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
@@ -495,7 +495,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     Connect {selectedChannel.displayName}
                   </h3>
                   <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
-                    Isolated strictly to workspace: <strong style={{ color: '#38BDF8' }}>{activeWorkspace?.name}</strong>
+                    Isolated strictly to workspace: <strong style={{ color: '#ECC986' }}>{activeWorkspace?.name}</strong>
                   </span>
                 </div>
               </div>
@@ -524,7 +524,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   padding: '9px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: connectTab === 'ONE_CLICK' ? 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)' : 'transparent',
+                  background: connectTab === 'ONE_CLICK' ? 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)' : 'transparent',
                   color: connectTab === 'ONE_CLICK' ? '#040710' : '#94A3B8',
                   fontWeight: connectTab === 'ONE_CLICK' ? '800' : '600',
                   fontSize: '0.8rem',
@@ -547,7 +547,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   padding: '9px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: connectTab === 'STEP_BY_STEP' ? 'linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)' : 'transparent',
+                  background: connectTab === 'STEP_BY_STEP' ? 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)' : 'transparent',
                   color: connectTab === 'STEP_BY_STEP' ? '#FFFFFF' : '#94A3B8',
                   fontWeight: connectTab === 'STEP_BY_STEP' ? '800' : '600',
                   fontSize: '0.8rem',
@@ -656,7 +656,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     style={{
                       padding: '10px 26px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                       border: 'none',
                       color: '#040710',
                       fontWeight: '800',
@@ -686,7 +686,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       </div>
                       <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#CBD5E1', lineHeight: '1.6' }}>
                         <li>
-                          Open <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" style={{ color: '#38BDF8', fontWeight: '700' }}>Meta for Developers</a> &gt; Click <strong>My Apps</strong> &gt; <strong>Create App</strong> (Select App Type: <strong>"Business"</strong>).
+                          Open <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" style={{ color: '#ECC986', fontWeight: '700' }}>Meta for Developers</a> &gt; Click <strong>My Apps</strong> &gt; <strong>Create App</strong> (Select App Type: <strong>"Business"</strong>).
                         </li>
                         <li>
                           Under <strong>Add Products to Your App</strong>, find <strong>WhatsApp</strong> and click <strong>Set Up</strong>.
@@ -706,12 +706,12 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                           <button
                             type="button"
                             onClick={() => copyToClipboard('https://api.vyuhox.com/api/webhooks/whatsapp', 'wa_url')}
-                            style={{ background: 'none', border: 'none', color: '#38BDF8', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                            style={{ background: 'none', border: 'none', color: '#ECC986', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                           >
                             <Copy size={12} /> {copiedKey === 'wa_url' ? 'Copied!' : 'Copy URL'}
                           </button>
                         </div>
-                        <code style={{ fontSize: '0.74rem', color: '#38BDF8', wordBreak: 'break-all', display: 'block', marginBottom: '8px' }}>
+                        <code style={{ fontSize: '0.74rem', color: '#ECC986', wordBreak: 'break-all', display: 'block', marginBottom: '8px' }}>
                           https://api.vyuhox.com/api/webhooks/whatsapp
                         </code>
 
@@ -720,7 +720,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                           <button
                             type="button"
                             onClick={() => copyToClipboard('vyuhox_webhook_verify_token', 'wa_token')}
-                            style={{ background: 'none', border: 'none', color: '#38BDF8', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                            style={{ background: 'none', border: 'none', color: '#ECC986', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                           >
                             <Copy size={12} /> {copiedKey === 'wa_token' ? 'Copied!' : 'Copy Token'}
                           </button>
@@ -764,8 +764,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                 ) : selectedChannel.serviceName === 'telegram' ? (
                   /* TELEGRAM STEP-BY-STEP */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <div style={{ background: 'rgba(6, 182, 212, 0.05)', border: '1px solid rgba(6, 182, 212, 0.25)', borderRadius: '12px', padding: '14px' }}>
-                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#38BDF8', marginBottom: '8px' }}>
+                    <div style={{ background: 'rgba(218, 174, 98, 0.05)', border: '1px solid rgba(218, 174, 98, 0.25)', borderRadius: '12px', padding: '14px' }}>
+                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#ECC986', marginBottom: '8px' }}>
                         🤖 Telegram Bot 3-Step Setup Guide
                       </div>
                       <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#CBD5E1', lineHeight: '1.6' }}>
@@ -832,7 +832,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   /* GENERAL API INTEGRATION */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                     <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '14px' }}>
-                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#38BDF8', marginBottom: '6px' }}>
+                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#ECC986', marginBottom: '6px' }}>
                         🔐 Enterprise API Authentication
                       </div>
                       <p style={{ fontSize: '0.78rem', color: '#CBD5E1', margin: 0, lineHeight: '1.5' }}>
@@ -868,7 +868,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     style={{
                       padding: '10px 26px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                       border: 'none',
                       color: '#FFF',
                       fontWeight: '800',

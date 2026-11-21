@@ -584,8 +584,8 @@ export default function SuperAdminDashboard({
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el.style.transition = 'all 0.4s ease';
-      el.style.border = '1px solid #38BDF8';
-      el.style.boxShadow = '0 0 25px rgba(56, 189, 248, 0.45)';
+      el.style.border = '1px solid #ECC986';
+      el.style.boxShadow = '0 0 25px rgba(218, 174, 98, 0.45)';
       setTimeout(() => {
         el.style.border = '1px solid rgba(255, 255, 255, 0.06)';
         el.style.boxShadow = 'none';
@@ -965,7 +965,7 @@ export default function SuperAdminDashboard({
             top: '24px',
             right: '24px',
             zIndex: 10000,
-            background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
             color: '#FFFFFF',
             padding: '12px 20px',
             borderRadius: '10px',
@@ -991,7 +991,7 @@ export default function SuperAdminDashboard({
                 width: '36px',
                 height: '36px',
                 borderRadius: '10px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1021,9 +1021,9 @@ export default function SuperAdminDashboard({
               gap: '6px',
               padding: '9px 16px',
               borderRadius: '8px',
-              background: 'rgba(56, 189, 248, 0.1)',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
-              color: '#38BDF8',
+              background: 'rgba(218, 174, 98, 0.1)',
+              border: '1px solid rgba(218, 174, 98, 0.3)',
+              color: '#ECC986',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -1096,7 +1096,7 @@ export default function SuperAdminDashboard({
                 padding: '11px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: active ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)' : 'transparent',
+                background: active ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)' : 'transparent',
                 color: active ? '#FFFFFF' : '#94A3B8',
                 fontWeight: active ? '700' : '500',
                 fontSize: '0.8125rem',
@@ -1121,11 +1121,11 @@ export default function SuperAdminDashboard({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
             <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Total Workspaces</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#38BDF8', marginTop: '4px' }}>
+              <div style={{ fontSize: '1.75rem', fontWeight: '900', color: '#ECC986', marginTop: '4px' }}>
                 {metrics?.totalWorkspaces ?? workspaces.length}
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Multi-tenant registered workspaces</div>
-              <SparklineChart data={[4, 6, 8, 12, 14, 18, 22, (metrics?.totalWorkspaces ?? workspaces.length)]} color="#38BDF8" height={28} />
+              <SparklineChart data={[4, 6, 8, 12, 14, 18, 22, (metrics?.totalWorkspaces ?? workspaces.length)]} color="#ECC986" height={28} />
             </div>
 
             <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
@@ -1143,7 +1143,7 @@ export default function SuperAdminDashboard({
                 {(metrics?.totalLeads ?? 0).toLocaleString()}
               </div>
               <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px', marginBottom: '8px' }}>Total outbound contacts in CRM pool</div>
-              <SparklineChart data={[120, 280, 450, 780, 1100, 1450, (metrics?.totalLeads ?? 0)]} color="#818CF8" height={28} />
+              <SparklineChart data={[120, 280, 450, 780, 1100, 1450, (metrics?.totalLeads ?? 0)]} color="#ECC986" height={28} />
             </div>
 
             <div style={{ background: '#0D1119', padding: '18px', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
@@ -1187,7 +1187,7 @@ export default function SuperAdminDashboard({
           <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Activity size={18} color="#38BDF8" />
+                <Activity size={18} color="#ECC986" />
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800' }}>Platform Infrastructure Watchdog</h3>
               </div>
               <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -1284,7 +1284,7 @@ export default function SuperAdminDashboard({
                     {dropoffs.map((d) => (
                       <tr key={d._id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
                         <td style={{ padding: '10px 14px', fontWeight: '700', color: '#F1F5F9' }}>{d.name}</td>
-                        <td style={{ padding: '10px 14px', color: '#38BDF8' }}>{d.ownerEmail || 'Pending user email'}</td>
+                        <td style={{ padding: '10px 14px', color: '#ECC986' }}>{d.ownerEmail || 'Pending user email'}</td>
                         <td style={{ padding: '10px 14px', color: '#94A3B8' }}>{d.industry || 'B2B'}</td>
                         <td style={{ padding: '10px 14px', color: '#64748B' }}>{new Date(d.createdAt).toLocaleDateString()}</td>
                         <td style={{ padding: '10px 14px' }}>
@@ -1293,9 +1293,9 @@ export default function SuperAdminDashboard({
                             style={{
                               padding: '5px 12px',
                               borderRadius: '6px',
-                              background: 'rgba(56, 189, 248, 0.1)',
-                              border: '1px solid rgba(56, 189, 248, 0.3)',
-                              color: '#38BDF8',
+                              background: 'rgba(218, 174, 98, 0.1)',
+                              border: '1px solid rgba(218, 174, 98, 0.3)',
+                              color: '#ECC986',
                               fontSize: '0.72rem',
                               fontWeight: '700',
                               cursor: 'pointer',
@@ -1350,9 +1350,9 @@ export default function SuperAdminDashboard({
                     style={{
                       padding: '7px 12px',
                       borderRadius: '6px',
-                      border: tenantFilter === mode ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-                      background: tenantFilter === mode ? 'rgba(56, 189, 248, 0.15)' : '#0F172A',
-                      color: tenantFilter === mode ? '#38BDF8' : '#94A3B8',
+                      border: tenantFilter === mode ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: tenantFilter === mode ? 'rgba(218, 174, 98, 0.15)' : '#0F172A',
+                      color: tenantFilter === mode ? '#ECC986' : '#94A3B8',
                       fontSize: '0.74rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -1392,7 +1392,7 @@ export default function SuperAdminDashboard({
                         <div style={{ fontSize: '0.72rem', color: '#64748B' }}>{w.domain || w.slug}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
-                        <div style={{ color: '#38BDF8', fontWeight: '600' }}>{w.ownerEmail || '—'}</div>
+                        <div style={{ color: '#ECC986', fontWeight: '600' }}>{w.ownerEmail || '—'}</div>
                         <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>{w.ownerName || 'Client User'}</div>
                       </td>
                       <td style={{ padding: '12px 16px' }}>
@@ -1400,8 +1400,8 @@ export default function SuperAdminDashboard({
                           style={{
                             padding: '3px 8px',
                             borderRadius: '10px',
-                            background: 'rgba(56, 189, 248, 0.1)',
-                            color: '#38BDF8',
+                            background: 'rgba(218, 174, 98, 0.1)',
+                            color: '#ECC986',
                             fontSize: '0.72rem',
                             fontWeight: '700',
                           }}
@@ -1542,7 +1542,7 @@ export default function SuperAdminDashboard({
                             style={{
                               padding: '6px 12px',
                               borderRadius: '6px',
-                              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                               border: 'none',
                               color: '#FFFFFF',
                               fontSize: '0.72rem',
@@ -1566,7 +1566,7 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <LifeBuoy size={18} color="#38BDF8" />
+                  <LifeBuoy size={18} color="#ECC986" />
                   <span>Two-Sided Support Desk (Auto-Attached Diagnostics)</span>
                 </h3>
                 <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
@@ -1583,9 +1583,9 @@ export default function SuperAdminDashboard({
                     style={{
                       padding: '6px 12px',
                       borderRadius: '6px',
-                      border: ticketFilter === st ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-                      background: ticketFilter === st ? 'rgba(56, 189, 248, 0.15)' : '#0F172A',
-                      color: ticketFilter === st ? '#38BDF8' : '#94A3B8',
+                      border: ticketFilter === st ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: ticketFilter === st ? 'rgba(218, 174, 98, 0.15)' : '#0F172A',
+                      color: ticketFilter === st ? '#ECC986' : '#94A3B8',
                       fontSize: '0.72rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -1615,7 +1615,7 @@ export default function SuperAdminDashboard({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#38BDF8' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#ECC986' }}>
                           #{tick.ticketNumber}
                         </span>
                         <span
@@ -1627,13 +1627,13 @@ export default function SuperAdminDashboard({
                                 ? 'rgba(239, 68, 68, 0.2)'
                                 : tick.priority === 'HIGH'
                                 ? 'rgba(245, 158, 11, 0.2)'
-                                : 'rgba(56, 189, 248, 0.15)',
+                                : 'rgba(218, 174, 98, 0.15)',
                             color:
                               tick.priority === 'URGENT'
                                 ? '#EF4444'
                                 : tick.priority === 'HIGH'
                                 ? '#F59E0B'
-                                : '#38BDF8',
+                                : '#ECC986',
                             fontSize: '0.68rem',
                             fontWeight: '800',
                           }}
@@ -1682,11 +1682,11 @@ export default function SuperAdminDashboard({
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px',
-                                background: 'rgba(56, 189, 248, 0.1)',
-                                border: '1px solid rgba(56, 189, 248, 0.3)',
+                                background: 'rgba(218, 174, 98, 0.1)',
+                                border: '1px solid rgba(218, 174, 98, 0.3)',
                                 padding: '4px 10px',
                                 borderRadius: '6px',
-                                color: '#38BDF8',
+                                color: '#ECC986',
                                 fontSize: '0.72rem',
                                 textDecoration: 'none',
                               }}
@@ -1703,7 +1703,7 @@ export default function SuperAdminDashboard({
                       <div
                         style={{
                           background: 'rgba(30, 41, 59, 0.6)',
-                          border: '1px solid rgba(56, 189, 248, 0.2)',
+                          border: '1px solid rgba(218, 174, 98, 0.2)',
                           borderRadius: '8px',
                           padding: '10px 14px',
                           fontSize: '0.72rem',
@@ -1711,7 +1711,7 @@ export default function SuperAdminDashboard({
                           marginBottom: '10px',
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38BDF8', fontWeight: '700', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ECC986', fontWeight: '700', marginBottom: '4px' }}>
                           <Terminal size={12} />
                           <span>Technical Diagnostics Snapshot</span>
                         </div>
@@ -1751,7 +1751,7 @@ export default function SuperAdminDashboard({
                         style={{
                           padding: '6px 14px',
                           borderRadius: '6px',
-                          background: '#0284C7',
+                          background: '#DAAE62',
                           color: '#FFFFFF',
                           border: 'none',
                           fontSize: '0.74rem',
@@ -1776,15 +1776,15 @@ export default function SuperAdminDashboard({
       {activeTab === 'integrations' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {/* Wholesale Provider Live Balance & Telemetry Hub */}
-          <div className="specular-glass" style={{ padding: '24px 28px', borderRadius: '16px', background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(15, 23, 42, 0.95) 100%)', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+          <div className="specular-glass" style={{ padding: '24px 28px', borderRadius: '16px', background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(15, 23, 42, 0.95) 100%)', border: '1px solid rgba(218, 174, 98, 0.3)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Zap size={20} color="#06B6D4" />
+                  <Zap size={20} color="#DAAE62" />
                   <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#F8FAFC' }}>
                     Wholesale Provider Live Balance &amp; Telemetry Hub
                   </h3>
-                  <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>
+                  <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>
                     Super Admin Master Hub
                   </span>
                 </div>
@@ -1800,7 +1800,7 @@ export default function SuperAdminDashboard({
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                     border: 'none',
                     color: '#FFFFFF',
                     fontWeight: '700',
@@ -1809,7 +1809,7 @@ export default function SuperAdminDashboard({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)',
+                    boxShadow: '0 4px 12px rgba(218, 174, 98, 0.3)',
                   }}
                 >
                   <RefreshCw size={13} className={refreshingTelemetry ? 'animate-spin' : ''} />
@@ -1845,9 +1845,9 @@ export default function SuperAdminDashboard({
               {(() => {
                 const isConnected = Boolean(platformConfig?.integrations?.apollo?.apiKey);
                 return (
-                  <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.85)', border: `1px solid ${isConnected ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.08)'}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.85)', border: `1px solid ${isConnected ? 'rgba(218, 174, 98, 0.25)' : 'rgba(255, 255, 255, 0.08)'}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#38BDF8' }}>Apollo.io B2B</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#ECC986' }}>Apollo.io B2B</span>
                       <span style={{
                         fontSize: '0.62rem',
                         padding: '2px 6px',
@@ -1884,9 +1884,9 @@ export default function SuperAdminDashboard({
                             width: '100%',
                             padding: '6px 12px',
                             borderRadius: '6px',
-                            background: 'rgba(56, 189, 248, 0.12)',
-                            border: '1px solid rgba(56, 189, 248, 0.35)',
-                            color: '#38BDF8',
+                            background: 'rgba(218, 174, 98, 0.12)',
+                            border: '1px solid rgba(218, 174, 98, 0.35)',
+                            color: '#ECC986',
                             fontSize: '0.74rem',
                             fontWeight: '700',
                             cursor: 'pointer',
@@ -1967,7 +1967,7 @@ export default function SuperAdminDashboard({
                 return (
                   <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.85)', border: `1px solid ${isConnected ? 'rgba(168, 85, 247, 0.25)' : 'rgba(255, 255, 255, 0.08)'}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#C4B5FD' }}>BounceBan Catch-All</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#ECC986' }}>BounceBan Catch-All</span>
                       <span style={{
                         fontSize: '0.62rem',
                         padding: '2px 6px',
@@ -2006,7 +2006,7 @@ export default function SuperAdminDashboard({
                             borderRadius: '6px',
                             background: 'rgba(168, 85, 247, 0.12)',
                             border: '1px solid rgba(168, 85, 247, 0.35)',
-                            color: '#C4B5FD',
+                            color: '#ECC986',
                             fontSize: '0.74rem',
                             fontWeight: '700',
                             cursor: 'pointer',
@@ -2205,9 +2205,9 @@ export default function SuperAdminDashboard({
               {(() => {
                 const isConnected = Boolean(platformConfig?.integrations?.telnyx?.apiKey);
                 return (
-                  <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.85)', border: `1px solid ${isConnected ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.08)'}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ padding: '16px', borderRadius: '12px', background: 'rgba(15, 23, 42, 0.85)', border: `1px solid ${isConnected ? 'rgba(218, 174, 98, 0.25)' : 'rgba(255, 255, 255, 0.08)'}`, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#38BDF8' }}>Telnyx Global Fiber</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#ECC986' }}>Telnyx Global Fiber</span>
                       <span style={{
                         fontSize: '0.62rem',
                         padding: '2px 6px',
@@ -2244,9 +2244,9 @@ export default function SuperAdminDashboard({
                             width: '100%',
                             padding: '6px 12px',
                             borderRadius: '6px',
-                            background: 'rgba(56, 189, 248, 0.12)',
-                            border: '1px solid rgba(56, 189, 248, 0.35)',
-                            color: '#38BDF8',
+                            background: 'rgba(218, 174, 98, 0.12)',
+                            border: '1px solid rgba(218, 174, 98, 0.35)',
+                            color: '#ECC986',
                             fontSize: '0.74rem',
                             fontWeight: '700',
                             cursor: 'pointer',
@@ -2388,7 +2388,7 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Server size={20} color="#38BDF8" />
+                  <Server size={20} color="#ECC986" />
                   <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
                     Global Carrier Infrastructure Topology Map
                   </h3>
@@ -2427,7 +2427,7 @@ export default function SuperAdminDashboard({
                   latency: '78ms',
                   status: '100.0% Uptime',
                   route: 'Global Private Backbone',
-                  color: '#38BDF8',
+                  color: '#ECC986',
                   active: !circuitBreakerForm.pauseAllVoice,
                 },
                 {
@@ -2463,7 +2463,7 @@ export default function SuperAdminDashboard({
                   latency: '240ms',
                   status: '99.99% Uptime',
                   route: 'Global Edge CDN',
-                  color: '#38BDF8',
+                  color: '#ECC986',
                   active: !circuitBreakerForm.pauseAllScraping,
                 },
                 {
@@ -2472,7 +2472,7 @@ export default function SuperAdminDashboard({
                   latency: '185ms',
                   status: '100.0% Uptime',
                   route: 'EU-Central Mail Gateway',
-                  color: '#06B6D4',
+                  color: '#DAAE62',
                   active: true,
                 },
                 {
@@ -2481,7 +2481,7 @@ export default function SuperAdminDashboard({
                   latency: '380ms',
                   status: '99.99% Uptime',
                   route: 'Multi-Region Neural Bus',
-                  color: '#A855F7',
+                  color: '#ECC986',
                   active: true,
                 },
               ].map((node) => (
@@ -2710,7 +2710,7 @@ export default function SuperAdminDashboard({
                 style={{
                   padding: '8px 16px',
                   borderRadius: '8px',
-                  background: '#0284C7',
+                  background: '#DAAE62',
                   color: '#FFFFFF',
                   border: 'none',
                   fontSize: '0.78rem',
@@ -2749,7 +2749,7 @@ export default function SuperAdminDashboard({
                     fontWeight: '700',
                     border: 'none',
                     cursor: 'pointer',
-                    background: integrationCategoryFilter === tab.id ? '#0284C7' : 'rgba(255, 255, 255, 0.06)',
+                    background: integrationCategoryFilter === tab.id ? '#DAAE62' : 'rgba(255, 255, 255, 0.06)',
                     color: integrationCategoryFilter === tab.id ? '#FFFFFF' : '#94A3B8',
                     transition: 'all 0.15s ease',
                   }}
@@ -2784,9 +2784,9 @@ export default function SuperAdminDashboard({
                   title: 'Telnyx Global Carrier Fiber',
                   subtitle: 'Direct Wholesale Private Fiber (140+ Countries)',
                   category: 'TELECOM (GLOBAL)',
-                  accentColor: '#06B6D4',
-                  accentBg: 'rgba(6, 182, 212, 0.15)',
-                  accentBorder: 'rgba(6, 182, 212, 0.3)',
+                  accentColor: '#DAAE62',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <Globe size={18} />,
                   isConfigured: Boolean(platformConfig?.integrations?.telnyx?.apiKey),
                   fields: [
@@ -2847,9 +2847,9 @@ export default function SuperAdminDashboard({
                   title: 'Apollo.io B2B Enrichment',
                   subtitle: 'Corporate Lead Verification & Data Enrichment',
                   category: 'DATA ENRICHMENT',
-                  accentColor: '#38BDF8',
-                  accentBg: 'rgba(56, 189, 248, 0.15)',
-                  accentBorder: 'rgba(56, 189, 248, 0.3)',
+                  accentColor: '#ECC986',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <Database size={18} />,
                   isConfigured: Boolean(platformConfig?.integrations?.apollo?.apiKey),
                   fields: [
@@ -2875,7 +2875,7 @@ export default function SuperAdminDashboard({
                   title: 'BounceBan Catch-All Shield',
                   subtitle: 'Deep Email Verification & Deliverability',
                   category: 'EMAIL HYGIENE',
-                  accentColor: '#A855F7',
+                  accentColor: '#ECC986',
                   accentBg: 'rgba(168, 85, 247, 0.15)',
                   accentBorder: 'rgba(168, 85, 247, 0.3)',
                   icon: <ShieldCheck size={18} />,
@@ -2889,7 +2889,7 @@ export default function SuperAdminDashboard({
                   title: 'Apify Social Actor Cloud',
                   subtitle: 'Social Media & Profile Scraping Cloud',
                   category: 'ACTOR CLOUD',
-                  accentColor: '#EC4899',
+                  accentColor: '#DAAE62',
                   accentBg: 'rgba(236, 72, 153, 0.15)',
                   accentBorder: 'rgba(236, 72, 153, 0.3)',
                   icon: <Users size={18} />,
@@ -2903,7 +2903,7 @@ export default function SuperAdminDashboard({
                   title: 'Google Gemini 1.5 Master',
                   subtitle: 'Multimodal LLM & GTM Strategic Reasoning',
                   category: 'CORE INTELLIGENCE',
-                  accentColor: '#818CF8',
+                  accentColor: '#ECC986',
                   accentBg: 'rgba(129, 140, 248, 0.15)',
                   accentBorder: 'rgba(129, 140, 248, 0.3)',
                   icon: <Cpu size={18} />,
@@ -2918,9 +2918,9 @@ export default function SuperAdminDashboard({
                   title: 'Razorpay India Payment Rail',
                   subtitle: 'UPI, Netbanking & Cards Gateway (INR)',
                   category: 'PAYMENTS (INDIA)',
-                  accentColor: '#0284C7',
-                  accentBg: 'rgba(2, 132, 199, 0.15)',
-                  accentBorder: 'rgba(2, 132, 199, 0.3)',
+                  accentColor: '#DAAE62',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <DollarSign size={18} />,
                   isConfigured: Boolean(platformConfig?.integrations?.razorpayIndia?.keyId && platformConfig?.integrations?.razorpayIndia?.keySecret),
                   fields: [
@@ -2933,9 +2933,9 @@ export default function SuperAdminDashboard({
                   title: 'Stripe Global Payments',
                   subtitle: 'International Cards & Invoicing (USD/EUR)',
                   category: 'PAYMENTS (GLOBAL)',
-                  accentColor: '#6366F1',
-                  accentBg: 'rgba(99, 102, 241, 0.15)',
-                  accentBorder: 'rgba(99, 102, 241, 0.3)',
+                  accentColor: '#DAAE62',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <DollarSign size={18} />,
                   isConfigured: Boolean(platformConfig?.integrations?.stripeGlobal?.secretKey),
                   fields: [
@@ -2977,9 +2977,9 @@ export default function SuperAdminDashboard({
                   title: 'Pollinations FLUX.1 Neural Engine',
                   subtitle: 'Free Unlimited 8K FLUX.1 / Turbo Zero-Quota Cluster',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#14B8A6',
-                  accentBg: 'rgba(20, 184, 166, 0.15)',
-                  accentBorder: 'rgba(20, 184, 166, 0.3)',
+                  accentColor: '#22C58B',
+                  accentBg: 'rgba(34, 197, 139, 0.15)',
+                  accentBorder: 'rgba(34, 197, 139, 0.3)',
                   icon: <Sparkles size={18} />,
                   authType: 'ZERO_CONFIG_CLUSTER',
                   badgeText: platformConfig?.integrations?.pollinationsVisualAi?.apiKey ? 'PRO KEY ACTIVE (NO COOLDOWN)' : 'FREE TIER ACTIVE',
@@ -3021,7 +3021,7 @@ export default function SuperAdminDashboard({
                   title: 'Autonomous HTML5 Reel Compositor',
                   subtitle: '9:16 Vertical Video with Karaoke Subtitles & Voiceover',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#A855F7',
+                  accentColor: '#ECC986',
                   accentBg: 'rgba(168, 85, 247, 0.15)',
                   accentBorder: 'rgba(168, 85, 247, 0.3)',
                   icon: <Film size={18} />,
@@ -3067,9 +3067,9 @@ export default function SuperAdminDashboard({
                   title: 'Stability AI (SD 3.5 & SDXL)',
                   subtitle: 'High-Fidelity Prompt Comprehension & Commercial Visuals',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#8B5CF6',
-                  accentBg: 'rgba(139, 92, 246, 0.15)',
-                  accentBorder: 'rgba(139, 92, 246, 0.3)',
+                  accentColor: '#ECC986',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <Palette size={18} />,
                   authType: 'API_CREDENTIALS',
                   badgeText: 'API KEY CONFIGURED',
@@ -3092,9 +3092,9 @@ export default function SuperAdminDashboard({
                   title: 'Replicate AI Cloud (FLUX & Video)',
                   subtitle: 'Serverless FLUX Schnell, Minimax Video & SVD Cloud',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#3B82F6',
-                  accentBg: 'rgba(59, 130, 246, 0.15)',
-                  accentBorder: 'rgba(59, 130, 246, 0.3)',
+                  accentColor: '#DAAE62',
+                  accentBg: 'rgba(218, 174, 98, 0.15)',
+                  accentBorder: 'rgba(218, 174, 98, 0.3)',
                   icon: <Cpu size={18} />,
                   authType: 'API_CREDENTIALS',
                   badgeText: 'API KEY CONFIGURED',
@@ -3165,7 +3165,7 @@ export default function SuperAdminDashboard({
                   title: 'Runway Gen-3 Alpha Cinematic Video',
                   subtitle: 'High-Definition 4K Cinematic Text-to-Video Engine',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#EC4899',
+                  accentColor: '#DAAE62',
                   accentBg: 'rgba(236, 72, 153, 0.15)',
                   accentBorder: 'rgba(236, 72, 153, 0.3)',
                   icon: <Video size={18} />,
@@ -3188,7 +3188,7 @@ export default function SuperAdminDashboard({
                   title: 'Luma Dream Machine Video Engine',
                   subtitle: 'Realistic Camera Movement & Motion Simulation',
                   category: 'VISUAL & VIDEO AI',
-                  accentColor: '#06B6D4',
+                  accentColor: '#DAAE62',
                   accentBg: 'rgba(66, 182, 212, 0.15)',
                   accentBorder: 'rgba(66, 182, 212, 0.3)',
                   icon: <Video size={18} />,
@@ -3359,13 +3359,13 @@ export default function SuperAdminDashboard({
                                 ? 'rgba(66, 133, 244, 0.1)'
                                 : card.authType === 'ZERO_CONFIG_CLUSTER' || card.authType === 'NATIVE_ENGINE'
                                 ? 'rgba(16, 185, 129, 0.08)'
-                                : 'rgba(56, 189, 248, 0.08)',
+                                : 'rgba(218, 174, 98, 0.08)',
                             border: `1px solid ${
                               card.authType === 'BROWSER_STUDIO'
                                 ? 'rgba(66, 133, 244, 0.3)'
                                 : card.authType === 'ZERO_CONFIG_CLUSTER' || card.authType === 'NATIVE_ENGINE'
                                 ? 'rgba(16, 185, 129, 0.25)'
-                                : 'rgba(56, 189, 248, 0.2)'
+                                : 'rgba(218, 174, 98, 0.2)'
                             }`,
                             fontSize: '0.73rem',
                             color: '#CBD5E1',
@@ -3388,14 +3388,14 @@ export default function SuperAdminDashboard({
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '6px',
-                              color: '#38BDF8',
+                              color: '#ECC986',
                               fontSize: '0.74rem',
                               fontWeight: '700',
                               textDecoration: 'none',
                               padding: '6px 12px',
                               borderRadius: '7px',
-                              background: 'rgba(56, 189, 248, 0.08)',
-                              border: '1px solid rgba(56, 189, 248, 0.25)',
+                              background: 'rgba(218, 174, 98, 0.08)',
+                              border: '1px solid rgba(218, 174, 98, 0.25)',
                             }}
                           >
                             <span>{card.portalLink.label}</span>
@@ -3556,20 +3556,20 @@ export default function SuperAdminDashboard({
                               pingStatus[card.id].status === 'LIVE'
                                 ? 'rgba(16, 185, 129, 0.12)'
                                 : pingStatus[card.id].status === 'TESTING'
-                                ? 'rgba(56, 189, 248, 0.12)'
+                                ? 'rgba(218, 174, 98, 0.12)'
                                 : 'rgba(239, 68, 68, 0.12)',
                             border: `1px solid ${
                               pingStatus[card.id].status === 'LIVE'
                                 ? 'rgba(16, 185, 129, 0.3)'
                                 : pingStatus[card.id].status === 'TESTING'
-                                ? 'rgba(56, 189, 248, 0.3)'
+                                ? 'rgba(218, 174, 98, 0.3)'
                                 : 'rgba(239, 68, 68, 0.3)'
                             }`,
                             color:
                               pingStatus[card.id].status === 'LIVE'
                                 ? '#34D399'
                                 : pingStatus[card.id].status === 'TESTING'
-                                ? '#38BDF8'
+                                ? '#ECC986'
                                 : '#F87171',
                           }}
                         >
@@ -3604,9 +3604,9 @@ export default function SuperAdminDashboard({
                           style={{
                             padding: '7px 12px',
                             borderRadius: '8px',
-                            background: 'rgba(56, 189, 248, 0.08)',
-                            border: '1px solid rgba(56, 189, 248, 0.25)',
-                            color: '#38BDF8',
+                            background: 'rgba(218, 174, 98, 0.08)',
+                            border: '1px solid rgba(218, 174, 98, 0.25)',
+                            color: '#ECC986',
                             fontSize: '0.74rem',
                             fontWeight: '700',
                             cursor: pingStatus[card.id]?.status === 'TESTING' ? 'not-allowed' : 'pointer',
@@ -3651,7 +3651,7 @@ export default function SuperAdminDashboard({
                             style={{
                               padding: '7px 14px',
                               borderRadius: '8px',
-                              background: '#0284C7',
+                              background: '#DAAE62',
                               border: 'none',
                               color: '#FFFFFF',
                               fontSize: '0.74rem',
@@ -3660,7 +3660,7 @@ export default function SuperAdminDashboard({
                               display: 'flex',
                               alignItems: 'center',
                               gap: '6px',
-                              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.3)',
+                              boxShadow: '0 2px 8px rgba(218, 174, 98, 0.3)',
                             }}
                           >
                             {savingKeys[card.id] ? (
@@ -3726,9 +3726,9 @@ export default function SuperAdminDashboard({
                 border: 'var(--border-hairline)',
               }}>
                 <div title="Voice Wholesale (Bland)" style={{ width: '10.8%', background: '#F59E0B' }} />
-                <div title="SMS/WhatsApp (Twilio)" style={{ width: '4.5%', background: '#38BDF8' }} />
-                <div title="Scraper (Apollo)" style={{ width: '3.9%', background: '#0284C7' }} />
-                <div title="LLM (Gemini)" style={{ width: '2.4%', background: '#A855F7' }} />
+                <div title="SMS/WhatsApp (Twilio)" style={{ width: '4.5%', background: '#ECC986' }} />
+                <div title="Scraper (Apollo)" style={{ width: '3.9%', background: '#DAAE62' }} />
+                <div title="LLM (Gemini)" style={{ width: '2.4%', background: '#ECC986' }} />
                 <div title="Net Retained Gross Margin" style={{ width: '78.4%', background: '#10B981' }} />
               </div>
             </div>
@@ -3742,13 +3742,13 @@ export default function SuperAdminDashboard({
               </div>
 
               <div className="specular-card" style={{ padding: '12px 16px', background: 'rgba(8, 11, 18, 0.8)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#38BDF8', fontWeight: '700' }}>A2P 10DLC TCR</div>
+                <div style={{ fontSize: '0.68rem', color: '#ECC986', fontWeight: '700' }}>A2P 10DLC TCR</div>
                 <div className="tabular-nums" style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC', margin: '2px 0' }}>$0.005 / msg</div>
                 <div style={{ fontSize: '0.675rem', color: '#64748B' }}>Twilio Trust Hub 100% Valid</div>
               </div>
 
               <div className="specular-card" style={{ padding: '12px 16px', background: 'rgba(8, 11, 18, 0.8)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#0284C7', fontWeight: '700' }}>WATERFALL SCRAPE</div>
+                <div style={{ fontSize: '0.68rem', color: '#DAAE62', fontWeight: '700' }}>WATERFALL SCRAPE</div>
                 <div className="tabular-nums" style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC', margin: '2px 0' }}>$0.020 / lead</div>
                 <div style={{ fontSize: '0.675rem', color: '#64748B' }}>Apollo + Hunter MX verify</div>
               </div>
@@ -3766,7 +3766,7 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Cpu size={18} color="#38BDF8" />
+                  <Cpu size={18} color="#ECC986" />
                   <span>Autonomous AI CFO & Cost-Plus Margin Engine (80% Guaranteed Margin)</span>
                 </h3>
                 <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
@@ -3780,9 +3780,9 @@ export default function SuperAdminDashboard({
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
-                    color: '#38BDF8',
+                    background: 'rgba(218, 174, 98, 0.1)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    color: '#ECC986',
                     fontSize: '0.78rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -3875,11 +3875,11 @@ export default function SuperAdminDashboard({
                     background: '#0F172A',
                     borderRadius: '10px',
                     padding: '16px',
-                    border: p.isPopular ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.06)',
+                    border: p.isPopular ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.06)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#38BDF8' }}>{p.badge || 'Tier'}</span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986' }}>{p.badge || 'Tier'}</span>
                     <span style={{ fontSize: '0.68rem', color: p.isActive ? '#10B981' : '#64748B' }}>
                       {p.isActive ? 'ACTIVE' : 'INACTIVE'}
                     </span>
@@ -3968,7 +3968,7 @@ export default function SuperAdminDashboard({
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  background: '#0284C7',
+                  background: '#DAAE62',
                   color: '#FFFFFF',
                   border: 'none',
                   fontSize: '0.8rem',
@@ -4046,9 +4046,9 @@ export default function SuperAdminDashboard({
                       style={{
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        border: announcementState.severity === sev ? '1px solid #38BDF8' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: announcementState.severity === sev ? 'rgba(56, 189, 248, 0.15)' : '#0F172A',
-                        color: announcementState.severity === sev ? '#38BDF8' : '#94A3B8',
+                        border: announcementState.severity === sev ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.08)',
+                        background: announcementState.severity === sev ? 'rgba(218, 174, 98, 0.15)' : '#0F172A',
+                        color: announcementState.severity === sev ? '#ECC986' : '#94A3B8',
                         fontSize: '0.72rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -4084,7 +4084,7 @@ export default function SuperAdminDashboard({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: '#0284C7',
+                    background: '#DAAE62',
                     color: '#FFFFFF',
                     border: 'none',
                     fontSize: '0.8rem',
@@ -4156,7 +4156,7 @@ export default function SuperAdminDashboard({
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                        <span style={{ fontWeight: '800', color: '#38BDF8' }}>{log.actionType}</span>
+                        <span style={{ fontWeight: '800', color: '#ECC986' }}>{log.actionType}</span>
                         <span style={{ color: '#94A3B8' }}>•</span>
                         <span style={{ color: '#E2E8F0' }}>{log.adminEmail}</span>
                         {log.targetWorkspaceName && (
@@ -4209,7 +4209,7 @@ export default function SuperAdminDashboard({
                 left: '6%',
                 right: '6%',
                 height: '1px',
-                background: 'linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.4), transparent)',
+                background: 'linear-gradient(90deg, transparent, rgba(218, 174, 98, 0.4), transparent)',
                 pointerEvents: 'none',
               }}
             />
@@ -4221,13 +4221,13 @@ export default function SuperAdminDashboard({
                     width: '40px',
                     height: '40px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.2) 0%, rgba(56, 189, 248, 0.1) 100%)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.1) 100%)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#38BDF8',
-                    boxShadow: '0 0 16px rgba(56, 189, 248, 0.15)',
+                    color: '#ECC986',
+                    boxShadow: '0 0 16px rgba(218, 174, 98, 0.15)',
                   }}
                 >
                   <Cpu size={22} />
@@ -4277,13 +4277,13 @@ export default function SuperAdminDashboard({
                   gap: '8px',
                   padding: '10px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontSize: '0.82rem',
                   fontWeight: '700',
                   cursor: savingLlmConfig ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
+                  boxShadow: '0 4px 14px rgba(218, 174, 98, 0.4)',
                 }}
               >
                 {savingLlmConfig ? <RefreshCw size={15} className="animate-spin" /> : <Check size={15} />}
@@ -4296,7 +4296,7 @@ export default function SuperAdminDashboard({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
             <div style={{ background: 'var(--surface-base, #0D1119)', padding: '16px 20px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>TOTAL TELEMETRY CALLS</div>
-              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#38BDF8', margin: '4px 0', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#ECC986', margin: '4px 0', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
                 {llmStats.totalCalls || llmUsageLogs.length || 0}
               </div>
               <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Centrally metered &amp; logged</div>
@@ -4314,7 +4314,7 @@ export default function SuperAdminDashboard({
 
             <div style={{ background: 'var(--surface-base, #0D1119)', padding: '16px 20px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>CLIENT TENANTS INHERITING</div>
-              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#818CF8', margin: '4px 0', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
+              <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#ECC986', margin: '4px 0', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
                 {workspaces?.length || tenants?.length || 1} Workspaces
               </div>
               <div style={{ fontSize: '0.7rem', color: '#10B981' }}>100% Zero Client Keys Required</div>
@@ -4356,7 +4356,7 @@ export default function SuperAdminDashboard({
                     badge: 'Primary Default',
                     models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'],
                     icon: Sparkles,
-                    color: '#38BDF8',
+                    color: '#ECC986',
                   },
                   {
                     id: 'openai',
@@ -4380,7 +4380,7 @@ export default function SuperAdminDashboard({
                     badge: 'Sub-50ms Inference',
                     models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'deepseek-r1-distill-llama-70b'],
                     icon: Zap,
-                    color: '#EC4899',
+                    color: '#DAAE62',
                   },
                   {
                     id: 'deepseek',
@@ -4388,7 +4388,7 @@ export default function SuperAdminDashboard({
                     badge: 'Ultra High-Value Reasoning',
                     models: ['deepseek-chat', 'deepseek-reasoner'],
                     icon: Activity,
-                    color: '#6366F1',
+                    color: '#DAAE62',
                   },
                   {
                     id: 'openrouter',
@@ -4396,7 +4396,7 @@ export default function SuperAdminDashboard({
                     badge: 'Universal Router',
                     models: ['openrouter/auto', 'anthropic/claude-3.5-sonnet', 'deepseek/deepseek-r1'],
                     icon: Globe,
-                    color: '#14B8A6',
+                    color: '#22C58B',
                   },
                   {
                     id: 'custom',
@@ -4404,7 +4404,7 @@ export default function SuperAdminDashboard({
                     badge: 'vLLM / Ollama / Cluster',
                     models: ['custom-cluster-model', 'mistral-large', 'llama-3-70b'],
                     icon: Server,
-                    color: '#8B5CF6',
+                    color: '#ECC986',
                   },
                 ].map((prov) => {
                   const pConfig = llmConfig?.providers?.[prov.id] || {};
@@ -4421,7 +4421,7 @@ export default function SuperAdminDashboard({
                       style={{
                         background: 'var(--surface-base, #0D1119)',
                         borderRadius: '12px',
-                        border: `1px solid ${pConfig?.isActive ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
+                        border: `1px solid ${pConfig?.isActive ? 'rgba(218, 174, 98, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
                         padding: '16px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -4490,7 +4490,7 @@ export default function SuperAdminDashboard({
                                   },
                                 }));
                               }}
-                              style={{ cursor: 'pointer', accentColor: '#38BDF8' }}
+                              style={{ cursor: 'pointer', accentColor: '#ECC986' }}
                             />
                             <span style={{ fontSize: '0.72rem', color: '#94A3B8', marginLeft: '4px', fontWeight: '600' }}>Active</span>
                           </label>
@@ -4652,9 +4652,9 @@ export default function SuperAdminDashboard({
                             flex: 1,
                             padding: '6px 10px',
                             borderRadius: '6px',
-                            background: 'rgba(56, 189, 248, 0.12)',
-                            border: '1px solid rgba(56, 189, 248, 0.25)',
-                            color: '#38BDF8',
+                            background: 'rgba(218, 174, 98, 0.12)',
+                            border: '1px solid rgba(218, 174, 98, 0.25)',
+                            color: '#ECC986',
                             fontSize: '0.72rem',
                             fontWeight: '700',
                             cursor: 'pointer',
@@ -4722,7 +4722,7 @@ export default function SuperAdminDashboard({
               {/* Fast Tier */}
               <div style={{ background: 'var(--surface-elevated, #141A26)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <Zap size={16} color="#EC4899" />
+                  <Zap size={16} color="#DAAE62" />
                   <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#FFFFFF' }}>Fast Tier</span>
                 </div>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
@@ -4756,7 +4756,7 @@ export default function SuperAdminDashboard({
               {/* Balanced Tier */}
               <div style={{ background: 'var(--surface-elevated, #141A26)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <Cpu size={16} color="#38BDF8" />
+                  <Cpu size={16} color="#ECC986" />
                   <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#FFFFFF' }}>Balanced Tier</span>
                 </div>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
@@ -4790,7 +4790,7 @@ export default function SuperAdminDashboard({
               {/* Deep Tier */}
               <div style={{ background: 'var(--surface-elevated, #141A26)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <Layers size={16} color="#A855F7" />
+                  <Layers size={16} color="#ECC986" />
                   <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#FFFFFF' }}>Deep Tier</span>
                 </div>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginBottom: '12px' }}>
@@ -4856,7 +4856,7 @@ export default function SuperAdminDashboard({
                           width: '22px',
                           height: '22px',
                           borderRadius: '50%',
-                          background: idx === 0 ? '#0284C7' : 'rgba(255, 255, 255, 0.08)',
+                          background: idx === 0 ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -4872,7 +4872,7 @@ export default function SuperAdminDashboard({
                         {provKey.toUpperCase()}
                       </span>
                       {idx === 0 && (
-                        <span style={{ fontSize: '0.65rem', background: 'rgba(2, 132, 199, 0.2)', color: '#38BDF8', padding: '2px 6px', borderRadius: '4px', fontWeight: '700' }}>
+                        <span style={{ fontSize: '0.65rem', background: 'rgba(218, 174, 98, 0.2)', color: '#ECC986', padding: '2px 6px', borderRadius: '4px', fontWeight: '700' }}>
                           PRIMARY
                         </span>
                       )}
@@ -4987,7 +4987,7 @@ export default function SuperAdminDashboard({
                     style={{
                       padding: '7px 14px',
                       borderRadius: '6px',
-                      background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                       border: 'none',
                       color: '#FFFFFF',
                       fontSize: '0.75rem',
@@ -5208,7 +5208,7 @@ export default function SuperAdminDashboard({
                         <td style={{ padding: '10px 12px', fontWeight: '700', color: '#FFFFFF' }}>
                           {row.workspaceName || row.workspaceSlug || 'Global Platform Engine'}
                         </td>
-                        <td className="tabular-nums" style={{ padding: '10px 12px', color: '#38BDF8', fontFamily: 'var(--font-mono, monospace)' }}>
+                        <td className="tabular-nums" style={{ padding: '10px 12px', color: '#ECC986', fontFamily: 'var(--font-mono, monospace)' }}>
                           {row.totalCalls}
                         </td>
                         <td className="tabular-nums" style={{ padding: '10px 12px', color: '#CBD5E1', fontFamily: 'var(--font-mono, monospace)' }}>
@@ -5267,7 +5267,7 @@ export default function SuperAdminDashboard({
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className="tabular-nums" style={{ color: '#38BDF8', fontFamily: 'var(--font-mono, monospace)' }}>
+                        <span className="tabular-nums" style={{ color: '#ECC986', fontFamily: 'var(--font-mono, monospace)' }}>
                           {log.latencyMs}ms
                         </span>
                         <span style={{ color: '#64748B', fontSize: '0.68rem' }}>
@@ -5419,7 +5419,7 @@ export default function SuperAdminDashboard({
                 {adminAttachments.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
                     {adminAttachments.map((at, idx) => (
-                      <span key={idx} style={{ background: '#0284C7', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem' }}>
+                      <span key={idx} style={{ background: '#DAAE62', color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem' }}>
                         📎 {at.fileName}
                       </span>
                     ))}
@@ -5486,7 +5486,7 @@ export default function SuperAdminDashboard({
           <div
             style={{
               background: '#0F172A',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
+              border: '1px solid rgba(218, 174, 98, 0.3)',
               borderRadius: '16px',
               padding: '24px',
               width: '480px',
@@ -5499,7 +5499,7 @@ export default function SuperAdminDashboard({
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                   Resolve Support Ticket #{selectedTicket.ticketNumber}
                 </h3>
-                <div style={{ fontSize: '0.72rem', color: '#38BDF8' }}>
+                <div style={{ fontSize: '0.72rem', color: '#ECC986' }}>
                   {selectedTicket.workspaceName} • {selectedTicket.userEmail}
                 </div>
               </div>
@@ -5635,7 +5635,7 @@ export default function SuperAdminDashboard({
                 </div>
                 <div>
                   <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Operating Mode</div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#38BDF8' }}>{inspectDrawerWs.operatingMode || 'AI_COMPANY'}</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#ECC986' }}>{inspectDrawerWs.operatingMode || 'AI_COMPANY'}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '0.7rem', color: '#64748B' }}>Domain</div>
@@ -5738,7 +5738,7 @@ export default function SuperAdminDashboard({
                   flex: 1,
                   padding: '12px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontWeight: '800',

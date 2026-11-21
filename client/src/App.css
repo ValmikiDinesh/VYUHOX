@@ -104,7 +104,7 @@
 
 .table-row-selected {
   background: rgba(2, 132, 199, 0.12) !important;
-  border-left: 2px solid #38BDF8;
+  border-left: 2px solid #ECC986;
 }
 
 /* Subtle Shimmer for High-Priority KPI Cards */

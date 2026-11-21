@@ -38,7 +38,7 @@ export default function AboutPage({
       icon: Cpu,
       title: 'Autonomous Alignment Over Isolated Chatbots',
       desc: 'Point solutions sell text prompt boxes. VYUHOX builds aligned AI organizations where 8 specialized executives share real-time context, coordinate pipeline handoffs, and report to the founder.',
-      color: '#818CF8',
+      color: '#ECC986',
     },
     {
       icon: ShieldCheck,
@@ -50,7 +50,7 @@ export default function AboutPage({
       icon: Target,
       title: 'Radical Financial Transparency',
       desc: 'No artificial markups or hidden carrier penalties. Every unit of compute is tracked in a transparent double-entry financial ledger at wholesale utility pass-through cost.',
-      color: '#38BDF8',
+      color: '#ECC986',
     },
     {
       icon: Compass,
@@ -73,11 +73,11 @@ export default function AboutPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             THE VYUHOX MISSION
           </Badge>
 
@@ -95,7 +95,7 @@ export default function AboutPage({
             We Are Building the{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}

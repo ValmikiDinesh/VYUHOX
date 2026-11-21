@@ -40,7 +40,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Imagen 3 generation, multimodal visual analysis, and low-latency audio TTS.',
       defaultModel: 'gemini-3.1-flash-image',
       models: ['gemini-3.1-flash-image', 'gemini-3.8-flash-tts', 'gemini-2.5-flash'],
-      iconColor: '#38BDF8',
+      iconColor: '#ECC986',
     },
     {
       id: 'openai',
@@ -67,7 +67,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Brand-consistent corporate vector SVG, 3D clay, and crisp raster illustration.',
       defaultModel: 'recraft-v3',
       models: ['recraft-v3', 'recraft-vector-svg', 'recraft-20b'],
-      iconColor: '#8B5CF6',
+      iconColor: '#ECC986',
     },
     {
       id: 'ideogram',
@@ -76,7 +76,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Flawless text-in-image typography rendering for high-conversion ad creatives.',
       defaultModel: 'V_2',
       models: ['V_2', 'V_2_TURBO', 'V_1'],
-      iconColor: '#EC4899',
+      iconColor: '#DAAE62',
     },
     {
       id: 'runway',
@@ -85,7 +85,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Gen-3 Alpha Turbo camera motion, motion brush, and text-to-video ad scenes.',
       defaultModel: 'gen3a_turbo',
       models: ['gen3a_turbo', 'gen3a', 'gen2'],
-      iconColor: '#6366F1',
+      iconColor: '#DAAE62',
     },
     {
       id: 'kling',
@@ -94,7 +94,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'High-fidelity cinematic physics simulation and portrait motion animation.',
       defaultModel: 'kling-v1-5-hd',
       models: ['kling-v1-5-hd', 'kling-v1-standard'],
-      iconColor: '#14B8A6',
+      iconColor: '#22C58B',
     },
     {
       id: 'heygen',
@@ -112,7 +112,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Photorealistic world synthesis and fast video transitions for video ads.',
       defaultModel: 'dream-machine-v1',
       models: ['dream-machine-v1', 'photon-1'],
-      iconColor: '#A855F7',
+      iconColor: '#ECC986',
     },
     {
       id: 'replicate',
@@ -121,7 +121,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Serverless execution for Flux Pro, Minimax Video-01, and SDXL Lightning.',
       defaultModel: 'black-forest-labs/flux-schnell',
       models: ['black-forest-labs/flux-schnell', 'minimax/video-01', 'bytedance/sdxl-lightning-4step'],
-      iconColor: '#06B6D4',
+      iconColor: '#DAAE62',
     },
     {
       id: 'elevenlabs',
@@ -241,7 +241,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -264,7 +264,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                 >
                   Media AI Vault &amp; Multi-Provider Control Plane
                 </h2>
-                <StatusPill status="ACTIVE" label="12 Providers" variant="indigo" />
+                <StatusPill status="ACTIVE" label="12 Providers" variant="gold" />
               </div>
               <p
                 style={{
@@ -317,17 +317,17 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
             {
               task: 'Image Ads & Social Graphics',
               cascade: ['Recraft AI (Brand Vector)', 'fal.ai (FLUX Schnell)', 'Google Gemini (Imagen 3)', 'OpenAI (DALL-E 3)'],
-              color: '#8B5CF6',
+              color: '#ECC986',
             },
             {
               task: 'Cinematic Video Reels & Motion Ads',
               cascade: ['Runway ML (Gen-3)', 'Kling AI (HD)', 'Luma Dream Machine', 'Client Motion Reel Package'],
-              color: '#6366F1',
+              color: '#DAAE62',
             },
             {
               task: 'Voiceover & Telephony Audio',
               cascade: ['Google Gemini Live TTS', 'ElevenLabs (Multilingual)', 'OpenAI TTS-1-HD'],
-              color: '#38BDF8',
+              color: '#ECC986',
             },
             {
               task: 'Layered Templates & Design Export',
@@ -443,7 +443,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                   {isConfiguredDb ? (
                     <StatusPill status="CONFIGURED" label="Configured • DB" variant="emerald" />
                   ) : isConfiguredEnv ? (
-                    <StatusPill status="CONFIGURED" label="Configured • ENV" variant="cyan" />
+                    <StatusPill status="CONFIGURED" label="Configured • ENV" variant="gold" />
                   ) : (
                     <StatusPill status="UNCONFIGURED" label="Unconfigured" variant="neutral" />
                   )}

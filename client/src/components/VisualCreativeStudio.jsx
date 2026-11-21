@@ -184,11 +184,11 @@ export default function VisualCreativeStudio({
 <title>${deck.businessName} - GTM Pitch Deck</title>
 <style>
   body { margin: 0; background: #030712; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
-  .slide { width: 960px; height: 540px; background: linear-gradient(135deg, #0B1120 0%, #0F172A 100%); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 16px; padding: 48px; box-sizing: border-box; position: relative; margin: 20px 0; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-  .slide-badge { position: absolute; top: 32px; right: 40px; background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.4); color: #38BDF8; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; }
+  .slide { width: 960px; height: 540px; background: linear-gradient(135deg, #0B1120 0%, #0F172A 100%); border: 1px solid rgba(218, 174, 98, 0.3); border-radius: 16px; padding: 48px; box-sizing: border-box; position: relative; margin: 20px 0; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+  .slide-badge { position: absolute; top: 32px; right: 40px; background: rgba(218, 174, 98, 0.15); border: 1px solid rgba(218, 174, 98, 0.4); color: #ECC986; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; }
   h1 { font-size: 32px; font-weight: 800; margin: 0 0 8px 0; color: #FFFFFF; letter-spacing: -0.02em; }
   h3 { font-size: 16px; color: #94A3B8; margin: 0 0 24px 0; }
-  .tagline { font-size: 18px; color: #38BDF8; font-style: italic; margin-bottom: 20px; }
+  .tagline { font-size: 18px; color: #ECC986; font-style: italic; margin-bottom: 20px; }
   .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; color: #E2E8F0; }
   ul { padding-left: 20px; font-size: 14px; color: #CBD5E1; line-height: 1.6; }
   .footer { position: absolute; bottom: 24px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: 11px; color: #64748B; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px; }
@@ -234,7 +234,7 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'deck' ? 'linear-gradient(135deg, #06B6D4, #3B82F6)' : 'transparent',
+              background: activeSubTab === 'deck' ? 'linear-gradient(135deg, #DAAE62, #DAAE62)' : 'transparent',
               color: activeSubTab === 'deck' ? '#FFFFFF' : '#94A3B8',
               fontWeight: '700',
               fontSize: '0.825rem',
@@ -254,7 +254,7 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'image' ? 'linear-gradient(135deg, #8B5CF6, #EC4899)' : 'transparent',
+              background: activeSubTab === 'image' ? 'linear-gradient(135deg, #ECC986, #DAAE62)' : 'transparent',
               color: activeSubTab === 'image' ? '#FFFFFF' : '#94A3B8',
               fontWeight: '700',
               fontSize: '0.825rem',
@@ -274,7 +274,7 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'flowchart' ? 'linear-gradient(135deg, #10B981, #06B6D4)' : 'transparent',
+              background: activeSubTab === 'flowchart' ? 'linear-gradient(135deg, #10B981, #DAAE62)' : 'transparent',
               color: activeSubTab === 'flowchart' ? '#FFFFFF' : '#94A3B8',
               fontWeight: '700',
               fontSize: '0.825rem',
@@ -287,7 +287,7 @@ ${slidesHtml}
         </div>
 
         {isSuperAdmin && (
-          <span className="badge badge-purple" style={{ fontSize: '0.7rem' }}>
+          <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>
             <Shield size={12} /> Super Admin Control Hub
           </span>
         )}
@@ -301,7 +301,7 @@ ${slidesHtml}
           {/* Deck Action Bar */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>
+              <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>
                 Slide {currentSlideIndex + 1} of {deck?.slides?.length || 6}
               </span>
               <span style={{ fontSize: '0.9rem', color: '#F8FAFC', fontWeight: '700' }}>
@@ -323,7 +323,7 @@ ${slidesHtml}
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: 'linear-gradient(135deg, #06B6D4, #10B981)',
+                  background: 'linear-gradient(135deg, #DAAE62, #10B981)',
                   fontWeight: '700',
                 }}
                 title="Download real Microsoft PowerPoint (.pptx) file created from this data"
@@ -369,7 +369,7 @@ ${slidesHtml}
                 zIndex: isFullscreen ? 9999 : 1,
                 background: 'linear-gradient(135deg, #070C18 0%, #0D1629 60%, #030712 100%)',
                 borderRadius: isFullscreen ? 0 : '16px',
-                border: '1px solid rgba(6, 182, 212, 0.3)',
+                border: '1px solid rgba(218, 174, 98, 0.3)',
                 boxShadow: '0 20px 60px rgba(0, 0, 0, 0.85)',
                 padding: isFullscreen ? '60px 100px' : '36px 44px',
                 boxSizing: 'border-box',
@@ -381,7 +381,7 @@ ${slidesHtml}
               {/* Slide Header */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>
+                  <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>
                     {currentSlide.badge || 'Executive Presentation'}
                   </span>
                   <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: '600' }}>
@@ -414,7 +414,7 @@ ${slidesHtml}
                     overflow: 'hidden',
                     height: isFullscreen ? '180px' : '130px',
                     position: 'relative',
-                    border: '1px solid rgba(6, 182, 212, 0.3)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                   }}>
                     <img
                       src={resolveSafeMediaUrl(currentSlide.coverImage, strategy)}
@@ -433,7 +433,7 @@ ${slidesHtml}
                       alignItems: 'center',
                       padding: '0 24px',
                     }}>
-                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#38BDF8', maxWidth: '500px' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#ECC986', maxWidth: '500px' }}>
                         "{currentSlide.tagline}"
                       </div>
                     </div>
@@ -443,13 +443,13 @@ ${slidesHtml}
                 {currentSlide.tagline && currentSlide.type !== 'HERO' && (
                   <div style={{
                     fontSize: '1.05rem',
-                    color: '#38BDF8',
+                    color: '#ECC986',
                     fontStyle: 'italic',
                     marginBottom: '16px',
                     padding: '12px 16px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 182, 212, 0.08)',
-                    borderLeft: '4px solid #06B6D4',
+                    background: 'rgba(218, 174, 98, 0.08)',
+                    borderLeft: '4px solid #DAAE62',
                   }}>
                     "{currentSlide.tagline}"
                   </div>
@@ -459,7 +459,7 @@ ${slidesHtml}
                 {currentSlide.type === 'ICP' && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '14px' }}>
                     <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
+                      <span style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
                       <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>{currentSlide.primaryPersona}</div>
                     </div>
                     <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
@@ -503,7 +503,7 @@ ${slidesHtml}
                         background: 'rgba(255, 255, 255, 0.02)',
                       }}
                     >
-                      <CheckCircle2 size={15} color="#06B6D4" style={{ flexShrink: 0 }} />
+                      <CheckCircle2 size={15} color="#DAAE62" style={{ flexShrink: 0 }} />
                       <span>{pt}</span>
                     </div>
                   ))}
@@ -541,7 +541,7 @@ ${slidesHtml}
                           width: '12px',
                           height: '12px',
                           borderRadius: '50%',
-                          background: currentSlideIndex === idx ? '#06B6D4' : 'rgba(255,255,255,0.15)',
+                          background: currentSlideIndex === idx ? '#DAAE62' : 'rgba(255,255,255,0.15)',
                           border: 'none',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
@@ -614,9 +614,9 @@ ${slidesHtml}
                     style={{
                       padding: '10px 8px',
                       borderRadius: '8px',
-                      border: aspectRatio === ar.id ? '2px solid #06B6D4' : '1px solid rgba(255, 255, 255, 0.08)',
-                      background: aspectRatio === ar.id ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                      color: aspectRatio === ar.id ? '#38BDF8' : '#94A3B8',
+                      border: aspectRatio === ar.id ? '2px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: aspectRatio === ar.id ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                      color: aspectRatio === ar.id ? '#ECC986' : '#94A3B8',
                       cursor: 'pointer',
                       textAlign: 'center',
                     }}
@@ -662,7 +662,7 @@ ${slidesHtml}
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                background: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
+                background: 'linear-gradient(135deg, #ECC986, #DAAE62)',
                 fontWeight: '700',
               }}
             >
@@ -703,7 +703,7 @@ ${slidesHtml}
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             {isGeneratingImage ? (
               <div style={{ textAlign: 'center', color: '#94A3B8' }}>
-                <RefreshCw size={36} className="spin-slow" color="#8B5CF6" style={{ margin: '0 auto 16px' }} />
+                <RefreshCw size={36} className="spin-slow" color="#ECC986" style={{ margin: '0 auto 16px' }} />
                 <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>Rendering 8K Marketing Visual...</div>
                 <div style={{ fontSize: '0.75rem', marginTop: '6px' }}>Diffusing prompt through FLUX.1 neural engine</div>
               </div>

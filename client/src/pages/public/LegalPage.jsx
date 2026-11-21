@@ -44,7 +44,7 @@ export default function LegalPage({
         style={{
           padding: '80px 24px 40px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.12), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.12), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -78,7 +78,7 @@ export default function LegalPage({
             <button
               onClick={() => handleTabChange('privacy')}
               style={{
-                background: isPrivacy ? '#4F46E5' : 'transparent',
+                background: isPrivacy ? '#9A7230' : 'transparent',
                 color: isPrivacy ? '#FFFFFF' : '#94A3B8',
                 border: 'none',
                 borderRadius: '6px',
@@ -94,7 +94,7 @@ export default function LegalPage({
             <button
               onClick={() => handleTabChange('terms')}
               style={{
-                background: !isPrivacy ? '#4F46E5' : 'transparent',
+                background: !isPrivacy ? '#9A7230' : 'transparent',
                 color: !isPrivacy ? '#FFFFFF' : '#94A3B8',
                 border: 'none',
                 borderRadius: '6px',
@@ -135,7 +135,7 @@ export default function LegalPage({
                   2. Tenancy Partitioning & Cryptographic Encryption
                 </h3>
                 <p>
-                  All customer data is partitioned using multi-tenant workspace identifiers enforced at the database abstraction layer. Cross-workspace data queries are blocked by cryptographic verification (<code style={{ color: '#818CF8' }}>verifyWorkspaceAccess</code>). Secrets, OAuth tokens (LinkedIn, Meta, Google), and API keys are stored at rest using <strong>AES-256-GCM</strong> authenticated encryption.
+                  All customer data is partitioned using multi-tenant workspace identifiers enforced at the database abstraction layer. Cross-workspace data queries are blocked by cryptographic verification (<code style={{ color: '#ECC986' }}>verifyWorkspaceAccess</code>). Secrets, OAuth tokens (LinkedIn, Meta, Google), and API keys are stored at rest using <strong>AES-256-GCM</strong> authenticated encryption.
                 </p>
               </div>
 
@@ -168,7 +168,7 @@ export default function LegalPage({
                   5. Data Retention & Deletion Rights
                 </h3>
                 <p>
-                  You retain complete ownership of your data at all times. You may export your leads via authenticated CSV export or trigger complete workspace deletion at any time by contacting <code style={{ color: '#818CF8' }}>privacy@vyuhox.com</code>.
+                  You retain complete ownership of your data at all times. You may export your leads via authenticated CSV export or trigger complete workspace deletion at any time by contacting <code style={{ color: '#ECC986' }}>privacy@vyuhox.com</code>.
                 </p>
               </div>
             </div>

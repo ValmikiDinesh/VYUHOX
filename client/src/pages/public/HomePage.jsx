@@ -86,7 +86,7 @@ export default function HomePage({
         speaker: 'Sanjaya AI Co-Founder',
         language: 'Multilingual Autonomous Brain',
         prompt: '"Sanjaya, turn this B2B SaaS offer into an ad poster and multi-scene video reel."',
-        response: 'Battlefield intelligence confirmed. Grounded in your Brand Voice Kit (#6366F1 indigo, Cabinet Grotesk typography). Dispatched Recraft AI for 4:5 image ad and Runway Gen-3 for 9:16 motion reel with Gemini TTS voiceover.',
+        response: 'Battlefield intelligence confirmed. Grounded in your Brand Voice Kit (#DAAE62 indigo, Cabinet Grotesk typography). Dispatched Recraft AI for 4:5 image ad and Runway Gen-3 for 9:16 motion reel with Gemini TTS voiceover.',
         action: 'Artifacts generated & synced to Workspace Media Library with Zero-Key inheritance.',
       },
     },
@@ -159,13 +159,13 @@ export default function HomePage({
           position: 'relative',
           padding: '80px 24px 60px 24px',
           overflow: 'hidden',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.18), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.18), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '1180px', margin: '0 auto', textAlign: 'center' }}>
           {/* Executive Pill */}
           <div style={{ display: 'inline-flex', marginBottom: '20px' }}>
-            <Badge variant="indigo" size="md" dot pulsing>
+            <Badge variant="gold" size="md" dot pulsing>
               VYUHOX 2.0 &bull; Autonomous Multi-Agent GTM Architecture
             </Badge>
           </div>
@@ -186,7 +186,7 @@ export default function HomePage({
             Deploy an Autonomous{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -298,8 +298,8 @@ export default function HomePage({
                 key={tab.id}
                 onClick={() => setActiveShowcaseTab(tab.id)}
                 style={{
-                  background: active ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                  border: active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  background: active ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.04)',
+                  border: active ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
                   color: active ? '#FFFFFF' : '#94A3B8',
                   padding: '10px 18px',
                   borderRadius: '8px',
@@ -319,7 +319,7 @@ export default function HomePage({
                       width: '6px',
                       height: '6px',
                       borderRadius: '50%',
-                      background: '#818CF8',
+                      background: '#ECC986',
                     }}
                   />
                 )}
@@ -346,7 +346,7 @@ export default function HomePage({
                 <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#F59E0B' }} />
                 <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10B981' }} />
               </div>
-              <span style={{ fontSize: '0.8125rem', fontFamily: 'var(--font-mono)', color: '#818CF8' }}>
+              <span style={{ fontSize: '0.8125rem', fontFamily: 'var(--font-mono)', color: '#ECC986' }}>
                 agent_runtime://{currentTab.id}.vyuhox.internal
               </span>
             </div>
@@ -384,7 +384,7 @@ export default function HomePage({
             </div>
 
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-              <span style={{ color: '#818CF8', fontWeight: '700' }}>{currentTab.snippet.speaker}:</span>
+              <span style={{ color: '#ECC986', fontWeight: '700' }}>{currentTab.snippet.speaker}:</span>
               <span style={{ color: '#E2E8F0', lineHeight: 1.5 }}>{currentTab.snippet.response}</span>
             </div>
 
@@ -431,21 +431,21 @@ export default function HomePage({
           {[
             {
               icon: Database,
-              color: '#38BDF8',
+              color: '#ECC986',
               title: 'Waterfall Lead Scraper',
               desc: 'Enrich verified executive contacts across Google Maps, LinkedIn & directories with phone/email verification.',
               anchor: 'scraper',
             },
             {
               icon: Cpu,
-              color: '#818CF8',
+              color: '#ECC986',
               title: 'AI-Native Autonomous CRM',
               desc: 'Autonomous pipeline tracking, intent sentiment scoring, and zero-data-entry stage advancement.',
               anchor: 'crm',
             },
             {
               icon: Share2,
-              color: '#C084FC',
+              color: '#ECC986',
               title: 'Social Media & Content Studio',
               desc: 'Cross-platform content generation, visual asset rendering, and schedule synchronization.',
               anchor: 'social',
@@ -466,7 +466,7 @@ export default function HomePage({
             },
             {
               icon: Search,
-              color: '#06B6D4',
+              color: '#DAAE62',
               title: 'SEO & AEO Visibility Engine',
               desc: 'Answer-Engine Optimization for ChatGPT, Perplexity & Google AI Overviews plus algorithmic schema.',
               anchor: 'seo',
@@ -512,7 +512,7 @@ export default function HomePage({
                     gap: '6px',
                     fontSize: '0.8125rem',
                     fontWeight: '600',
-                    color: '#818CF8',
+                    color: '#ECC986',
                   }}
                 >
                   Explore Pillar Details <ChevronRight size={14} />
@@ -548,7 +548,7 @@ export default function HomePage({
                     <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Capability</th>
                     <th style={{ padding: '16px 20px', color: '#EF4444', fontWeight: '600' }}>Fragmented Stack</th>
                     <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Typical Cost</th>
-                    <th style={{ padding: '16px 20px', color: '#818CF8', fontWeight: '700' }}>VYUHOX Autonomous</th>
+                    <th style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '700' }}>VYUHOX Autonomous</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -578,11 +578,11 @@ export default function HomePage({
                       </td>
                     </tr>
                   ))}
-                  <tr style={{ background: 'rgba(99, 102, 241, 0.08)' }}>
+                  <tr style={{ background: 'rgba(218, 174, 98, 0.08)' }}>
                     <td style={{ padding: '18px 20px', fontWeight: '800', color: '#FFFFFF' }}>Total Monthly Outlay</td>
                     <td style={{ padding: '18px 20px', color: '#EF4444', fontWeight: '700' }}>6 Disconnected Dashboards</td>
                     <td style={{ padding: '18px 20px', color: '#EF4444', fontWeight: '800' }}>$1,196 - $2,597/mo</td>
-                    <td style={{ padding: '18px 20px', color: '#818CF8', fontWeight: '800' }}>
+                    <td style={{ padding: '18px 20px', color: '#ECC986', fontWeight: '800' }}>
                       From {formatMoney(99)}/mo Unified
                     </td>
                   </tr>
@@ -613,7 +613,7 @@ export default function HomePage({
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Monthly Verified Leads:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#818CF8' }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
                   {leadsVolume.toLocaleString()} leads
                 </span>
               </div>
@@ -624,7 +624,7 @@ export default function HomePage({
                 step="250"
                 value={leadsVolume}
                 onChange={(e) => setLeadsVolume(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#6366F1', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
               />
             </div>
 
@@ -632,7 +632,7 @@ export default function HomePage({
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Outbound / Inbound Voice Hours:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#818CF8' }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
                   {voiceHours} hours / month
                 </span>
               </div>
@@ -643,7 +643,7 @@ export default function HomePage({
                 step="10"
                 value={voiceHours}
                 onChange={(e) => setVoiceHours(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#6366F1', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
               />
             </div>
 
@@ -651,7 +651,7 @@ export default function HomePage({
             <div style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Managed Monthly Ad Budget:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#818CF8' }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
                   {formatMoney(monthlyAdSpend)} / month
                 </span>
               </div>
@@ -662,7 +662,7 @@ export default function HomePage({
                 step="1000"
                 value={monthlyAdSpend}
                 onChange={(e) => setMonthlyAdSpend(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#6366F1', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
               />
             </div>
           </SurfaceCard>
@@ -699,7 +699,7 @@ export default function HomePage({
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem' }}>
                 <span style={{ color: '#94A3B8' }}>VYUHOX Autonomous Compute:</span>
-                <span style={{ color: '#818CF8', fontWeight: '700' }}>{formatMoney(vyuhoxCostUSD)}/mo</span>
+                <span style={{ color: '#ECC986', fontWeight: '700' }}>{formatMoney(vyuhoxCostUSD)}/mo</span>
               </div>
             </div>
 
@@ -765,7 +765,7 @@ export default function HomePage({
         }}
       >
         <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             14-Day Production Pilot
           </Badge>
 

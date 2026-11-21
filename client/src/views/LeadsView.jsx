@@ -83,7 +83,7 @@ export default function LeadsView({
             <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.5rem', fontWeight: '800' }}>
               Lead Finder & Pipeline CRM
             </h2>
-            <span className="badge badge-cyan">{filteredLeads.length} Leads</span>
+            <span className="badge badge-gold">{filteredLeads.length} Leads</span>
           </div>
           <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
             Waterfall-enriched prospects with omnichannel routing and automated qualification
@@ -124,9 +124,9 @@ export default function LeadsView({
                 style={{
                   padding: '6px 14px',
                   borderRadius: '8px',
-                  border: isSelected ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid transparent',
-                  background: isSelected ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  color: isSelected ? '#38BDF8' : '#94A3B8',
+                  border: isSelected ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
+                  background: isSelected ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                  color: isSelected ? '#ECC986' : '#94A3B8',
                   fontSize: '0.8125rem',
                   fontWeight: isSelected ? '600' : '500',
                   cursor: 'pointer',
@@ -142,7 +142,7 @@ export default function LeadsView({
                   fontSize: '0.7rem',
                   padding: '1px 6px',
                   borderRadius: '999px',
-                  background: isSelected ? 'rgba(6, 182, 212, 0.3)' : 'rgba(255, 255, 255, 0.08)',
+                  background: isSelected ? 'rgba(218, 174, 98, 0.3)' : 'rgba(255, 255, 255, 0.08)',
                 }}>
                   {count}
                 </span>
@@ -236,11 +236,11 @@ export default function LeadsView({
                           width: '34px',
                           height: '34px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.2))',
+                          background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#38BDF8',
+                          color: '#ECC986',
                           fontWeight: '700',
                         }}>
                           {lead.name.substring(0, 1)}
@@ -264,7 +264,7 @@ export default function LeadsView({
                           <a
                             href={`mailto:${lead.email}`}
                             title={`Email: ${lead.email}`}
-                            style={{ color: '#38BDF8', display: 'flex', alignItems: 'center' }}
+                            style={{ color: '#ECC986', display: 'flex', alignItems: 'center' }}
                           >
                             <Mail size={15} />
                           </a>
@@ -284,7 +284,7 @@ export default function LeadsView({
                           </span>
                         )}
                         {lead.channels?.telegram && (
-                          <span title={`Telegram: ${lead.channels.telegram}`} style={{ color: '#38BDF8', display: 'flex', alignItems: 'center' }}>
+                          <span title={`Telegram: ${lead.channels.telegram}`} style={{ color: '#ECC986', display: 'flex', alignItems: 'center' }}>
                             <Send size={15} />
                           </span>
                         )}
@@ -304,7 +304,7 @@ export default function LeadsView({
                           <div style={{
                             width: `${lead.score}%`,
                             height: '100%',
-                            background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#06B6D4' : '#F59E0B',
+                            background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#DAAE62' : '#F59E0B',
                           }} />
                         </div>
                         <span style={{

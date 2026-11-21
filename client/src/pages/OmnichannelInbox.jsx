@@ -52,23 +52,23 @@ const CHANNEL_CONFIG = {
   },
   TELEGRAM: {
     label: 'Telegram',
-    color: '#0EA5E9',
-    bg: 'rgba(14, 165, 233, 0.12)',
-    border: 'rgba(14, 165, 233, 0.3)',
+    color: '#DAAE62',
+    bg: 'rgba(218, 174, 98, 0.12)',
+    border: 'rgba(218, 174, 98, 0.3)',
     icon: MessageCircle,
   },
   SMS: {
     label: 'SMS',
-    color: '#A855F7',
+    color: '#ECC986',
     bg: 'rgba(168, 85, 247, 0.12)',
     border: 'rgba(168, 85, 247, 0.3)',
     icon: Phone,
   },
   EMAIL: {
     label: 'Email',
-    color: '#06B6D4',
-    bg: 'rgba(6, 182, 212, 0.12)',
-    border: 'rgba(6, 182, 212, 0.3)',
+    color: '#DAAE62',
+    bg: 'rgba(218, 174, 98, 0.12)',
+    border: 'rgba(218, 174, 98, 0.3)',
     icon: Mail,
   },
 };
@@ -91,9 +91,9 @@ const SENTIMENT_BADGES = {
   GENERAL_INQUIRY: {
     label: 'Question',
     icon: HelpCircle,
-    color: '#38BDF8',
-    bg: 'rgba(56, 189, 248, 0.15)',
-    border: 'rgba(56, 189, 248, 0.35)',
+    color: '#ECC986',
+    bg: 'rgba(218, 174, 98, 0.15)',
+    border: 'rgba(218, 174, 98, 0.35)',
   },
   NOT_INTERESTED: {
     label: 'Not Interested',
@@ -696,13 +696,13 @@ export default function OmnichannelInbox({
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
-          color: '#38BDF8',
+          color: '#ECC986',
           fontSize: '0.85rem',
           fontWeight: '700',
-          boxShadow: 'var(--shadow-md), 0 0 25px rgba(2, 132, 199, 0.25)',
+          boxShadow: 'var(--shadow-md), 0 0 25px rgba(218, 174, 98, 0.25)',
           animation: 'fadeInSlideUp 0.2s var(--ease-spring)',
         }}>
-          <Zap size={16} color="#38BDF8" />
+          <Zap size={16} color="#ECC986" />
           {toastMessage}
         </div>
       )}
@@ -734,11 +734,11 @@ export default function OmnichannelInbox({
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 14px rgba(2, 132, 199, 0.35)',
+                boxShadow: '0 0 14px rgba(218, 174, 98, 0.35)',
               }}>
                 <MessageSquare size={17} color="#FFFFFF" strokeWidth={2.2} />
               </div>
@@ -780,7 +780,7 @@ export default function OmnichannelInbox({
                   fontSize: '0.72rem',
                 }}
               >
-                <Zap size={12} color="#38BDF8" />
+                <Zap size={12} color="#ECC986" />
                 <span>Simulate Inbound</span>
               </button>
             </div>
@@ -819,11 +819,11 @@ export default function OmnichannelInbox({
             paddingBottom: '2px',
           }}>
             {[
-              { id: 'ALL', label: 'All', color: '#38BDF8' },
+              { id: 'ALL', label: 'All', color: '#ECC986' },
               { id: 'WHATSAPP', label: 'WhatsApp', color: '#10B981' },
-              { id: 'TELEGRAM', label: 'Telegram', color: '#0EA5E9' },
-              { id: 'SMS', label: 'SMS', color: '#A855F7' },
-              { id: 'EMAIL', label: 'Email', color: '#06B6D4' },
+              { id: 'TELEGRAM', label: 'Telegram', color: '#DAAE62' },
+              { id: 'SMS', label: 'SMS', color: '#ECC986' },
+              { id: 'EMAIL', label: 'Email', color: '#DAAE62' },
             ].map((tab) => {
               const active = channelFilter === tab.id;
               return (
@@ -865,13 +865,13 @@ export default function OmnichannelInbox({
                   type="checkbox"
                   checked={filteredConversations.length > 0 && selectedLeadIds.length === filteredConversations.length}
                   onChange={handleToggleSelectAll}
-                  style={{ accentColor: '#06B6D4', cursor: 'pointer' }}
+                  style={{ accentColor: '#DAAE62', cursor: 'pointer' }}
                 />
                 <span>Select All ({filteredConversations.length})</span>
               </label>
 
               {selectedLeadIds.length > 0 ? (
-                <span style={{ color: '#38BDF8', fontWeight: '700' }}>
+                <span style={{ color: '#ECC986', fontWeight: '700' }}>
                   {selectedLeadIds.length} Selected
                 </span>
               ) : (
@@ -888,8 +888,8 @@ export default function OmnichannelInbox({
         {selectedLeadIds.length > 0 && (
           <div style={{
             padding: '10px 14px',
-            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(16, 185, 129, 0.18) 100%)',
-            borderBottom: '1px solid rgba(6, 182, 212, 0.4)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.22) 0%, rgba(16, 185, 129, 0.18) 100%)',
+            borderBottom: '1px solid rgba(218, 174, 98, 0.4)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
@@ -923,7 +923,7 @@ export default function OmnichannelInbox({
                     borderRadius: '5px',
                     fontSize: '0.66rem',
                     fontWeight: bulkChannel === ch.id ? '700' : '500',
-                    background: bulkChannel === ch.id ? '#06B6D4' : 'rgba(255, 255, 255, 0.06)',
+                    background: bulkChannel === ch.id ? '#DAAE62' : 'rgba(255, 255, 255, 0.06)',
                     color: bulkChannel === ch.id ? '#04101A' : '#CBD5E1',
                     border: 'none',
                     cursor: 'pointer',
@@ -967,7 +967,7 @@ export default function OmnichannelInbox({
                   borderRadius: '6px',
                   background: 'rgba(255, 255, 255, 0.08)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#38BDF8',
+                  color: '#ECC986',
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -1000,7 +1000,7 @@ export default function OmnichannelInbox({
             </div>
           ) : filteredConversations.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '30px 16px', background: 'rgba(255, 255, 255, 0.02)', borderRadius: '10px', border: '1px dashed rgba(255, 255, 255, 0.1)' }}>
-              <Sparkles size={24} color="#06B6D4" style={{ margin: '0 auto 10px', opacity: 0.8 }} />
+              <Sparkles size={24} color="#DAAE62" style={{ margin: '0 auto 10px', opacity: 0.8 }} />
               <div style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '6px' }}>
                 No active outreach threads
               </div>
@@ -1013,7 +1013,7 @@ export default function OmnichannelInbox({
                 style={{
                   padding: '7px 12px',
                   borderRadius: '7px',
-                  background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                   border: 'none',
                   color: '#04101A',
                   fontSize: '0.72rem',
@@ -1046,10 +1046,10 @@ export default function OmnichannelInbox({
                     padding: '11px 13px',
                     borderRadius: '10px',
                     background: isSelected
-                      ? 'rgba(2, 132, 199, 0.14)'
+                      ? 'rgba(218, 174, 98, 0.14)'
                       : 'var(--surface-2)',
-                    border: isSelected ? '1px solid rgba(56, 189, 248, 0.5)' : 'var(--border-hairline)',
-                    boxShadow: isSelected ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 18px rgba(2, 132, 199, 0.2)' : 'var(--shadow-specular)',
+                    border: isSelected ? '1px solid rgba(218, 174, 98, 0.5)' : 'var(--border-hairline)',
+                    boxShadow: isSelected ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 18px rgba(218, 174, 98, 0.2)' : 'var(--shadow-specular)',
                     cursor: 'pointer',
                     transition: 'all var(--duration-fast) var(--ease-spring)',
                     position: 'relative',
@@ -1066,7 +1066,7 @@ export default function OmnichannelInbox({
                           e.stopPropagation();
                           handleToggleSelectLead(lead._id);
                         }}
-                        style={{ accentColor: '#0284C7', cursor: 'pointer', width: '13px', height: '13px', marginRight: '2px' }}
+                        style={{ accentColor: '#DAAE62', cursor: 'pointer', width: '13px', height: '13px', marginRight: '2px' }}
                         title="Select lead for bulk outreach"
                       />
                       <div style={{
@@ -1116,7 +1116,7 @@ export default function OmnichannelInbox({
                       {conv.unreadCount > 0 && (
                         <div style={{
                           marginTop: '3px',
-                          background: '#06B6D4',
+                          background: '#DAAE62',
                           color: '#04101A',
                           borderRadius: '10px',
                           fontSize: '0.65rem',
@@ -1210,7 +1210,7 @@ export default function OmnichannelInbox({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #06B6D4, #3B82F6)',
+                  background: 'linear-gradient(135deg, #DAAE62, #DAAE62)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1294,8 +1294,8 @@ export default function OmnichannelInbox({
                     borderRadius: '6px',
                     background: selectedConversation.takenOverByHuman
                       ? 'rgba(245, 158, 11, 0.2)'
-                      : 'rgba(59, 130, 246, 0.15)',
-                    border: `1px solid ${selectedConversation.takenOverByHuman ? 'rgba(245, 158, 11, 0.5)' : 'rgba(59, 130, 246, 0.4)'}`,
+                      : 'rgba(218, 174, 98, 0.15)',
+                    border: `1px solid ${selectedConversation.takenOverByHuman ? 'rgba(245, 158, 11, 0.5)' : 'rgba(218, 174, 98, 0.4)'}`,
                     color: selectedConversation.takenOverByHuman ? '#FBBF24' : '#60A5FA',
                     fontSize: '0.72rem',
                     fontWeight: '700',
@@ -1382,9 +1382,9 @@ export default function OmnichannelInbox({
                 <span style={{
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  background: CHANNEL_CONFIG[selectedConversation.activeChannel]?.bg || 'rgba(6, 182, 212, 0.15)',
-                  color: CHANNEL_CONFIG[selectedConversation.activeChannel]?.color || '#06B6D4',
-                  border: `1px solid ${CHANNEL_CONFIG[selectedConversation.activeChannel]?.border || 'rgba(6, 182, 212, 0.3)'}`,
+                  background: CHANNEL_CONFIG[selectedConversation.activeChannel]?.bg || 'rgba(218, 174, 98, 0.15)',
+                  color: CHANNEL_CONFIG[selectedConversation.activeChannel]?.color || '#DAAE62',
+                  border: `1px solid ${CHANNEL_CONFIG[selectedConversation.activeChannel]?.border || 'rgba(218, 174, 98, 0.3)'}`,
                   fontSize: '0.74rem',
                   fontWeight: '700',
                   display: 'flex',
@@ -1453,7 +1453,7 @@ export default function OmnichannelInbox({
                         borderRadius: isInbound ? '4px 16px 16px 16px' : '16px 4px 16px 16px',
                         background: isInbound
                           ? 'rgba(15, 23, 42, 0.85)'
-                          : 'linear-gradient(135deg, #0284C7 0%, #0D9488 100%)',
+                          : 'linear-gradient(135deg, #DAAE62 0%, #22C58B 100%)',
                         border: isInbound
                           ? `1px solid rgba(255, 255, 255, 0.08)`
                           : '1px solid rgba(13, 148, 136, 0.4)',
@@ -1604,7 +1604,7 @@ export default function OmnichannelInbox({
                       background: 'rgba(15, 23, 42, 0.8)',
                       border: '1px solid rgba(255, 255, 255, 0.08)',
                       borderRadius: '6px',
-                      color: '#38BDF8',
+                      color: '#ECC986',
                       fontSize: '0.72rem',
                       padding: '4px 8px',
                       outline: 'none',
@@ -1679,7 +1679,7 @@ export default function OmnichannelInbox({
                     padding: '0 20px',
                     borderRadius: '8px',
                     background: composeText.trim()
-                      ? 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)'
+                      ? 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)'
                       : 'rgba(255, 255, 255, 0.06)',
                     border: 'none',
                     color: composeText.trim() ? '#04101A' : '#64748B',
@@ -1689,7 +1689,7 @@ export default function OmnichannelInbox({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: composeText.trim() ? '0 0 16px rgba(6, 182, 212, 0.4)' : 'none',
+                    boxShadow: composeText.trim() ? '0 0 16px rgba(218, 174, 98, 0.4)' : 'none',
                     transition: 'all 0.2s ease',
                   }}
                 >
@@ -1716,7 +1716,7 @@ export default function OmnichannelInbox({
             padding: '40px',
             textAlign: 'center',
           }}>
-            <MessageSquare size={48} color="#06B6D4" style={{ marginBottom: '16px', opacity: 0.5 }} />
+            <MessageSquare size={48} color="#DAAE62" style={{ marginBottom: '16px', opacity: 0.5 }} />
             <h3 style={{ fontSize: '1.2rem', color: '#F8FAFC', margin: '0 0 8px' }}>Omnichannel Communications Hub</h3>
             <p style={{ maxWidth: '420px', fontSize: '0.875rem' }}>
               Select a conversation thread from the left or trigger an incoming simulation to experience real-time AI classification and multi-channel dispatch.
@@ -1773,9 +1773,9 @@ export default function OmnichannelInbox({
                       borderRadius: '6px',
                       fontSize: '0.72rem',
                       fontWeight: active ? '700' : '500',
-                      background: active ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
-                      border: active ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid transparent',
-                      color: active ? '#38BDF8' : '#94A3B8',
+                      background: active ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                      border: active ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
+                      color: active ? '#ECC986' : '#94A3B8',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                     }}
@@ -1807,8 +1807,8 @@ export default function OmnichannelInbox({
                       fontSize: '0.7rem',
                       padding: '2px 7px',
                       borderRadius: '5px',
-                      background: 'rgba(6, 182, 212, 0.15)',
-                      color: '#38BDF8',
+                      background: 'rgba(218, 174, 98, 0.15)',
+                      color: '#ECC986',
                       fontWeight: '700',
                     }}>
                       ID: {activeLead._id.toString().substring(18)}
@@ -1820,7 +1820,7 @@ export default function OmnichannelInbox({
                       width: '46px',
                       height: '46px',
                       borderRadius: '12px',
-                      background: 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1837,7 +1837,7 @@ export default function OmnichannelInbox({
                       <div style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
                         {activeLead.title || 'Executive'}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#38BDF8', fontWeight: '600' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600' }}>
                         {activeLead.company || 'Enterprise Account'}
                       </div>
                     </div>
@@ -1853,7 +1853,7 @@ export default function OmnichannelInbox({
                     fontSize: '0.78rem',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94A3B8' }}>
-                      <Mail size={13} color="#06B6D4" />
+                      <Mail size={13} color="#DAAE62" />
                       <span style={{ color: '#F1F5F9' }}>{activeLead.email || 'No email attached'}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
@@ -1902,7 +1902,7 @@ export default function OmnichannelInbox({
                   <div style={{
                     width: `${activeLead.score || 75}%`,
                     height: '100%',
-                    background: 'linear-gradient(90deg, #06B6D4, #10B981)',
+                    background: 'linear-gradient(90deg, #DAAE62, #10B981)',
                     borderRadius: '4px',
                   }} />
                 </div>
@@ -1923,7 +1923,7 @@ export default function OmnichannelInbox({
                 <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
                   CRM Pipeline Stage
                 </span>
-                {updatingStage && <span style={{ fontSize: '0.68rem', color: '#06B6D4' }}>Syncing...</span>}
+                {updatingStage && <span style={{ fontSize: '0.68rem', color: '#DAAE62' }}>Syncing...</span>}
               </div>
 
               <select
@@ -1934,9 +1934,9 @@ export default function OmnichannelInbox({
                   width: '100%',
                   padding: '9px 12px',
                   background: 'rgba(11, 17, 32, 0.9)',
-                  border: '1px solid rgba(6, 182, 212, 0.4)',
+                  border: '1px solid rgba(218, 174, 98, 0.4)',
                   borderRadius: '8px',
-                  color: '#38BDF8',
+                  color: '#ECC986',
                   fontSize: '0.85rem',
                   fontWeight: '700',
                   outline: 'none',
@@ -2003,9 +2003,9 @@ export default function OmnichannelInbox({
                 style={{
                   padding: '10px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(6, 182, 212, 0.12)',
-                  border: '1px solid rgba(6, 182, 212, 0.3)',
-                  color: '#38BDF8',
+                  background: 'rgba(218, 174, 98, 0.12)',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  color: '#ECC986',
                   fontWeight: '700',
                   fontSize: '0.8rem',
                   display: 'flex',
@@ -2025,7 +2025,7 @@ export default function OmnichannelInbox({
             <div style={{
               padding: '16px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.08) 100%)',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(218, 174, 98, 0.08) 100%)',
               border: '1px solid rgba(16, 185, 129, 0.35)',
               boxShadow: '0 8px 32px rgba(16, 185, 129, 0.12)',
               display: 'flex',
@@ -2054,10 +2054,10 @@ export default function OmnichannelInbox({
               {/* Channel Tabs */}
               <div style={{ display: 'flex', gap: '4px', background: 'rgba(0,0,0,0.3)', padding: '3px', borderRadius: '8px' }}>
                 {[
-                  { id: 'EMAIL', label: 'Email', icon: Mail, color: '#06B6D4' },
+                  { id: 'EMAIL', label: 'Email', icon: Mail, color: '#DAAE62' },
                   { id: 'WHATSAPP', label: 'WhatsApp', icon: MessageSquare, color: '#10B981' },
-                  { id: 'TELEGRAM', label: 'Telegram', icon: MessageCircle, color: '#0EA5E9' },
-                  { id: 'SMS', label: 'SMS', icon: Phone, color: '#A855F7' },
+                  { id: 'TELEGRAM', label: 'Telegram', icon: MessageCircle, color: '#DAAE62' },
+                  { id: 'SMS', label: 'SMS', icon: Phone, color: '#ECC986' },
                 ].map((tab) => {
                   const active = activeDraftTab === tab.id;
                   const TabIcon = tab.icon;
@@ -2116,9 +2116,9 @@ export default function OmnichannelInbox({
                           marginTop: '8px',
                           padding: '5px 12px',
                           borderRadius: '6px',
-                          background: 'rgba(6, 182, 212, 0.2)',
-                          border: '1px solid rgba(6, 182, 212, 0.4)',
-                          color: '#38BDF8',
+                          background: 'rgba(218, 174, 98, 0.2)',
+                          border: '1px solid rgba(218, 174, 98, 0.4)',
+                          color: '#ECC986',
                           fontSize: '0.72rem',
                           fontWeight: '700',
                           cursor: 'pointer',
@@ -2137,12 +2137,12 @@ export default function OmnichannelInbox({
                       <div style={{
                         fontSize: '0.74rem',
                         padding: '6px 10px',
-                        background: 'rgba(6, 182, 212, 0.12)',
-                        border: '1px solid rgba(6, 182, 212, 0.25)',
+                        background: 'rgba(218, 174, 98, 0.12)',
+                        border: '1px solid rgba(218, 174, 98, 0.25)',
                         borderRadius: '6px',
                         color: '#F8FAFC',
                       }}>
-                        <strong style={{ color: '#38BDF8' }}>Subject:</strong> {currentDraft.subject}
+                        <strong style={{ color: '#ECC986' }}>Subject:</strong> {currentDraft.subject}
                       </div>
                     )}
                     <div style={{
@@ -2197,7 +2197,7 @@ export default function OmnichannelInbox({
                           flex: 1,
                           padding: '7px 10px',
                           borderRadius: '6px',
-                          background: 'linear-gradient(135deg, #10B981, #06B6D4)',
+                          background: 'linear-gradient(135deg, #10B981, #DAAE62)',
                           border: 'none',
                           color: '#04101A',
                           fontSize: '0.72rem',
@@ -2222,9 +2222,9 @@ export default function OmnichannelInbox({
             <div style={{
               padding: '16px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%)',
-              border: '1px solid rgba(6, 182, 212, 0.4)',
-              boxShadow: '0 8px 32px rgba(6, 182, 212, 0.12)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(218, 174, 98, 0.08) 100%)',
+              border: '1px solid rgba(218, 174, 98, 0.4)',
+              boxShadow: '0 8px 32px rgba(218, 174, 98, 0.12)',
               display: 'flex',
               flexDirection: 'column',
               gap: '10px',
@@ -2232,7 +2232,7 @@ export default function OmnichannelInbox({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Sparkles size={16} color="#06B6D4" />
+                  <Sparkles size={16} color="#DAAE62" />
                   <span style={{ fontSize: '0.82rem', fontWeight: '800', color: '#F8FAFC' }}>
                     AI Copilot Draft
                   </span>
@@ -2259,8 +2259,8 @@ export default function OmnichannelInbox({
               {aiSuggestion?.rationale && (
                 <div style={{
                   fontSize: '0.7rem',
-                  color: '#38BDF8',
-                  background: 'rgba(6, 182, 212, 0.12)',
+                  color: '#ECC986',
+                  background: 'rgba(218, 174, 98, 0.12)',
                   padding: '4px 8px',
                   borderRadius: '6px',
                   lineHeight: '1.4',
@@ -2303,7 +2303,7 @@ export default function OmnichannelInbox({
                     flex: 1,
                     padding: '8px 12px',
                     borderRadius: '7px',
-                    background: 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
                     border: 'none',
                     color: '#04101A',
                     fontWeight: '800',
@@ -2358,7 +2358,7 @@ export default function OmnichannelInbox({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Bookmark size={15} color="#06B6D4" />
+                      <Bookmark size={15} color="#DAAE62" />
                       <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
                         Rolling Deal Memory
                       </span>
@@ -2367,8 +2367,8 @@ export default function OmnichannelInbox({
                       fontSize: '0.68rem',
                       padding: '2px 7px',
                       borderRadius: '5px',
-                      background: 'rgba(6, 182, 212, 0.15)',
-                      color: '#38BDF8',
+                      background: 'rgba(218, 174, 98, 0.15)',
+                      color: '#ECC986',
                       fontWeight: '700',
                     }}>
                       Meta 24h Context
@@ -2397,7 +2397,7 @@ export default function OmnichannelInbox({
                     </div>
                     <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
                       <div style={{ fontSize: '0.66rem', color: '#64748B', fontWeight: '700' }}>ORIGIN CHANNEL</div>
-                      <div style={{ fontSize: '0.8rem', color: '#38BDF8', fontWeight: '700', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.8rem', color: '#ECC986', fontWeight: '700', marginTop: '2px' }}>
                         {selectedConversation.dealState?.originChannel || activeLead.source || 'OUTSCRAPER_MAPS'}
                       </div>
                     </div>
@@ -2456,7 +2456,7 @@ export default function OmnichannelInbox({
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B', fontSize: '0.68rem', marginBottom: '3px' }}>
-                            <strong style={{ color: '#38BDF8' }}>{note.authorName || 'Rep'}</strong>
+                            <strong style={{ color: '#ECC986' }}>{note.authorName || 'Rep'}</strong>
                             <span>{new Date(note.createdAt).toLocaleDateString()}</span>
                           </div>
                           <div style={{ color: '#E2E8F0', whiteSpace: 'pre-wrap' }}>{note.content}</div>
@@ -2534,7 +2534,7 @@ export default function OmnichannelInbox({
             width: '480px',
             maxWidth: '92vw',
             background: '#0B1120',
-            border: '1px solid rgba(6, 182, 212, 0.4)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8)',
             padding: '24px',
@@ -2544,7 +2544,7 @@ export default function OmnichannelInbox({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Zap size={20} color="#06B6D4" />
+                <Zap size={20} color="#DAAE62" />
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
                   Simulate Inbound Lead Message
                 </h3>
@@ -2666,7 +2666,7 @@ export default function OmnichannelInbox({
                 style={{
                   padding: '9px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                   border: 'none',
                   color: '#04101A',
                   fontWeight: '800',
@@ -2704,8 +2704,8 @@ export default function OmnichannelInbox({
         }}>
           <div style={{
             background: '#0B1120',
-            border: '1px solid rgba(6, 182, 212, 0.4)',
-            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(6, 182, 212, 0.2)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(218, 174, 98, 0.2)',
             borderRadius: '14px',
             width: '540px',
             maxWidth: '92vw',
@@ -2720,7 +2720,7 @@ export default function OmnichannelInbox({
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #06B6D4, #10B981)',
+                  background: 'linear-gradient(135deg, #DAAE62, #10B981)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2732,7 +2732,7 @@ export default function OmnichannelInbox({
                     Custom AI Pitch Campaign
                   </h3>
                   <div style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
-                    Personalize & dispatch to <span style={{ color: '#38BDF8', fontWeight: '700' }}>{selectedLeadIds.length} leads</span>
+                    Personalize & dispatch to <span style={{ color: '#ECC986', fontWeight: '700' }}>{selectedLeadIds.length} leads</span>
                   </div>
                 </div>
               </div>
@@ -2757,10 +2757,10 @@ export default function OmnichannelInbox({
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
                 {[
-                  { id: 'AUTO', label: 'Auto (Best)', icon: Sparkles, color: '#06B6D4' },
+                  { id: 'AUTO', label: 'Auto (Best)', icon: Sparkles, color: '#DAAE62' },
                   { id: 'WHATSAPP', label: 'WhatsApp', icon: MessageSquare, color: '#10B981' },
-                  { id: 'EMAIL', label: 'Email', icon: Mail, color: '#38BDF8' },
-                  { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: '#0EA5E9' },
+                  { id: 'EMAIL', label: 'Email', icon: Mail, color: '#ECC986' },
+                  { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: '#DAAE62' },
                 ].map((ch) => {
                   const Icon = ch.icon;
                   const active = bulkChannel === ch.id;
@@ -2880,7 +2880,7 @@ export default function OmnichannelInbox({
                 style={{
                   padding: '9px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                   border: 'none',
                   color: '#04101A',
                   fontWeight: '800',
@@ -2943,7 +2943,7 @@ export default function OmnichannelInbox({
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #10B981 0%, #06B6D4 100%)',
+                  background: 'linear-gradient(135deg, #10B981 0%, #DAAE62 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2985,15 +2985,15 @@ export default function OmnichannelInbox({
               <div style={{
                 padding: '14px 16px',
                 borderRadius: '10px',
-                background: 'rgba(6, 182, 212, 0.08)',
-                border: '1px solid rgba(6, 182, 212, 0.3)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.3)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Sparkles size={15} color="#06B6D4" />
+                    <Sparkles size={15} color="#DAAE62" />
                     <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
                       AI Custom Campaign Template Generator
                     </span>
@@ -3027,7 +3027,7 @@ export default function OmnichannelInbox({
                       background: 'rgba(11, 17, 32, 0.8)',
                       border: '1px solid rgba(255, 255, 255, 0.1)',
                       borderRadius: '6px',
-                      color: '#38BDF8',
+                      color: '#ECC986',
                       fontSize: '0.74rem',
                       padding: '8px 10px',
                       outline: 'none',
@@ -3042,7 +3042,7 @@ export default function OmnichannelInbox({
                     style={{
                       padding: '8px 16px',
                       borderRadius: '6px',
-                      background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                      background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                       border: 'none',
                       color: '#04101A',
                       fontWeight: '800',
@@ -3093,9 +3093,9 @@ export default function OmnichannelInbox({
                             fontSize: '0.65rem',
                             padding: '2px 6px',
                             borderRadius: '4px',
-                            background: tmpl.category === 'UTILITY' ? 'rgba(6, 182, 212, 0.15)' : 'rgba(168, 85, 247, 0.15)',
-                            color: tmpl.category === 'UTILITY' ? '#06B6D4' : '#C084FC',
-                            border: `1px solid ${tmpl.category === 'UTILITY' ? 'rgba(6, 182, 212, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`,
+                            background: tmpl.category === 'UTILITY' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(168, 85, 247, 0.15)',
+                            color: tmpl.category === 'UTILITY' ? '#DAAE62' : '#ECC986',
+                            border: `1px solid ${tmpl.category === 'UTILITY' ? 'rgba(218, 174, 98, 0.3)' : 'rgba(168, 85, 247, 0.3)'}`,
                             fontWeight: '700',
                           }}>
                             {tmpl.category}
@@ -3150,7 +3150,7 @@ export default function OmnichannelInbox({
                             style={{
                               padding: '5px 12px',
                               borderRadius: '6px',
-                              background: 'linear-gradient(135deg, #10B981, #06B6D4)',
+                              background: 'linear-gradient(135deg, #10B981, #DAAE62)',
                               border: 'none',
                               color: '#04101A',
                               fontSize: '0.72rem',
@@ -3189,9 +3189,9 @@ export default function OmnichannelInbox({
                                 fontSize: '0.68rem',
                                 padding: '2px 8px',
                                 borderRadius: '4px',
-                                background: 'rgba(59, 130, 246, 0.15)',
+                                background: 'rgba(218, 174, 98, 0.15)',
                                 color: '#60A5FA',
-                                border: '1px solid rgba(59, 130, 246, 0.3)',
+                                border: '1px solid rgba(218, 174, 98, 0.3)',
                                 fontWeight: '600',
                               }}
                             >

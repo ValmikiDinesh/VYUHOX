@@ -117,6 +117,7 @@ describe('WP-06.5: Sovereign Brand Tenancy & Dual Regional Price Books Suite', (
       Workspace.deleteMany({ name: /WP06\.5 Test/ }),
       User.deleteMany({ email: /@wp065-test\.io/ }),
     ]);
+    await mongoose.disconnect();
   });
 
   describe('1. Strict 1:1 Client-to-Business Lock', () => {

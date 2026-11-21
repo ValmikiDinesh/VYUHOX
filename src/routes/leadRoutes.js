@@ -8,6 +8,7 @@ import { BusinessBrain } from '../models/BusinessBrain.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { AiOutreachDrafter } from '../services/messaging/AiOutreachDrafter.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
+import { AutonomousPlaybookEngine } from '../services/playbooks/AutonomousPlaybookEngine.js';
 
 const router = express.Router();
 
@@ -314,6 +315,11 @@ router.post('/', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (re
     // Prepare specialized, customized script for newly created lead without auto-dispatching
     AiOutreachDrafter.draftScriptsForLeads(workspaceId, { leadIds: [lead._id], io: req.app.get('io') }).catch((err) => {
       console.warn('[LeadRoutes] Script draft error:', err.message);
+    });
+
+    // WP-07: Trigger 60-second autonomous speed-to-lead playbook non-blockingly
+    AutonomousPlaybookEngine.triggerSpeedToLead(workspaceId, lead._id).catch((err) => {
+      console.warn('[LeadRoutes] Speed-to-lead trigger notice:', err.message);
     });
 
     return res.status(201).json({ success: true, lead, deduplicated: false });

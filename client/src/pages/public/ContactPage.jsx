@@ -79,11 +79,11 @@ export default function ContactPage({
         style={{
           padding: '80px 24px 40px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             ENTERPRISE ARCHITECTURE TEAM
           </Badge>
 
@@ -101,7 +101,7 @@ export default function ContactPage({
             Schedule an{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -327,7 +327,7 @@ export default function ContactPage({
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <Mail size={18} color="#818CF8" style={{ marginTop: '2px' }} />
+                  <Mail size={18} color="#ECC986" style={{ marginTop: '2px' }} />
                   <div>
                     <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Enterprise Sales</div>
                     <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>enterprise@vyuhox.com</div>

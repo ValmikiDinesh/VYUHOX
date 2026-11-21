@@ -180,11 +180,11 @@ export default function PricingPage({
         style={{
           padding: '80px 24px 40px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.18), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.18), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             TRANSPARENT VALUE-BASED PRICING
           </Badge>
 
@@ -202,7 +202,7 @@ export default function PricingPage({
             Predictable Economics.{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -231,7 +231,7 @@ export default function PricingPage({
               <button
                 onClick={() => setBillingCycle('monthly')}
                 style={{
-                  background: !isAnnual ? '#4F46E5' : 'transparent',
+                  background: !isAnnual ? '#9A7230' : 'transparent',
                   color: !isAnnual ? '#FFFFFF' : '#94A3B8',
                   border: 'none',
                   borderRadius: '6px',
@@ -247,7 +247,7 @@ export default function PricingPage({
               <button
                 onClick={() => setBillingCycle('annual')}
                 style={{
-                  background: isAnnual ? '#4F46E5' : 'transparent',
+                  background: isAnnual ? '#9A7230' : 'transparent',
                   color: isAnnual ? '#FFFFFF' : '#94A3B8',
                   border: 'none',
                   borderRadius: '6px',
@@ -292,8 +292,8 @@ export default function PricingPage({
                 <button
                   onClick={() => setCurrency('USD')}
                   style={{
-                    background: currency === 'USD' ? 'rgba(99, 102, 241, 0.3)' : 'transparent',
-                    color: currency === 'USD' ? '#818CF8' : '#94A3B8',
+                    background: currency === 'USD' ? 'rgba(218, 174, 98, 0.3)' : 'transparent',
+                    color: currency === 'USD' ? '#ECC986' : '#94A3B8',
                     border: 'none',
                     borderRadius: '6px',
                     padding: '6px 12px',
@@ -307,8 +307,8 @@ export default function PricingPage({
                 <button
                   onClick={() => setCurrency('INR')}
                   style={{
-                    background: currency === 'INR' ? 'rgba(99, 102, 241, 0.3)' : 'transparent',
-                    color: currency === 'INR' ? '#818CF8' : '#94A3B8',
+                    background: currency === 'INR' ? 'rgba(218, 174, 98, 0.3)' : 'transparent',
+                    color: currency === 'INR' ? '#ECC986' : '#94A3B8',
                     border: 'none',
                     borderRadius: '6px',
                     padding: '6px 12px',
@@ -380,7 +380,7 @@ export default function PricingPage({
                       borderRadius: '8px',
                       padding: '10px 14px',
                       fontSize: '0.75rem',
-                      color: '#818CF8',
+                      color: '#ECC986',
                       fontWeight: '600',
                       marginBottom: '24px',
                     }}
@@ -477,7 +477,7 @@ export default function PricingPage({
                 <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
                   <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Utility Capability</th>
                   <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>USD Rate</th>
-                  <th style={{ padding: '16px 20px', color: '#818CF8', fontWeight: '700' }}>INR Equivalent</th>
+                  <th style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '700' }}>INR Equivalent</th>
                   <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Billing Model</th>
                 </tr>
               </thead>
@@ -497,7 +497,7 @@ export default function PricingPage({
                   >
                     <td style={{ padding: '16px 20px', fontWeight: '600', color: '#F8FAFC' }}>{row.item}</td>
                     <td style={{ padding: '16px 20px', color: '#CBD5E1' }}>{row.usd}</td>
-                    <td style={{ padding: '16px 20px', color: '#818CF8', fontWeight: '600' }}>{row.inr}</td>
+                    <td style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '600' }}>{row.inr}</td>
                     <td style={{ padding: '16px 20px', color: '#94A3B8' }}>{row.model}</td>
                   </tr>
                 ))}
@@ -534,7 +534,7 @@ export default function PricingPage({
                   </h4>
                   <ChevronDown
                     size={18}
-                    color="#818CF8"
+                    color="#ECC986"
                     style={{
                       transform: isOpen ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.2s ease',

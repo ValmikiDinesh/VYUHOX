@@ -43,7 +43,7 @@ export default function IcpCalculator({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -68,7 +68,7 @@ export default function IcpCalculator({ onNavigateHome }) {
       {/* Main Container */}
       <div style={{ maxWidth: '860px', width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <div style={{ textAlign: 'center', padding: '10px 0 20px' }}>
-          <span className="badge badge-purple" style={{ marginBottom: '10px', display: 'inline-flex', gap: '6px' }}>
+          <span className="badge badge-gold" style={{ marginBottom: '10px', display: 'inline-flex', gap: '6px' }}>
             <Sparkles size={13} /> FREE PROGRAMMATIC LINK MAGNET • ZERO SIGNUP REQUIRED
           </span>
           <h1 style={{ fontSize: '2.4rem', fontWeight: '900', letterSpacing: '-0.03em', margin: '8px 0' }}>
@@ -135,7 +135,7 @@ export default function IcpCalculator({ onNavigateHome }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
               <h3 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Users size={18} color="#06B6D4" /> 3 High-Conversion Buyer Personas for "{result.industry}"
+                <Users size={18} color="#DAAE62" /> 3 High-Conversion Buyer Personas for "{result.industry}"
               </h3>
               <span className="badge badge-emerald">Deduction Complete</span>
             </div>
@@ -146,14 +146,14 @@ export default function IcpCalculator({ onNavigateHome }) {
                   padding: '22px',
                   borderRadius: '14px',
                   background: 'rgba(15, 23, 42, 0.85)',
-                  border: '1px solid rgba(6, 182, 212, 0.25)',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                 }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>Persona {idx + 1}</span>
+                      <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>Persona {idx + 1}</span>
                       <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: '700' }}>{p.urgencyLevel} Urgency</span>
                     </div>
 
@@ -195,8 +195,8 @@ export default function IcpCalculator({ onNavigateHome }) {
               marginTop: '10px',
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(6, 182, 212, 0.12) 100%)',
-              border: '1px solid rgba(139, 92, 246, 0.35)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.12) 100%)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',

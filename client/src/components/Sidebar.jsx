@@ -99,6 +99,12 @@ export default function Sidebar({
           icon: Users,
         },
         {
+          id: 'playbooks',
+          label: 'Revenue Playbooks',
+          icon: Zap,
+          badge: 'Autonomous',
+        },
+        {
           id: 'inbox',
           label: 'Omnichannel Inbox',
           icon: MessageSquare,
@@ -239,11 +245,11 @@ export default function Sidebar({
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 14px rgba(2, 132, 199, 0.4)',
+                boxShadow: '0 0 14px rgba(218, 174, 98, 0.4)',
                 color: '#FFFFFF',
                 flexShrink: 0,
                 cursor: onViewLanding ? 'pointer' : 'default',
@@ -273,9 +279,9 @@ export default function Sidebar({
                       fontWeight: '700',
                       padding: '1px 5px',
                       borderRadius: '4px',
-                      background: 'rgba(56, 189, 248, 0.12)',
-                      color: '#38BDF8',
-                      border: '1px solid rgba(56, 189, 248, 0.25)',
+                      background: 'rgba(218, 174, 98, 0.12)',
+                      color: '#ECC986',
+                      border: '1px solid rgba(218, 174, 98, 0.25)',
                     }}
                   >
                     GTM 1.0
@@ -395,9 +401,9 @@ export default function Sidebar({
                         borderRadius: '8px',
                         border: 'none',
                         background: isActive
-                          ? 'rgba(56, 189, 248, 0.12)'
+                          ? 'rgba(218, 174, 98, 0.12)'
                           : isSanjayaAction
-                          ? 'rgba(99, 102, 241, 0.08)'
+                          ? 'rgba(218, 174, 98, 0.08)'
                           : 'transparent',
                         color: isActive
                           ? '#FFFFFF'
@@ -414,7 +420,7 @@ export default function Sidebar({
                       onMouseEnter={(e) => {
                         if (!isActive) {
                           e.currentTarget.style.background = isSanjayaAction
-                            ? 'rgba(99, 102, 241, 0.14)'
+                            ? 'rgba(218, 174, 98, 0.14)'
                             : 'rgba(255, 255, 255, 0.04)';
                           e.currentTarget.style.color = '#FFFFFF';
                         }
@@ -422,7 +428,7 @@ export default function Sidebar({
                       onMouseLeave={(e) => {
                         if (!isActive) {
                           e.currentTarget.style.background = isSanjayaAction
-                            ? 'rgba(99, 102, 241, 0.08)'
+                            ? 'rgba(218, 174, 98, 0.08)'
                             : 'transparent';
                           e.currentTarget.style.color = isSanjayaAction ? '#A5B4FC' : '#94A3B8';
                         }
@@ -437,9 +443,9 @@ export default function Sidebar({
                             top: '6px',
                             bottom: '6px',
                             width: '3px',
-                            background: '#38BDF8',
+                            background: '#ECC986',
                             borderRadius: '0 2px 2px 0',
-                            boxShadow: '0 0 8px #38BDF8',
+                            boxShadow: '0 0 8px #ECC986',
                           }}
                         />
                       )}
@@ -448,9 +454,9 @@ export default function Sidebar({
                         size={16}
                         style={{
                           color: isActive
-                            ? '#38BDF8'
+                            ? '#ECC986'
                             : isSanjayaAction
-                            ? '#818CF8'
+                            ? '#ECC986'
                             : '#64748B',
                           flexShrink: 0,
                         }}
@@ -469,9 +475,9 @@ export default function Sidebar({
                             fontWeight: '700',
                             padding: '1px 5px',
                             borderRadius: '4px',
-                            background: 'rgba(99, 102, 241, 0.2)',
+                            background: 'rgba(218, 174, 98, 0.2)',
                             color: '#C7D2FE',
-                            border: '1px solid rgba(99, 102, 241, 0.35)',
+                            border: '1px solid rgba(218, 174, 98, 0.35)',
                           }}
                         >
                           {item.badge}
@@ -550,7 +556,7 @@ export default function Sidebar({
                   padding: '3px 8px',
                   fontSize: '0.72rem',
                   borderRadius: '5px',
-                  background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                   color: '#FFFFFF',
                   border: 'none',
                   cursor: 'pointer',
@@ -589,7 +595,7 @@ export default function Sidebar({
                   width: '28px',
                   height: '28px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

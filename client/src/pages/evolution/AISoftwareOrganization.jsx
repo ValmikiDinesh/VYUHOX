@@ -345,7 +345,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
         <div style={{ padding: '20px 18px', borderBottom: 'var(--border-hairline, 1px solid rgba(255, 255, 255, 0.08))', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#38BDF8', boxShadow: '0 0 10px #38BDF8' }} />
+              <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ECC986', boxShadow: '0 0 10px #ECC986' }} />
               <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', letterSpacing: '0.04em', color: '#FFFFFF', margin: 0 }}>VYUHOX AI ORG</h1>
             </div>
             <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '3px' }}>Autonomous Software Enterprise</div>
@@ -362,9 +362,9 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
         <div style={{ padding: '12px 16px', background: 'var(--surface-2, #141A26)', borderBottom: 'var(--border-hairline, 1px solid rgba(255, 255, 255, 0.08))', fontSize: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <span style={{ color: '#64748B' }}>Cycle: </span>
-            <strong style={{ color: '#38BDF8' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
+            <strong style={{ color: '#ECC986' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
           </div>
-          <span style={{ background: 'rgba(2, 132, 199, 0.2)', color: '#38BDF8', border: '1px solid rgba(2, 132, 199, 0.4)', borderRadius: '4px', padding: '2px 6px', fontSize: '0.7rem', fontWeight: '700' }}>
+          <span style={{ background: 'rgba(218, 174, 98, 0.2)', color: '#ECC986', border: '1px solid rgba(218, 174, 98, 0.4)', borderRadius: '4px', padding: '2px 6px', fontSize: '0.7rem', fontWeight: '700' }}>
             {cycle?.currentStage || 'INITIALIZED'}
           </span>
         </div>
@@ -385,9 +385,9 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                   gap: '10px',
                   padding: '9px 12px',
                   borderRadius: '6px',
-                  border: isActive ? '1px solid #0284C7' : '1px solid transparent',
-                  background: isActive ? 'rgba(2, 132, 199, 0.15)' : 'transparent',
-                  color: isActive ? '#38BDF8' : '#94A3B8',
+                  border: isActive ? '1px solid #DAAE62' : '1px solid transparent',
+                  background: isActive ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
+                  color: isActive ? '#ECC986' : '#94A3B8',
                   fontSize: '0.8125rem',
                   fontWeight: isActive ? '600' : '500',
                   textAlign: 'left',
@@ -396,9 +396,9 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Icon size={16} color={isActive ? '#38BDF8' : '#64748B'} />
+                <Icon size={16} color={isActive ? '#ECC986' : '#64748B'} />
                 <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
-                {isActive && <ChevronRight size={14} color="#38BDF8" />}
+                {isActive && <ChevronRight size={14} color="#ECC986" />}
               </button>
             );
           })}
@@ -425,7 +425,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
             <h2 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
               {navItems.find((n) => n.id === activeNav)?.label}
             </h2>
-            <span style={{ fontSize: '0.75rem', background: '#1E293B', color: '#38BDF8', padding: '3px 8px', borderRadius: '4px', border: '1px solid #334155' }}>
+            <span style={{ fontSize: '0.75rem', background: '#1E293B', color: '#ECC986', padding: '3px 8px', borderRadius: '4px', border: '1px solid #334155' }}>
               Stage: {cycle?.currentStage || 'IDLE'}
             </span>
           </div>
@@ -445,7 +445,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <button
                 onClick={handleTriggerResearch}
                 disabled={loading}
-                style={{ background: 'linear-gradient(90deg, #0284C7 0%, #0369A1 100%)', border: 'none', color: '#FFFFFF', padding: '7px 16px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+                style={{ background: 'linear-gradient(90deg, #DAAE62 0%, #0369A1 100%)', border: 'none', color: '#FFFFFF', padding: '7px 16px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
               >
                 <Play size={13} fill="#FFFFFF" />
                 Run Autonomous Audit & Research
@@ -485,7 +485,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <button
                 onClick={handleAuthorizeRelease}
                 disabled={loading}
-                style={{ background: 'linear-gradient(90deg, #38BDF8 0%, #0284C7 100%)', border: 'none', color: '#0F172A', padding: '7px 16px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '800', cursor: 'pointer' }}
+                style={{ background: 'linear-gradient(90deg, #ECC986 0%, #DAAE62 100%)', border: 'none', color: '#0F172A', padding: '7px 16px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '800', cursor: 'pointer' }}
               >
                 🚀 Authorize Production Release
               </button>
@@ -502,13 +502,13 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '6px' }}>ACTIVE IMPROVEMENT CYCLE</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#38BDF8' }}>{cycle?.cycleId || 'Active Cycle'}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986' }}>{cycle?.cycleId || 'Active Cycle'}</div>
                   <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: '4px' }}>Stage: {cycle?.currentStage}</div>
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '6px' }}>WORKFORCE ONLINE</div>
                   <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#FFFFFF' }}>20 Specialized Agents</div>
-                  <div style={{ fontSize: '0.72rem', color: '#38BDF8', marginTop: '4px' }}>5 Executive Departments</div>
+                  <div style={{ fontSize: '0.72rem', color: '#ECC986', marginTop: '4px' }}>5 Executive Departments</div>
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '6px' }}>REPORTS & SPECIFICATIONS</div>
@@ -542,11 +542,11 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                       style={{
                         padding: '12px',
                         borderRadius: '6px',
-                        background: step.active ? 'rgba(2, 132, 199, 0.15)' : '#0A0F1D',
-                        border: step.active ? '1px solid #0284C7' : '1px solid #1E293B',
+                        background: step.active ? 'rgba(218, 174, 98, 0.15)' : '#0A0F1D',
+                        border: step.active ? '1px solid #DAAE62' : '1px solid #1E293B',
                       }}
                     >
-                      <div style={{ fontSize: '0.8rem', fontWeight: '700', color: step.active ? '#38BDF8' : '#64748B' }}>{step.title}</div>
+                      <div style={{ fontSize: '0.8rem', fontWeight: '700', color: step.active ? '#ECC986' : '#64748B' }}>{step.title}</div>
                       <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '4px' }}>{step.desc}</div>
                     </div>
                   ))}
@@ -557,7 +557,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <h3 style={{ fontSize: '0.875rem', fontWeight: '700', color: '#F1F5F9', marginTop: 0, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Activity size={16} color="#38BDF8" />
+                    <Activity size={16} color="#ECC986" />
                     LIVE AGENT ORCHESTRATION FEED
                   </h3>
                   <div style={{ maxHeight: '280px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -678,7 +678,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                     <button
                       type="submit"
                       disabled={loading}
-                      style={{ background: '#0284C7', border: 'none', color: '#FFFFFF', padding: '8px 20px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '700', cursor: 'pointer' }}
+                      style={{ background: '#DAAE62', border: 'none', color: '#FFFFFF', padding: '8px 20px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: '700', cursor: 'pointer' }}
                     >
                       Save Configuration
                     </button>
@@ -700,7 +700,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 </div>
                 <button
                   onClick={handleRescanDigitalTwin}
-                  style={{ background: '#0284C7', border: 'none', color: '#FFFFFF', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '600', cursor: 'pointer' }}
+                  style={{ background: '#DAAE62', border: 'none', color: '#FFFFFF', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: '600', cursor: 'pointer' }}
                 >
                   Force Rescan
                 </button>
@@ -708,7 +708,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#38BDF8' }}>Scanned Frontend Views ({digitalTwin?.websiteStructure?.pages?.length || 0})</h4>
+                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#ECC986' }}>Scanned Frontend Views ({digitalTwin?.websiteStructure?.pages?.length || 0})</h4>
                   <div style={{ maxHeight: '350px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {(digitalTwin?.websiteStructure?.pages || []).map((p, i) => (
                       <div key={i} style={{ padding: '6px 8px', background: '#0A0F1D', borderRadius: '4px', fontSize: '0.72rem' }}>
@@ -720,7 +720,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 </div>
 
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#38BDF8' }}>API Route Modules ({digitalTwin?.apisAndIntegrations?.routeGroups?.length || 0})</h4>
+                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#ECC986' }}>API Route Modules ({digitalTwin?.apisAndIntegrations?.routeGroups?.length || 0})</h4>
                   <div style={{ maxHeight: '350px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {(digitalTwin?.apisAndIntegrations?.routeGroups || []).map((rg, i) => (
                       <div key={i} style={{ padding: '6px 8px', background: '#0A0F1D', borderRadius: '4px', fontSize: '0.72rem' }}>
@@ -732,7 +732,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 </div>
 
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
-                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#38BDF8' }}>Database Schemas ({digitalTwin?.databaseSchemaGraph?.models?.length || 0})</h4>
+                  <h4 style={{ margin: '0 0 10px', fontSize: '0.8rem', color: '#ECC986' }}>Database Schemas ({digitalTwin?.databaseSchemaGraph?.models?.length || 0})</h4>
                   <div style={{ maxHeight: '350px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {(digitalTwin?.databaseSchemaGraph?.models || []).map((m, i) => (
                       <div key={i} style={{ padding: '6px 8px', background: '#0A0F1D', borderRadius: '4px', fontSize: '0.72rem' }}>
@@ -783,7 +783,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 ].map((c) => (
                   <div key={c.name} style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontWeight: '700', color: '#38BDF8', fontSize: '0.85rem' }}>{c.name}</span>
+                      <span style={{ fontWeight: '700', color: '#ECC986', fontSize: '0.85rem' }}>{c.name}</span>
                       <span style={{ fontSize: '0.7rem', color: '#64748B' }}>{c.category}</span>
                     </div>
                     <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: '4px' }}>Pricing: {c.pricing}</div>
@@ -806,7 +806,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 {agents.map((ag) => (
                   <div key={ag.id} style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontWeight: '700', color: '#38BDF8', fontSize: '0.82rem' }}>{ag.id}: {ag.name}</span>
+                      <span style={{ fontWeight: '700', color: '#ECC986', fontSize: '0.82rem' }}>{ag.id}: {ag.name}</span>
                       <span style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', borderRadius: '4px', padding: '2px 6px', fontSize: '0.7rem' }}>{ag.status}</span>
                     </div>
                     <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>Department: <strong style={{ color: '#F1F5F9' }}>{ag.department}</strong></div>
@@ -835,7 +835,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                   messages.map((m) => (
                     <div key={m.messageId} style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: '#64748B' }}>
-                        <span>From: <strong style={{ color: '#38BDF8' }}>{m.senderAgent}</strong> ➔ To: <strong style={{ color: '#10B981' }}>{m.recipientAgent}</strong></span>
+                        <span>From: <strong style={{ color: '#ECC986' }}>{m.senderAgent}</strong> ➔ To: <strong style={{ color: '#10B981' }}>{m.recipientAgent}</strong></span>
                         <span>{new Date(m.createdAt).toLocaleTimeString()}</span>
                       </div>
                       <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#F1F5F9', marginTop: '4px' }}>{m.subject}</div>
@@ -861,14 +861,14 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                       style={{
                         padding: '10px',
                         borderRadius: '6px',
-                        background: selectedDoc?.docId === d.docId ? 'rgba(2, 132, 199, 0.2)' : '#0A0F1D',
-                        border: selectedDoc?.docId === d.docId ? '1px solid #0284C7' : '1px solid #1E293B',
+                        background: selectedDoc?.docId === d.docId ? 'rgba(218, 174, 98, 0.2)' : '#0A0F1D',
+                        border: selectedDoc?.docId === d.docId ? '1px solid #DAAE62' : '1px solid #1E293B',
                         textAlign: 'left',
                         cursor: 'pointer',
                         color: '#F1F5F9',
                       }}
                     >
-                      <div style={{ fontSize: '0.78rem', fontWeight: '700', color: selectedDoc?.docId === d.docId ? '#38BDF8' : '#F1F5F9' }}>{d.title}</div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: '700', color: selectedDoc?.docId === d.docId ? '#ECC986' : '#F1F5F9' }}>{d.title}</div>
                       <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>{d.filename} • v{d.version}</div>
                     </button>
                   ))}
@@ -884,7 +884,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1E293B', paddingBottom: '12px', marginBottom: '16px' }}>
                       <div>
-                        <h3 style={{ margin: 0, fontSize: '1rem', color: '#38BDF8' }}>{selectedDoc.title}</h3>
+                        <h3 style={{ margin: 0, fontSize: '1rem', color: '#ECC986' }}>{selectedDoc.title}</h3>
                         <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '4px' }}>
                           File: <code>{selectedDoc.filename}</code> • Agent: {selectedDoc.agentRole} • Version: v{selectedDoc.version}
                         </div>
@@ -1023,7 +1023,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                   { seat: 'QA_DIR', name: 'QA Director', focus: 'Failure Thresholds' },
                 ].map((s) => (
                   <div key={s.seat} style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '12px' }}>
-                    <div style={{ fontWeight: '700', color: '#38BDF8', fontSize: '0.8rem' }}>{s.name}</div>
+                    <div style={{ fontWeight: '700', color: '#ECC986', fontSize: '0.8rem' }}>{s.name}</div>
                     <div style={{ fontSize: '0.7rem', color: '#64748B', marginTop: '2px' }}>Focus: {s.focus}</div>
                   </div>
                 ))}
@@ -1047,7 +1047,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '700' }}>Developer Tasks & Requirement Traceability Matrix</h3>
-                <span style={{ fontSize: '0.75rem', color: '#38BDF8' }}>{tasks.length} Executed Tasks</span>
+                <span style={{ fontSize: '0.75rem', color: '#ECC986' }}>{tasks.length} Executed Tasks</span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {tasks.map((t) => (
@@ -1079,8 +1079,8 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 {tasks.map((t) => (
                   <div key={t.taskId} style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <GitBranch size={15} color="#38BDF8" />
-                      <span style={{ fontWeight: '700', color: '#38BDF8', fontSize: '0.8rem' }}>{t.featureBranch || 'main'}</span>
+                      <GitBranch size={15} color="#ECC986" />
+                      <span style={{ fontWeight: '700', color: '#ECC986', fontSize: '0.8rem' }}>{t.featureBranch || 'main'}</span>
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#F1F5F9', marginTop: '6px' }}>{t.title}</div>
                     <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '4px' }}>
@@ -1173,7 +1173,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B' }}>P95 LATENCY</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#38BDF8' }}>142 ms</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986' }}>142 ms</div>
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B' }}>CLIENT BUNDLE (GZIP)</div>
@@ -1219,7 +1219,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '6px', padding: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <strong style={{ color: '#38BDF8', fontSize: '0.9rem' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
+                    <strong style={{ color: '#ECC986', fontSize: '0.9rem' }}>{cycle?.cycleId || 'Active Cycle'}</strong>
                     <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '4px' }}>Objective: {cycle?.objective}</div>
                   </div>
                   <span style={{ background: '#10B981', color: '#0F172A', padding: '3px 8px', borderRadius: '4px', fontSize: '0.72rem', fontWeight: '800' }}>
@@ -1236,7 +1236,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>
                   <div style={{ fontSize: '0.75rem', color: '#64748B' }}>TOTAL TOKENS PROCESSED</div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#38BDF8' }}>{cycle?.tokensUsed?.toLocaleString() || '77,141'}</div>
+                  <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#ECC986' }}>{cycle?.tokensUsed?.toLocaleString() || '77,141'}</div>
                   <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '4px' }}>Across Gemini 3.5 Flash & 3.8 Flash</div>
                 </div>
                 <div style={{ background: '#0F172A', border: '1px solid #1E293B', borderRadius: '8px', padding: '16px' }}>

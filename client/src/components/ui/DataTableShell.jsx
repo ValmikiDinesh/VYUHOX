@@ -108,8 +108,8 @@ export default function DataTableShell({
                       style={{
                         width: '16px',
                         height: '16px',
-                        border: '2px solid rgba(56, 189, 248, 0.3)',
-                        borderTopColor: '#38BDF8',
+                        border: '2px solid rgba(218, 174, 98, 0.3)',
+                        borderTopColor: '#ECC986',
                         borderRadius: '50%',
                         animation: 'spin 0.8s linear infinite',
                       }}

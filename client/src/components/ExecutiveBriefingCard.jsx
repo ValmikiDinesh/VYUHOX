@@ -56,11 +56,11 @@ export default function ExecutiveBriefingCard({
   return (
     <div style={{
       background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%)',
-      border: '1px solid rgba(6, 182, 212, 0.35)',
+      border: '1px solid rgba(218, 174, 98, 0.35)',
       borderRadius: '20px',
       padding: '24px 28px',
       marginBottom: '28px',
-      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(6, 182, 212, 0.15)',
+      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(218, 174, 98, 0.15)',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -89,11 +89,11 @@ export default function ExecutiveBriefingCard({
             width: '38px',
             height: '38px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(6, 182, 212, 0.4)',
+            boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
           }}>
             <Sparkles size={20} color="#040710" />
           </div>
@@ -128,7 +128,7 @@ export default function ExecutiveBriefingCard({
               borderRadius: '8px',
               background: 'rgba(255, 255, 255, 0.05)',
               border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#38BDF8',
+              color: '#ECC986',
               fontSize: '0.72rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -166,7 +166,7 @@ export default function ExecutiveBriefingCard({
       }}>
         <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
           <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>24h Leads Audited</div>
-          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#38BDF8', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
             +{kpis.leadsScraped24h ?? 0}
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function ExecutiveBriefingCard({
         </div>
         <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
           <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Blended ROAS</div>
-          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#A855F7', marginTop: '2px' }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
             {kpis.blendedRoas ? `${kpis.blendedRoas}x` : '0.00x'}
           </div>
         </div>
@@ -228,8 +228,8 @@ export default function ExecutiveBriefingCard({
                       fontWeight: '800',
                       padding: '2px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(6, 182, 212, 0.15)',
-                      color: '#38BDF8',
+                      background: 'rgba(218, 174, 98, 0.15)',
+                      color: '#ECC986',
                     }}>
                       {card.actionType}
                     </span>
@@ -258,7 +258,7 @@ export default function ExecutiveBriefingCard({
                       style={{
                         padding: '8px 16px',
                         borderRadius: '8px',
-                        background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                        background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                         border: 'none',
                         color: '#040710',
                         fontSize: '0.76rem',
@@ -267,7 +267,7 @@ export default function ExecutiveBriefingCard({
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: '0 0 14px rgba(6, 182, 212, 0.3)',
+                        boxShadow: '0 0 14px rgba(218, 174, 98, 0.3)',
                       }}
                     >
                       <Zap size={13} className={isExecuting ? 'animate-spin' : ''} />

@@ -57,13 +57,13 @@ export default function ModeSwitchModal({
         maxWidth: '92vw',
         padding: '32px',
         borderRadius: '16px',
-        border: '1px solid rgba(6, 182, 212, 0.3)',
+        border: '1px solid rgba(218, 174, 98, 0.3)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span className="badge badge-cyan" style={{ fontSize: '0.7rem' }}>
+              <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>
                 Phase 10 Engine
               </span>
               <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
@@ -95,10 +95,10 @@ export default function ModeSwitchModal({
               padding: '24px',
               borderRadius: '14px',
               background: selectedMode === 'TOOL'
-                ? 'rgba(6, 182, 212, 0.08)'
+                ? 'rgba(218, 174, 98, 0.08)'
                 : 'rgba(15, 23, 42, 0.6)',
               border: selectedMode === 'TOOL'
-                ? '2px solid #06B6D4'
+                ? '2px solid #DAAE62'
                 : '1px solid rgba(255, 255, 255, 0.08)',
               cursor: 'pointer',
               display: 'flex',
@@ -114,18 +114,18 @@ export default function ModeSwitchModal({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  background: 'rgba(6, 182, 212, 0.15)',
+                  background: 'rgba(218, 174, 98, 0.15)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                  <Wrench size={20} color="#38BDF8" />
+                  <Wrench size={20} color="#ECC986" />
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: '#F8FAFC' }}>
                     $49<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
                   </div>
-                  <div style={{ fontSize: '0.675rem', color: '#38BDF8', fontWeight: '700' }}>+ Usage Wallet</div>
+                  <div style={{ fontSize: '0.675rem', color: '#ECC986', fontWeight: '700' }}>+ Usage Wallet</div>
                 </div>
               </div>
 
@@ -145,7 +145,7 @@ export default function ModeSwitchModal({
                   'Modular "Hire As You Grow" Agent option ($39/mo)',
                 ].map((feat, idx) => (
                   <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: '#CBD5E1' }}>
-                    <CheckCircle2 size={13} color="#06B6D4" style={{ flexShrink: 0 }} />
+                    <CheckCircle2 size={13} color="#DAAE62" style={{ flexShrink: 0 }} />
                     <span>{feat}</span>
                   </div>
                 ))}
@@ -255,7 +255,7 @@ export default function ModeSwitchModal({
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#38BDF8',
+              color: '#ECC986',
               fontSize: '0.775rem',
               fontWeight: '600',
               cursor: 'pointer',
@@ -279,7 +279,7 @@ export default function ModeSwitchModal({
                 fontSize: '0.8rem',
                 background: selectedMode === 'AI_COMPANY'
                   ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #06B6D4 0%, #0284C7 100%)',
+                  : 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
               }}
             >
               {switching

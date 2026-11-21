@@ -57,7 +57,7 @@ export default function Button({
 
   const variantStyles = {
     primary: {
-      background: 'linear-gradient(180deg, #6366F1 0%, #4F46E5 100%)',
+      background: 'linear-gradient(180deg, #DAAE62 0%, #9A7230 100%)',
       color: '#FFFFFF',
       border: '1px solid rgba(255, 255, 255, 0.18)',
       boxShadow: '0 2px 8px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
@@ -91,9 +91,9 @@ export default function Button({
       boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
     },
     subtle: {
-      background: 'rgba(99, 102, 241, 0.1)',
-      color: '#818CF8',
-      border: '1px solid rgba(99, 102, 241, 0.25)',
+      background: 'rgba(218, 174, 98, 0.1)',
+      color: '#ECC986',
+      border: '1px solid rgba(218, 174, 98, 0.25)',
     },
   }[variant] || variantStyles.primary;
 

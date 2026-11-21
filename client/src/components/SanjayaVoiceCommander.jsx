@@ -105,7 +105,7 @@ export function SafeMarkdownRenderer({ text }) {
     return parts.map((part, pIdx) => {
       if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
         return (
-          <code key={pIdx} style={{ background: 'rgba(0, 0, 0, 0.45)', color: '#38BDF8', padding: '1px 5px', borderRadius: '4px', fontSize: '0.82em', fontFamily: 'monospace' }}>
+          <code key={pIdx} style={{ background: 'rgba(0, 0, 0, 0.45)', color: '#ECC986', padding: '1px 5px', borderRadius: '4px', fontSize: '0.82em', fontFamily: 'monospace' }}>
             {part.slice(1, -1)}
           </code>
         );
@@ -140,7 +140,7 @@ export function SafeMarkdownRenderer({ text }) {
     if (line.startsWith('# ')) {
       flushList();
       elements.push(
-        <h3 key={`h1-${i}`} style={{ fontSize: '1.02rem', fontWeight: '800', color: '#38BDF8', margin: '10px 0 4px 0' }}>
+        <h3 key={`h1-${i}`} style={{ fontSize: '1.02rem', fontWeight: '800', color: '#ECC986', margin: '10px 0 4px 0' }}>
           {renderInlineSpans(line.slice(2))}
         </h3>
       );
@@ -163,7 +163,7 @@ export function SafeMarkdownRenderer({ text }) {
       flushList();
       const content = line.replace(/^#{3,4}\s+/, '');
       elements.push(
-        <h5 key={`h3-${i}`} style={{ fontSize: '0.88rem', fontWeight: '700', color: '#06B6D4', margin: '6px 0 3px 0' }}>
+        <h5 key={`h3-${i}`} style={{ fontSize: '0.88rem', fontWeight: '700', color: '#DAAE62', margin: '6px 0 3px 0' }}>
           {renderInlineSpans(content)}
         </h5>
       );
@@ -1289,7 +1289,7 @@ export default function SanjayaVoiceCommander({
         border: '1px solid rgba(245, 158, 11, 0.35)',
         boxShadow: isCoPilot
           ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(245, 158, 11, 0.25)'
-          : '0 25px 60px -15px rgba(245, 158, 11, 0.25), 0 0 40px rgba(6, 182, 212, 0.15)',
+          : '0 25px 60px -15px rgba(245, 158, 11, 0.25), 0 0 40px rgba(218, 174, 98, 0.15)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -1370,16 +1370,16 @@ export default function SanjayaVoiceCommander({
                     fontFamily: 'monospace',
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(6, 182, 212, 0.15)',
-                    color: '#38BDF8',
-                    border: '1px solid rgba(6, 182, 212, 0.3)',
+                    background: 'rgba(218, 174, 98, 0.15)',
+                    color: '#ECC986',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
                   }}
                   title="Live screen context automatically piped into Sanjaya reasoning"
                 >
-                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#38BDF8', display: 'inline-block' }} />
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#ECC986', display: 'inline-block' }} />
                   Screen: {uiContext.viewLabel}
                 </span>
               )}
@@ -1401,7 +1401,7 @@ export default function SanjayaVoiceCommander({
             <button
               onClick={() => setViewMode('copilot')}
               style={{
-                background: isCoPilot ? '#06B6D4' : 'transparent',
+                background: isCoPilot ? '#DAAE62' : 'transparent',
                 color: isCoPilot ? '#0F172A' : '#94A3B8',
                 border: 'none',
                 borderRadius: '6px',
@@ -1558,9 +1558,9 @@ export default function SanjayaVoiceCommander({
           <button
             onClick={() => setIsGovModalOpen(!isGovModalOpen)}
             style={{
-              background: 'rgba(6, 182, 212, 0.15)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
-              color: '#38BDF8',
+              background: 'rgba(218, 174, 98, 0.15)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
+              color: '#ECC986',
               borderRadius: '6px',
               padding: '3px 8px',
               fontWeight: '700',
@@ -1643,21 +1643,21 @@ export default function SanjayaVoiceCommander({
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
-              background: 'rgba(56, 189, 248, 0.08)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
+              background: 'rgba(218, 174, 98, 0.08)',
+              border: '1px solid rgba(218, 174, 98, 0.25)',
               borderRadius: '6px',
               padding: '2px 6px',
             }}
             title="Sanjaya Voice AI Language"
           >
-            <Languages size={12} color="#38BDF8" />
+            <Languages size={12} color="#ECC986" />
             <select
               value={selectedLang}
               onChange={(e) => handleSelectLanguage(e.target.value)}
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#38BDF8',
+                color: '#ECC986',
                 fontSize: '0.72rem',
                 fontWeight: '700',
                 outline: 'none',
@@ -1723,7 +1723,7 @@ export default function SanjayaVoiceCommander({
         <div
           style={{
             background: 'rgba(15, 23, 42, 0.98)',
-            borderBottom: '1px solid rgba(6, 182, 212, 0.3)',
+            borderBottom: '1px solid rgba(218, 174, 98, 0.3)',
             padding: '12px 18px',
             display: 'flex',
             flexDirection: 'column',
@@ -1754,9 +1754,9 @@ export default function SanjayaVoiceCommander({
                 onClick={() => handleUpdateAutonomyLevel(opt.lvl)}
                 disabled={govUpdating}
                 style={{
-                  background: (governance?.autonomyLevel === opt.lvl) ? 'rgba(6, 182, 212, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                  border: `1px solid ${(governance?.autonomyLevel === opt.lvl) ? '#06B6D4' : 'rgba(255, 255, 255, 0.08)'}`,
-                  color: (governance?.autonomyLevel === opt.lvl) ? '#38BDF8' : '#CBD5E1',
+                  background: (governance?.autonomyLevel === opt.lvl) ? 'rgba(218, 174, 98, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                  border: `1px solid ${(governance?.autonomyLevel === opt.lvl) ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
+                  color: (governance?.autonomyLevel === opt.lvl) ? '#ECC986' : '#CBD5E1',
                   borderRadius: '6px',
                   padding: '6px 8px',
                   textAlign: 'left',
@@ -1819,8 +1819,8 @@ export default function SanjayaVoiceCommander({
                       fontWeight: '800',
                       padding: '1px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(6, 182, 212, 0.15)',
-                      color: '#38BDF8',
+                      background: 'rgba(218, 174, 98, 0.15)',
+                      color: '#ECC986',
                       flexShrink: 0,
                     }}
                   >
@@ -1862,9 +1862,9 @@ export default function SanjayaVoiceCommander({
                 justifyContent: 'space-between',
                 padding: '12px 18px',
                 borderRadius: '14px',
-                background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.18) 0%, rgba(16, 185, 129, 0.12) 100%)',
-                border: '1px solid rgba(6, 182, 212, 0.45)',
-                boxShadow: '0 0 25px rgba(6, 182, 212, 0.3)',
+                background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.18) 0%, rgba(16, 185, 129, 0.12) 100%)',
+                border: '1px solid rgba(218, 174, 98, 0.45)',
+                boxShadow: '0 0 25px rgba(218, 174, 98, 0.3)',
                 marginBottom: '8px',
               }}
             >
@@ -1875,11 +1875,11 @@ export default function SanjayaVoiceCommander({
                     width: '38px',
                     height: '38px',
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 0 15px rgba(6, 182, 212, 0.8)',
+                    boxShadow: '0 0 15px rgba(218, 174, 98, 0.8)',
                   }}
                 >
                   <Bot size={20} color="#04101A" />
@@ -1915,7 +1915,7 @@ export default function SanjayaVoiceCommander({
                       Active Voice
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#38BDF8', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#ECC986', marginTop: '2px' }}>
                     Sub-800ms Voice Synthesis • Addressing Directive
                   </div>
                 </div>
@@ -1930,7 +1930,7 @@ export default function SanjayaVoiceCommander({
                       width: '3px',
                       height: `${h}px`,
                       borderRadius: '3px',
-                      background: i % 2 === 0 ? '#06B6D4' : '#10B981',
+                      background: i % 2 === 0 ? '#DAAE62' : '#10B981',
                       transition: 'height 0.15s ease',
                     }}
                   />
@@ -1962,7 +1962,7 @@ export default function SanjayaVoiceCommander({
                   style={{
                     fontSize: '0.7rem',
                     fontWeight: '700',
-                    color: item.role === 'user' ? '#38BDF8' : '#F59E0B',
+                    color: item.role === 'user' ? '#ECC986' : '#F59E0B',
                     letterSpacing: '0.04em',
                     textTransform: 'uppercase',
                   }}
@@ -1978,18 +1978,18 @@ export default function SanjayaVoiceCommander({
                   borderRadius: item.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                   background:
                     item.role === 'user'
-                      ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)'
+                      ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)'
                       : 'rgba(15, 23, 42, 0.85)',
                   border:
                     item.role === 'user'
-                      ? '1px solid rgba(56, 189, 248, 0.4)'
+                      ? '1px solid rgba(218, 174, 98, 0.4)'
                       : '1px solid rgba(245, 158, 11, 0.25)',
                   color: '#F8FAFC',
                   fontSize: '0.88rem',
                   lineHeight: '1.55',
                   boxShadow:
                     item.role === 'user'
-                      ? '0 4px 15px rgba(2, 132, 199, 0.2)'
+                      ? '0 4px 15px rgba(218, 174, 98, 0.2)'
                       : '0 4px 20px rgba(0, 0, 0, 0.4)',
                 }}
               >
@@ -2039,9 +2039,9 @@ export default function SanjayaVoiceCommander({
                           fontSize: '0.68rem',
                           padding: '2px 6px',
                           borderRadius: '4px',
-                          background: 'rgba(56, 189, 248, 0.15)',
-                          color: '#38BDF8',
-                          border: '1px solid rgba(56, 189, 248, 0.3)',
+                          background: 'rgba(218, 174, 98, 0.15)',
+                          color: '#ECC986',
+                          border: '1px solid rgba(218, 174, 98, 0.3)',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '3px',
@@ -2079,7 +2079,7 @@ export default function SanjayaVoiceCommander({
                     style={{
                       marginTop: '12px',
                       background: 'rgba(15, 23, 42, 0.85)',
-                      border: '1px solid rgba(99, 102, 241, 0.35)',
+                      border: '1px solid rgba(218, 174, 98, 0.35)',
                       borderRadius: '12px',
                       padding: '12px',
                       display: 'flex',
@@ -2125,7 +2125,7 @@ export default function SanjayaVoiceCommander({
                       <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#FBBF24' }}>
                         💳 FINANCIAL AUTHORIZATION REQUIRED
                       </span>
-                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#38BDF8' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986' }}>
                         Cost: ${item.authorizationCard.costUSD.toFixed(2)} USD
                       </span>
                     </div>
@@ -2196,19 +2196,19 @@ export default function SanjayaVoiceCommander({
                   <div
                     style={{
                       marginTop: '12px',
-                      background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
-                      border: '1px solid rgba(6, 182, 212, 0.35)',
+                      background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                      border: '1px solid rgba(218, 174, 98, 0.35)',
                       borderRadius: '12px',
                       padding: '14px 16px',
-                      boxShadow: '0 4px 20px rgba(6, 182, 212, 0.15)',
+                      boxShadow: '0 4px 20px rgba(218, 174, 98, 0.15)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#06B6D4', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#DAAE62', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 8px #10B981' }} />
                         ⚡ JARVIS EXECUTION RECEIPT
                       </span>
-                      <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', background: 'rgba(6, 182, 212, 0.2)', color: '#38BDF8' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.2)', color: '#ECC986' }}>
                         {item.executedTask.agentName} • {item.executedTask.agentRole}
                       </span>
                     </div>
@@ -2255,7 +2255,7 @@ export default function SanjayaVoiceCommander({
                         style={{
                           padding: '7px 14px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                          background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                           border: 'none',
                           color: '#030712',
                           fontWeight: '800',
@@ -2307,8 +2307,8 @@ export default function SanjayaVoiceCommander({
                           key={idx}
                           onClick={() => handleExecuteCommand(act.command)}
                           style={{
-                            background: 'rgba(6, 182, 212, 0.15)',
-                            border: '1px solid rgba(6, 182, 212, 0.4)',
+                            background: 'rgba(218, 174, 98, 0.15)',
+                            border: '1px solid rgba(218, 174, 98, 0.4)',
                             color: '#67E8F9',
                             borderRadius: '16px',
                             padding: '4px 10px',
@@ -2321,11 +2321,11 @@ export default function SanjayaVoiceCommander({
                             transition: 'all 0.15s ease',
                           }}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.background = 'rgba(6, 182, 212, 0.3)';
+                            e.currentTarget.style.background = 'rgba(218, 174, 98, 0.3)';
                             e.currentTarget.style.transform = 'translateY(-1px)';
                           }}
                           onMouseLeave={(e) => {
-                            e.currentTarget.style.background = 'rgba(6, 182, 212, 0.15)';
+                            e.currentTarget.style.background = 'rgba(218, 174, 98, 0.15)';
                             e.currentTarget.style.transform = 'translateY(0)';
                           }}
                         >
@@ -2460,7 +2460,7 @@ export default function SanjayaVoiceCommander({
                     width: '4px',
                     height: `${Math.max(6, (h / 100) * 26)}px`,
                     borderRadius: '2px',
-                    background: i % 2 === 0 ? '#F59E0B' : '#06B6D4',
+                    background: i % 2 === 0 ? '#F59E0B' : '#DAAE62',
                     transition: 'height 0.1s ease',
                   }}
                 />

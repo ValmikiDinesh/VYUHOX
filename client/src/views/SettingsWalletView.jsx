@@ -154,7 +154,7 @@ export default function SettingsWalletView({
   // Visual Brand Kit State (WP-05.5)
   const [visualBrandKit, setVisualBrandKit] = useState({
     logoUrl: '',
-    colors: { primary: '#6366F1', secondary: '#38BDF8', accent: '#10B981', darkNeutral: '#06080D', lightNeutral: '#F8FAFC' },
+    colors: { primary: '#DAAE62', secondary: '#ECC986', accent: '#10B981', darkNeutral: '#06080D', lightNeutral: '#F8FAFC' },
     typography: { headings: 'Plus Jakarta Sans', body: 'Inter' },
     imageryMood: 'High-contrast minimalist dark executive SaaS with subtle glassmorphic gradients',
     photographyStyle: 'Modern cinematic corporate, candid executive, high-depth-of-field, realistic lighting',
@@ -324,9 +324,9 @@ export default function SettingsWalletView({
               fontWeight: '700',
               padding: '2px 8px',
               borderRadius: '9999px',
-              background: 'rgba(56, 189, 248, 0.12)',
-              color: '#38BDF8',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
+              background: 'rgba(218, 174, 98, 0.12)',
+              color: '#ECC986',
+              border: '1px solid rgba(218, 174, 98, 0.25)',
             }}
           >
             Zero-Key Architecture
@@ -365,7 +365,7 @@ export default function SettingsWalletView({
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: isActive ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+                background: isActive ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
                 color: isActive ? '#FFFFFF' : '#94A3B8',
                 fontSize: '0.8125rem',
                 fontWeight: isActive ? '700' : '500',
@@ -385,7 +385,7 @@ export default function SettingsWalletView({
                 }
               }}
             >
-              <Icon size={16} style={{ color: isActive ? '#38BDF8' : '#64748B' }} />
+              <Icon size={16} style={{ color: isActive ? '#ECC986' : '#64748B' }} />
               <span>{tab.label}</span>
             </button>
           );
@@ -428,7 +428,7 @@ export default function SettingsWalletView({
             {/* Current Balance Display */}
             <div
               style={{
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(2, 132, 199, 0.08) 100%)',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(218, 174, 98, 0.08) 100%)',
                 border: '1px solid rgba(16, 185, 129, 0.28)',
                 borderRadius: '12px',
                 padding: '20px',
@@ -455,7 +455,7 @@ export default function SettingsWalletView({
               </div>
               <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
                 {isINR && (
-                  <span style={{ color: '#38BDF8', fontWeight: '600', marginRight: '6px' }}>
+                  <span style={{ color: '#ECC986', fontWeight: '600', marginRight: '6px' }}>
                     (~${rawBalance.toFixed(2)} USD reserve) •
                   </span>
                 )}
@@ -522,7 +522,7 @@ export default function SettingsWalletView({
                     padding: '0 18px',
                     height: '38px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                     color: '#FFFFFF',
                     border: 'none',
                     fontWeight: '700',
@@ -556,7 +556,7 @@ export default function SettingsWalletView({
               </div>
               <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ color: '#64748B', fontWeight: '600' }}>WHATSAPP</div>
-                <div className="tabular-nums" style={{ color: '#38BDF8', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                <div className="tabular-nums" style={{ color: '#ECC986', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.005/msg
                 </div>
               </div>
@@ -568,7 +568,7 @@ export default function SettingsWalletView({
               </div>
               <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
                 <div style={{ color: '#64748B', fontWeight: '600' }}>EMAIL MX</div>
-                <div className="tabular-nums" style={{ color: '#818CF8', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+                <div className="tabular-nums" style={{ color: '#ECC986', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.0008/msg
                 </div>
               </div>
@@ -646,7 +646,7 @@ export default function SettingsWalletView({
           <SurfaceCard padding="24px" variant="base" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Clock size={18} color="#38BDF8" />
+                <Clock size={18} color="#ECC986" />
                 <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   Wallet Transaction Ledger
                 </h3>
@@ -736,12 +736,12 @@ export default function SettingsWalletView({
                     width: '44px',
                     height: '44px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #6366F1 0%, #38BDF8 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#FFFFFF',
-                    boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)',
+                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.4)',
                     flexShrink: 0,
                   }}
                 >
@@ -752,7 +752,7 @@ export default function SettingsWalletView({
                     <h3 style={{ fontSize: '1.125rem', fontWeight: '800', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                       VYUHOX Managed AI Engine: Active
                     </h3>
-                    <StatusPill status="Zero-Key Enterprise Gateway" variant="indigo" pulse />
+                    <StatusPill status="Zero-Key Enterprise Gateway" variant="gold" pulse />
                   </div>
                   <p style={{ fontSize: '0.8125rem', color: '#94A3B8', margin: '4px 0 0 0', maxWidth: '780px', lineHeight: 1.5 }}>
                     Your workspace is fully connected to VYUHOX&apos;s centrally managed AI Gateway. All workspace intelligence — Sanjaya Co-Founder, Maya Voice Closer, Waterfall Lead Outreach, Social Video Studio, and Paid Ads Optimizer — automatically inherit central multi-model LLM compute. <strong>Zero client API keys required.</strong>
@@ -854,7 +854,7 @@ export default function SettingsWalletView({
       {activeSubTab === 'workspace' && (
         <SurfaceCard padding="28px" variant="base" style={{ maxWidth: '800px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Building2 size={20} color="#38BDF8" />
+            <Building2 size={20} color="#ECC986" />
             <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
               Workspace Identity &amp; Autonomy Controls
             </h3>
@@ -1044,7 +1044,7 @@ export default function SettingsWalletView({
                 alignSelf: 'flex-start',
                 padding: '10px 22px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontWeight: '700',
@@ -1328,7 +1328,7 @@ export default function SettingsWalletView({
                 <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', margin: 0, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Visual Brand Kit &amp; Multi-Provider Style Matrix
                 </h3>
-                <StatusPill status="ACTIVE" label="Creative Brain" variant="indigo" />
+                <StatusPill status="ACTIVE" label="Creative Brain" variant="gold" />
               </div>
               <p style={{ fontSize: '0.8125rem', color: '#94A3B8', marginTop: '4px', marginBottom: 0 }}>
                 Every generated AI image, layered canvas, ad poster, and motion reel enforces these visual rules with 100% Zero-Key Client Inheritance.
@@ -1397,7 +1397,7 @@ export default function SettingsWalletView({
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
                       />
                     ) : (
-                      <Palette size={24} color="#6366F1" />
+                      <Palette size={24} color="#DAAE62" />
                     )}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
@@ -1414,8 +1414,8 @@ export default function SettingsWalletView({
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px' }}>
                   {[
-                    { key: 'primary', label: 'Primary Brand', default: '#6366F1' },
-                    { key: 'secondary', label: 'Secondary', default: '#38BDF8' },
+                    { key: 'primary', label: 'Primary Brand', default: '#DAAE62' },
+                    { key: 'secondary', label: 'Secondary', default: '#ECC986' },
                     { key: 'accent', label: 'Accent / CTA', default: '#10B981' },
                     { key: 'darkNeutral', label: 'Dark Surface', default: '#06080D' },
                     { key: 'lightNeutral', label: 'Light / Text', default: '#F8FAFC' },
@@ -1437,7 +1437,7 @@ export default function SettingsWalletView({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <input
                             type="color"
-                            value={currentColor.startsWith('#') ? currentColor : '#6366F1'}
+                            value={currentColor.startsWith('#') ? currentColor : '#DAAE62'}
                             onChange={(e) =>
                               setVisualBrandKit({
                                 ...visualBrandKit,
@@ -1698,7 +1698,7 @@ export default function SettingsWalletView({
                   style={{
                     padding: '10px 24px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #9A7230 100%)',
                     color: '#FFFFFF',
                     border: 'none',
                     fontWeight: '700',
@@ -1707,7 +1707,7 @@ export default function SettingsWalletView({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: '0 0 16px rgba(99, 102, 241, 0.35)',
+                    boxShadow: '0 0 16px rgba(218, 174, 98, 0.35)',
                   }}
                 >
                   <Save size={15} />

@@ -524,7 +524,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span className="badge badge-cyan">
+            <span className="badge badge-gold">
               <Sparkles size={13} />
               AUTHENTIC CLIENT GTM STRATEGY &amp; BUSINESS PLAN
             </span>
@@ -595,9 +595,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 style={{
                   padding: '8px 14px',
                   borderRadius: '8px',
-                  background: active ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  border: active ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
-                  color: active ? '#38BDF8' : '#94A3B8',
+                  background: active ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
+                  border: active ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
+                  color: active ? '#ECC986' : '#94A3B8',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -607,7 +607,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Icon size={14} color={active ? '#06B6D4' : '#64748B'} />
+                <Icon size={14} color={active ? '#DAAE62' : '#64748B'} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -624,7 +624,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}
             >
               <div style={{ position: 'relative', flex: 1, minWidth: '320px' }}>
-                <Globe size={18} color="#06B6D4" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+                <Globe size={18} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
                 <input
                   type="text"
                   required
@@ -672,9 +672,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   style={{
                     padding: '4px 12px',
                     borderRadius: '999px',
-                    background: 'rgba(6, 182, 212, 0.08)',
-                    border: '1px solid rgba(6, 182, 212, 0.25)',
-                    color: '#38BDF8',
+                    background: 'rgba(218, 174, 98, 0.08)',
+                    border: '1px solid rgba(218, 174, 98, 0.25)',
+                    color: '#ECC986',
                     fontSize: '0.75rem',
                     cursor: 'pointer',
                     display: 'flex',
@@ -693,7 +693,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
           /* No-Website Onboarding Form (Google Maps, Instagram, Voice Prompt) */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-              <span className="badge badge-purple" style={{ fontSize: '0.7rem' }}>
+              <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>
                 🚀 NO-WEBSITE CLIENT ONBOARDING &amp; INSTANT MICRO-SITE GENERATOR
               </span>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -716,9 +716,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             ) : (
               <div style={{ position: 'relative' }}>
                 {onboardingSource === 'GOOGLE_MAPS' ? (
-                  <MapPin size={18} color="#06B6D4" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+                  <MapPin size={18} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
                 ) : (
-                  <Camera size={18} color="#EC4899" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+                  <Camera size={18} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
                 )}
                 <input
                   type="text"
@@ -761,9 +761,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       borderRadius: '6px',
                       fontSize: '0.75rem',
                       fontWeight: tradeMode === 'STANDARD' ? '700' : '500',
-                      background: tradeMode === 'STANDARD' ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
-                      border: tradeMode === 'STANDARD' ? '1px solid rgba(6, 182, 212, 0.4)' : '1px solid rgba(255,255,255,0.1)',
-                      color: tradeMode === 'STANDARD' ? '#38BDF8' : '#94A3B8',
+                      background: tradeMode === 'STANDARD' ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                      border: tradeMode === 'STANDARD' ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid rgba(255,255,255,0.1)',
+                      color: tradeMode === 'STANDARD' ? '#ECC986' : '#94A3B8',
                       cursor: 'pointer',
                     }}
                   >
@@ -777,9 +777,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       borderRadius: '6px',
                       fontSize: '0.75rem',
                       fontWeight: tradeMode === 'TWO_SIDED_TRADE' ? '700' : '500',
-                      background: tradeMode === 'TWO_SIDED_TRADE' ? 'rgba(139, 92, 246, 0.25)' : 'transparent',
-                      border: tradeMode === 'TWO_SIDED_TRADE' ? '1px solid rgba(139, 92, 246, 0.45)' : '1px solid rgba(255,255,255,0.1)',
-                      color: tradeMode === 'TWO_SIDED_TRADE' ? '#C4B5FD' : '#94A3B8',
+                      background: tradeMode === 'TWO_SIDED_TRADE' ? 'rgba(218, 174, 98, 0.25)' : 'transparent',
+                      border: tradeMode === 'TWO_SIDED_TRADE' ? '1px solid rgba(218, 174, 98, 0.45)' : '1px solid rgba(255,255,255,0.1)',
+                      color: tradeMode === 'TWO_SIDED_TRADE' ? '#ECC986' : '#94A3B8',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -831,8 +831,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             marginTop: '16px',
             padding: '16px 20px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
-            border: '1px solid rgba(6, 182, 212, 0.35)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -844,11 +844,11 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 width: '40px',
                 height: '40px',
                 borderRadius: '10px',
-                background: 'rgba(6, 182, 212, 0.2)',
+                background: 'rgba(218, 174, 98, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#38BDF8',
+                color: '#ECC986',
               }}>
                 <Zap size={22} />
               </div>
@@ -858,7 +858,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                     Autonomous AI 1-Page Booking Micro-Site Active
                   </span>
                   <span className="badge badge-emerald">● Live on Web</span>
-                  <span className="badge badge-cyan">⚡ 15s Speed-to-Lead</span>
+                  <span className="badge badge-gold">⚡ 15s Speed-to-Lead</span>
                 </div>
                 <p style={{ fontSize: '0.8rem', color: '#94A3B8', marginTop: '2px' }}>
                   Inbound inquiries route directly into Maya Vance's voice queue for instant AI phone callback within 15 seconds.
@@ -888,17 +888,17 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             marginTop: '20px',
             padding: '16px',
             borderRadius: '10px',
-            background: 'rgba(6, 182, 212, 0.06)',
-            border: '1px solid rgba(6, 182, 212, 0.25)',
+            background: 'rgba(218, 174, 98, 0.06)',
+            border: '1px solid rgba(218, 174, 98, 0.25)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="live-dot" style={{ background: '#06B6D4' }} />
-                <span style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#38BDF8' }}>
+                <span className="live-dot" style={{ background: '#DAAE62' }} />
+                <span style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#ECC986' }}>
                   {scanProgress.message || 'Connecting to target website and discovering internal pages...'}
                 </span>
               </div>
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#06B6D4' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#DAAE62' }}>
                 {scanProgress.percent}%
               </span>
             </div>
@@ -906,7 +906,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               <div style={{
                 width: `${scanProgress.percent}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #06B6D4, #10B981)',
+                background: 'linear-gradient(90deg, #DAAE62, #10B981)',
                 transition: 'width 0.4s ease',
               }} />
             </div>
@@ -923,9 +923,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             style={{
               padding: '9px 15px',
               borderRadius: '8px',
-              background: viewTab === 'blueprint' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-              border: viewTab === 'blueprint' ? '1px solid rgba(6, 182, 212, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: viewTab === 'blueprint' ? '#38BDF8' : '#94A3B8',
+              background: viewTab === 'blueprint' ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.03)',
+              border: viewTab === 'blueprint' ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
+              color: viewTab === 'blueprint' ? '#ECC986' : '#94A3B8',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -980,9 +980,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             style={{
               padding: '9px 15px',
               borderRadius: '8px',
-              background: viewTab === 'workflows_team' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-              border: viewTab === 'workflows_team' ? '1px solid rgba(139, 92, 246, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: viewTab === 'workflows_team' ? '#A78BFA' : '#94A3B8',
+              background: viewTab === 'workflows_team' ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.03)',
+              border: viewTab === 'workflows_team' ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
+              color: viewTab === 'workflows_team' ? '#DAAE62' : '#94A3B8',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -1054,9 +1054,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
             style={{
               padding: '9px 15px',
               borderRadius: '8px',
-              background: viewTab === 'roadmap' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-              border: viewTab === 'roadmap' ? '1px solid rgba(139, 92, 246, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
-              color: viewTab === 'roadmap' ? '#A78BFA' : '#94A3B8',
+              background: viewTab === 'roadmap' ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.03)',
+              border: viewTab === 'roadmap' ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
+              color: viewTab === 'roadmap' ? '#DAAE62' : '#94A3B8',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -1092,7 +1092,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
       {/* Main Content Area */}
       {loadingInitial ? (
         <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}>
-          <span className="live-dot" style={{ background: '#06B6D4', width: '12px', height: '12px' }} />
+          <span className="live-dot" style={{ background: '#DAAE62', width: '12px', height: '12px' }} />
           <div style={{ marginTop: '12px', fontSize: '0.9rem' }}>Loading GTM Strategic Intelligence...</div>
         </div>
       ) : !analysis ? (
@@ -1137,8 +1137,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               {/* Business Overview Header Card */}
               <div className="glass-panel" style={{
                 padding: '24px 28px',
-                background: 'linear-gradient(135deg, rgba(11, 17, 32, 0.95) 0%, rgba(15, 23, 42, 0.85) 60%, rgba(6, 182, 212, 0.08) 100%)',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                background: 'linear-gradient(135deg, rgba(11, 17, 32, 0.95) 0%, rgba(15, 23, 42, 0.85) 60%, rgba(218, 174, 98, 0.08) 100%)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
                   <div style={{ flex: 1, minWidth: '300px' }}>
@@ -1146,7 +1146,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800' }}>
                         {strategy.businessName}
                       </h3>
-                      <span className="badge badge-cyan">{strategy.category || analysis.category}</span>
+                      <span className="badge badge-gold">{strategy.category || analysis.category}</span>
                     </div>
                     <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '820px', lineHeight: '1.5' }}>
                       {analysis.summary}
@@ -1161,12 +1161,12 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       )}
                       {rawData.featuresCount > 0 && (
                         <span style={{ fontSize: '0.725rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <Cpu size={13} color="#06B6D4" /> {rawData.featuresCount} Features Extracted
+                          <Cpu size={13} color="#DAAE62" /> {rawData.featuresCount} Features Extracted
                         </span>
                       )}
                       {rawData.detectedTech && rawData.detectedTech.length > 0 && (
                         <span style={{ fontSize: '0.725rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                          <Layers size={13} color="#A78BFA" /> Tech: {rawData.detectedTech.join(', ')}
+                          <Layers size={13} color="#DAAE62" /> Tech: {rawData.detectedTech.join(', ')}
                         </span>
                       )}
                     </div>
@@ -1222,7 +1222,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#EC4899',
+                        color: '#DAAE62',
                       }}>
                         <Megaphone size={20} />
                       </div>
@@ -1241,7 +1241,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       style={{
                         padding: '7px 14px',
                         borderRadius: '8px',
-                        background: '#EC4899',
+                        background: '#DAAE62',
                         color: '#FFFFFF',
                         border: 'none',
                         fontSize: '0.75rem',
@@ -1260,8 +1260,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
 
                   {/* Card 2: SEO & AEO Studio Dispatch */}
                   <div style={{
-                    background: 'rgba(56, 189, 248, 0.06)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    background: 'rgba(218, 174, 98, 0.06)',
+                    border: '1px solid rgba(218, 174, 98, 0.3)',
                     borderRadius: '12px',
                     padding: '16px 20px',
                     display: 'flex',
@@ -1275,11 +1275,11 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         width: '40px',
                         height: '40px',
                         borderRadius: '10px',
-                        background: 'rgba(6, 182, 212, 0.2)',
+                        background: 'rgba(218, 174, 98, 0.2)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#38BDF8',
+                        color: '#ECC986',
                       }}>
                         <Bot size={20} />
                       </div>
@@ -1298,7 +1298,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       style={{
                         padding: '7px 14px',
                         borderRadius: '8px',
-                        background: '#06B6D4',
+                        background: '#DAAE62',
                         color: '#030712',
                         border: 'none',
                         fontSize: '0.75rem',
@@ -1321,7 +1321,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               <div className="glass-panel" style={{
                 padding: '20px 24px',
                 background: 'rgba(15, 23, 42, 0.75)',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 borderRadius: '12px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -1330,11 +1330,11 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       width: '34px',
                       height: '34px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 182, 212, 0.15)',
+                      background: 'rgba(218, 174, 98, 0.15)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#06B6D4',
+                      color: '#DAAE62',
                     }}>
                       <Globe size={18} />
                     </div>
@@ -1344,7 +1344,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                           Live Crawled Intelligence &amp; Website Inventory
                         </h4>
                         {rawData.isSpa && (
-                          <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>
+                          <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>
                             ⚡ SPA Client-Side Rendered (React/Vite)
                           </span>
                         )}
@@ -1367,15 +1367,15 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
 
                 {/* 1. EXECUTIVE COMMERCIAL OVERVIEW: WHAT THIS COMPANY ACTUALLY SELLS */}
                 <div style={{
-                  background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%)',
-                  border: '1px solid rgba(6, 182, 212, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.12) 0%, rgba(15, 23, 42, 0.95) 100%)',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
                   borderRadius: '12px',
                   padding: '20px 22px',
                   marginTop: '16px',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                    <Sparkles size={16} color="#38BDF8" />
-                    <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <Sparkles size={16} color="#ECC986" />
+                    <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       Commercial Intelligence • What {strategy.businessName} Sells
                     </span>
                   </div>
@@ -1494,13 +1494,13 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
                     {/* Discovered Navigation & Subpages */}
                     <div style={{ background: 'rgba(0, 0, 0, 0.25)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                      <div style={{ fontSize: '0.725rem', fontWeight: '700', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '8px' }}>
+                      <div style={{ fontSize: '0.725rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase', marginBottom: '8px' }}>
                         📑 Discovered Website Navigation ({rawData.scannedTabs?.length || 0})
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                         {rawData.scannedTabs && rawData.scannedTabs.length > 0 ? (
                           rawData.scannedTabs.map((tab, i) => (
-                            <span key={i} style={{ fontSize: '0.7rem', background: 'rgba(6, 182, 212, 0.12)', border: '1px solid rgba(6, 182, 212, 0.25)', color: '#7DD3FC', padding: '2px 8px', borderRadius: '4px' }}>
+                            <span key={i} style={{ fontSize: '0.7rem', background: 'rgba(218, 174, 98, 0.12)', border: '1px solid rgba(218, 174, 98, 0.25)', color: '#7DD3FC', padding: '2px 8px', borderRadius: '4px' }}>
                               {tab}
                             </span>
                           ))
@@ -1533,21 +1533,21 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Target size={18} color="#06B6D4" />
+                      <Target size={18} color="#DAAE62" />
                       <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.1rem', fontWeight: '700' }}>
                         Target Audience & ICP Persona Matrix
                       </h3>
                     </div>
-                    <span className="badge badge-cyan" style={{ fontSize: '0.675rem' }}>Step 2 Ready</span>
+                    <span className="badge badge-gold" style={{ fontSize: '0.675rem' }}>Step 2 Ready</span>
                   </div>
 
                   <div style={{
                     padding: '14px 16px',
                     borderRadius: '10px',
-                    background: 'rgba(6, 182, 212, 0.08)',
-                    border: '1px solid rgba(6, 182, 212, 0.2)',
+                    background: 'rgba(218, 174, 98, 0.08)',
+                    border: '1px solid rgba(218, 174, 98, 0.2)',
                   }}>
-                    <div style={{ fontSize: '0.7rem', color: '#38BDF8', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.05em' }}>
+                    <div style={{ fontSize: '0.7rem', color: '#ECC986', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.05em' }}>
                       Primary Target Buyer Persona
                     </div>
                     <div style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
@@ -1630,7 +1630,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       marginTop: '6px',
                       padding: '14px 16px',
                       borderRadius: '10px',
-                      background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%)',
+                      background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(218, 174, 98, 0.1) 100%)',
                       border: '1px solid rgba(16, 185, 129, 0.25)',
                       fontSize: '0.875rem',
                       fontWeight: '600',
@@ -1650,9 +1650,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       padding: '12px 14px',
                       borderRadius: '8px',
                       background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(6, 182, 212, 0.2)',
+                      border: '1px solid rgba(218, 174, 98, 0.2)',
                       fontSize: '0.825rem',
-                      color: '#38BDF8',
+                      color: '#ECC986',
                       lineHeight: '1.4',
                     }}>
                       {analysis.positioning?.unfairAdvantage}
@@ -1679,8 +1679,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               {(strategy.tradeMode === 'TWO_SIDED_TRADE' || strategy.twoSidedTradeConfig?.supplierPipeline?.enabled) && (
                 <div className="glass-panel" style={{
                   padding: '24px',
-                  background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(88, 28, 135, 0.12) 50%, rgba(6, 182, 212, 0.08) 100%)',
-                  border: '1px solid rgba(139, 92, 246, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(88, 28, 135, 0.12) 50%, rgba(218, 174, 98, 0.08) 100%)',
+                  border: '1px solid rgba(218, 174, 98, 0.35)',
                   borderRadius: '12px',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
@@ -1689,11 +1689,11 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         width: '38px',
                         height: '38px',
                         borderRadius: '10px',
-                        background: 'rgba(139, 92, 246, 0.2)',
+                        background: 'rgba(218, 174, 98, 0.2)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#C4B5FD',
+                        color: '#ECC986',
                       }}>
                         <Ship size={20} />
                       </div>
@@ -1702,8 +1702,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                           <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', color: '#F8FAFC' }}>
                             Two-Sided Trade Engine: Sourcing &amp; Export Distribution
                           </h3>
-                          <span className="badge badge-purple">● Dual-Sided Active</span>
-                          <span className="badge badge-cyan">HS Code Intelligence</span>
+                          <span className="badge badge-gold">● Dual-Sided Active</span>
+                          <span className="badge badge-gold">HS Code Intelligence</span>
                         </div>
                         <p style={{ fontSize: '0.775rem', color: '#94A3B8' }}>
                           Simultaneously sources verified manufacturing factories upstream and qualifies cross-border importers/distributors downstream.
@@ -1731,16 +1731,16 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       padding: '18px',
                       borderRadius: '10px',
                       background: 'rgba(0, 0, 0, 0.3)',
-                      border: '1px solid rgba(6, 182, 212, 0.25)',
+                      border: '1px solid rgba(218, 174, 98, 0.25)',
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Factory size={16} color="#06B6D4" />
-                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#38BDF8', textTransform: 'uppercase' }}>
+                          <Factory size={16} color="#DAAE62" />
+                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase' }}>
                             Supplier &amp; Factory Pipeline
                           </span>
                         </div>
-                        <span className="badge badge-cyan" style={{ fontSize: '0.65rem' }}>
+                        <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>
                           Quota: {strategy.twoSidedTradeConfig?.supplierPipeline?.leadQuota || 20}/cycle
                         </span>
                       </div>
@@ -1752,7 +1752,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
                             {(strategy.twoSidedTradeConfig?.supplierPipeline?.targetHsCodes || ['7412.20', '8481.80']).map((hs, i) => (
-                              <span key={i} style={{ fontSize: '0.725rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(6, 182, 212, 0.12)', border: '1px solid rgba(6, 182, 212, 0.3)', color: '#7DD3FC', fontFamily: 'monospace' }}>
+                              <span key={i} style={{ fontSize: '0.725rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(218, 174, 98, 0.12)', border: '1px solid rgba(218, 174, 98, 0.3)', color: '#7DD3FC', fontFamily: 'monospace' }}>
                                 HS {hs}
                               </span>
                             ))}
@@ -1784,16 +1784,16 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       padding: '18px',
                       borderRadius: '10px',
                       background: 'rgba(0, 0, 0, 0.3)',
-                      border: '1px solid rgba(139, 92, 246, 0.25)',
+                      border: '1px solid rgba(218, 174, 98, 0.25)',
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Ship size={16} color="#A78BFA" />
-                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#C4B5FD', textTransform: 'uppercase' }}>
+                          <Ship size={16} color="#DAAE62" />
+                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase' }}>
                             Buyer &amp; Importer Pipeline
                           </span>
                         </div>
-                        <span className="badge badge-purple" style={{ fontSize: '0.65rem' }}>
+                        <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>
                           Quota: {strategy.twoSidedTradeConfig?.buyerPipeline?.leadQuota || 20}/cycle
                         </span>
                       </div>
@@ -1805,7 +1805,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
                             {(strategy.twoSidedTradeConfig?.buyerPipeline?.targetHsCodes || ['7412.20', '8481.80']).map((hs, i) => (
-                              <span key={i} style={{ fontSize: '0.725rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(139, 92, 246, 0.12)', border: '1px solid rgba(139, 92, 246, 0.3)', color: '#DDD6FE', fontFamily: 'monospace' }}>
+                              <span key={i} style={{ fontSize: '0.725rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(218, 174, 98, 0.12)', border: '1px solid rgba(218, 174, 98, 0.3)', color: '#DDD6FE', fontFamily: 'monospace' }}>
                                 HS {hs}
                               </span>
                             ))}
@@ -1858,8 +1858,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       style={{
                         padding: '16px',
                         borderRadius: '12px',
-                        background: ch.enabled ? 'rgba(6, 182, 212, 0.06)' : 'rgba(255, 255, 255, 0.02)',
-                        border: ch.enabled ? '1px solid rgba(6, 182, 212, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)',
+                        background: ch.enabled ? 'rgba(218, 174, 98, 0.06)' : 'rgba(255, 255, 255, 0.02)',
+                        border: ch.enabled ? '1px solid rgba(218, 174, 98, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
@@ -1902,9 +1902,9 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
                           <div style={{ width: '60px', height: '5px', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.1)', overflow: 'hidden' }}>
-                            <div style={{ width: `${ch.fitScore}%`, height: '100%', background: '#06B6D4' }} />
+                            <div style={{ width: `${ch.fitScore}%`, height: '100%', background: '#DAAE62' }} />
                           </div>
-                          <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#06B6D4' }}>
+                          <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#DAAE62' }}>
                             {ch.fitScore}% Fit Score
                           </span>
                         </div>
@@ -1985,7 +1985,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
               {/* 🤖 Recommended Autonomous AI Team Sizing Card */}
               <div className="glass-panel" style={{
                 padding: '24px',
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.08) 100%)',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(218, 174, 98, 0.08) 100%)',
                 border: '1px solid rgba(16, 185, 129, 0.3)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
@@ -2036,7 +2036,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 background: 'rgba(15, 23, 42, 0.8)',
               }}>
                 <div>
-                  <div style={{ fontSize: '0.7rem', color: '#06B6D4', textTransform: 'uppercase', fontWeight: '700' }}>
+                  <div style={{ fontSize: '0.7rem', color: '#DAAE62', textTransform: 'uppercase', fontWeight: '700' }}>
                     OFFICIAL GTM DOSSIER
                   </div>
                   <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.3rem', fontWeight: '800' }}>
@@ -2093,7 +2093,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 {/* Section 1: Executive Summary */}
                 <div style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '24px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <span className="badge badge-cyan" style={{ fontSize: '0.7rem' }}>Section 1</span>
+                    <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>Section 1</span>
                     <h4 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800' }}>
                       Executive Summary & Mission
                     </h4>
@@ -2200,7 +2200,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
                         <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
+                          <span style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
                           <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
                             {analysis.targetAudience?.primaryPersona}
                           </div>
@@ -2311,14 +2311,14 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         {analysis.recommendedAITeam?.estimatedMonthlyROI || '6.4x ROI'}
                       </div>
                     </div>
-                    <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(6, 182, 212, 0.06)', border: '1px solid rgba(6, 182, 212, 0.2)' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#06B6D4', fontWeight: '700', textTransform: 'uppercase' }}>Demo Show Rate</span>
+                    <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(218, 174, 98, 0.06)', border: '1px solid rgba(218, 174, 98, 0.2)' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#DAAE62', fontWeight: '700', textTransform: 'uppercase' }}>Demo Show Rate</span>
                       <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#F8FAFC', marginTop: '2px' }}>
                         82% Qualified
                       </div>
                     </div>
-                    <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(139, 92, 246, 0.06)', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#A78BFA', fontWeight: '700', textTransform: 'uppercase' }}>Target CAC Reduction</span>
+                    <div style={{ padding: '14px', borderRadius: '8px', background: 'rgba(218, 174, 98, 0.06)', border: '1px solid rgba(218, 174, 98, 0.2)' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#DAAE62', fontWeight: '700', textTransform: 'uppercase' }}>Target CAC Reduction</span>
                       <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#F8FAFC', marginTop: '2px' }}>
                         -45% vs Manual SDR
                       </div>
@@ -2329,7 +2329,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 {/* Section 6: Client Custom Notes & Directives */}
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <span className="badge badge-cyan" style={{ fontSize: '0.7rem' }}>Section 6</span>
+                    <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>Section 6</span>
                     <h4 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800' }}>
                       Client Execution Directives & Custom Notes
                     </h4>
@@ -2451,18 +2451,18 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
 
                   {/* Opportunities */}
                   <div style={{
-                    background: 'rgba(6, 182, 212, 0.06)',
-                    border: '1px solid rgba(6, 182, 212, 0.35)',
+                    background: 'rgba(218, 174, 98, 0.06)',
+                    border: '1px solid rgba(218, 174, 98, 0.35)',
                     borderRadius: '16px',
                     padding: '24px',
                     boxShadow: '0 8px 25px rgba(0, 0, 0, 0.3)',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(6, 182, 212, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Sparkles size={20} color="#06B6D4" />
+                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(218, 174, 98, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Sparkles size={20} color="#DAAE62" />
                       </div>
                       <div>
-                        <h4 style={{ margin: 0, fontSize: '1.05rem', color: '#38BDF8', fontWeight: '800' }}>Opportunities (Market Expansion)</h4>
+                        <h4 style={{ margin: 0, fontSize: '1.05rem', color: '#ECC986', fontWeight: '800' }}>Opportunities (Market Expansion)</h4>
                         <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>High-Yield Growth Vectors</span>
                       </div>
                     </div>
@@ -2529,7 +2529,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 {/* Header */}
                 <div className="glass-panel" style={{ padding: '24px 28px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                    <Cpu size={22} color="#8B5CF6" />
+                    <Cpu size={22} color="#ECC986" />
                     <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1.3rem', color: '#F8FAFC' }}>
                       Company Life-Cycle Workflows &amp; Team Architecture
                     </h3>
@@ -2544,8 +2544,8 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   {/* Company Creation & Launch Workflow */}
                   <div className="glass-panel" style={{ padding: '22px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                      <Briefcase size={18} color="#06B6D4" />
-                      <h4 style={{ margin: 0, fontSize: '1rem', color: '#38BDF8', fontWeight: '800' }}>
+                      <Briefcase size={18} color="#DAAE62" />
+                      <h4 style={{ margin: 0, fontSize: '1rem', color: '#ECC986', fontWeight: '800' }}>
                         1. Company Creation &amp; Launch Workflow
                       </h4>
                     </div>
@@ -2561,7 +2561,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         'Step 5: Synthesize initial customer feedback into standardized delivery SOPs',
                       ]).map((step, idx) => (
                         <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.8rem', color: '#E2E8F0', background: 'rgba(255, 255, 255, 0.02)', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                          <span style={{ color: '#06B6D4', fontWeight: '700' }}>#{idx + 1}</span>
+                          <span style={{ color: '#DAAE62', fontWeight: '700' }}>#{idx + 1}</span>
                           <span>{typeof step === 'string' ? step.replace(/^Step \d+:\s*/, '') : step}</span>
                         </div>
                       ))}
@@ -2583,14 +2583,14 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                           {mgmt.dailyOperations || workflows.managementWorkflow?.daily || 'Review open customer orders, triage inbound leads in <15m, balance cash drawers, and conduct 10-minute standup.'}
                         </div>
                       </div>
-                      <div style={{ background: 'rgba(6, 182, 212, 0.08)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(6, 182, 212, 0.2)' }}>
-                        <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '4px' }}>Weekly Reviews:</div>
+                      <div style={{ background: 'rgba(218, 174, 98, 0.08)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(218, 174, 98, 0.2)' }}>
+                        <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', marginBottom: '4px' }}>Weekly Reviews:</div>
                         <div style={{ fontSize: '0.8rem', color: '#E2E8F0', lineHeight: '1.4' }}>
                           {workflows.managementWorkflow?.weekly || 'Reconcile weekly bank deposits, inspect inventory levels, review ad campaign blended ROAS, and audit customer satisfaction.'}
                         </div>
                       </div>
-                      <div style={{ background: 'rgba(139, 92, 246, 0.08)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
-                        <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#A78BFA', textTransform: 'uppercase', marginBottom: '4px' }}>Monthly Governance:</div>
+                      <div style={{ background: 'rgba(218, 174, 98, 0.08)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(218, 174, 98, 0.2)' }}>
+                        <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#DAAE62', textTransform: 'uppercase', marginBottom: '4px' }}>Monthly Governance:</div>
                         <div style={{ fontSize: '0.8rem', color: '#E2E8F0', lineHeight: '1.4' }}>
                           {mgmt.cashflowManagement || workflows.managementWorkflow?.monthly || 'Audit Net Margins, evaluate customer retention rates, review supplier contracts, and file tax compliance.'}
                         </div>
@@ -2622,17 +2622,17 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   {/* Autonomous AI Agent Team */}
                   <div className="glass-panel" style={{ padding: '22px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                      <Bot size={18} color="#38BDF8" />
-                      <h4 style={{ margin: 0, fontSize: '1rem', color: '#38BDF8', fontWeight: '800' }}>
+                      <Bot size={18} color="#ECC986" />
+                      <h4 style={{ margin: 0, fontSize: '1rem', color: '#ECC986', fontWeight: '800' }}>
                         Assigned Autonomous AI Agents (Included in VYUHOX)
                       </h4>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {aiTeam.map((agent, idx) => (
-                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(6, 182, 212, 0.05)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(6, 182, 212, 0.2)' }}>
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'rgba(218, 174, 98, 0.05)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(218, 174, 98, 0.2)' }}>
                           <span className="live-dot" style={{ background: '#10B981', width: '8px', height: '8px' }} />
                           <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#38BDF8' }}>{agent.agent || agent.role}</div>
+                            <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#ECC986' }}>{agent.agent || agent.role}</div>
                             <div style={{ fontSize: '0.75rem', color: '#CBD5E1', marginTop: '1px' }}>{agent.role || agent.purpose}</div>
                           </div>
                         </div>
@@ -2669,14 +2669,14 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
 
                 {/* 4 Cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '18px' }}>
-                  <div style={{ background: 'rgba(6, 182, 212, 0.08)', border: '1px solid rgba(6, 182, 212, 0.35)', borderRadius: '16px', padding: '22px' }}>
-                    <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#06B6D4', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <div style={{ background: 'rgba(218, 174, 98, 0.08)', border: '1px solid rgba(218, 174, 98, 0.35)', borderRadius: '16px', padding: '22px' }}>
+                    <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#DAAE62', textTransform: 'uppercase', marginBottom: '8px' }}>
                       Phase 1 • 30-Day Launch
                     </div>
                     <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#F8FAFC', fontFamily: 'Outfit, sans-serif', marginBottom: '4px' }}>
                       {day30.targetRevenue}
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#38BDF8', marginBottom: '10px' }}>
+                    <div style={{ fontSize: '0.8rem', color: '#ECC986', marginBottom: '10px' }}>
                       Target Leads: {day30.leads || 100}+
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.4' }}>
@@ -2699,14 +2699,14 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                     </p>
                   </div>
 
-                  <div style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.35)', borderRadius: '16px', padding: '22px' }}>
-                    <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#8B5CF6', textTransform: 'uppercase', marginBottom: '8px' }}>
+                  <div style={{ background: 'rgba(218, 174, 98, 0.08)', border: '1px solid rgba(218, 174, 98, 0.35)', borderRadius: '16px', padding: '22px' }}>
+                    <div style={{ fontSize: '0.725rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', marginBottom: '8px' }}>
                       Phase 3 • 90-Day Expansion
                     </div>
                     <div style={{ fontSize: '1.6rem', fontWeight: '800', color: '#F8FAFC', fontFamily: 'Outfit, sans-serif', marginBottom: '4px' }}>
                       {day90.targetRevenue}
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#A78BFA', marginBottom: '10px' }}>
+                    <div style={{ fontSize: '0.8rem', color: '#DAAE62', marginBottom: '10px' }}>
                       Target Leads: {day90.leads || 800}+
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.4' }}>
@@ -2745,7 +2745,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 16px',
-                color: '#EC4899',
+                color: '#DAAE62',
               }}>
                 <Megaphone size={28} />
               </div>
@@ -2773,12 +2773,12 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 width: '56px',
                 height: '56px',
                 borderRadius: '16px',
-                background: 'rgba(56, 189, 248, 0.2)',
+                background: 'rgba(218, 174, 98, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 16px',
-                color: '#38BDF8',
+                color: '#ECC986',
               }}>
                 <Bot size={28} />
               </div>
@@ -2928,12 +2928,12 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   <div className="glass-panel" style={{ padding: '24px 28px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <Briefcase size={22} color="#A78BFA" />
+                        <Briefcase size={22} color="#DAAE62" />
                         <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1.3rem', color: '#F8FAFC' }}>
                           B2B Enterprise Authority &amp; Retainer Playbook
                         </h3>
                       </div>
-                      <span className="badge badge-purple" style={{ fontSize: '0.75rem' }}>🤝 B2B Corporate Services</span>
+                      <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>🤝 B2B Corporate Services</span>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.5' }}>
                       Tailored by VYUHOX Master Brain for high-ticket consulting, agency, and enterprise services. Mass retail consumer flash sales have been purged.
@@ -2982,12 +2982,12 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                   <div className="glass-panel" style={{ padding: '24px 28px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <Globe size={22} color="#06B6D4" />
+                        <Globe size={22} color="#DAAE62" />
                         <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontSize: '1.3rem', color: '#F8FAFC' }}>
                           Online Digital Funnel &amp; Growth Playbook
                         </h3>
                       </div>
-                      <span className="badge badge-cyan" style={{ fontSize: '0.75rem' }}>💻 100% Online Digital Engine</span>
+                      <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>💻 100% Online Digital Engine</span>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.5' }}>
                       Tailored by VYUHOX Master Brain for internet-first software, D2C, and digital platforms. Operates with zero marginal fulfillment friction.
@@ -3006,7 +3006,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       <p style={{ fontSize: '0.825rem', color: '#CBD5E1', lineHeight: '1.5', marginBottom: '14px' }}>
                         {online.summary || 'Full-funnel digital pipeline combining paid ad traffic with sub-45s AI voice caller response and automated cart/inquiry recovery sequences.'}
                       </p>
-                      <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '8px' }}>
+                      <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', marginBottom: '8px' }}>
                         Proven Digital Tactics:
                       </div>
                       <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -3072,7 +3072,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       className="glass-panel"
                       style={{
                         padding: '22px 26px',
-                        borderLeft: isDone ? '4px solid #10B981' : '4px solid #06B6D4',
+                        borderLeft: isDone ? '4px solid #10B981' : '4px solid #DAAE62',
                         background: isDone ? 'rgba(16, 185, 129, 0.04)' : undefined,
                       }}
                     >
@@ -3117,7 +3117,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                               }}>
                                 {phase.phase}
                               </h4>
-                              <span className="badge badge-cyan" style={{ fontSize: '0.675rem' }}>
+                              <span className="badge badge-gold" style={{ fontSize: '0.675rem' }}>
                                 <Clock size={11} /> {phase.days}
                               </span>
                             </div>
@@ -3163,7 +3163,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                       <div style={{ paddingLeft: '34px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                         {(phase.objectives || []).map((obj, i) => (
                           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.825rem', color: isDone ? '#64748B' : '#CBD5E1' }}>
-                            <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: isDone ? '#10B981' : '#06B6D4' }} />
+                            <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: isDone ? '#10B981' : '#DAAE62' }} />
                             <span>{obj}</span>
                           </div>
                         ))}

@@ -54,7 +54,7 @@ export default function MotionReelStudio({
           subtext: 'Your manual follow-up is costing you deals.',
           durationSec: 3.5,
           bgColor: '#0B0F19',
-          accentColor: '#6366F1',
+          accentColor: '#DAAE62',
         },
         {
           id: 'scene-2',
@@ -63,7 +63,7 @@ export default function MotionReelStudio({
           subtext: 'Instant 60-second outreach with human-grade empathy.',
           durationSec: 4.0,
           bgColor: '#0F172A',
-          accentColor: '#38BDF8',
+          accentColor: '#ECC986',
         },
         {
           id: 'scene-3',
@@ -81,7 +81,7 @@ export default function MotionReelStudio({
           subtext: 'Get started in under 3 minutes.',
           durationSec: 3.0,
           bgColor: '#0D1119',
-          accentColor: '#8B5CF6',
+          accentColor: '#ECC986',
         },
       ];
 
@@ -137,7 +137,7 @@ export default function MotionReelStudio({
         height / 2,
         width * 0.7
       );
-      glowGrad.addColorStop(0, `${scene.accentColor || '#6366F1'}33`);
+      glowGrad.addColorStop(0, `${scene.accentColor || '#DAAE62'}33`);
       glowGrad.addColorStop(1, 'transparent');
       ctx.fillStyle = glowGrad;
       ctx.fillRect(0, 0, width, height);
@@ -174,7 +174,7 @@ export default function MotionReelStudio({
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = scene.accentColor || '#38BDF8';
+      ctx.fillStyle = scene.accentColor || '#ECC986';
       ctx.font = '700 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -190,7 +190,7 @@ export default function MotionReelStudio({
       ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
 
       // Text glow
-      ctx.shadowColor = scene.accentColor || '#6366F1';
+      ctx.shadowColor = scene.accentColor || '#DAAE62';
       ctx.shadowBlur = 24;
       ctx.fillStyle = '#FFFFFF';
 
@@ -220,7 +220,7 @@ export default function MotionReelStudio({
       // Timeline progress indicator bar at bottom
       ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
       ctx.fillRect(0, height - 6, width, 6);
-      ctx.fillStyle = scene.accentColor || '#38BDF8';
+      ctx.fillStyle = scene.accentColor || '#ECC986';
       const progressRatio = totalDuration > 0 ? currentTime / totalDuration : 0;
       ctx.fillRect(0, height - 6, width * progressRatio, 6);
     },
@@ -413,7 +413,7 @@ export default function MotionReelStudio({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+              background: 'linear-gradient(135deg, #DAAE62, #ECC986)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -454,7 +454,7 @@ export default function MotionReelStudio({
                     padding: '4px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: aspectRatio === ratio ? 'rgba(99, 102, 241, 0.25)' : 'transparent',
+                    background: aspectRatio === ratio ? 'rgba(218, 174, 98, 0.25)' : 'transparent',
                     color: aspectRatio === ratio ? '#A5B4FC' : 'rgba(255, 255, 255, 0.55)',
                     fontSize: '0.75rem',
                     fontWeight: '600',
@@ -613,7 +613,7 @@ export default function MotionReelStudio({
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  background: '#6366F1',
+                  background: '#DAAE62',
                   border: 'none',
                   color: '#FFFFFF',
                   cursor: 'pointer',
@@ -701,7 +701,7 @@ export default function MotionReelStudio({
             }}
           >
             <span>Scene Timeline ({scenes.length})</span>
-            <span style={{ fontSize: '0.72rem', color: '#818CF8' }}>
+            <span style={{ fontSize: '0.72rem', color: '#ECC986' }}>
               {totalDuration.toFixed(1)}s Total
             </span>
           </div>
@@ -731,9 +731,9 @@ export default function MotionReelStudio({
                     padding: '12px 14px',
                     borderRadius: '10px',
                     border: isSelected
-                      ? '1px solid #6366F1'
+                      ? '1px solid #DAAE62'
                       : '1px solid rgba(255, 255, 255, 0.06)',
-                    background: isSelected ? 'rgba(99, 102, 241, 0.1)' : 'rgba(255, 255, 255, 0.02)',
+                    background: isSelected ? 'rgba(218, 174, 98, 0.1)' : 'rgba(255, 255, 255, 0.02)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}

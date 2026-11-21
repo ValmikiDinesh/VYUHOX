@@ -276,7 +276,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2))',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(218, 174, 98, 0.2))',
               border: '1px solid rgba(16, 185, 129, 0.4)',
               display: 'flex',
               alignItems: 'center',
@@ -292,7 +292,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
                   Phase 8 Active
                 </span>
-                <span className="badge badge-cyan" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                <span className="badge badge-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
                   A2P 10DLC Verified
                 </span>
               </div>
@@ -317,8 +317,8 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: activeTab === tab.id ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
-                color: activeTab === tab.id ? '#38BDF8' : '#94A3B8',
+                background: activeTab === tab.id ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                color: activeTab === tab.id ? '#ECC986' : '#94A3B8',
                 fontSize: '0.8125rem',
                 fontWeight: activeTab === tab.id ? '700' : '500',
                 cursor: 'pointer',
@@ -355,10 +355,10 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
             Secondary Warmup Domains
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#38BDF8' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
               {domains.length}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Flame size={13} /> Instantly / Smartlead
             </span>
           </div>
@@ -438,11 +438,11 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     borderRadius: '12px',
                     background:
                       selectedDomainForDns?._id === dom._id
-                        ? 'rgba(6, 182, 212, 0.08)'
+                        ? 'rgba(218, 174, 98, 0.08)'
                         : 'rgba(15, 23, 42, 0.55)',
                     border:
                       selectedDomainForDns?._id === dom._id
-                        ? '1px solid rgba(6, 182, 212, 0.4)'
+                        ? '1px solid rgba(218, 174, 98, 0.4)'
                         : '1px solid rgba(255, 255, 255, 0.06)',
                     cursor: 'pointer',
                     display: 'flex',
@@ -453,7 +453,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Globe size={18} color="#38BDF8" />
+                      <Globe size={18} color="#ECC986" />
                       <div>
                         <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC' }}>
                           {dom.domain}
@@ -489,7 +489,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                           borderRadius: '6px',
                           background: 'rgba(255, 255, 255, 0.05)',
                           border: 'none',
-                          color: '#38BDF8',
+                          color: '#ECC986',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -512,7 +512,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       <div style={{
                         height: '100%',
                         width: `${Math.min(100, (dom.dailySentCount / dom.dailyTargetLimit) * 100)}%`,
-                        background: 'linear-gradient(90deg, #06B6D4, #10B981)',
+                        background: 'linear-gradient(90deg, #DAAE62, #10B981)',
                       }} />
                     </div>
                   </div>
@@ -848,14 +848,14 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
 
               <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '10px' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Brand Registration SID:</div>
-                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#38BDF8', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#ECC986', fontWeight: '700' }}>
                   {a2p?.brandRegistrationSid || 'BN_3C92D81E04'}
                 </div>
               </div>
 
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Campaign SID:</div>
-                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#38BDF8', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#ECC986', fontWeight: '700' }}>
                   {a2p?.campaignSid || 'CP_112093FA77'}
                 </div>
               </div>

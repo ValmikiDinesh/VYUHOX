@@ -389,8 +389,8 @@ export default function TopBar({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(56, 189, 248, 0.15) 100%)',
-            border: '1px solid rgba(99, 102, 241, 0.35)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
             color: '#A5B4FC',
             borderRadius: '6px',
             padding: '4px 10px',
@@ -400,15 +400,15 @@ export default function TopBar({
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.6)';
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(56, 189, 248, 0.22) 100%)';
+            e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.6)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(218, 174, 98, 0.22) 100%)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.35)';
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(56, 189, 248, 0.15) 100%)';
+            e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.35)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)';
           }}
         >
-          <Zap size={13} style={{ color: '#818CF8' }} />
+          <Zap size={13} style={{ color: '#ECC986' }} />
           <span>Ask Sanjaya</span>
         </button>
 
@@ -421,11 +421,11 @@ export default function TopBar({
             gap: '5px',
             padding: '3px 8px',
             borderRadius: '6px',
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.22)',
+            background: 'rgba(218, 174, 98, 0.08)',
+            border: '1px solid rgba(218, 174, 98, 0.22)',
             fontSize: '0.72rem',
             fontWeight: '700',
-            color: '#38BDF8',
+            color: '#ECC986',
           }}
         >
           <Bot size={12} />
@@ -473,7 +473,7 @@ export default function TopBar({
               alignItems: 'center',
               gap: '4px',
               borderRadius: '6px',
-              background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
               color: '#FFFFFF',
               border: 'none',
               cursor: 'pointer',
@@ -504,14 +504,14 @@ export default function TopBar({
                 width: '28px',
                 height: '28px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: '0.72rem',
                 fontWeight: '800',
                 color: '#FFFFFF',
-                boxShadow: '0 0 10px rgba(56, 189, 248, 0.3)',
+                boxShadow: '0 0 10px rgba(218, 174, 98, 0.3)',
               }}
             >
               {currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}
@@ -548,8 +548,8 @@ export default function TopBar({
                     marginTop: '4px',
                     fontSize: '0.625rem',
                     fontWeight: '700',
-                    color: '#38BDF8',
-                    background: 'rgba(56, 189, 248, 0.12)',
+                    color: '#ECC986',
+                    background: 'rgba(218, 174, 98, 0.12)',
                     padding: '1px 6px',
                     borderRadius: '4px',
                   }}

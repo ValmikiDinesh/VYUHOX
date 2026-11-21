@@ -212,20 +212,20 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.2))',
-              border: '1px solid rgba(6, 182, 212, 0.4)',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
+              border: '1px solid rgba(218, 174, 98, 0.4)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <CalendarIcon size={22} color="#38BDF8" />
+              <CalendarIcon size={22} color="#ECC986" />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC' }}>
                   Calendar Sync & Autonomous Bookings
                 </h1>
-                <span className="badge badge-cyan" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                <span className="badge badge-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
                   Phase 8 Active
                 </span>
                 <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -255,7 +255,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             className="btn-secondary"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}
           >
-            <Link2 size={15} color="#38BDF8" />
+            <Link2 size={15} color="#ECC986" />
             <span>OAuth & Providers</span>
           </button>
 
@@ -280,7 +280,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#10B981' }}>
               {appointments.filter((a) => a.status === 'CONFIRMED').length}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#38BDF8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <CheckCircle2 size={13} /> {appointments.length} Total
             </span>
           </div>
@@ -294,7 +294,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             AI Agent Booked Share
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#38BDF8' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
               {appointments.length
                 ? Math.round((appointments.filter((a) => a.bookedBy !== 'MANUAL_DASHBOARD').length / appointments.length) * 100)
                 : 85}
@@ -331,10 +331,10 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             SMS 1-Hr Reminder Status
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#A855F7' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
               99.2%
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#A855F7', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Bell size={13} /> 10DLC Verified
             </span>
           </div>
@@ -368,8 +368,8 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     padding: '4px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeFilter === filter ? 'rgba(6, 182, 212, 0.2)' : 'transparent',
-                    color: activeFilter === filter ? '#38BDF8' : '#94A3B8',
+                    background: activeFilter === filter ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                    color: activeFilter === filter ? '#ECC986' : '#94A3B8',
                     fontSize: '0.725rem',
                     fontWeight: activeFilter === filter ? '700' : '500',
                     cursor: 'pointer',
@@ -405,7 +405,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                       gap: '12px',
                       transition: 'border-color 0.2s',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(6, 182, 212, 0.35)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.35)')}
                     onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)')}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
@@ -418,13 +418,13 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                               app.status === 'CONFIRMED'
                                 ? 'rgba(16, 185, 129, 0.15)'
                                 : app.status === 'COMPLETED'
-                                ? 'rgba(56, 189, 248, 0.15)'
+                                ? 'rgba(218, 174, 98, 0.15)'
                                 : 'rgba(239, 68, 68, 0.15)',
                             color:
                               app.status === 'CONFIRMED'
                                 ? '#34D399'
                                 : app.status === 'COMPLETED'
-                                ? '#38BDF8'
+                                ? '#ECC986'
                                 : '#F87171',
                             fontSize: '0.675rem',
                             fontWeight: '700',
@@ -444,7 +444,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                           }}>
                             {app.bookedBy === 'AI_VOICE_AGENT' ? (
                               <>
-                                <Bot size={12} color="#38BDF8" /> AI Voice Caller
+                                <Bot size={12} color="#ECC986" /> AI Voice Caller
                               </>
                             ) : app.bookedBy === 'WHATSAPP_BOT' ? (
                               <>
@@ -468,7 +468,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.775rem', color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <Clock size={13} color="#38BDF8" />
+                            <Clock size={13} color="#ECC986" />
                             {startTime.toLocaleDateString('en-US', {
                               weekday: 'short',
                               month: 'short',
@@ -581,10 +581,10 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
         {/* Right Column: <300ms Slot Engine Benchmark & Providers */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Sub-300ms Slot Engine Inspector */}
-          <div className="glass-panel" style={{ padding: '22px', border: '1px solid rgba(6, 182, 212, 0.3)' }}>
+          <div className="glass-panel" style={{ padding: '22px', border: '1px solid rgba(218, 174, 98, 0.3)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Zap size={18} color="#06B6D4" />
+                <Zap size={18} color="#DAAE62" />
                 <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>
                   Voice AI Slot Availability API
                 </h3>
@@ -595,9 +595,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                 style={{
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  background: 'rgba(6, 182, 212, 0.15)',
-                  border: '1px solid rgba(6, 182, 212, 0.3)',
-                  color: '#38BDF8',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  color: '#ECC986',
                   fontSize: '0.725rem',
                   cursor: 'pointer',
                   display: 'flex',
@@ -621,12 +621,12 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               justifyContent: 'space-between',
               padding: '10px 14px',
               borderRadius: '8px',
-              background: 'rgba(6, 182, 212, 0.08)',
-              border: '1px solid rgba(6, 182, 212, 0.2)',
+              background: 'rgba(218, 174, 98, 0.08)',
+              border: '1px solid rgba(218, 174, 98, 0.2)',
               marginTop: '12px',
             }}>
               <div>
-                <div style={{ fontSize: '0.675rem', color: '#38BDF8', textTransform: 'uppercase', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.675rem', color: '#ECC986', textTransform: 'uppercase', fontWeight: '700' }}>
                   Execution Response Time
                 </div>
                 <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
@@ -671,9 +671,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                           fontSize: '0.7rem',
                           padding: '4px 8px',
                           borderRadius: '6px',
-                          background: 'rgba(6, 182, 212, 0.12)',
-                          color: '#38BDF8',
-                          border: '1px solid rgba(6, 182, 212, 0.25)',
+                          background: 'rgba(218, 174, 98, 0.12)',
+                          color: '#ECC986',
+                          border: '1px solid rgba(218, 174, 98, 0.25)',
                         }}
                       >
                         {slot.date.slice(5)} {slot.time}

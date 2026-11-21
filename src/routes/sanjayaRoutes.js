@@ -13,6 +13,9 @@ import { AdCampaign } from '../models/AdCampaign.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { Wallet } from '../models/Wallet.js';
 import { SeoAuditReport } from '../models/SeoAuditReport.js';
+import { Quote } from '../models/Quote.js';
+import { PlaybookExecutionLog } from '../models/PlaybookExecutionLog.js';
+import { Appointment } from '../models/Appointment.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 import { CampaignOrchestratorService } from '../services/ai/CampaignOrchestratorService.js';
@@ -105,6 +108,9 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
       wallet,
       pendingCampaigns,
       pendingSocial,
+      pendingPlaybookApprovals,
+      activeQuotes,
+      confirmedAppointments,
     ] = await Promise.all([
       Workspace.findById(workspaceId).lean().catch(() => null),
       Lead.countDocuments({
@@ -126,6 +132,18 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
       SocialPost.countDocuments({
         workspaceId,
         status: 'DRAFT',
+      }).catch(() => 0),
+      PlaybookExecutionLog.countDocuments({
+        workspaceId,
+        status: 'PENDING_APPROVAL',
+      }).catch(() => 0),
+      Quote.find({
+        workspaceId,
+        status: { $in: ['SENT', 'VIEWED'] },
+      }).select('totalAmount currency quoteNumber').lean().catch(() => []),
+      Appointment.countDocuments({
+        workspaceId,
+        status: 'CONFIRMED',
       }).catch(() => 0),
     ]);
 
@@ -201,6 +219,46 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         insight: `Autonomous SDR scraping and Maya Voice Closer calls require sufficient compute runway in ${currency}.`,
         oneClickPrompt: `Open compute wallet to replenish balance in ${currency}`,
         targetTab: 'wallet',
+      });
+    }
+
+    if (Array.isArray(activeQuotes) && activeQuotes.length > 0) {
+      const quotesTotal = activeQuotes.reduce((acc, q) => acc + (q.totalAmount || 0), 0);
+      cards.push({
+        id: 'active-quotes',
+        severity: 'info',
+        category: 'REVENUE',
+        title: `${activeQuotes.length} Quotes Awaiting Client Payment`,
+        metricLabel: `${currencySymbol}${quotesTotal.toLocaleString()} Pending`,
+        insight: `Active client proposals sent in native currency ${currency}. Auto-followup sequences are standing by to recover conversion.`,
+        oneClickPrompt: `Review ${activeQuotes.length} pending proposals and trigger immediate payment-link reminders`,
+        targetTab: 'playbooks',
+      });
+    }
+
+    if (pendingPlaybookApprovals > 0) {
+      cards.push({
+        id: 'playbook-approvals',
+        severity: 'warning',
+        category: 'GOVERNANCE',
+        title: `${pendingPlaybookApprovals} Playbook Outbounds Awaiting Approval`,
+        metricLabel: `${pendingPlaybookApprovals} Queued`,
+        insight: `Autonomous Speed-to-Lead or re-engagement messages require human-in-the-loop signoff before dispatching to prospects.`,
+        oneClickPrompt: `Approve pending autonomous revenue playbook outbounds`,
+        targetTab: 'playbooks',
+      });
+    }
+
+    if (confirmedAppointments > 0) {
+      cards.push({
+        id: 'confirmed-appointments',
+        severity: 'success',
+        category: 'CALENDAR',
+        title: `${confirmedAppointments} Confirmed Consultations on Calendar`,
+        metricLabel: `${confirmedAppointments} Booked`,
+        insight: `24/7 Inbound Voice Receptionist and booking funnel have scheduled confirmed sales appointments with qualified leads.`,
+        oneClickPrompt: `Review scheduled strategy sessions and prospect dossier`,
+        targetTab: 'calendar',
       });
     }
 

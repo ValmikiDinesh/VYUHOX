@@ -28,6 +28,7 @@ import {
  * LayeredCanvasDesigner
  * Canva-Style Interactive Layered Graphic & Carousel Studio.
  * Real HTML5 Canvas compositor rendering multi-layer graphic designs with Unicode typography.
+ * 100% explicit styles, Option A Burnished Gold tokens, ZERO uncompiled Tailwind classes.
  */
 export const LayeredCanvasDesigner = ({
   initialImage = null,
@@ -59,9 +60,9 @@ export const LayeredCanvasDesigner = ({
       ctaText: initialCta || 'Learn More',
       showScrim: true,
       scrimOpacity: 0.65,
-      headlineColor: '#FFFFFF',
-      subColor: '#94A3B8',
-      accentColor: '#6366F1',
+      headlineColor: '#F4F1EA',
+      subColor: '#A1A1AA',
+      accentColor: '#DAAE62',
     },
   ]);
 
@@ -103,7 +104,7 @@ export const LayeredCanvasDesigner = ({
     );
   };
 
-  // Re-draw Canvas whenever slide data or aspect ratio changes
+  // Render composite canvas frame
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -114,174 +115,186 @@ export const LayeredCanvasDesigner = ({
     canvas.width = width;
     canvas.height = height;
 
-    // 1. Draw Base Canvas
-    ctx.fillStyle = '#05070C';
-    ctx.fillRect(0, 0, width, height);
-
-    const renderLayers = (imgObj) => {
-      // Background Image
-      if (imgObj) {
-        ctx.drawImage(imgObj, 0, 0, width, height);
-      } else {
-        // Deep Obsidian Radial Glow Base
-        const grad = ctx.createRadialGradient(
-          width / 2,
-          height * 0.35,
-          50,
-          width / 2,
-          height / 2,
-          width * 0.7
-        );
-        grad.addColorStop(0, '#1E1B4B');
-        grad.addColorStop(0.6, '#0B101B');
-        grad.addColorStop(1, '#05070C');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // 2. Cinematic Gradient Scrim (for crisp text readability)
-      if (currentSlide.showScrim) {
-        const scrim = ctx.createLinearGradient(0, 0, 0, height);
-        scrim.addColorStop(0, 'rgba(5, 7, 12, 0.25)');
-        scrim.addColorStop(0.4, 'rgba(5, 7, 12, 0.45)');
-        scrim.addColorStop(0.75, `rgba(5, 7, 12, ${currentSlide.scrimOpacity || 0.7})`);
-        scrim.addColorStop(1, 'rgba(5, 7, 12, 0.95)');
-        ctx.fillStyle = scrim;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      // 3. Hairline Decorative Brand Border
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(32, 32, width - 64, height - 64);
-
-      // 4. Logo / Brand Mark Pill
-      const logoText = brandKit?.brandName || 'VYUHOX';
-      ctx.fillStyle = currentSlide.accentColor || '#6366F1';
-      ctx.beginPath();
-      ctx.roundRect(64, 64, 140, 40, 8);
-      ctx.fill();
-
-      ctx.font = 'bold 18px "Plus Jakarta Sans", sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(logoText.slice(0, 10).toUpperCase(), 78, 90);
-
-      // 5. Typography: Headline
-      const maxTextWidth = width - 140;
-      ctx.font = `bold ${Math.round(width * 0.048)}px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillStyle = currentSlide.headlineColor || '#FFFFFF';
-
-      const wrapText = (text, x, y, lineHeight) => {
-        const words = (text || '').split(' ');
-        let line = '';
-        let curY = y;
-        for (let n = 0; n < words.length; n++) {
-          const testLine = line + words[n] + ' ';
-          const metrics = ctx.measureText(testLine);
-          if (metrics.width > maxTextWidth && n > 0) {
-            ctx.fillText(line, x, curY);
-            line = words[n] + ' ';
-            curY += lineHeight;
-          } else {
-            line = testLine;
-          }
-        }
-        ctx.fillText(line, x, curY);
-        return curY;
-      };
-
-      const startY = height * 0.62;
-      const finalY = wrapText(currentSlide.headline, 64, startY, width * 0.06);
-
-      // 6. Subheadline
-      if (currentSlide.subheadline) {
-        ctx.font = `${Math.round(width * 0.026)}px "Inter", sans-serif`;
-        ctx.fillStyle = currentSlide.subColor || '#94A3B8';
-        wrapText(currentSlide.subheadline, 64, finalY + width * 0.05, width * 0.038);
-      }
-
-      // 7. CTA Pill
-      if (currentSlide.ctaText) {
-        const ctaY = height - 140;
-        ctx.fillStyle = currentSlide.accentColor || '#6366F1';
-        ctx.beginPath();
-        ctx.roundRect(64, ctaY, 280, 56, 12);
-        ctx.fill();
-
-        ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(currentSlide.ctaText, 88, ctaY + 36);
-      }
-    };
-
+    // 1. Draw Background
     if (currentSlide.bgImage) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => renderLayers(img);
-      img.onerror = () => renderLayers(null);
       img.src = currentSlide.bgImage;
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, width, height);
+        drawOverlays(ctx, width, height);
+      };
+      img.onerror = () => {
+        drawDefaultBackground(ctx, width, height);
+        drawOverlays(ctx, width, height);
+      };
     } else {
-      renderLayers(null);
+      drawDefaultBackground(ctx, width, height);
+      drawOverlays(ctx, width, height);
     }
-  }, [aspectRatio, activeSlideIdx, currentSlide, brandKit]);
+  }, [currentSlide, aspectRatio]);
 
-  // Download Current Slide as PNG
+  const drawDefaultBackground = (ctx, width, height) => {
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#09090B');
+    grad.addColorStop(0.5, '#111114');
+    grad.addColorStop(1, '#18181D');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle grid caustics
+    ctx.strokeStyle = 'rgba(218, 174, 98, 0.05)';
+    ctx.lineWidth = 1;
+    const step = 80;
+    for (let x = 0; x < width; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < height; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+  };
+
+  const drawOverlays = (ctx, width, height) => {
+    // 2. Readability Scrim
+    if (currentSlide.showScrim) {
+      const scrim = ctx.createLinearGradient(0, height * 0.35, 0, height);
+      scrim.addColorStop(0, 'rgba(9, 9, 11, 0.0)');
+      scrim.addColorStop(1, `rgba(9, 9, 11, ${currentSlide.scrimOpacity || 0.75})`);
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    // 3. Typography & Copy Placement
+    const padding = width * 0.08;
+    const bottomBase = height * 0.88;
+
+    // CTA Pill
+    if (currentSlide.ctaText) {
+      const ctaY = bottomBase;
+      const ctaH = Math.max(48, width * 0.055);
+      const ctaW = width * 0.38;
+      const ctaX = padding;
+
+      ctx.save();
+      ctx.fillStyle = currentSlide.accentColor || '#DAAE62';
+      ctx.beginPath();
+      ctx.roundRect(ctaX, ctaY, ctaW, ctaH, ctaH / 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#09090B';
+      ctx.font = `bold ${Math.floor(ctaH * 0.42)}px 'Inter', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(currentSlide.ctaText, ctaX + ctaW / 2, ctaY + ctaH / 2);
+      ctx.restore();
+    }
+
+    // Subheadline
+    if (currentSlide.subheadline) {
+      ctx.save();
+      ctx.fillStyle = currentSlide.subColor || '#A1A1AA';
+      const subSize = Math.floor(width * 0.032);
+      ctx.font = `400 ${subSize}px 'Inter', sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      wrapText(ctx, currentSlide.subheadline, padding, bottomBase - 24, width * 0.84, subSize * 1.4);
+      ctx.restore();
+    }
+
+    // Headline
+    if (currentSlide.headline) {
+      ctx.save();
+      ctx.fillStyle = currentSlide.headlineColor || '#F4F1EA';
+      const headSize = Math.floor(width * 0.055);
+      ctx.font = `bold ${headSize}px 'Plus Jakarta Sans', 'Inter', sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      wrapText(ctx, currentSlide.headline, padding, bottomBase - 120, width * 0.84, headSize * 1.25);
+      ctx.restore();
+    }
+
+    // Monogram / Watermark
+    ctx.save();
+    ctx.fillStyle = currentSlide.accentColor || '#DAAE62';
+    ctx.font = `bold ${Math.floor(width * 0.024)}px 'Inter', sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText('VYUHOX SOVEREIGN', width - padding, padding + 20);
+    ctx.restore();
+  };
+
+  const wrapText = (ctx, text, x, y, maxWidth, lineHeight) => {
+    const words = text.split(' ');
+    let line = '';
+    const lines = [];
+
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        lines.push(line);
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    lines.push(line);
+
+    for (let i = lines.length - 1; i >= 0; i--) {
+      ctx.fillText(lines[i].trim(), x, y - (lines.length - 1 - i) * lineHeight);
+    }
+  };
+
   const handleDownloadPng = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dataUrl = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `vyuhox-creative-slide-${activeSlideIdx + 1}.png`;
-    a.click();
+    const link = document.createElement('a');
+    link.download = `vyuhox-slide-${activeSlideIdx + 1}-${aspectRatio.replace(':', '-')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   };
 
-  // Save to Workspace Asset Library
   const handleSaveToLibrary = async () => {
     const canvas = canvasRef.current;
-    if (!canvas || !workspaceId) return;
+    if (!canvas) return;
 
     setSaving(true);
-    setSaveSuccess(false);
-
-    canvas.toBlob(async (blob) => {
-      try {
-        const formData = new FormData();
-        formData.append('file', blob, `creative_${Date.now()}.png`);
-        formData.append('workspaceId', workspaceId);
-
-        const token = authStorage.getToken();
-        const res = await fetch('/api/assets/upload', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'x-workspace-id': workspaceId,
-          },
-          body: formData,
-        });
-
-        const data = await res.json();
-        if (data?.success && data.asset) {
-          setSaveSuccess(true);
-          onSaveToLibrary(data.asset);
-          setTimeout(() => setSaveSuccess(false), 3000);
-        }
-      } catch (err) {
-        console.warn('[LayeredCanvasDesigner] Save error:', err.message);
-      } finally {
-        setSaving(false);
-      }
-    }, 'image/png');
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      await onSaveToLibrary({
+        title: currentSlide.headline || `Slide ${activeSlideIdx + 1}`,
+        aspectRatio,
+        dataUrl,
+        slideData: currentSlide,
+      });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2500);
+    } catch (err) {
+      console.error('[LayeredCanvasDesigner] Save error:', err);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Add / Duplicate Slide
   const addSlide = () => {
     const newSlide = {
-      ...currentSlide,
       id: `slide-${slides.length + 1}`,
-      headline: `Key Point #${slides.length + 1}`,
+      bgImage: initialImage,
+      headline: `Phase 0${slides.length + 1}: Strategic Progression`,
+      subheadline: 'Key milestones, conversion metrics, and ROI velocity.',
+      ctaText: 'Next Step',
+      showScrim: true,
+      scrimOpacity: 0.65,
+      headlineColor: '#F4F1EA',
+      subColor: '#A1A1AA',
+      accentColor: '#DAAE62',
     };
-    setSlides((prev) => [...prev, newSlide]);
+    setSlides([...slides, newSlide]);
     setActiveSlideIdx(slides.length);
   };
 
@@ -292,20 +305,45 @@ export const LayeredCanvasDesigner = ({
   };
 
   return (
-    <div className={`grid grid-cols-1 lg:grid-cols-12 gap-6 ${className}`}>
+    <div
+      className={className}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gap: '24px',
+      }}
+    >
       {/* LEFT: INTERACTIVE CANVAS VIEWPORT */}
-      <div className="lg:col-span-7 flex flex-col items-center">
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         {/* Aspect Ratio Switcher */}
-        <div className="flex items-center gap-2 mb-3 bg-[#0B101B] p-1.5 rounded-xl border border-white/[0.08]">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            marginBottom: '12px',
+            background: 'var(--vy-bg-surface, #111114)',
+            padding: '6px 10px',
+            borderRadius: '12px',
+            border: '1px solid rgba(244, 241, 234, 0.08)',
+          }}
+        >
           {Object.entries(RATIOS).map(([key, val]) => (
             <button
               key={key}
+              type="button"
               onClick={() => setAspectRatio(key)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all ${
-                aspectRatio === key
-                  ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              style={{
+                padding: '4px 10px',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontFamily: 'var(--font-mono, monospace)',
+                background: aspectRatio === key ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
+                color: aspectRatio === key ? '#ECC986' : '#A1A1AA',
+                border: aspectRatio === key ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
+                cursor: 'pointer',
+                transition: 'all 160ms ease',
+              }}
             >
               {val.label}
             </button>
@@ -313,42 +351,91 @@ export const LayeredCanvasDesigner = ({
         </div>
 
         {/* Scaled Preview Frame */}
-        <div className="w-full max-w-[420px] aspect-square rounded-2xl border border-white/[0.12] bg-[#05070C] p-2 flex items-center justify-center overflow-hidden shadow-2xl relative group">
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '420px',
+            aspectRatio: '1/1',
+            borderRadius: '16px',
+            border: '1px solid rgba(244, 241, 234, 0.12)',
+            background: 'var(--vy-bg-canvas, #09090B)',
+            padding: '8px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            boxShadow: '0 16px 40px -8px rgba(0, 0, 0, 0.7)',
+            position: 'relative',
+          }}
+        >
           <canvas
             ref={canvasRef}
-            className="w-full h-full object-contain rounded-xl shadow-lg"
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+              borderRadius: '12px',
+            }}
           />
 
           {/* Quick Download Overlay */}
           <button
+            type="button"
             onClick={handleDownloadPng}
-            className="absolute top-4 right-4 p-2 rounded-lg bg-black/70 hover:bg-black/90 text-slate-200 border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity"
             title="Download Slide PNG"
+            style={{
+              position: 'absolute',
+              top: '16px',
+              right: '16px',
+              padding: '8px',
+              borderRadius: '8px',
+              background: 'rgba(9, 9, 11, 0.85)',
+              color: '#F4F1EA',
+              border: '1px solid rgba(244, 241, 234, 0.15)',
+              cursor: 'pointer',
+            }}
           >
-            {renderSafeIcon(Download, { className: 'w-4 h-4' })}
+            {renderSafeIcon(Download, { size: 16 })}
           </button>
         </div>
 
         {/* Carousel Slide Navigator */}
-        <div className="flex items-center gap-2 mt-4">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '16px' }}>
           <button
+            type="button"
             disabled={activeSlideIdx === 0}
             onClick={() => setActiveSlideIdx((i) => i - 1)}
-            className="p-1.5 rounded-lg border border-white/[0.08] text-slate-400 disabled:opacity-30"
+            style={{
+              padding: '6px 10px',
+              borderRadius: '8px',
+              border: '1px solid rgba(244, 241, 234, 0.08)',
+              background: 'transparent',
+              color: '#A1A1AA',
+              cursor: activeSlideIdx === 0 ? 'not-allowed' : 'pointer',
+              opacity: activeSlideIdx === 0 ? 0.3 : 1,
+            }}
           >
-            {renderSafeIcon(ChevronLeft, { className: 'w-4 h-4' })}
+            {renderSafeIcon(ChevronLeft, { size: 16 })}
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             {slides.map((s, idx) => (
               <button
                 key={s.id || idx}
+                type="button"
                 onClick={() => setActiveSlideIdx(idx)}
-                className={`w-7 h-7 rounded-lg text-xs font-mono font-medium border transition-all ${
-                  idx === activeSlideIdx
-                    ? 'border-indigo-500 bg-indigo-950/60 text-indigo-300 shadow-sm'
-                    : 'border-white/[0.08] text-slate-400 hover:border-white/20'
-                }`}
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  fontFamily: 'var(--font-mono, monospace)',
+                  fontWeight: 500,
+                  border: idx === activeSlideIdx ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid rgba(244, 241, 234, 0.08)',
+                  background: idx === activeSlideIdx ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
+                  color: idx === activeSlideIdx ? '#ECC986' : '#A1A1AA',
+                  cursor: 'pointer',
+                }}
               >
                 {idx + 1}
               </button>
@@ -356,96 +443,159 @@ export const LayeredCanvasDesigner = ({
           </div>
 
           <button
+            type="button"
             disabled={activeSlideIdx === slides.length - 1}
             onClick={() => setActiveSlideIdx((i) => i + 1)}
-            className="p-1.5 rounded-lg border border-white/[0.08] text-slate-400 disabled:opacity-30"
+            style={{
+              padding: '6px 10px',
+              borderRadius: '8px',
+              border: '1px solid rgba(244, 241, 234, 0.08)',
+              background: 'transparent',
+              color: '#A1A1AA',
+              cursor: activeSlideIdx === slides.length - 1 ? 'not-allowed' : 'pointer',
+              opacity: activeSlideIdx === slides.length - 1 ? 0.3 : 1,
+            }}
           >
-            {renderSafeIcon(ChevronRight, { className: 'w-4 h-4' })}
+            {renderSafeIcon(ChevronRight, { size: 16 })}
           </button>
 
           <button
+            type="button"
             onClick={addSlide}
             title="Add Slide to Carousel"
-            className="p-1.5 rounded-lg border border-indigo-500/30 text-indigo-300 hover:bg-indigo-950/40 ml-2"
+            style={{
+              padding: '6px 10px',
+              borderRadius: '8px',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
+              background: 'transparent',
+              color: '#ECC986',
+              cursor: 'pointer',
+              marginLeft: '8px',
+            }}
           >
-            {renderSafeIcon(Plus, { className: 'w-4 h-4' })}
+            {renderSafeIcon(Plus, { size: 16 })}
           </button>
 
           {slides.length > 1 && (
             <button
+              type="button"
               onClick={() => removeSlide(activeSlideIdx)}
               title="Delete Current Slide"
-              className="p-1.5 rounded-lg border border-rose-500/20 text-rose-400 hover:bg-rose-950/30"
+              style={{
+                padding: '6px 10px',
+                borderRadius: '8px',
+                border: '1px solid rgba(229, 72, 77, 0.3)',
+                background: 'transparent',
+                color: '#E5484D',
+                cursor: 'pointer',
+              }}
             >
-              {renderSafeIcon(Trash2, { className: 'w-4 h-4' })}
+              {renderSafeIcon(Trash2, { size: 16 })}
             </button>
           )}
         </div>
       </div>
 
       {/* RIGHT: LAYER CONTROLS & CANVA CONNECT */}
-      <div className="lg:col-span-5 flex flex-col space-y-4">
-        <div className="bg-[#0B101B] border border-white/[0.08] rounded-2xl p-4 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-            <h4 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
-              {renderSafeIcon(Layers, { className: 'w-4 h-4 text-indigo-400' })}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div
+          style={{
+            background: 'var(--vy-bg-surface, #111114)',
+            border: '1px solid rgba(244, 241, 234, 0.08)',
+            borderRadius: '16px',
+            padding: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottom: '1px solid rgba(244, 241, 234, 0.08)',
+              paddingBottom: '12px',
+            }}
+          >
+            <h4
+              style={{
+                fontSize: '14px',
+                fontWeight: 600,
+                color: '#F4F1EA',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                margin: 0,
+              }}
+            >
+              {renderSafeIcon(Layers, { size: 16, color: '#DAAE62' })}
               Layer Controls
             </h4>
-            <span className="text-xs font-mono text-slate-400">Slide {activeSlideIdx + 1}</span>
+            <span style={{ fontSize: '12px', fontFamily: 'var(--font-mono, monospace)', color: '#A1A1AA' }}>
+              Slide {activeSlideIdx + 1}
+            </span>
           </div>
 
           {/* Headline Input */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Headline Text</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+              Headline Text
+            </label>
             <input
               type="text"
               value={currentSlide.headline}
               onChange={(e) => updateCurrentSlide('headline', e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#05070C] border border-white/[0.08] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              style={{ width: '100%', boxSizing: 'border-box' }}
             />
           </div>
 
           {/* Subheadline Input */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Subheadline / Pitch</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+              Subheadline / Pitch
+            </label>
             <textarea
               rows={2}
               value={currentSlide.subheadline}
               onChange={(e) => updateCurrentSlide('subheadline', e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#05070C] border border-white/[0.08] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              style={{ width: '100%', boxSizing: 'border-box' }}
             />
           </div>
 
           {/* CTA Text */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Call to Action Pill</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+              Call to Action Pill
+            </label>
             <input
               type="text"
               value={currentSlide.ctaText}
               onChange={(e) => updateCurrentSlide('ctaText', e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#05070C] border border-white/[0.08] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              style={{ width: '100%', boxSizing: 'border-box' }}
             />
           </div>
 
           {/* Color & Scrim Controls */}
-          <div className="grid grid-cols-2 gap-3 pt-2">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', paddingTop: '8px' }}>
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">Brand Accent Color</label>
+              <label style={{ display: 'block', fontSize: '11px', color: '#A1A1AA', marginBottom: '6px' }}>
+                Brand Accent Color
+              </label>
               <input
                 type="color"
                 value={currentSlide.accentColor}
                 onChange={(e) => updateCurrentSlide('accentColor', e.target.value)}
-                className="w-full h-8 bg-transparent rounded cursor-pointer"
+                style={{ width: '100%', height: '34px', background: 'transparent', cursor: 'pointer', border: 'none' }}
               />
             </div>
 
-            <div className="flex flex-col justify-center">
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#F4F1EA', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={currentSlide.showScrim}
                   onChange={(e) => updateCurrentSlide('showScrim', e.target.checked)}
-                  className="rounded text-indigo-500"
                 />
                 Readability Scrim
               </label>
@@ -453,14 +603,14 @@ export const LayeredCanvasDesigner = ({
           </div>
 
           {/* Export Action Buttons */}
-          <div className="flex items-center gap-2 pt-3 border-t border-white/[0.08]">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '12px', borderTop: '1px solid rgba(244, 241, 234, 0.08)' }}>
             <Button
               variant="outline"
               size="sm"
               onClick={handleDownloadPng}
-              className="flex-1"
+              style={{ flex: 1 }}
             >
-              {renderSafeIcon(Download, { className: 'w-3.5 h-3.5 mr-1.5' })}
+              {renderSafeIcon(Download, { size: 14, style: { marginRight: '6px' } })}
               Download PNG
             </Button>
 
@@ -469,16 +619,16 @@ export const LayeredCanvasDesigner = ({
               size="sm"
               onClick={handleSaveToLibrary}
               isLoading={saving}
-              className="flex-1"
+              style={{ flex: 1 }}
             >
               {saveSuccess ? (
                 <>
-                  {renderSafeIcon(Check, { className: 'w-3.5 h-3.5 mr-1.5 text-emerald-400' })}
+                  {renderSafeIcon(Check, { size: 14, color: '#22C58B', style: { marginRight: '6px' } })}
                   Saved!
                 </>
               ) : (
                 <>
-                  {renderSafeIcon(Save, { className: 'w-3.5 h-3.5 mr-1.5' })}
+                  {renderSafeIcon(Save, { size: 14, style: { marginRight: '6px' } })}
                   Save to Media Library
                 </>
               )}
@@ -487,10 +637,17 @@ export const LayeredCanvasDesigner = ({
         </div>
 
         {/* CANVA CONNECT PANEL */}
-        <div className="bg-[#0B101B] border border-white/[0.08] rounded-2xl p-4">
-          <div className="flex items-center justify-between mb-2">
-            <h4 className="text-xs font-semibold text-slate-200 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-cyan-400" />
+        <div
+          style={{
+            background: 'var(--vy-bg-surface, #111114)',
+            border: '1px solid rgba(244, 241, 234, 0.08)',
+            borderRadius: '16px',
+            padding: '16px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <h4 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
               Canva Connect Autofill
             </h4>
             <StatusPill
@@ -501,18 +658,31 @@ export const LayeredCanvasDesigner = ({
           </div>
 
           {canvaStatus === 'CONNECTED' && canvaTemplates.length > 0 ? (
-            <div className="space-y-2 mt-3">
-              <p className="text-[11px] text-slate-400">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+              <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0 }}>
                 1-click autofill active Canva brand templates with LLM copy:
               </p>
-              <div className="max-h-36 overflow-y-auto space-y-1.5">
+              <div style={{ maxHeight: '144px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {canvaTemplates.map((tmpl) => (
                   <div
                     key={tmpl.id || tmpl.templateId}
-                    className="flex items-center justify-between p-2 rounded-lg bg-black/30 border border-white/[0.06] text-xs text-slate-300"
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px',
+                      borderRadius: '8px',
+                      background: 'rgba(9, 9, 11, 0.4)',
+                      border: '1px solid rgba(244, 241, 234, 0.06)',
+                      fontSize: '12px',
+                      color: '#F4F1EA',
+                    }}
                   >
-                    <span className="truncate max-w-[180px]">{tmpl.name || tmpl.title}</span>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '180px' }}>
+                      {tmpl.name || tmpl.title}
+                    </span>
                     <button
+                      type="button"
                       onClick={async () => {
                         await autofillCanvaTemplate({
                           workspaceId,
@@ -525,7 +695,16 @@ export const LayeredCanvasDesigner = ({
                           },
                         });
                       }}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30"
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '10px',
+                        fontFamily: 'var(--font-mono, monospace)',
+                        background: 'rgba(218, 174, 98, 0.2)',
+                        color: '#ECC986',
+                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        cursor: 'pointer',
+                      }}
                     >
                       Autofill
                     </button>
@@ -534,7 +713,7 @@ export const LayeredCanvasDesigner = ({
               </div>
             </div>
           ) : (
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: '8px 0 0 0' }}>
               Connect your Canva Developer App in Super Admin AI Vault to enable real-time template autofill & high-resolution PNG export.
             </p>
           )}

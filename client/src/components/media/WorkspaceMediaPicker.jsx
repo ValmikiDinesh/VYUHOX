@@ -1,52 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import SlideOverDrawer from '../ui/SlideOverDrawer';
 import Button from '../ui/Button';
-import StatusPill from '../ui/StatusPill';
 import { renderSafeIcon } from '../ui/renderSafeIcon';
-import { api, getWorkspaceAssets, generateVisualImage } from '../../services/api';
 import { authStorage } from '../../services/authStorage';
+import {
+  getWorkspaceAssets,
+  uploadWorkspaceAsset,
+  generateVisualMedia,
+} from '../../services/api';
 import {
   Image as ImageIcon,
   Video,
   Music,
   Upload,
   Sparkles,
+  Check,
   Search,
   Filter,
-  Check,
   RefreshCw,
   FolderOpen,
 } from 'lucide-react';
 
 /**
  * WorkspaceMediaPicker
- * Reusable slide-over drawer to browse, upload, or AI-generate durable WorkspaceAssets.
+ * Executive Media Asset Slide-Over Tray & Multi-Engine Generator.
+ * 100% explicit styles, Option A Sovereign Gold styling, ZERO uncompiled Tailwind classes.
  */
 export const WorkspaceMediaPicker = ({
   isOpen = false,
   onClose = () => {},
   onSelect = () => {},
-  defaultType = 'ALL',
-  defaultModule = '',
-  title = 'Workspace Media Library',
+  initialTab = 'library',
+  title = 'Workspace Media Vault',
 }) => {
-  const [activeTab, setActiveTab] = useState('library'); // 'library' | 'generate' | 'upload'
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [totalAssets, setTotalAssets] = useState(0);
-  const [selectedAsset, setSelectedAsset] = useState(null);
-
-  // Filters
-  const [typeFilter, setTypeFilter] = useState(defaultType);
-  const [moduleFilter, setModuleFilter] = useState(defaultModule);
   const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [selectedAsset, setSelectedAsset] = useState(null);
+  const [totalAssets, setTotalAssets] = useState(0);
 
-  // AI Generation State
+  // AI Generator local state
   const [prompt, setPrompt] = useState('');
   const [taskType, setTaskType] = useState('imagePhotorealistic');
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [generating, setGenerating] = useState(false);
-  const [genError, setGenError] = useState('');
+  const [genError, setGenError] = useState(null);
 
   const workspaceId = authStorage.getActiveWsId();
 
@@ -54,17 +54,17 @@ export const WorkspaceMediaPicker = ({
     if (!workspaceId) return;
     setLoading(true);
     try {
-      const params = { workspaceId, page: 1, limit: 30 };
-      if (typeFilter !== 'ALL') params.assetType = typeFilter;
-      if (moduleFilter) params.linkedModule = moduleFilter;
-
-      const res = await getWorkspaceAssets(params);
-      if (res && res.success && Array.isArray(res.assets)) {
+      const res = await getWorkspaceAssets({
+        workspaceId,
+        limit: 50,
+        assetType: typeFilter !== 'ALL' ? typeFilter : undefined,
+      });
+      if (res?.success && Array.isArray(res.assets)) {
         setAssets(res.assets);
-        setTotalAssets(res.total || res.pagination?.total || res.assets.length);
+        setTotalAssets(res.total || res.assets.length);
       }
     } catch (err) {
-      console.warn('[WorkspaceMediaPicker] Failed to fetch assets:', err.message);
+      console.error('[WorkspaceMediaPicker] Asset fetch error:', err);
     } finally {
       setLoading(false);
     }
@@ -73,37 +73,8 @@ export const WorkspaceMediaPicker = ({
   useEffect(() => {
     if (isOpen) {
       fetchAssets();
-      setSelectedAsset(null);
-      setGenError('');
     }
-  }, [isOpen, typeFilter, moduleFilter]);
-
-  const handleGenerateAI = async () => {
-    if (!prompt.trim() || !workspaceId) return;
-    setGenerating(true);
-    setGenError('');
-    try {
-      const res = await generateVisualImage({
-        workspaceId,
-        prompt: prompt.trim(),
-        taskType,
-        aspectRatio,
-        linkedModule: moduleFilter || 'general',
-      });
-
-      if (res?.success && res.asset) {
-        setAssets((prev) => [res.asset, ...prev]);
-        setSelectedAsset(res.asset);
-        setActiveTab('library');
-      } else {
-        setGenError(res?.error || res?.message || 'Media provider quota limit reached.');
-      }
-    } catch (err) {
-      setGenError(err.message || 'Generation failed.');
-    } finally {
-      setGenerating(false);
-    }
-  };
+  }, [isOpen, workspaceId, typeFilter]);
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -113,39 +84,53 @@ export const WorkspaceMediaPicker = ({
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('workspaceId', workspaceId);
-
-      const token = authStorage.getToken();
-      const res = await fetch('/api/assets/upload', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'x-workspace-id': workspaceId,
-        },
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (data?.success && data.asset) {
-        setAssets((prev) => [data.asset, ...prev]);
-        setSelectedAsset(data.asset);
-        setActiveTab('library');
+      const res = await uploadWorkspaceAsset(workspaceId, formData);
+      if (res?.success && res.asset) {
+        setAssets((prev) => [res.asset, ...prev]);
+        setSelectedAsset(res.asset);
       }
     } catch (err) {
-      console.warn('[WorkspaceMediaPicker] Upload error:', err.message);
+      console.error('[WorkspaceMediaPicker] File upload error:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredAssets = assets.filter((item) => {
+  const handleGenerateAI = async () => {
+    if (!prompt.trim() || !workspaceId) return;
+    setGenerating(true);
+    setGenError(null);
+
+    try {
+      const res = await generateVisualMedia({
+        workspaceId,
+        taskType,
+        prompt: prompt.trim(),
+        aspectRatio,
+        targetPlatform: 'INSTAGRAM',
+        userAuthorized: true,
+      });
+
+      if (res?.success && res.asset) {
+        setAssets((prev) => [res.asset, ...prev]);
+        setSelectedAsset(res.asset);
+        setActiveTab('library');
+      } else {
+        setGenError(res?.message || 'Creative generation unavailable.');
+      }
+    } catch (err) {
+      setGenError(err.message || 'Creative generation failed.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const filteredAssets = assets.filter((asset) => {
     if (!searchQuery) return true;
     const q = searchQuery.toLowerCase();
-    return (
-      (item.originalName || '').toLowerCase().includes(q) ||
-      (item.generationPrompt || '').toLowerCase().includes(q) ||
-      (item.assetType || '').toLowerCase().includes(q)
-    );
+    const promptMatch = asset.generationPrompt?.toLowerCase().includes(q);
+    const nameMatch = asset.originalName?.toLowerCase().includes(q) || asset.filename?.toLowerCase().includes(q);
+    return promptMatch || nameMatch;
   });
 
   return (
@@ -156,60 +141,97 @@ export const WorkspaceMediaPicker = ({
       subtitle={`Durable workspace media storage • ${totalAssets} total assets`}
       width="640px"
     >
-      <div className="flex flex-col h-full space-y-4">
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '16px' }}>
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '12px' }}>
           <button
+            type="button"
             onClick={() => setActiveTab('library')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeTab === 'library'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'inherit',
+              border: activeTab === 'library' ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
+              background: activeTab === 'library' ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
+              color: activeTab === 'library' ? '#ECC986' : '#A1A1AA',
+              cursor: 'pointer',
+              transition: 'all 160ms ease',
+            }}
           >
-            {renderSafeIcon(FolderOpen, { className: 'w-4 h-4' })}
+            {renderSafeIcon(FolderOpen, { size: 16 })}
             Media Library ({assets.length})
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('generate')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              activeTab === 'generate'
-                ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'inherit',
+              border: activeTab === 'generate' ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
+              background: activeTab === 'generate' ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
+              color: activeTab === 'generate' ? '#ECC986' : '#A1A1AA',
+              cursor: 'pointer',
+              transition: 'all 160ms ease',
+            }}
           >
-            {renderSafeIcon(Sparkles, { className: 'w-4 h-4 text-cyan-400' })}
+            {renderSafeIcon(Sparkles, { size: 16, color: '#DAAE62' })}
             Generate with AI
           </button>
 
-          <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 cursor-pointer ml-auto border border-white/[0.08] hover:border-white/20">
-            {renderSafeIcon(Upload, { className: 'w-3.5 h-3.5' })}
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 500,
+              color: '#A1A1AA',
+              cursor: 'pointer',
+              marginLeft: 'auto',
+              border: '1px solid rgba(244, 241, 234, 0.08)',
+              background: 'transparent',
+            }}
+          >
+            {renderSafeIcon(Upload, { size: 14 })}
             Upload File
-            <input type="file" className="hidden" onChange={handleFileUpload} accept="image/*,video/*,audio/*" />
+            <input type="file" style={{ display: 'none' }} onChange={handleFileUpload} accept="image/*,video/*,audio/*" />
           </label>
         </div>
 
         {/* TAB 1: MEDIA LIBRARY */}
         {activeTab === 'library' && (
-          <div className="flex-1 flex flex-col space-y-3 min-h-0">
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '12px', minHeight: 0 }}>
             {/* Filter Controls */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ position: 'relative', flex: 1 }}>
+                <Search style={{ width: '14px', height: '14px', position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#A1A1AA' }} />
                 <input
                   type="text"
                   placeholder="Search assets by prompt or name..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-[#0B101B] border border-white/[0.08] rounded-lg text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                  style={{ width: '100%', paddingLeft: '32px', boxSizing: 'border-box' }}
                 />
               </div>
 
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-2.5 py-1.5 bg-[#0B101B] border border-white/[0.08] rounded-lg text-xs text-slate-300 focus:outline-none"
+                style={{ padding: '8px 12px' }}
               >
                 <option value="ALL">All Types</option>
                 <option value="IMAGE">Images</option>
@@ -218,16 +240,33 @@ export const WorkspaceMediaPicker = ({
               </select>
 
               <button
+                type="button"
                 onClick={fetchAssets}
                 title="Refresh"
-                className="p-1.5 bg-[#0B101B] border border-white/[0.08] rounded-lg text-slate-400 hover:text-slate-200"
+                style={{
+                  padding: '8px',
+                  borderRadius: '10px',
+                  border: '1px solid rgba(244, 241, 234, 0.12)',
+                  background: 'var(--vy-bg-input, #0C0C0F)',
+                  color: '#A1A1AA',
+                  cursor: 'pointer',
+                }}
               >
-                {renderSafeIcon(RefreshCw, { className: `w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}` })}
+                {renderSafeIcon(RefreshCw, { size: 14, style: { animation: loading ? 'spin 1s linear infinite' : 'none' } })}
               </button>
             </div>
 
             {/* Asset Grid */}
-            <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div
+              style={{
+                flex: 1,
+                overflowY: 'auto',
+                paddingRight: '4px',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
+                gap: '12px',
+              }}
+            >
               {filteredAssets.map((asset) => {
                 const isSelected = selectedAsset?._id === asset._id;
                 const isVideo = asset.assetType === 'VIDEO' || asset.mimeType?.includes('video');
@@ -237,29 +276,49 @@ export const WorkspaceMediaPicker = ({
                   <div
                     key={asset._id}
                     onClick={() => setSelectedAsset(asset)}
-                    className={`relative group rounded-xl border p-2 flex flex-col justify-between cursor-pointer transition-all ${
-                      isSelected
-                        ? 'border-indigo-500 bg-indigo-950/40 shadow-[0_0_15px_rgba(99,102,241,0.3)]'
-                        : 'border-white/[0.08] bg-[#0B101B] hover:border-white/20'
-                    }`}
+                    style={{
+                      position: 'relative',
+                      borderRadius: '12px',
+                      border: isSelected ? '1px solid var(--vy-accent-gold, #DAAE62)' : '1px solid rgba(244, 241, 234, 0.08)',
+                      padding: '8px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer',
+                      background: isSelected ? 'rgba(218, 174, 98, 0.1)' : 'var(--vy-bg-surface, #111114)',
+                      boxShadow: isSelected ? '0 0 16px rgba(218, 174, 98, 0.25)' : 'none',
+                      transition: 'all 160ms ease',
+                    }}
                   >
                     {/* Media Preview Box */}
-                    <div className="w-full aspect-square rounded-lg bg-black/40 overflow-hidden flex items-center justify-center relative">
+                    <div
+                      style={{
+                        width: '100%',
+                        aspectRatio: '1/1',
+                        borderRadius: '8px',
+                        background: 'rgba(9, 9, 11, 0.5)',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        position: 'relative',
+                      }}
+                    >
                       {isVideo ? (
-                        <div className="flex flex-col items-center gap-1 text-slate-400">
-                          {renderSafeIcon(Video, { className: 'w-8 h-8 text-cyan-400' })}
-                          <span className="text-[10px] font-mono">Reel / Video</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: '#A1A1AA' }}>
+                          {renderSafeIcon(Video, { size: 32, color: '#DAAE62' })}
+                          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>Reel / Video</span>
                         </div>
                       ) : isAudio ? (
-                        <div className="flex flex-col items-center gap-1 text-slate-400">
-                          {renderSafeIcon(Music, { className: 'w-8 h-8 text-emerald-400' })}
-                          <span className="text-[10px] font-mono">Audio Clip</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: '#A1A1AA' }}>
+                          {renderSafeIcon(Music, { size: 32, color: '#22C58B' })}
+                          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>Audio Clip</span>
                         </div>
                       ) : (
                         <img
                           src={asset.thumbnailUrl || asset.url || asset.originalUrl}
                           alt={asset.generationPrompt || asset.filename}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           onError={(e) => {
                             e.target.style.display = 'none';
                           }}
@@ -268,27 +327,53 @@ export const WorkspaceMediaPicker = ({
 
                       {/* Aspect Ratio Badge */}
                       {asset.aspectRatio && (
-                        <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded text-[9px] font-mono bg-black/70 text-slate-300">
+                        <span
+                          style={{
+                            position: 'absolute',
+                            bottom: '4px',
+                            right: '4px',
+                            padding: '2px 4px',
+                            borderRadius: '4px',
+                            fontSize: '9px',
+                            fontFamily: 'var(--font-mono, monospace)',
+                            background: 'rgba(9, 9, 11, 0.8)',
+                            color: '#F4F1EA',
+                          }}
+                        >
                           {asset.aspectRatio}
                         </span>
                       )}
 
                       {/* Selected Overlay */}
                       {isSelected && (
-                        <div className="absolute top-1 right-1 w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center">
-                          {renderSafeIcon(Check, { className: 'w-3 h-3 stroke-[3]' })}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: '4px',
+                            right: '4px',
+                            width: '20px',
+                            height: '20px',
+                            borderRadius: '50%',
+                            background: 'var(--vy-accent-gold, #DAAE62)',
+                            color: '#09090B',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {renderSafeIcon(Check, { size: 12, strokeWidth: 3 })}
                         </div>
                       )}
                     </div>
 
                     {/* Metadata */}
-                    <div className="mt-2 text-left">
-                      <p className="text-[11px] font-medium text-slate-200 truncate">
+                    <div style={{ marginTop: '8px', textAlign: 'left' }}>
+                      <p style={{ fontSize: '11px', fontWeight: 500, color: '#F4F1EA', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                         {asset.generationPrompt || asset.originalName || asset.filename}
                       </p>
-                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mt-1">
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-mono, monospace)', color: '#A1A1AA', marginTop: '4px' }}>
                         <span>{asset.providerUsed || 'storage'}</span>
-                        <span className="tabular-nums">
+                        <span style={{ fontVariantNumeric: 'tabular-nums' }}>
                           {asset.fileSizeBytes ? `${Math.round(asset.fileSizeBytes / 1024)} KB` : ''}
                         </span>
                       </div>
@@ -298,10 +383,10 @@ export const WorkspaceMediaPicker = ({
               })}
 
               {!loading && filteredAssets.length === 0 && (
-                <div className="col-span-full py-12 text-center text-slate-400">
-                  {renderSafeIcon(ImageIcon, { className: 'w-8 h-8 mx-auto mb-2 opacity-40' })}
-                  <p className="text-xs">No media assets found in this filter.</p>
-                  <p className="text-[11px] text-slate-400 mt-1">Generate one with AI or upload a file.</p>
+                <div style={{ gridColumn: '1 / -1', padding: '48px 0', textAlign: 'center', color: '#A1A1AA' }}>
+                  {renderSafeIcon(ImageIcon, { size: 32, style: { margin: '0 auto 8px auto', opacity: 0.4 } })}
+                  <p style={{ fontSize: '12px', margin: 0 }}>No media assets found in this filter.</p>
+                  <p style={{ fontSize: '11px', color: '#A1A1AA', marginTop: '4px' }}>Generate one with AI or upload a file.</p>
                 </div>
               )}
             </div>
@@ -310,27 +395,29 @@ export const WorkspaceMediaPicker = ({
 
         {/* TAB 2: AI GENERATION */}
         {activeTab === 'generate' && (
-          <div className="space-y-4 py-2">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '8px 0' }}>
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
                 Visual Concept / Prompt
               </label>
               <textarea
                 rows={3}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Describe the desired commercial creative (e.g., 'Modern executive holographic analytics dashboard in midnight obsidian and electric violet tones')..."
-                className="w-full px-3 py-2 bg-[#0B101B] border border-white/[0.08] rounded-xl text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                placeholder="Describe the desired commercial creative (e.g., 'Modern executive holographic analytics dashboard in midnight obsidian and burnished gold tones')..."
+                style={{ width: '100%', boxSizing: 'border-box' }}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Task Type</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
+                  Task Type
+                </label>
                 <select
                   value={taskType}
                   onChange={(e) => setTaskType(e.target.value)}
-                  className="w-full px-2.5 py-2 bg-[#0B101B] border border-white/[0.08] rounded-xl text-xs text-slate-200 focus:outline-none"
+                  style={{ width: '100%', boxSizing: 'border-box' }}
                 >
                   <option value="imagePhotorealistic">Photorealistic Studio Creative</option>
                   <option value="imageBrandVector">Brand Vector Graphic</option>
@@ -339,11 +426,13 @@ export const WorkspaceMediaPicker = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Aspect Ratio</label>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
+                  Aspect Ratio
+                </label>
                 <select
                   value={aspectRatio}
                   onChange={(e) => setAspectRatio(e.target.value)}
-                  className="w-full px-2.5 py-2 bg-[#0B101B] border border-white/[0.08] rounded-xl text-xs text-slate-200 focus:outline-none"
+                  style={{ width: '100%', boxSizing: 'border-box' }}
                 >
                   <option value="1:1">1:1 Square (Feed Post)</option>
                   <option value="4:5">4:5 Vertical (Instagram)</option>
@@ -354,7 +443,7 @@ export const WorkspaceMediaPicker = ({
             </div>
 
             {genError && (
-              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+              <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(229, 72, 77, 0.1)', border: '1px solid rgba(229, 72, 77, 0.25)', color: '#E5484D', fontSize: '12px' }}>
                 ⚠️ {genError}
               </div>
             )}
@@ -365,16 +454,16 @@ export const WorkspaceMediaPicker = ({
               onClick={handleGenerateAI}
               isLoading={generating}
               disabled={!prompt.trim() || generating}
-              className="w-full mt-2"
+              style={{ width: '100%', marginTop: '8px' }}
             >
-              {renderSafeIcon(Sparkles, { className: 'w-4 h-4 mr-2' })}
+              {renderSafeIcon(Sparkles, { size: 16, style: { marginRight: '8px' } })}
               Synthesize Creative with AI
             </Button>
           </div>
         )}
 
         {/* Footer Actions */}
-        <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
+        <div style={{ paddingTop: '12px', borderTop: '1px solid rgba(244, 241, 234, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Cancel
           </Button>
@@ -390,7 +479,7 @@ export const WorkspaceMediaPicker = ({
               }
             }}
           >
-            {renderSafeIcon(Check, { className: 'w-4 h-4 mr-1' })}
+            {renderSafeIcon(Check, { size: 16, style: { marginRight: '4px' } })}
             Select Asset
           </Button>
         </div>

@@ -185,7 +185,7 @@ export default function SupportHelpWidget({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: 'var(--specular-top-elevated), 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(2, 132, 199, 0.15)',
+        boxShadow: 'var(--specular-top-elevated), 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(218, 174, 98, 0.15)',
         border: 'var(--border-hairline)',
         borderRadius: '16px',
         background: 'rgba(8, 11, 18, 0.88)',
@@ -210,12 +210,12 @@ export default function SupportHelpWidget({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(2, 132, 199, 0.15)',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
+              background: 'rgba(218, 174, 98, 0.15)',
+              border: '1px solid rgba(218, 174, 98, 0.3)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#38BDF8',
+              color: '#ECC986',
             }}
           >
             <LifeBuoy size={18} />
@@ -261,10 +261,10 @@ export default function SupportHelpWidget({
           style={{
             flex: 1,
             padding: '10px',
-            background: activeView === 'new' ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
+            background: activeView === 'new' ? 'rgba(218, 174, 98, 0.1)' : 'transparent',
             border: 'none',
-            borderBottom: activeView === 'new' ? '2px solid #38BDF8' : '2px solid transparent',
-            color: activeView === 'new' ? '#38BDF8' : 'var(--text-secondary)',
+            borderBottom: activeView === 'new' ? '2px solid #ECC986' : '2px solid transparent',
+            color: activeView === 'new' ? '#ECC986' : 'var(--text-secondary)',
             fontSize: '0.78rem',
             fontWeight: '700',
             cursor: 'pointer',
@@ -281,10 +281,10 @@ export default function SupportHelpWidget({
           style={{
             flex: 1,
             padding: '10px',
-            background: activeView === 'history' ? 'rgba(2, 132, 199, 0.1)' : 'transparent',
+            background: activeView === 'history' ? 'rgba(218, 174, 98, 0.1)' : 'transparent',
             border: 'none',
-            borderBottom: activeView === 'history' ? '2px solid #38BDF8' : '2px solid transparent',
-            color: activeView === 'history' ? '#38BDF8' : 'var(--text-secondary)',
+            borderBottom: activeView === 'history' ? '2px solid #ECC986' : '2px solid transparent',
+            color: activeView === 'history' ? '#ECC986' : 'var(--text-secondary)',
             fontSize: '0.78rem',
             fontWeight: '700',
             cursor: 'pointer',
@@ -308,14 +308,14 @@ export default function SupportHelpWidget({
                 className="tabular-nums"
                 style={{
                   display: 'inline-block',
-                  background: 'rgba(2, 132, 199, 0.15)',
-                  color: '#38BDF8',
+                  background: 'rgba(218, 174, 98, 0.15)',
+                  color: '#ECC986',
                   padding: '4px 12px',
                   borderRadius: '8px',
                   fontWeight: '800',
                   fontSize: '0.85rem',
                   marginBottom: '12px',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
                 }}
               >
                 #{submittedTicket.ticketNumber}
@@ -349,7 +349,7 @@ export default function SupportHelpWidget({
                   background: 'var(--surface-1)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38BDF8', fontWeight: '700', marginBottom: '4px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ECC986', fontWeight: '700', marginBottom: '4px' }}>
                   <Terminal size={12} />
                   <span>Auto-Attached Technical Diagnostics</span>
                 </div>
@@ -376,9 +376,9 @@ export default function SupportHelpWidget({
                         flex: 1,
                         padding: '6px 0',
                         borderRadius: '6px',
-                        border: priority === lvl ? '1px solid #38BDF8' : 'var(--border-hairline)',
-                        background: priority === lvl ? 'rgba(2, 132, 199, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                        color: priority === lvl ? '#38BDF8' : 'var(--text-secondary)',
+                        border: priority === lvl ? '1px solid #ECC986' : 'var(--border-hairline)',
+                        background: priority === lvl ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.03)',
+                        color: priority === lvl ? '#ECC986' : 'var(--text-secondary)',
                         fontSize: '0.7rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -437,7 +437,7 @@ export default function SupportHelpWidget({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#38BDF8',
+                      color: '#ECC986',
                       fontSize: '0.72rem',
                       fontWeight: '700',
                       display: 'flex',
@@ -474,7 +474,7 @@ export default function SupportHelpWidget({
                           color: 'var(--text-primary)',
                         }}
                       >
-                        <ImageIcon size={13} color="#38BDF8" />
+                        <ImageIcon size={13} color="#ECC986" />
                         <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {att.fileName}
                         </span>
@@ -492,18 +492,18 @@ export default function SupportHelpWidget({
                   <div
                     onClick={() => fileInputRef.current?.click()}
                     style={{
-                      border: '1px dashed rgba(56, 189, 248, 0.3)',
+                      border: '1px dashed rgba(218, 174, 98, 0.3)',
                       borderRadius: '8px',
                       padding: '12px',
                       textAlign: 'center',
                       fontSize: '0.72rem',
                       color: 'var(--text-tertiary)',
                       cursor: 'pointer',
-                      background: 'rgba(2, 132, 199, 0.04)',
+                      background: 'rgba(218, 174, 98, 0.04)',
                       transition: 'border-color var(--duration-fast)',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#38BDF8')}
-                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.3)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#ECC986')}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.3)')}
                   >
                     {isUploading ? 'Uploading screenshot...' : '📸 Click to browse or paste screenshot directly (Ctrl+V)'}
                   </div>
@@ -551,7 +551,7 @@ export default function SupportHelpWidget({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span className="tabular-nums" style={{ fontSize: '0.78rem', fontWeight: '800', color: '#38BDF8' }}>
+                    <span className="tabular-nums" style={{ fontSize: '0.78rem', fontWeight: '800', color: '#ECC986' }}>
                       #{t.ticketNumber}
                     </span>
                     <span
@@ -560,7 +560,7 @@ export default function SupportHelpWidget({
                           ? 'badge-emerald'
                           : t.status === 'IN_REVIEW'
                           ? 'badge-amber'
-                          : 'badge-cyan'
+                          : 'badge-gold'
                       }`}
                       style={{ fontSize: '0.68rem' }}
                     >
@@ -591,7 +591,7 @@ export default function SupportHelpWidget({
                             border: 'var(--border-hairline)',
                             padding: '3px 8px',
                             borderRadius: '4px',
-                            color: '#38BDF8',
+                            color: '#ECC986',
                             fontSize: '0.68rem',
                             textDecoration: 'none',
                           }}

@@ -61,7 +61,7 @@ export default function PlatformPage({
       badge: 'PILLAR 01 • PROSPECTING',
       title: 'Waterfall Lead Scraper & Contact Enrichment',
       tagline: 'High-precision B2B prospect discovery with multi-source fallback and email/phone verification.',
-      color: '#38BDF8',
+      color: '#ECC986',
       capabilities: [
         'Multi-directory scraping across Google Maps, LinkedIn Sales Navigator, and local business registries',
         'Waterfall enrichment cascading through primary and secondary verified databases',
@@ -82,7 +82,7 @@ export default function PlatformPage({
       badge: 'PILLAR 02 • PIPELINE',
       title: 'AI-Native Autonomous CRM & Stage Progression',
       tagline: 'A CRM built from first principles for autonomous agents—zero manual data entry required.',
-      color: '#818CF8',
+      color: '#ECC986',
       capabilities: [
         'Automatic inbound sentiment classification and high-intent buying signal extraction',
         'Algorithmic deal stage progression triggered by conversation events and calendar milestones',
@@ -103,7 +103,7 @@ export default function PlatformPage({
       badge: 'PILLAR 03 • ORGANIC GTM',
       title: 'Social Media & Multi-Format Creative Studio',
       tagline: 'Continuous brand visibility with multi-platform copy generation and automated scheduling.',
-      color: '#C084FC',
+      color: '#ECC986',
       capabilities: [
         'Multi-platform copy generator calibrated for LinkedIn thought leadership, X/Twitter threads, and Instagram',
         'Visual creative rendering engine producing high-contrast branded carousel slides and graphics',
@@ -163,7 +163,7 @@ export default function PlatformPage({
       badge: 'PILLAR 06 • DISCOVERY',
       title: 'SEO & AEO (Answer Engine Optimization)',
       tagline: 'Dominate traditional search results and AI answer engines like ChatGPT, Perplexity, and Google SGE.',
-      color: '#06B6D4',
+      color: '#DAAE62',
       capabilities: [
         'Algorithmic schema injection and structured JSON-LD rendering for rich snippet placement',
         'Answer-Engine Optimization (AEO) modeling that structures site content to be cited by Perplexity & ChatGPT',
@@ -191,11 +191,11 @@ export default function PlatformPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             Enterprise GTM Infrastructure
           </Badge>
 
@@ -213,7 +213,7 @@ export default function PlatformPage({
             The Unified Architecture of an{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -254,7 +254,7 @@ export default function PlatformPage({
         <SurfaceCard variant="elevated" padding="32px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <GitBranch size={20} color="#818CF8" />
+              <GitBranch size={20} color="#ECC986" />
               <span style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC' }}>
                 Event Bus Data Pipeline
               </span>
@@ -288,7 +288,7 @@ export default function PlatformPage({
                   padding: '16px 12px',
                 }}
               >
-                <div style={{ fontSize: '0.6875rem', color: '#818CF8', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.6875rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
                   {node.step}
                 </div>
                 <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F8FAFC', marginTop: '6px' }}>
@@ -336,7 +336,7 @@ export default function PlatformPage({
                         >
                           {renderSafeIcon(pillar.icon, { size: 18, color: pillar.color })}
                         </div>
-                        <Badge variant="indigo" size="sm">
+                        <Badge variant="gold" size="sm">
                           {pillar.badge}
                         </Badge>
                       </div>
@@ -379,7 +379,7 @@ export default function PlatformPage({
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8125rem' }}>
                         {Object.entries(pillar.outputSample).map(([k, v]) => (
                           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                            <span style={{ color: '#818CF8', textTransform: 'capitalize' }}>{k}:</span>
+                            <span style={{ color: '#ECC986', textTransform: 'capitalize' }}>{k}:</span>
                             <span style={{ color: '#E2E8F0', textAlign: 'right', fontWeight: '500' }}>{v}</span>
                           </div>
                         ))}

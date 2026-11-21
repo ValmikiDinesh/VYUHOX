@@ -83,14 +83,14 @@ export default function SanjayaWorkforcePage({
     {
       level: 2,
       badge: 'Level 2: Co-Pilot Assistance',
-      color: '#38BDF8',
+      color: '#ECC986',
       desc: 'Agents draft emails, generate ad creative, and propose budget shifts. Requires 1-click human approval before dispatch.',
       humanRole: 'Human in the Loop for Every Output',
     },
     {
       level: 3,
       badge: 'Level 3: Conditional Autonomy (Recommended)',
-      color: '#818CF8',
+      color: '#ECC986',
       desc: 'Agents execute routine tasks within pre-set spend and volume caps (e.g. up to $100/day ad spend, 500 leads/day). Outliers escalate to human.',
       humanRole: 'Supervisory Exception Handling',
     },
@@ -104,7 +104,7 @@ export default function SanjayaWorkforcePage({
     {
       level: 5,
       badge: 'Level 5: Full Autonomy (Self-Driving Enterprise)',
-      color: '#A855F7',
+      color: '#ECC986',
       desc: 'Self-driving revenue company. All 8 executives coordinate cross-functional GTM with cryptographic double-entry ledger protection and kill switch.',
       humanRole: 'Shareholder / Founder Vision Directives',
     },
@@ -118,14 +118,14 @@ export default function SanjayaWorkforcePage({
       role: 'Omniscient AI Co-Founder',
       dept: 'Battlefield Strategy & Executive Voice',
       duty: 'Synthesizes real-time company telemetry, detects strategic blind spots, and speaks directly with the founder in natural multilingual voice.',
-      color: '#818CF8',
+      color: '#ECC986',
     },
     {
       name: 'Alexander Vance',
       role: 'Autonomous Chief Executive Officer',
       dept: 'Corporate Governance & Alignment',
       duty: 'Aligns all 7 AI executives to company ARR milestones, resolves inter-agent resource conflicts, and sets cross-department goals.',
-      color: '#38BDF8',
+      color: '#ECC986',
     },
     {
       name: 'Sophia Sterling',
@@ -139,7 +139,7 @@ export default function SanjayaWorkforcePage({
       role: 'Chief Marketing Officer (CMO)',
       dept: 'Brand, Creative & Organic Growth',
       duty: 'Develops multi-channel narrative campaigns, directs Social Media Studio asset generation, and ensures brand consistency across networks.',
-      color: '#C084FC',
+      color: '#ECC986',
     },
     {
       name: 'Sarah Chen',
@@ -153,21 +153,21 @@ export default function SanjayaWorkforcePage({
       role: 'Conversational Voice Closer',
       dept: 'Sub-800ms Telephony & Qualification',
       duty: 'Handles inbound phone calls within 14 seconds, answers technical pricing/security questions, and locks qualified calendar appointments.',
-      color: '#EC4899',
+      color: '#DAAE62',
     },
     {
       name: 'Marcus Cole',
       role: 'Chief Financial Officer (CFO)',
       dept: 'Double-Entry Ledger & Unit Economics',
       duty: 'Monitors real-time compute wallet expenditures, enforces per-module budget caps, and prevents accidental overspending.',
-      color: '#6366F1',
+      color: '#DAAE62',
     },
     {
       name: 'Chloe Kim',
       role: 'Head of Customer Success',
       dept: 'Retention, Onboarding & Expansion',
       duty: 'Monitors client workspace usage, flags churn risks before they happen, and automates high-touch onboarding check-ins.',
-      color: '#14B8A6',
+      color: '#22C58B',
     },
   ];
 
@@ -184,11 +184,11 @@ export default function SanjayaWorkforcePage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.2), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.2), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <Badge variant="indigo" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
             MEET YOUR AI C-SUITE
           </Badge>
 
@@ -206,7 +206,7 @@ export default function SanjayaWorkforcePage({
             Sanjaya Co-Founder & the{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #818CF8 0%, #C084FC 50%, #38BDF8 100%)',
+                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -257,7 +257,7 @@ export default function SanjayaWorkforcePage({
                   key={btn.id}
                   onClick={() => setActiveVoiceDemo(btn.id)}
                   style={{
-                    background: activeVoiceDemo === btn.id ? '#4F46E5' : 'rgba(255, 255, 255, 0.05)',
+                    background: activeVoiceDemo === btn.id ? '#9A7230' : 'rgba(255, 255, 255, 0.05)',
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                     color: '#FFFFFF',
                     padding: '6px 14px',
@@ -317,7 +317,7 @@ export default function SanjayaWorkforcePage({
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  background: '#6366F1',
+                  background: '#DAAE62',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -329,7 +329,7 @@ export default function SanjayaWorkforcePage({
               </div>
 
               <div>
-                <div style={{ fontSize: '0.75rem', color: '#818CF8', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
                   Sanjaya Spoken Response
                 </div>
                 <div style={{ fontSize: '1.05rem', color: '#F8FAFC', lineHeight: 1.5, marginTop: '4px' }}>
@@ -439,7 +439,7 @@ export default function SanjayaWorkforcePage({
                 <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#CBD5E1' }}>
                   Select Governance Level:
                 </span>
-                <Badge variant="indigo" size="md">
+                <Badge variant="gold" size="md">
                   {currentLevel.badge}
                 </Badge>
               </div>

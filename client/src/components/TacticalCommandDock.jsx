@@ -246,8 +246,8 @@ export default function TacticalCommandDock({
             background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.92) 100%)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid rgba(6, 182, 212, 0.35)',
-            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(6, 182, 212, 0.2)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(218, 174, 98, 0.2)',
             borderRadius: '16px',
             padding: '12px 16px',
             maxWidth: '460px',
@@ -265,11 +265,11 @@ export default function TacticalCommandDock({
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: '#06B6D4',
-                  boxShadow: '0 0 8px #06B6D4',
+                  background: '#DAAE62',
+                  boxShadow: '0 0 8px #DAAE62',
                 }}
               />
-              <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#38BDF8', letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.05em' }}>
                 SANJAYA AI CO-FOUNDER WHISPER
               </span>
             </div>
@@ -301,8 +301,8 @@ export default function TacticalCommandDock({
                   key={idx}
                   onClick={() => handleSendCommand(action.command)}
                   style={{
-                    background: 'rgba(6, 182, 212, 0.15)',
-                    border: '1px solid rgba(6, 182, 212, 0.4)',
+                    background: 'rgba(218, 174, 98, 0.15)',
+                    border: '1px solid rgba(218, 174, 98, 0.4)',
                     color: '#67E8F9',
                     borderRadius: '20px',
                     padding: '4px 10px',
@@ -315,11 +315,11 @@ export default function TacticalCommandDock({
                     transition: 'all 0.15s ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(6, 182, 212, 0.3)';
+                    e.currentTarget.style.background = 'rgba(218, 174, 98, 0.3)';
                     e.currentTarget.style.transform = 'translateY(-1px)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(6, 182, 212, 0.15)';
+                    e.currentTarget.style.background = 'rgba(218, 174, 98, 0.15)';
                     e.currentTarget.style.transform = 'translateY(0)';
                   }}
                 >
@@ -345,11 +345,11 @@ export default function TacticalCommandDock({
           backdropFilter: 'blur(25px)',
           WebkitBackdropFilter: 'blur(25px)',
           border: isListening
-            ? '1px solid rgba(6, 182, 212, 0.8)'
+            ? '1px solid rgba(218, 174, 98, 0.8)'
             : '1px solid rgba(255, 255, 255, 0.14)',
           boxShadow: isListening
-            ? '0 12px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(6, 182, 212, 0.4)'
-            : '0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(6, 182, 212, 0.15)',
+            ? '0 12px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(218, 174, 98, 0.4)'
+            : '0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(218, 174, 98, 0.15)',
           transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
           maxWidth: '100%',
         }}
@@ -364,7 +364,7 @@ export default function TacticalCommandDock({
             height: '38px',
             borderRadius: '50%',
             background: isListening
-              ? 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)'
+              ? 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)'
               : 'rgba(245, 158, 11, 0.15)',
             border: isListening ? '2px solid #67E8F9' : '1px solid rgba(245, 158, 11, 0.35)',
             display: 'flex',
@@ -373,7 +373,7 @@ export default function TacticalCommandDock({
             cursor: 'pointer',
             transition: 'all 0.2s ease',
             flexShrink: 0,
-            boxShadow: isListening ? '0 0 15px #06B6D4' : 'none',
+            boxShadow: isListening ? '0 0 15px #DAAE62' : 'none',
           }}
         >
           {isListening ? (
@@ -392,7 +392,7 @@ export default function TacticalCommandDock({
                 right: '-4px',
                 bottom: '-4px',
                 borderRadius: '50%',
-                border: '2px solid rgba(6, 182, 212, 0.6)',
+                border: '2px solid rgba(218, 174, 98, 0.6)',
                 animation: 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite',
               }}
             />
@@ -405,22 +405,22 @@ export default function TacticalCommandDock({
             display: 'flex',
             alignItems: 'center',
             gap: '2px',
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.25)',
+            background: 'rgba(218, 174, 98, 0.08)',
+            border: '1px solid rgba(218, 174, 98, 0.25)',
             borderRadius: '16px',
             padding: '2px 6px',
             flexShrink: 0,
           }}
           title="Voice AI Language"
         >
-          <Languages size={11} color="#38BDF8" />
+          <Languages size={11} color="#ECC986" />
           <select
             value={selectedLang}
             onChange={(e) => handleSelectLanguage(e.target.value)}
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#38BDF8',
+              color: '#ECC986',
               fontSize: '0.68rem',
               fontWeight: '700',
               outline: 'none',
@@ -470,7 +470,7 @@ export default function TacticalCommandDock({
               type="submit"
               disabled={isSubmitting}
               style={{
-                background: '#06B6D4',
+                background: '#DAAE62',
                 border: 'none',
                 borderRadius: '50%',
                 width: '28px',
@@ -550,10 +550,10 @@ export default function TacticalCommandDock({
             height: '32px',
             borderRadius: '50%',
             background: isSupportOpen
-              ? 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)'
-              : 'rgba(56, 189, 248, 0.1)',
-            color: isSupportOpen ? '#FFFFFF' : '#38BDF8',
-            border: isSupportOpen ? '1px solid #38BDF8' : '1px solid rgba(56, 189, 248, 0.25)',
+              ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)'
+              : 'rgba(218, 174, 98, 0.1)',
+            color: isSupportOpen ? '#FFFFFF' : '#ECC986',
+            border: isSupportOpen ? '1px solid #ECC986' : '1px solid rgba(218, 174, 98, 0.25)',
             cursor: 'pointer',
             flexShrink: 0,
             transition: 'all 0.2s ease',

@@ -20,7 +20,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'AI GTM Strategist & Real-Time Business Scanner',
       subtitle: 'Autonomous market intelligence, competitor teardown & ICP synthesis',
       icon: Target,
-      color: '#06B6D4',
+      color: '#DAAE62',
       features: [
         'Real-time deep crawling of company website and products',
         'Competitor analysis & differentiation angle extraction',
@@ -48,7 +48,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Sub-Second Voice AI Engine with Live Call Takeover',
       subtitle: 'Ultra-low latency phone conversation with WebRTC human barge-in',
       icon: Mic,
-      color: '#8B5CF6',
+      color: '#ECC986',
       features: [
         'Sub-800ms latency voice response via Bland.ai / Twilio WebRTC',
         'Dynamic conversational objection handling & demo qualification',
@@ -62,7 +62,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Social Media Studio & Automated Reels / Shorts Pipeline',
       subtitle: 'Autonomous video generation, TTS narration & viral social distribution',
       icon: Video,
-      color: '#EC4899',
+      color: '#DAAE62',
       features: [
         'Programmatic scriptwriting with viral hook formulas',
         'TTS Voice synthesis with emotional cadence',
@@ -90,7 +90,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Calendar Sync & Telecom/Email Deliverability Safeguards',
       subtitle: 'Cal.com/Google sync, A2P 10DLC verification & DNC registry scrub',
       icon: Calendar,
-      color: '#3B82F6',
+      color: '#DAAE62',
       features: [
         'Automated real-time calendar round-robin demo booking',
         'Telecom A2P 10DLC campaign compliance verification',
@@ -199,7 +199,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
             </span>
           </div>
 
-          <span className="badge badge-cyan" style={{ padding: '6px 14px', fontSize: '0.8rem' }}>
+          <span className="badge badge-gold" style={{ padding: '6px 14px', fontSize: '0.8rem' }}>
             {details.nextAction}
           </span>
         </div>

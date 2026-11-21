@@ -49,8 +49,8 @@ export default function DashboardView({
 
   const stageKeys = [
     { key: 'Prospect', label: 'Prospects', color: '#94A3B8' },
-    { key: 'Contacted', label: 'Contacted', color: '#38BDF8' },
-    { key: 'Qualified', label: 'Qualified', color: '#818CF8' },
+    { key: 'Contacted', label: 'Contacted', color: '#ECC986' },
+    { key: 'Qualified', label: 'Qualified', color: '#ECC986' },
     { key: 'Demo_Booked', label: 'Demo Booked', color: '#FBBF24' },
     { key: 'Won', label: 'Won / Closed', color: '#34D399' },
   ];
@@ -65,7 +65,7 @@ export default function DashboardView({
         desc: `${l.name} (${l.company || industryName}) — Stage: ${l.stage || 'Prospect'}.`,
         time: `${(idx + 1) * 8} mins ago`,
         icon: idx % 2 === 0 ? MessageCircle : PhoneCall,
-        color: idx % 2 === 0 ? '#10B981' : '#38BDF8',
+        color: idx % 2 === 0 ? '#10B981' : '#ECC986',
       }))
     : [];
 
@@ -81,9 +81,9 @@ export default function DashboardView({
               fontWeight: '700',
               padding: '2px 8px',
               borderRadius: '9999px',
-              background: isAiMode ? 'rgba(56, 189, 248, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-              color: isAiMode ? '#38BDF8' : '#10B981',
-              border: isAiMode ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+              background: isAiMode ? 'rgba(218, 174, 98, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: isAiMode ? '#ECC986' : '#10B981',
+              border: isAiMode ? '1px solid rgba(218, 174, 98, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
             }}
           >
             {isAiMode ? 'Autonomous AI Company' : 'Modular Tool Mode'}
@@ -102,7 +102,7 @@ export default function DashboardView({
                 padding: '8px 16px',
                 fontSize: '0.8125rem',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 cursor: 'pointer',
@@ -156,7 +156,7 @@ export default function DashboardView({
           gap: '16px',
         }}
       >
-        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '16px' }}>
+        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(218, 174, 98, 0.25)', padding: '16px' }}>
           <KpiCard
             title="Total Pipeline Leads"
             value={totalLeads}
@@ -164,11 +164,11 @@ export default function DashboardView({
             isPositive={totalLeads > 0}
             subtitle={totalLeads > 0 ? `${totalLeads} verified prospects` : 'Awaiting first lead batch'}
             icon={Users}
-            accentColor="#38BDF8"
+            accentColor="#ECC986"
             onClick={onNavigateToLeads}
           />
           <div style={{ marginTop: '8px' }}>
-            <SparklineChart data={[0, Math.floor(totalLeads * 0.3), Math.floor(totalLeads * 0.7), totalLeads]} color="#38BDF8" height={22} />
+            <SparklineChart data={[0, Math.floor(totalLeads * 0.3), Math.floor(totalLeads * 0.7), totalLeads]} color="#ECC986" height={22} />
           </div>
         </div>
 
@@ -195,10 +195,10 @@ export default function DashboardView({
             isPositive={pipelineValue > 0}
             subtitle={pipelineValue > 0 ? 'Active deal potential' : 'Calculates as leads advance'}
             icon={DollarSign}
-            accentColor="#818CF8"
+            accentColor="#ECC986"
           />
           <div style={{ marginTop: '8px' }}>
-            <SparklineChart data={[0, Math.floor(pipelineValue * 0.3), Math.floor(pipelineValue * 0.7), pipelineValue]} color="#818CF8" height={22} />
+            <SparklineChart data={[0, Math.floor(pipelineValue * 0.3), Math.floor(pipelineValue * 0.7), pipelineValue]} color="#ECC986" height={22} />
           </div>
         </div>
 
@@ -243,9 +243,9 @@ export default function DashboardView({
                 style={{
                   fontSize: '0.72rem',
                   fontWeight: '600',
-                  color: '#38BDF8',
-                  background: 'rgba(56, 189, 248, 0.1)',
-                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  color: '#ECC986',
+                  background: 'rgba(218, 174, 98, 0.1)',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
                   padding: '2px 8px',
                   borderRadius: '9999px',
                 }}
@@ -312,7 +312,7 @@ export default function DashboardView({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#38BDF8',
+                  color: '#ECC986',
                   fontSize: '0.75rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -335,9 +335,9 @@ export default function DashboardView({
                   <button
                     onClick={onNavigateToLeads}
                     style={{
-                      background: 'rgba(56, 189, 248, 0.15)',
-                      color: '#38BDF8',
-                      border: '1px solid rgba(56, 189, 248, 0.3)',
+                      background: 'rgba(218, 174, 98, 0.15)',
+                      color: '#ECC986',
+                      border: '1px solid rgba(218, 174, 98, 0.3)',
                       borderRadius: '6px',
                       padding: '5px 12px',
                       fontSize: '0.75rem',
@@ -370,11 +370,11 @@ export default function DashboardView({
                           width: '32px',
                           height: '32px',
                           borderRadius: '6px',
-                          background: 'rgba(56, 189, 248, 0.12)',
+                          background: 'rgba(218, 174, 98, 0.12)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#38BDF8',
+                          color: '#ECC986',
                           fontWeight: '700',
                           fontSize: '0.8rem',
                         }}
@@ -436,8 +436,8 @@ export default function DashboardView({
                   width: '6px',
                   height: '6px',
                   borderRadius: '50%',
-                  background: '#38BDF8',
-                  boxShadow: '0 0 6px #38BDF8',
+                  background: '#ECC986',
+                  boxShadow: '0 0 6px #ECC986',
                 }}
               />
               <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>

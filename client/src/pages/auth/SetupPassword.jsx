@@ -185,7 +185,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
         width: '100%',
         maxWidth: '480px',
         background: 'linear-gradient(180deg, #131B2E 0%, #0F172A 100%)',
-        border: '1px solid rgba(56, 189, 248, 0.15)',
+        border: '1px solid rgba(218, 174, 98, 0.15)',
         borderRadius: '16px',
         padding: '36px 32px',
         boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
@@ -199,11 +199,11 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
             width: '56px',
             height: '56px',
             borderRadius: '14px',
-            background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(99, 102, 241, 0.2) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
+            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.2) 100%)',
+            border: '1px solid rgba(218, 174, 98, 0.3)',
             marginBottom: '16px',
           }}>
-            <Shield style={{ width: '28px', height: '28px', color: '#38BDF8' }} />
+            <Shield style={{ width: '28px', height: '28px', color: '#ECC986' }} />
           </div>
           <h1 style={{
             fontSize: '1.625rem',
@@ -252,7 +252,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                 padding: '12px 20px',
                 borderRadius: '8px',
                 border: 'none',
-                background: 'linear-gradient(90deg, #0284C7 0%, #38BDF8 100%)',
+                background: 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)',
                 color: '#0F172A',
                 fontWeight: '700',
                 fontSize: '0.925rem',
@@ -261,7 +261,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.35)',
+                boxShadow: '0 4px 14px rgba(218, 174, 98, 0.35)',
               }}
             >
               <span>Proceed to Login</span>
@@ -468,7 +468,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     borderRadius: '8px',
                     border: 'none',
                     background: isPasswordValid
-                      ? 'linear-gradient(90deg, #0284C7 0%, #38BDF8 100%)'
+                      ? 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)'
                       : 'rgba(51, 65, 85, 0.5)',
                     color: isPasswordValid ? '#0F172A' : '#64748B',
                     fontWeight: '700',
@@ -479,7 +479,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     justifyContent: 'center',
                     gap: '8px',
                     transition: 'all 0.15s ease',
-                    boxShadow: isPasswordValid ? '0 4px 14px rgba(2, 132, 199, 0.35)' : 'none',
+                    boxShadow: isPasswordValid ? '0 4px 14px rgba(218, 174, 98, 0.35)' : 'none',
                   }}
                 >
                   {loading ? (
@@ -596,9 +596,9 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     style={{
                       padding: '10px 16px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(56, 189, 248, 0.3)',
-                      background: cooldownSeconds > 0 ? 'rgba(51, 65, 85, 0.3)' : 'rgba(14, 165, 233, 0.15)',
-                      color: cooldownSeconds > 0 ? '#64748B' : '#38BDF8',
+                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                      background: cooldownSeconds > 0 ? 'rgba(51, 65, 85, 0.3)' : 'rgba(218, 174, 98, 0.15)',
+                      color: cooldownSeconds > 0 ? '#64748B' : '#ECC986',
                       fontWeight: '600',
                       fontSize: '0.85rem',
                       cursor: cooldownSeconds > 0 || resendLoading ? 'not-allowed' : 'pointer',
@@ -640,7 +640,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#38BDF8',
+              color: '#ECC986',
               cursor: 'pointer',
               fontWeight: '600',
               display: 'inline-flex',

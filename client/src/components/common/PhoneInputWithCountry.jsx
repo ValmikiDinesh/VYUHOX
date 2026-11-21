@@ -261,8 +261,8 @@ export default function PhoneInputWithCountry({
                     padding: '7px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: isSelected ? 'rgba(6, 182, 212, 0.15)' : 'transparent',
-                    color: isSelected ? '#38BDF8' : '#CBD5E1',
+                    background: isSelected ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
+                    color: isSelected ? '#ECC986' : '#CBD5E1',
                     fontSize: '0.78rem',
                     cursor: 'pointer',
                     textAlign: 'left',
@@ -280,7 +280,7 @@ export default function PhoneInputWithCountry({
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>{c.code}</span>
-                    {isSelected && <Check size={12} color="#38BDF8" />}
+                    {isSelected && <Check size={12} color="#ECC986" />}
                   </div>
                 </button>
               );

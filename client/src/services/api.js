@@ -2021,6 +2021,99 @@ export const api = {
       body: JSON.stringify(payload || {}),
     });
   },
+
+  // WP-07: Autonomous Revenue Playbooks & Regional Quotes
+  getPlaybookConfig: async (wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/config`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  updatePlaybookConfig: async (config, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/config`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(config || {}),
+    });
+  },
+  getPlaybookLogs: async (params = {}) => {
+    const wsId = params?.workspaceId;
+    const query = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/playbooks/logs?${query}`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  approvePlaybookLog: async (logId, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/logs/${logId}/approve`, {
+      method: 'POST',
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  triggerSpeedToLead: async (leadId, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/trigger/speed-to-lead`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify({ leadId }),
+    });
+  },
+  triggerMissedCall: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/trigger/missed-call`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  runDuePlaybookSweeps: async (wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/run-due-sweeps`, {
+      method: 'POST',
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  getQuotes: async (params = {}) => {
+    const wsId = params?.workspaceId;
+    const query = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/playbooks/quotes?${query}`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  createQuote: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/quotes`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  sendQuote: async (quoteId, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/quotes/${quoteId}/send`, {
+      method: 'POST',
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  markQuotePaid: async (quoteId, payload = {}, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/quotes/${quoteId}/mark-paid`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getVerifiedReviews: async (wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/reviews`, {
+      headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  recordVerifiedReview: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/reviews`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  sendReceptionistTurn: async (payload, wsId) => {
+    return safeFetchJson(`${API_BASE}/playbooks/receptionist/turn`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', ...(wsId ? { 'x-workspace-id': wsId } : {}) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
 };
 
 export const getAdminMediaConfig = () => api.getAdminMediaConfig();
@@ -2034,7 +2127,41 @@ export const generateVoiceover = (payload) => api.generateVoiceover(payload);
 export const getCanvaTemplates = (workspaceId) => api.getCanvaTemplates(workspaceId);
 export const autofillCanvaTemplate = (payload) => api.autofillCanvaTemplate(payload);
 export const getWorkspaceAssets = (params) => api.getWorkspaceAssets(params);
+export const listWorkspaceAssets = (workspaceId, params = {}) => api.getWorkspaceAssets({ workspaceId, ...params });
+export const uploadWorkspaceAsset = async (workspaceId, formData) => {
+  const token = authStorage.getToken();
+  const res = await fetch(`${API_BASE}/assets/upload`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'x-workspace-id': workspaceId,
+    },
+    body: formData,
+  });
+  return res.json().catch(() => ({ success: false, message: 'Upload failed' }));
+};
+export const generateVisualMedia = (payload = {}) => {
+  if (payload.taskType === 'VIDEO') {
+    return api.generateVisualVideo(payload);
+  }
+  return api.generateVisualImage(payload);
+};
 export const generateSeoAuditMedia = (auditId, payload) => api.generateSeoAuditMedia(auditId, payload);
+
+export const getPlaybookConfig = (wsId) => api.getPlaybookConfig(wsId);
+export const updatePlaybookConfig = (config, wsId) => api.updatePlaybookConfig(config, wsId);
+export const getPlaybookLogs = (params) => api.getPlaybookLogs(params);
+export const approvePlaybookLog = (logId, wsId) => api.approvePlaybookLog(logId, wsId);
+export const triggerSpeedToLead = (leadId, wsId) => api.triggerSpeedToLead(leadId, wsId);
+export const triggerMissedCall = (payload, wsId) => api.triggerMissedCall(payload, wsId);
+export const runDuePlaybookSweeps = (wsId) => api.runDuePlaybookSweeps(wsId);
+export const getQuotes = (params) => api.getQuotes(params);
+export const createQuote = (payload, wsId) => api.createQuote(payload, wsId);
+export const sendQuote = (quoteId, wsId) => api.sendQuote(quoteId, wsId);
+export const markQuotePaid = (quoteId, payload, wsId) => api.markQuotePaid(quoteId, payload, wsId);
+export const getVerifiedReviews = (wsId) => api.getVerifiedReviews(wsId);
+export const recordVerifiedReview = (payload, wsId) => api.recordVerifiedReview(payload, wsId);
+export const sendReceptionistTurn = (payload, wsId) => api.sendReceptionistTurn(payload, wsId);
 
 export const sendSanjayaCommand = (commandText, workspaceId, sessionId = null, customParams = {}, uiContext = null) =>
   api.sendSanjayaCommand(commandText, workspaceId, sessionId, customParams, uiContext);

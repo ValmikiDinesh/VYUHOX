@@ -113,8 +113,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       speedX: (Math.random() - 0.5) * 0.4,
       alpha: Math.random() * 0.7 + 0.2,
       color: isWeddingOrLuxury
-        ? (Math.random() > 0.4 ? '#F59E0B' : Math.random() > 0.5 ? '#FBBF24' : '#EC4899')
-        : (Math.random() > 0.4 ? '#06B6D4' : Math.random() > 0.5 ? '#10B981' : '#8B5CF6'),
+        ? (Math.random() > 0.4 ? '#F59E0B' : Math.random() > 0.5 ? '#FBBF24' : '#DAAE62')
+        : (Math.random() > 0.4 ? '#DAAE62' : Math.random() > 0.5 ? '#10B981' : '#ECC986'),
     }));
 
     const render = () => {
@@ -147,7 +147,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         const y = waveY + Math.sin(x * 0.02 + tick * 0.03) * 10 + Math.cos(x * 0.015 - tick * 0.02) * 5;
         ctx.lineTo(x, y);
       }
-      const waveStrokeColor = isWeddingOrLuxury ? '#F59E0B' : '#06B6D4';
+      const waveStrokeColor = isWeddingOrLuxury ? '#F59E0B' : '#DAAE62';
       ctx.strokeStyle = waveStrokeColor;
       ctx.lineWidth = 2.0;
       ctx.shadowColor = waveStrokeColor;
@@ -161,7 +161,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       ctx.lineTo(0, canvas.height);
       ctx.closePath();
       const waveGrad = ctx.createLinearGradient(0, waveY, 0, canvas.height);
-      waveGrad.addColorStop(0, isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.18)' : 'rgba(6, 182, 212, 0.18)');
+      waveGrad.addColorStop(0, isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.18)' : 'rgba(218, 174, 98, 0.18)');
       waveGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = waveGrad;
       ctx.globalAlpha = isPlayingReel ? 0.7 : 0.3;
@@ -179,8 +179,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         const bPhase = tick * 0.12 + b * 0.6;
         const rawHeight = (Math.sin(bPhase) * 0.5 + 0.5) * (isPlayingReel ? 22 : 8) + 4;
         ctx.fillStyle = isWeddingOrLuxury
-          ? (b % 2 === 0 ? '#F59E0B' : '#EC4899')
-          : (b % 2 === 0 ? '#38BDF8' : '#10B981');
+          ? (b % 2 === 0 ? '#F59E0B' : '#DAAE62')
+          : (b % 2 === 0 ? '#ECC986' : '#10B981');
         ctx.globalAlpha = isPlayingReel ? 0.85 : 0.35;
         ctx.shadowColor = ctx.fillStyle;
         ctx.shadowBlur = 6;
@@ -734,13 +734,13 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           position: 'fixed',
           top: '20px',
           right: '24px',
-          background: 'rgba(6, 182, 212, 0.95)',
+          background: 'rgba(218, 174, 98, 0.95)',
           color: '#040710',
           padding: '12px 20px',
           borderRadius: '10px',
           fontWeight: '700',
           fontSize: '0.86rem',
-          boxShadow: '0 8px 30px rgba(6, 182, 212, 0.4)',
+          boxShadow: '0 8px 30px rgba(218, 174, 98, 0.4)',
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
@@ -771,7 +771,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             width: '42px',
             height: '42px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #3B82F6 100%)',
+            background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 50%, #DAAE62 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -816,7 +816,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             textAlign: 'center',
           }}>
             <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Scheduled</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#38BDF8' }}>{analytics.totalScheduled} Posts</div>
+            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#ECC986' }}>{analytics.totalScheduled} Posts</div>
           </div>
 
           <div style={{
@@ -881,7 +881,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               padding: '7px 14px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
+              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
               border: 'none',
               color: '#FFFFFF',
               fontWeight: '700',
@@ -890,7 +890,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 0 16px rgba(139, 92, 246, 0.4)',
+              boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
             }}
           >
             <Sparkles size={14} />
@@ -903,7 +903,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               padding: '7px 14px',
               borderRadius: '8px',
-              background: '#06B6D4',
+              background: '#DAAE62',
               border: 'none',
               color: '#040710',
               fontWeight: '700',
@@ -912,7 +912,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 0 16px rgba(6, 182, 212, 0.4)',
+              boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
             }}
           >
             <Plus size={14} />
@@ -925,7 +925,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               padding: '7px 14px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
               border: 'none',
               color: '#FFFFFF',
               fontWeight: '800',
@@ -1012,8 +1012,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     fontSize: '0.62rem',
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(6, 182, 212, 0.2)',
-                    color: '#38BDF8',
+                    background: 'rgba(218, 174, 98, 0.2)',
+                    color: '#ECC986',
                   }}>
                     {tab.badge}
                   </span>
@@ -1067,8 +1067,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '6px',
-              background: 'rgba(99, 102, 241, 0.15)',
-              border: '1px solid rgba(99, 102, 241, 0.35)',
+              background: 'rgba(218, 174, 98, 0.15)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
               color: '#A5B4FC',
               fontSize: '0.72rem',
               fontWeight: '700',
@@ -1113,7 +1113,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '5px 12px',
                     borderRadius: '6px',
-                    background: calendarView === 'monthly' ? '#06B6D4' : 'rgba(255, 255, 255, 0.05)',
+                    background: calendarView === 'monthly' ? '#DAAE62' : 'rgba(255, 255, 255, 0.05)',
                     border: 'none',
                     color: calendarView === 'monthly' ? '#040710' : '#94A3B8',
                     fontSize: '0.72rem',
@@ -1128,7 +1128,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '5px 12px',
                     borderRadius: '6px',
-                    background: calendarView === 'weekly' ? '#06B6D4' : 'rgba(255, 255, 255, 0.05)',
+                    background: calendarView === 'weekly' ? '#DAAE62' : 'rgba(255, 255, 255, 0.05)',
                     border: 'none',
                     color: calendarView === 'weekly' ? '#040710' : '#94A3B8',
                     fontSize: '0.72rem',
@@ -1173,7 +1173,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.borderColor = 'rgba(6, 182, 212, 0.4)';
+                      e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.4)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = 'translateY(0)';
@@ -1217,8 +1217,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           borderRadius: '4px',
                           background: 'rgba(0, 0, 0, 0.75)',
                           backdropFilter: 'blur(4px)',
-                          color: '#38BDF8',
-                          border: '1px solid rgba(56, 189, 248, 0.3)',
+                          color: '#ECC986',
+                          border: '1px solid rgba(218, 174, 98, 0.3)',
                         }}>
                           {post.platform}
                         </span>
@@ -1251,10 +1251,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             : isAwaitingOAuth
                             ? 'rgba(245, 158, 11, 0.25)'
                             : isScheduled
-                            ? 'rgba(6, 182, 212, 0.2)'
+                            ? 'rgba(218, 174, 98, 0.2)'
                             : 'rgba(245, 158, 11, 0.2)',
-                          color: isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#38BDF8' : '#F59E0B',
-                          border: `1px solid ${isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#38BDF8' : '#F59E0B'}`,
+                          color: isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#ECC986' : '#F59E0B',
+                          border: `1px solid ${isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#ECC986' : '#F59E0B'}`,
                         }}>
                           {isAwaitingOAuth ? 'AWAITING OAUTH' : post.status}
                         </span>
@@ -1334,7 +1334,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             OAuth Setup Required
                           </div>
                         ) : (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38BDF8' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#ECC986' }}>
                             <Clock size={12} />
                             {post.scheduledAt
                               ? new Date(post.scheduledAt).toLocaleDateString('en-US', {
@@ -1411,9 +1411,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                               style={{
                                 padding: '3px 8px',
                                 borderRadius: '4px',
-                                background: isAwaitingOAuth ? 'rgba(245, 158, 11, 0.15)' : 'rgba(6, 182, 212, 0.15)',
-                                border: `1px solid ${isAwaitingOAuth ? '#F59E0B' : '#06B6D4'}`,
-                                color: isAwaitingOAuth ? '#FBBF24' : '#38BDF8',
+                                background: isAwaitingOAuth ? 'rgba(245, 158, 11, 0.15)' : 'rgba(218, 174, 98, 0.15)',
+                                border: `1px solid ${isAwaitingOAuth ? '#F59E0B' : '#DAAE62'}`,
+                                color: isAwaitingOAuth ? '#FBBF24' : '#ECC986',
                                 fontSize: '0.68rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
@@ -1453,12 +1453,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               width: '56px',
               height: '56px',
               borderRadius: '14px',
-              background: 'rgba(6, 182, 212, 0.15)',
-              border: '1px solid rgba(6, 182, 212, 0.35)',
+              background: 'rgba(218, 174, 98, 0.15)',
+              border: '1px solid rgba(218, 174, 98, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#38BDF8',
+              color: '#ECC986',
             }}>
               <Sparkles size={26} />
             </div>
@@ -1475,7 +1475,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '9px 18px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                   border: 'none',
                   color: '#040710',
                   fontWeight: '800',
@@ -1484,7 +1484,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 0 20px rgba(6, 182, 212, 0.35)',
+                  boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
                 }}
               >
                 <Plus size={14} />
@@ -1496,7 +1496,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '9px 18px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontWeight: '700',
@@ -1520,7 +1520,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               height: '604px',
               borderRadius: '36px',
               border: '6px solid #1E293B',
-              boxShadow: '0 24px 70px rgba(0, 0, 0, 0.95), 0 0 50px rgba(6, 182, 212, 0.25)',
+              boxShadow: '0 24px 70px rgba(0, 0, 0, 0.95), 0 0 50px rgba(218, 174, 98, 0.25)',
               background: '#020617',
               position: 'relative',
               overflow: 'hidden',
@@ -1539,8 +1539,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   100% { transform: translateX(-50%); }
                 }
                 @keyframes ctaGlow {
-                  0%, 100% { box-shadow: 0 0 12px rgba(6, 182, 212, 0.4); border-color: rgba(6, 182, 212, 0.5); }
-                  50% { box-shadow: 0 0 26px rgba(6, 182, 212, 0.9); border-color: rgba(6, 182, 212, 0.9); }
+                  0%, 100% { box-shadow: 0 0 12px rgba(218, 174, 98, 0.4); border-color: rgba(218, 174, 98, 0.5); }
+                  50% { box-shadow: 0 0 26px rgba(218, 174, 98, 0.9); border-color: rgba(218, 174, 98, 0.9); }
                 }
               `}</style>
 
@@ -1567,7 +1567,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 overflow: 'hidden',
                 zIndex: 25,
                 background: 'rgba(2, 6, 23, 0.88)',
-                borderBottom: '1px solid rgba(6, 182, 212, 0.35)',
+                borderBottom: '1px solid rgba(218, 174, 98, 0.35)',
                 padding: '4px 0',
               }}>
                 <div style={{
@@ -1577,7 +1577,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   fontSize: '0.6rem',
                   fontWeight: '800',
                   fontFamily: 'monospace',
-                  color: isWeddingOrLuxury ? '#F59E0B' : '#38BDF8',
+                  color: isWeddingOrLuxury ? '#F59E0B' : '#ECC986',
                   gap: '20px',
                 }}>
                   <span>✨ {activeWorkspace?.name?.toUpperCase() || 'VYUHOX'} OFFICIAL</span>
@@ -1609,7 +1609,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   width: '16px',
                   height: '16px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #F59E0B 0%, #EC4899 100%)',
+                  background: 'linear-gradient(135deg, #F59E0B 0%, #DAAE62 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1722,7 +1722,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     fontFamily: 'Montserrat, Inter, sans-serif',
                     textTransform: 'uppercase',
                     lineHeight: '1.4',
-                    textShadow: '0 4px 20px rgba(0,0,0,1), 0 0 30px rgba(6,182,212,0.8)',
+                    textShadow: '0 4px 20px rgba(0,0,0,1), 0 0 30px rgba(218, 174, 98,0.8)',
                     letterSpacing: '-0.01em',
                   }}>
                     {activeKaraoke.chunkText.split(' ').map((word, idx) => {
@@ -1806,8 +1806,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 textAlign: 'center',
               }}>
                 <div style={{
-                  background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.25) 0%, rgba(236, 72, 153, 0.25) 100%)',
-                  border: '1px solid rgba(6, 182, 212, 0.6)',
+                  background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(236, 72, 153, 0.25) 100%)',
+                  border: '1px solid rgba(218, 174, 98, 0.6)',
                   backdropFilter: 'blur(10px)',
                   padding: '7px 12px',
                   borderRadius: '12px',
@@ -1890,7 +1890,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     width: '46px',
                     height: '46px',
                     borderRadius: '50%',
-                    background: isPlayingReel ? '#10B981' : '#EC4899',
+                    background: isPlayingReel ? '#10B981' : '#DAAE62',
                     border: 'none',
                     color: '#FFFFFF',
                     display: 'flex',
@@ -1922,7 +1922,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     onChange={handleReelSeek}
                     style={{
                       width: '100%',
-                      accentColor: '#EC4899',
+                      accentColor: '#DAAE62',
                       cursor: 'pointer',
                       height: '5px',
                     }}
@@ -1934,7 +1934,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '8px 16px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #06B6D4 0%, #10B981 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
                     border: 'none',
                     color: '#040710',
                     fontSize: '0.78rem',
@@ -1943,7 +1943,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 0 16px rgba(6, 182, 212, 0.4)',
+                    boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
                     flexShrink: 0,
                   }}
                 >
@@ -1956,7 +1956,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #1877F2 0%, #06B6D4 100%)',
+                    background: 'linear-gradient(135deg, #1877F2 0%, #DAAE62 100%)',
                     border: 'none',
                     color: '#FFFFFF',
                     fontSize: '0.78rem',
@@ -1989,9 +1989,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 fontSize: '0.74rem',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Mic size={14} color="#06B6D4" />
+                  <Mic size={14} color="#DAAE62" />
                   <span style={{ color: '#94A3B8' }}>Studio Voice Talent:</span>
-                  <strong style={{ color: '#38BDF8', textTransform: 'capitalize' }}>
+                  <strong style={{ color: '#ECC986', textTransform: 'capitalize' }}>
                     {selectedPost?.metadata?.voiceId || 'Maya (US High-Conversion)'}
                   </strong>
                 </div>
@@ -2040,10 +2040,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 <div style={{
                   padding: '12px 14px',
                   borderRadius: '10px',
-                  background: 'rgba(6, 182, 212, 0.08)',
-                  border: '1px solid rgba(6, 182, 212, 0.25)',
+                  background: 'rgba(218, 174, 98, 0.08)',
+                  border: '1px solid rgba(218, 174, 98, 0.25)',
                 }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#38BDF8', textTransform: 'uppercase', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', marginBottom: '4px' }}>
                     Phase 2: Agitation &amp; Autonomous Mechanism (3-25s)
                   </div>
                   <div style={{ fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.45' }}>
@@ -2137,7 +2137,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '9px 18px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #10B981 0%, #06B6D4 100%)',
+                  background: 'linear-gradient(135deg, #10B981 0%, #DAAE62 100%)',
                   border: 'none',
                   color: '#040710',
                   fontWeight: '800',
@@ -2203,9 +2203,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '6px 14px',
                     borderRadius: '8px',
-                    background: carouselViewMode === 'SLIDES' ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                    border: `1px solid ${carouselViewMode === 'SLIDES' ? '#06B6D4' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: carouselViewMode === 'SLIDES' ? '#38BDF8' : '#94A3B8',
+                    background: carouselViewMode === 'SLIDES' ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.04)',
+                    border: `1px solid ${carouselViewMode === 'SLIDES' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
+                    color: carouselViewMode === 'SLIDES' ? '#ECC986' : '#94A3B8',
                     fontSize: '0.74rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -2561,7 +2561,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', textTransform: 'capitalize' }}>
                           {key === 'twitter' ? 'X (Twitter)' : key === 'facebook' ? 'Meta (Facebook)' : key}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: isConnected ? '#38BDF8' : '#64748B' }}>
+                        <div style={{ fontSize: '0.7rem', color: isConnected ? '#ECC986' : '#64748B' }}>
                           {username ? `@${username.replace(/^@/, '')}` : (isConnected ? 'Account Connected' : 'Not Connected')}
                         </div>
                       </div>
@@ -2628,7 +2628,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                     borderRadius: '8px',
                     padding: '8px 12px',
-                    color: '#38BDF8',
+                    color: '#ECC986',
                     fontSize: '0.8rem',
                   }}
                 />
@@ -2669,7 +2669,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Sparkles size={18} color="#EC4899" />
+                <Sparkles size={18} color="#DAAE62" />
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                   1-Click 30-Day Content Matrix
                 </h3>
@@ -2725,7 +2725,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontSize: '0.78rem',
@@ -2766,7 +2766,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             width: '520px',
             maxWidth: '92vw',
             background: '#0B1120',
-            border: '1px solid rgba(6, 182, 212, 0.4)',
+            border: '1px solid rgba(218, 174, 98, 0.4)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.9)',
             padding: '24px',
@@ -2776,7 +2776,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Video size={18} color="#06B6D4" />
+                <Video size={18} color="#DAAE62" />
                 <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
                   Create Viral Video Reel
                 </h3>
@@ -2828,9 +2828,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     style={{
                       padding: '3px 8px',
                       borderRadius: '6px',
-                      background: isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.12)' : 'rgba(6, 182, 212, 0.1)',
-                      border: `1px solid ${isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.3)' : 'rgba(6, 182, 212, 0.25)'}`,
-                      color: isWeddingOrLuxury ? '#FBBF24' : '#38BDF8',
+                      background: isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.12)' : 'rgba(218, 174, 98, 0.1)',
+                      border: `1px solid ${isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.3)' : 'rgba(218, 174, 98, 0.25)'}`,
+                      color: isWeddingOrLuxury ? '#FBBF24' : '#ECC986',
                       fontSize: '0.66rem',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
@@ -2913,7 +2913,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  background: '#06B6D4',
+                  background: '#DAAE62',
                   border: 'none',
                   color: '#040710',
                   fontSize: '0.78rem',
@@ -3220,8 +3220,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 gap: '8px',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                background: 'rgba(6, 182, 212, 0.08)',
-                border: '1px solid rgba(6, 182, 212, 0.25)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 cursor: 'pointer',
               }}>
                 <input
@@ -3229,7 +3229,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   checked={uploadGenerateVoiceover}
                   onChange={(e) => setUploadGenerateVoiceover(e.target.checked)}
                 />
-                <span style={{ fontSize: '0.74rem', color: '#38BDF8', fontWeight: '600' }}>
+                <span style={{ fontSize: '0.74rem', color: '#ECC986', fontWeight: '600' }}>
                   🎙️ Generate Studio Single-Voice Narration &amp; Kinetic Word-by-Word Subtitles
                 </span>
               </label>
@@ -3275,8 +3275,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? '#06B6D4' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
+                    background: uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -3284,7 +3284,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06B6D4' }} />
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
                     <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
                       Autopilot Smart Schedule
                     </span>
@@ -3346,7 +3346,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   borderRadius: '8px',
                   background: uploadPublishMode === 'AUTOMATIC_NOW'
                     ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                    : 'linear-gradient(135deg, #06B6D4 0%, #2563EB 100%)',
+                    : 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
                   border: 'none',
                   color: '#FFFFFF',
                   fontSize: '0.8rem',
@@ -3357,7 +3357,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   gap: '8px',
                   boxShadow: uploadPublishMode === 'AUTOMATIC_NOW'
                     ? '0 0 18px rgba(16, 185, 129, 0.4)'
-                    : '0 0 18px rgba(6, 182, 212, 0.4)',
+                    : '0 0 18px rgba(218, 174, 98, 0.4)',
                 }}
               >
                 {isUploading ? <RefreshCw size={14} className="animate-spin" /> : (uploadPublishMode === 'AUTOMATIC_NOW' ? <Send size={14} /> : <CalendarIcon size={14} />)}
@@ -3407,7 +3407,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -3434,8 +3434,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Business Intelligence Context Bar */}
             <div style={{
-              background: 'rgba(6, 182, 212, 0.06)',
-              border: '1px solid rgba(6, 182, 212, 0.2)',
+              background: 'rgba(218, 174, 98, 0.06)',
+              border: '1px solid rgba(218, 174, 98, 0.2)',
               borderRadius: '12px',
               padding: '12px 16px',
               display: 'flex',
@@ -3445,7 +3445,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               gap: '10px',
             }}>
               <div>
-                <div style={{ fontSize: '0.7rem', color: '#38BDF8', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   🏢 Active Business Context Engine
                 </div>
                 <div style={{ fontSize: '0.78rem', color: '#F8FAFC', fontWeight: '600', marginTop: '2px' }}>
@@ -3593,7 +3593,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     border: '1px solid rgba(255, 255, 255, 0.12)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#38BDF8',
+                    color: '#ECC986',
                     fontSize: '0.76rem',
                     fontWeight: '700',
                   }}
@@ -3676,7 +3676,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     border: '1px solid rgba(255, 255, 255, 0.12)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#EC4899',
+                    color: '#DAAE62',
                     fontSize: '0.76rem',
                     fontWeight: '700',
                   }}
@@ -3700,7 +3700,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     </div>
                   )}
                   {promptPreferredVisualProvider === 'POLLINATIONS_FLUX' && (
-                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(20, 184, 166, 0.1)', border: '1px solid rgba(20, 184, 166, 0.25)', color: '#5EEAD4' }}>
+                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(34, 197, 139, 0.1)', border: '1px solid rgba(34, 197, 139, 0.25)', color: '#5EEAD4' }}>
                       ✅ <strong>100% Free & Unlimited:</strong> Zero-cost neural cluster active out-of-the-box. Zero API key required.
                     </div>
                   )}
@@ -3715,7 +3715,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     </div>
                   )}
                   {promptPreferredVisualProvider === 'AUTO_ROTATE' && (
-                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.2)', color: '#BAE6FD' }}>
+                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.08)', border: '1px solid rgba(218, 174, 98, 0.2)', color: '#BAE6FD' }}>
                       ⚡ <strong>Autonomous Auto-Rotation:</strong> Intelligently rotates across active enterprise APIs and zero-cost clusters with zero-failure guarantee.
                     </div>
                   )}
@@ -3740,7 +3740,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${promptPublishMode === 'AUTOMATIC_NOW' ? '#EC4899' : 'rgba(255, 255, 255, 0.1)'}`,
+                    border: `2px solid ${promptPublishMode === 'AUTOMATIC_NOW' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
                     background: promptPublishMode === 'AUTOMATIC_NOW' ? 'rgba(236, 72, 153, 0.15)' : 'rgba(255, 255, 255, 0.02)',
                     cursor: 'pointer',
                     display: 'flex',
@@ -3749,7 +3749,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#EC4899' }} />
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
                     <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
                       Publish Immediately Now
                     </span>
@@ -3764,8 +3764,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${promptPublishMode === 'SCHEDULED_AUTOPILOT' ? '#06B6D4' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: promptPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${promptPublishMode === 'SCHEDULED_AUTOPILOT' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
+                    background: promptPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -3773,7 +3773,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06B6D4' }} />
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
                     <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
                       Autopilot Smart Schedule
                     </span>
@@ -3858,7 +3858,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '9px 24px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%)',
+                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
                     border: 'none',
                     color: '#FFFFFF',
                     fontSize: '0.82rem',
