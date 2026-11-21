@@ -30,6 +30,7 @@ import { CommercialVisualSynthesizer } from '../visual/CommercialVisualSynthesiz
 import { AdCampaign } from '../../models/AdCampaign.js';
 import { AdCreative } from '../../models/AdCreative.js';
 import { AssetDeliveryService } from '../media/AssetDeliveryService.js';
+import { AdPayloadSchemaValidator } from './AdPayloadSchemaValidator.js';
 
 export class CreativeDirectorAgent {
   /**
@@ -202,6 +203,28 @@ Return STRICTLY a JSON object with this exact structure:
       strategyResult = llmOutput.parsedJson 
         || (typeof llmOutput.text === 'string' ? JSON.parse(llmOutput.text) : null)
         || (typeof llmOutput.content === 'string' ? JSON.parse(llmOutput.content) : llmOutput.content);
+
+      // Pre-Flight Schema Validator & Self-Repair on Generated Variations
+      if (strategyResult && Array.isArray(strategyResult.variations)) {
+        for (const variation of strategyResult.variations) {
+          const check = AdPayloadSchemaValidator.validate(platform, {
+            campaignName: strategyResult.campaignName || 'Campaign',
+            objective,
+            headline: variation.headline,
+            headlines: variation.headlines || [variation.headline, 'Premium Quality Solutions', 'Schedule Consultation'],
+            descriptions: variation.descriptions || [variation.primaryText || variation.description, 'Direct founder advisory support.'],
+            callToAction: variation.callToAction,
+          });
+          if (!check.valid) {
+            if (platform.includes('GOOGLE') && variation.headline && variation.headline.length > 30) {
+              variation.headline = variation.headline.substring(0, 30);
+            }
+            if (platform.includes('SNAP') && variation.headline && variation.headline.length > 34) {
+              variation.headline = variation.headline.substring(0, 34);
+            }
+          }
+        }
+      }
     } catch (llmErr) {
       console.warn('[CreativeDirectorAgent] Primary LLM failed:', llmErr.message);
       const err = new Error(`LLM_UNAVAILABLE: Central AI LLM generation failed for ad campaign strategy. ${llmErr.message}`);

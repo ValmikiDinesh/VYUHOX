@@ -977,7 +977,10 @@ export default function ClientDashboardView({
               <span>Weekly Boardroom Brief</span>
             </button>
             <button
-              onClick={() => setShowOnboardingModal(true)}
+              onClick={() => {
+                if (onNavigateTab) onNavigateTab('onboarding');
+                else setShowOnboardingModal(true);
+              }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -985,15 +988,16 @@ export default function ClientDashboardView({
                 padding: '7px 14px',
                 fontSize: '0.7875rem',
                 borderRadius: '7px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                color: '#94A3B8',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'rgba(218, 174, 98, 0.12)',
+                color: '#ECC986',
+                border: '1px solid rgba(218, 174, 98, 0.3)',
                 cursor: 'pointer',
-                fontWeight: '600',
+                fontWeight: '700',
               }}
+              title="Launch the autonomous 6-stage deep onboarding crawler, brochure synthesizer, and voice interview"
             >
               <Sparkles size={14} />
-              <span>Recalibrate AI Brain</span>
+              <span>Run 6-Stage Deep Onboarding / Brochure / Voice Interview</span>
             </button>
           </div>
         }

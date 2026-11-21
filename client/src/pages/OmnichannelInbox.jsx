@@ -71,6 +71,27 @@ const CHANNEL_CONFIG = {
     border: 'rgba(218, 174, 98, 0.3)',
     icon: Mail,
   },
+  INSTAGRAM_DM: {
+    label: 'Instagram DM',
+    color: '#E1306C',
+    bg: 'rgba(225, 48, 108, 0.12)',
+    border: 'rgba(225, 48, 108, 0.3)',
+    icon: MessageSquare,
+  },
+  FACEBOOK_MESSENGER: {
+    label: 'Messenger',
+    color: '#0084FF',
+    bg: 'rgba(0, 132, 255, 0.12)',
+    border: 'rgba(0, 132, 255, 0.3)',
+    icon: MessageCircle,
+  },
+  VOICE: {
+    label: 'Voice',
+    color: '#ECC986',
+    bg: 'rgba(236, 201, 134, 0.12)',
+    border: 'rgba(236, 201, 134, 0.3)',
+    icon: PhoneCall,
+  },
 };
 
 const SENTIMENT_BADGES = {
@@ -821,9 +842,11 @@ export default function OmnichannelInbox({
             {[
               { id: 'ALL', label: 'All', color: '#ECC986' },
               { id: 'WHATSAPP', label: 'WhatsApp', color: '#10B981' },
-              { id: 'TELEGRAM', label: 'Telegram', color: '#DAAE62' },
-              { id: 'SMS', label: 'SMS', color: '#ECC986' },
+              { id: 'INSTAGRAM_DM', label: 'Instagram DM', color: '#E1306C' },
+              { id: 'FACEBOOK_MESSENGER', label: 'Messenger', color: '#0084FF' },
               { id: 'EMAIL', label: 'Email', color: '#DAAE62' },
+              { id: 'SMS', label: 'SMS', color: '#ECC986' },
+              { id: 'VOICE', label: 'Voice', color: '#ECC986' },
             ].map((tab) => {
               const active = channelFilter === tab.id;
               return (
@@ -1243,8 +1266,36 @@ export default function OmnichannelInbox({
                 </div>
               </div>
 
-              {/* Conversation Controls & 24h Window Watchdog */}
+              {/* Conversation Controls & 24h / 72h CTWA Window Watchdog */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {/* 72-Hour Click-to-WhatsApp Ad (CTWA) Window Pill */}
+                {selectedConversation.activeChannel === 'WHATSAPP' && selectedConversation.ctwaWindowExpiresAt && (() => {
+                  const msRemainingCtwa = Math.max(0, new Date(selectedConversation.ctwaWindowExpiresAt).getTime() - Date.now());
+                  const isCtwaActive = msRemainingCtwa > 0;
+                  const hoursRemaining = Math.floor(msRemainingCtwa / (3600 * 1000));
+                  if (!isCtwaActive) return null;
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: 'rgba(218, 174, 98, 0.18)',
+                        border: '1px solid rgba(218, 174, 98, 0.45)',
+                        color: '#ECC986',
+                        fontSize: '0.72rem',
+                        fontWeight: '700',
+                      }}
+                      title={`CTWA Ad Window Active: Freeform messaging without per-template Meta charges (${selectedConversation.ctwaClickId || 'Ad referral'}).`}
+                    >
+                      <Sparkles size={12} color="#DAAE62" />
+                      <span>🟢 72h CTWA Free ({hoursRemaining}h left)</span>
+                    </div>
+                  );
+                })()}
+
                 {/* 24-Hour Meta WhatsApp Care Window Indicator */}
                 {selectedConversation.activeChannel === 'WHATSAPP' && (() => {
                   const lastCustomerMsgTime = selectedConversation.lastCustomerMessageAt
@@ -1275,43 +1326,44 @@ export default function OmnichannelInbox({
                       <Clock size={12} />
                       <span>
                         {is24hActive
-                          ? `🟢 24h Active (${hoursRemaining}h ${minsRemaining}m)`
+                          ? `🟢 24h Service (${hoursRemaining}h ${minsRemaining}m)`
                           : '🔴 24h Expired (Template Mode)'}
                       </span>
                     </div>
                   );
                 })()}
 
-                {/* Human Takeover Toggle */}
+                {/* Prominent 1-Click Take Over / Resume AI Button */}
                 <button
                   type="button"
                   onClick={handleToggleTakeover}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '5px',
-                    padding: '4px 10px',
-                    borderRadius: '6px',
+                    gap: '6px',
+                    padding: '5px 12px',
+                    borderRadius: '7px',
                     background: selectedConversation.takenOverByHuman
-                      ? 'rgba(245, 158, 11, 0.2)'
-                      : 'rgba(218, 174, 98, 0.15)',
-                    border: `1px solid ${selectedConversation.takenOverByHuman ? 'rgba(245, 158, 11, 0.5)' : 'rgba(218, 174, 98, 0.4)'}`,
-                    color: selectedConversation.takenOverByHuman ? '#FBBF24' : '#60A5FA',
-                    fontSize: '0.72rem',
-                    fontWeight: '700',
+                      ? 'rgba(245, 158, 11, 0.22)'
+                      : 'rgba(34, 197, 139, 0.18)',
+                    border: `1px solid ${selectedConversation.takenOverByHuman ? 'rgba(245, 158, 11, 0.6)' : 'rgba(34, 197, 139, 0.45)'}`,
+                    color: selectedConversation.takenOverByHuman ? '#FBBF24' : '#22C58B',
+                    fontSize: '0.75rem',
+                    fontWeight: '800',
                     cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
                   }}
                   title={selectedConversation.takenOverByHuman ? 'AI SDR is paused. Click to restore AI Auto-Pilot.' : 'AI SDR Auto-Pilot is managing replies. Click to take over thread.'}
                 >
                   {selectedConversation.takenOverByHuman ? (
                     <>
-                      <Lock size={12} />
-                      <span>👤 Human in Control</span>
+                      <Lock size={13} />
+                      <span>👤 Human in Control (Click to Resume AI)</span>
                     </>
                   ) : (
                     <>
-                      <Bot size={12} />
-                      <span>🤖 AI Auto-Pilot</span>
+                      <Bot size={13} />
+                      <span>🤖 AI Managing (Click to Take Over)</span>
                     </>
                   )}
                 </button>

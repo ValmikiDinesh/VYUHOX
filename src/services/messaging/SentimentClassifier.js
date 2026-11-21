@@ -25,6 +25,7 @@ export class SentimentClassifier {
    */
   static async classify(text = '', context = {}) {
     const raw = text.trim();
+    const lower = raw.toLowerCase();
     const historyText = Array.isArray(context.recentHistory) && context.recentHistory.length > 0
       ? `\nPREVIOUS CONVERSATION THREAD:\n${context.recentHistory.map((m) => `${m.direction === 'OUTBOUND' ? 'Assistant' : 'Customer'}: ${m.content}`).join('\n')}\n`
       : '';

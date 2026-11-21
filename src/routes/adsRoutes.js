@@ -17,6 +17,9 @@ import { Message } from '../models/Message.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { MetaMarketingService } from '../services/ads/MetaMarketingService.js';
 import { GoogleAdsService } from '../services/ads/GoogleAdsService.js';
+import { LinkedInAdsService } from '../services/ads/LinkedInAdsService.js';
+import { SnapchatAdsService } from '../services/ads/SnapchatAdsService.js';
+import { AdPayloadSchemaValidator } from '../services/ads/AdPayloadSchemaValidator.js';
 import { ConversionTrackingService } from '../services/ads/ConversionTrackingService.js';
 import { AdOptimizerEngine } from '../cron/adOptimizer.js';
 import { AdSelfHealingService } from '../services/ads/AdSelfHealingService.js';
@@ -56,6 +59,33 @@ router.get('/campaigns/:workspaceId', authMiddleware, verifyWorkspaceAccess('wor
     });
   } catch (error) {
     console.error('[AdsRoutes] Get campaigns error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/ads/validate-payload
+ * Pre-flight Platform Schema Validator endpoint
+ * Enforces 401/403 tenancy and regional currency bounds (INR ₹ / USD $)
+ */
+router.post('/validate-payload', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId || req.body.workspaceId;
+    const { platform = 'META', payload = {} } = req.body;
+    const workspace = await Workspace.findById(workspaceId).lean();
+
+    const currency = (workspace?.currency || payload.currency || 'USD').toUpperCase();
+    const validation = AdPayloadSchemaValidator.validate(platform, payload, { currency });
+
+    return res.status(200).json({
+      success: true,
+      valid: validation.valid,
+      errors: validation.errors,
+      normalizedPayload: validation.normalizedPayload,
+      currency,
+    });
+  } catch (error) {
+    console.error('[AdsRoutes] validate-payload error:', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -405,6 +435,9 @@ router.post('/campaigns', authMiddleware, verifyWorkspaceAccess('workspaceId'), 
     // 1. Dispatch through corresponding platform API connector
     let connectorResult = null;
     const isGoogle = platform.startsWith('GOOGLE');
+    const isLinkedIn = platform.startsWith('LINKEDIN');
+    const isSnapchat = platform.startsWith('SNAPCHAT');
+
     if (platform === 'GOOGLE_SHOPPING') {
       connectorResult = await GoogleAdsService.createShoppingCampaign({
         workspaceId,
@@ -422,6 +455,28 @@ router.post('/campaigns', authMiddleware, verifyWorkspaceAccess('workspaceId'), 
         targeting,
         creative,
       });
+    } else if (isLinkedIn) {
+      connectorResult = await LinkedInAdsService.createCampaign({
+        workspaceId,
+        campaignGroupName: req.body.campaignGroupName || `${campaignName} Group`,
+        campaignName,
+        objective,
+        format: req.body.format || 'SINGLE_IMAGE',
+        dailyBudget,
+        targeting,
+        creative,
+      });
+    } else if (isSnapchat) {
+      connectorResult = await SnapchatAdsService.createCampaign({
+        workspaceId,
+        campaignName,
+        adSquadName: req.body.adSquadName || `${campaignName} • Ad Squad 1`,
+        objective,
+        format: req.body.format || 'SINGLE_IMAGE_9_16',
+        dailyBudget,
+        targeting,
+        creative,
+      });
     } else {
       connectorResult = await MetaMarketingService.createCampaign({
         workspaceId,
@@ -430,6 +485,7 @@ router.post('/campaigns', authMiddleware, verifyWorkspaceAccess('workspaceId'), 
         dailyBudget,
         targeting,
         creative,
+        placements: req.body.placements || [],
       });
     }
 

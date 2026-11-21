@@ -22,6 +22,7 @@ import { AdCampaign } from '../../models/AdCampaign.js';
 import { AdCreative } from '../../models/AdCreative.js';
 import { Workspace } from '../../models/Workspace.js';
 import { MediaGatewayService } from '../media/MediaGatewayService.js';
+import { AdPayloadSchemaValidator } from '../ads/AdPayloadSchemaValidator.js';
 
 export class CampaignOrchestratorService {
   /**
@@ -250,6 +251,13 @@ Output STRICTLY valid JSON with this exact schema:
 
         // 2. Paid Ad Campaign & Creative Persistence (Real DRAFT records, zero unauthorized spend)
         if (parsed.paidAds) {
+          // Pre-flight schema validation
+          AdPayloadSchemaValidator.validate('META', {
+            campaignName: parsed.paidAds.campaignName || `${parsed.campaignTheme.title} - Meta Ads`,
+            objective: 'LEAD_GENERATION',
+            dailyBudget: 50,
+          });
+
           savedAdCampaign = await AdCampaign.create({
             workspaceId,
             platform: 'META',

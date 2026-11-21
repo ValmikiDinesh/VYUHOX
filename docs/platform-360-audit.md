@@ -39,27 +39,20 @@ All sensitive API credentials, authorization tokens, private keys, and customer 
 | `/login` | `ClientAuthPage` | `client/src/pages/ClientAuthPage.jsx` | 🟢 Operational (HTTP 200) | `POST /api/auth/login`, `POST /api/auth/register` | Dark autofill override (`box-shadow inset #0C0C0F`), `tilt={false}` SpotlightCard, Regional Currency selector |
 | `/admin` | `AdminAuthPage` | `client/src/pages/AdminAuthPage.jsx` | 🟢 Operational (HTTP 200) | `POST /api/auth/login` (Admin/Superadmin role gate) | Sovereign GPU WebGL2 GLSL shader backdrop, hardened inputs |
 
-### 1.3 Executive Workspace Pages (16 Core Sidebar Modules)
+### 1.3 Executive Workspace Pages (7 Sovereign Executive Hubs Consolidating All 16 Modules)
 
-| # | Sidebar Module | View Component | File Path | Live Status | Sub-Tab Hierarchy | Backend Endpoints & Wiring |
+The client workspace navigation is structured around **7 Calm Sovereign Executive Hubs** with zero deleted features and 100% backwards-compatible routing (`LEGACY_TAB_TO_HUB`):
+
+| Hub # | Executive Hub | Canonical ID | Primary View / Sub-Tabs | File Paths & Components | Live Status | Backend Endpoints & Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Executive Dashboard** | `ClientDashboardView` | `client/src/views/ClientDashboardView.jsx` | 🟢 Live | Overview, Velocity, Pipeline, Unit Economics | `GET /api/workspaces/current`, `GET /api/leads/stats`, `GET /api/wallet/balance` |
-| 2 | **Sanjaya Co-Founder** | `SanjayaVoiceCommander` | `client/src/components/SanjayaVoiceCommander.jsx` | 🟢 Live | War-Room, Voice Dispatch, Autonomous Actions | `POST /api/sanjaya/chat`, `POST /api/sanjaya/action/execute`, WebSocket `/socket.io` |
-| 3 | **AI Company HQ** | `AICompanyHQ` | `client/src/pages/AICompanyHQ.jsx` | 🟢 Live | Executive Council, Digital Twin, Autonomy Slider | `GET /api/ai-company/status`, `POST /api/ai-company/mode` |
-| 4 | **Lead Finder & CRM** | `LeadFinder` | `client/src/pages/LeadFinder.jsx` | 🟢 Live | Pipeline Table, Radar Discovery, Enrichment Drawer | `GET /api/leads`, `POST /api/scraper/search`, `POST /api/leads/bulk-import` |
-| 5 | **Revenue Playbooks** | `RevenuePlaybooksStudio` | `client/src/pages/RevenuePlaybooksStudio.jsx` | 🟢 Live | 6 Autonomous Playbooks, Execution Logs, Triggers | `GET /api/playbooks`, `POST /api/playbooks/:id/toggle`, `POST /api/playbooks/run` |
-| 6 | **Omnichannel Inbox** | `OmnichannelInbox` | `client/src/pages/OmnichannelInbox.jsx` | 🟢 Live | WhatsApp, Email, SMS, Webhooks | `GET /api/messaging/conversations`, `POST /api/messaging/send`, WebSocket streams |
-| 7 | **Voice Studio (Maya)** | `VoiceStudio` | `client/src/pages/VoiceStudio.jsx` | 🟢 Live | Inbound Receptionist, Speed-to-Lead, Call Logs | `GET /api/voice/config`, `POST /api/voice/call`, `GET /api/voice/logs` |
-| 8 | **Social Studio** | `SocialStudio` | `client/src/pages/SocialStudio.jsx` | 🟢 Live | Visual Calendar, Motion Reel Studio, Multi-Platform | `GET /api/social/posts`, `POST /api/social/posts`, `POST /api/visual/synthesize` |
-| 9 | **Paid Ads Suite** | `AdsManager` | `client/src/pages/AdsManager.jsx` | 🟢 Live | Meta, Google (Sim), Budget Optimizer | `GET /api/ads/campaigns`, `POST /api/ads/create`, `POST /api/ads/optimize` |
-| 10 | **SEO & AEO Tools** | `SeoAeoStudio` | `client/src/pages/SeoAeoStudio.jsx` | 🟢 Live | Live Crawler, AEO Schema Gen, Digital PR Pitcher | `POST /api/seo/crawl`, `POST /api/seo/aeo-schema`, `GET /api/seo/reports` |
-| 11 | **Calendar & Bookings**| `CalendarSettings` | `client/src/pages/CalendarSettings.jsx` | 🟢 Live | Booking Slots, Google Sync, 1-Hour Reminders | `GET /api/calendar/config`, `POST /api/calendar/slots`, `GET /api/calendar/events` |
-| 12 | **AI Software Org** | `AISoftwareOrganization`| `client/src/components/AISoftwareOrganization.jsx` | 🟢 Live | Evolution Cycles, Self-Healing Code, Telemetry | `GET /api/evolution/status`, `POST /api/evolution/cycle/start` |
-| 13 | **Strategy & Brain** | `StrategyPlanner` | `client/src/pages/StrategyPlanner.jsx` | 🟢 Live | Living Dossier, ICP Definition, Brand Tone | `GET /api/strategy/current`, `POST /api/strategy/generate` |
-| 14 | **Carrier Integrations**| `IntegrationsHub` | `client/src/pages/IntegrationsHub.jsx` | 🟢 Live | WhatsApp Cloud, Meta Ads, Google Ads, Stripe | `GET /api/integrations`, `POST /api/integrations/connect` |
-| 15 | **Deliverability & DNC**| `ComplianceSettings` | `client/src/pages/ComplianceSettings.jsx` | 🟢 Live | DLT Registration, NCPR DND Scrub, Domain Warmup | `GET /api/compliance/status`, `POST /api/compliance/dnc-check` |
-| 16 | **Wallet & Settings** | `SettingsWalletView` | `client/src/views/SettingsWalletView.jsx` | 🟢 Live | Balance Ledger, Auto-Recharge, Plan Invoicing | `GET /api/wallet/balance`, `POST /api/wallet/add-funds`, `GET /api/wallet/ledger` |
-| + | **Super Admin Console**| `SuperAdminDashboard`| `client/src/pages/SuperAdminDashboard.jsx` | 🟢 Live | Workspaces, Users, Pricing Plans, System Health | `GET /api/billing/workspaces`, `GET /api/billing/plans` |
+| 1 | **Command HQ** | `command` | Executive Dashboard, Sanjaya War-Room & Holographic Voice, AI Company HQ, Agent Store | `ClientDashboardView.jsx`, `SanjayaVoiceCommander.jsx`, `AICompanyHQ.jsx`, `AISoftwareOrganization.jsx` | 🟢 Live | `GET /api/workspaces/current`, `GET /api/leads/stats`, `POST /api/sanjaya/chat`, WebSocket `sanjaya:trajectory`, `generativeUi` decks |
+| 2 | **Pipeline & CRM** | `pipeline` | Lead Radar & Discovery, Omnichannel Inbox, Maya Voice Studio | `LeadFinder.jsx`, `OmnichannelInbox.jsx`, `VoiceStudio.jsx` | 🟢 Live | `GET /api/leads`, `POST /api/scraper/search`, `POST /api/messaging/send`, 72h CTWA window, Instagram DM & Messenger v26.0 |
+| 3 | **Revenue Playbooks** | `revenue` | 6 Autonomous Playbooks, Calendar & Bookings, Verified Review Authority | `RevenuePlaybooksStudio.jsx`, `CalendarSettings.jsx`, `ReviewsAuthority.jsx` | 🟢 Live | `GET /api/playbooks`, `POST /api/playbooks/run`, Quotes & Razorpay/Stripe bridge, Google Calendar sync |
+| 4 | **Creative Studio** | `creative` | Layered Canvas, Motion Reel Studio, Visual Brand Kit, Canva Connect | `SocialStudio.jsx`, `CanvasEditor.jsx`, `MotionReelCanvas.jsx` | 🟢 Live | `GET /api/social/posts`, `POST /api/visual/synthesize`, Multi-provider media gateway, auto-brand-kit extraction |
+| 5 | **Paid Growth** | `ads` | 4-Platform Ads Suite (Meta v26.0, Google Ads v26.2 REST, LinkedIn 202610, Snapchat v1) | `AdsManager.jsx` | 🟢 Live | `POST /api/ads/validate-payload`, pre-flight schema validator, zero simulation drivers, native currency budgets |
+| 6 | **Organic SEO & AEO** | `seo-aeo` | Live Technical Crawler, LLM AEO Schemas, /llms.txt Generator, PR Pitcher | `SeoAeoStudio.jsx` | 🟢 Live | `POST /api/seo/crawl`, `POST /api/seo/aeo-schema`, SSRF protection, JSON-LD rich snippet generator |
+| 7 | **Settings & Governance** | `settings` | Carrier Integrations, Deliverability & DLT Compliance, Compute Wallet & Strategy Onboarding | `IntegrationsHub.jsx`, `ComplianceSettings.jsx`, `SettingsWalletView.jsx`, `OnboardingWizard.jsx` | 🟢 Live | `GET /api/wallet/balance`, `POST /api/strategy/onboard-brochure`, 6-stage deep onboarding wizard, DLT consent |
+| + | **Super Admin Console**| `admin` | Workspaces, Central Crawler Vault, Regional Price Books, System Health | `SuperAdminDashboard.jsx`, `CrawlerEnrichmentVaultPanel.jsx`, `DualRegionalPriceBookEditor.jsx` | 🟢 Live | `GET /api/billing/workspaces`, `PUT /api/admin/regional-pricing`, `POST /api/admin/crawler-vault/test-provider` |
 
 ---
 

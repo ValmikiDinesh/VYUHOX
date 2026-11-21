@@ -106,12 +106,19 @@ class DNCComplianceService {
       { upsert: true, new: true }
     );
 
-    // 2. Mark lead stage as Lost / Unsubscribed in CRM if linked or found
+    // 2. Mark lead stage as Lost / Unsubscribed in CRM and record DPDP consent revocation
+    const consentUpdate = {
+      stage: 'Lost',
+      dnc: true,
+      optedOut: true,
+      dncStatus: 'BLACKLISTED',
+      'consent.optedOutAt': new Date(),
+      'consent.optOutChannel': channel,
+      $set: { notes: `[DNC COMPLIANCE] Opted out via ${channel}: "${reason}"` },
+    };
+
     if (leadId) {
-      await Lead.findByIdAndUpdate(leadId, {
-        stage: 'Lost',
-        $set: { notes: `[DNC COMPLIANCE] Opted out via ${channel}: "${reason}"` },
-      });
+      await Lead.findByIdAndUpdate(leadId, consentUpdate);
     } else {
       // Look up lead by phone or email
       await Lead.updateMany(
@@ -122,10 +129,7 @@ class DNCComplianceService {
             ...(cleanEmail ? [{ email: cleanEmail }] : []),
           ],
         },
-        {
-          stage: 'Lost',
-          $set: { notes: `[DNC COMPLIANCE] Opted out via ${channel}: "${reason}"` },
-        }
+        consentUpdate
       );
     }
 
@@ -229,6 +233,52 @@ class DNCComplianceService {
       scrubbedContacts,
     };
   }
+
+  /**
+   * India DPDP Act 2023 + TRAI DLT Consent Provenance Validator
+   * Separates MARKETING (explicit opt-in required) from UTILITY / TRANSACTIONAL (quotes, invoices, confirmations)
+   */
+  static validateConsent({ lead, category = 'UTILITY' }) {
+    if (!lead) return { allowed: true, reason: 'NO_LEAD_RECORD' };
+    const cat = (category || 'UTILITY').toUpperCase();
+
+    // Opted-out / DNC leads are permanently barred from marketing
+    if (lead.dnc || lead.optedOut || lead.dncStatus === 'BLACKLISTED') {
+      return {
+        allowed: false,
+        reason: 'LEAD_OPTED_OUT_OR_DNC',
+        details: 'Contact has exercised opt-out right under DPDP Act 2023 / TRAI DLT.',
+      };
+    }
+
+    if (cat === 'MARKETING') {
+      const hasMarketingConsent = Boolean(lead.consent?.marketingOptIn);
+      if (!hasMarketingConsent) {
+        return {
+          allowed: false,
+          reason: 'NO_MARKETING_CONSENT',
+          details: 'DPDP 2023 & TRAI DLT require explicit prior consent for promotional marketing messages.',
+        };
+      }
+      return { allowed: true, category: 'MARKETING', provenance: lead.consent?.marketingSource || 'DIRECT_OPT_IN' };
+    }
+
+    if (cat === 'UTILITY' || cat === 'AUTHENTICATION') {
+      const utilityAllowed = lead.consent?.utilityOptIn !== false;
+      return {
+        allowed: utilityAllowed,
+        category: cat,
+        reason: utilityAllowed ? 'TRANSACTIONAL_UTILITY_PERMITTED' : 'UTILITY_EXPLICITLY_REVOKED',
+      };
+    }
+
+    return { allowed: true, category: cat };
+  }
+
+  validateConsent(params) {
+    return DNCComplianceService.validateConsent(params);
+  }
 }
 
 export const dncComplianceService = new DNCComplianceService();
+export { DNCComplianceService };

@@ -63,123 +63,58 @@ export default function Sidebar({
 
   const isSuperadmin = rolePersona === 'superadmin' || currentUser?.role === 'superadmin';
 
-  // 4 Grouped Navigation Categories according to WP-UI.2 specification
-  const navGroups = [
+  // WP-08B: 7 Sovereign Executive Hubs Consolidating Navigation (ZERO Features Deleted)
+  const sovereignHubs = [
     {
-      title: 'COMMAND',
-      items: [
-        {
-          id: 'dashboard',
-          label: 'Executive Dashboard',
-          icon: LayoutDashboard,
-        },
-        {
-          id: 'sanjaya-action',
-          label: 'Sanjaya Co-Founder',
-          icon: Bot,
-          badge: 'AI Lead',
-          action: () => {
-            if (onOpenSanjayaVoiceModal) onOpenSanjayaVoiceModal();
-            else if (setActiveTab) setActiveTab('dashboard');
-          },
-        },
-        {
-          id: 'ai-company',
-          label: 'AI Company HQ',
-          icon: Cpu,
-        },
-      ],
+      id: 'command',
+      targetTab: 'dashboard',
+      label: 'Command HQ',
+      icon: LayoutDashboard,
+      activeTabs: ['command', 'dashboard', 'sanjaya', 'ai-company', 'ai-software-org', 'agent-store'],
     },
     {
-      title: 'REVENUE ENGINE',
-      items: [
-        {
-          id: 'leads',
-          label: 'Lead Finder & CRM',
-          icon: Users,
-        },
-        {
-          id: 'playbooks',
-          label: 'Revenue Playbooks',
-          icon: Zap,
-          badge: '6 Live',
-        },
-        {
-          id: 'inbox',
-          label: 'Omnichannel Inbox',
-          icon: MessageSquare,
-        },
-        {
-          id: 'voice',
-          label: 'Voice Studio (Maya)',
-          icon: Mic,
-        },
-      ],
+      id: 'pipeline',
+      targetTab: 'leads',
+      label: 'Pipeline & CRM',
+      icon: Users,
+      activeTabs: ['pipeline', 'leads', 'inbox', 'voice'],
     },
     {
-      title: 'GROWTH & MEDIA',
-      items: [
-        {
-          id: 'social',
-          label: 'Social Studio',
-          icon: Video,
-        },
-        {
-          id: 'ads',
-          label: 'Paid Ads',
-          icon: TrendingUp,
-        },
-        {
-          id: 'seo-aeo',
-          label: 'SEO & AEO Tools',
-          icon: Sparkles,
-        },
-      ],
+      id: 'revenue',
+      targetTab: 'playbooks',
+      label: 'Revenue Playbooks',
+      icon: Zap,
+      badge: '6 Live',
+      activeTabs: ['revenue', 'playbooks', 'calendar', 'reviews'],
     },
     {
-      title: 'OPERATIONS',
-      items: [
-        {
-          id: 'calendar',
-          label: 'Calendar & Bookings',
-          icon: Calendar,
-        },
-        {
-          id: 'ai-software-org',
-          label: 'AI Software Org',
-          icon: Layers,
-        },
-        {
-          id: 'strategy',
-          label: 'Strategy & Brain',
-          icon: Globe,
-        },
-        {
-          id: 'integrations',
-          label: 'Carrier Integrations',
-          icon: Link2,
-        },
-        {
-          id: 'compliance',
-          label: 'Deliverability & DNC',
-          icon: Shield,
-        },
-        {
-          id: 'settings',
-          label: 'Wallet & Settings',
-          icon: Settings,
-        },
-        ...(isSuperadmin
-          ? [
-              {
-                id: 'admin-plans',
-                label: 'Super Admin Console',
-                icon: ShieldCheck,
-                superadminOnly: true,
-              },
-            ]
-          : []),
-      ],
+      id: 'creative',
+      targetTab: 'social',
+      label: 'Creative Studio',
+      icon: Video,
+      activeTabs: ['creative', 'social'],
+    },
+    {
+      id: 'ads',
+      targetTab: 'ads',
+      label: 'Paid Growth',
+      icon: TrendingUp,
+      badge: '4 Platforms',
+      activeTabs: ['ads', 'growth'],
+    },
+    {
+      id: 'seo-aeo',
+      targetTab: 'seo-aeo',
+      label: 'Organic SEO & AEO',
+      icon: Sparkles,
+      activeTabs: ['seo-aeo', 'seo'],
+    },
+    {
+      id: 'settings',
+      targetTab: 'settings',
+      label: 'Settings & Governance',
+      icon: Settings,
+      activeTabs: ['settings', 'wallet', 'brand_kit', 'brand-kit', 'strategy', 'onboarding', 'integrations', 'carriers', 'compliance', 'deliverability'],
     },
   ];
 
@@ -345,7 +280,7 @@ export default function Sidebar({
           </div>
         )}
 
-        {/* Navigation Categories */}
+        {/* Navigation: 7 Calm Sovereign Executive Hubs */}
         <nav
           style={{
             flex: 1,
@@ -353,158 +288,170 @@ export default function Sidebar({
             padding: collapsed ? '12px 6px' : '16px 10px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '16px',
+            gap: '4px',
           }}
         >
-          {navGroups.map((group) => (
-            <div key={group.title}>
-              {!collapsed && (
-                <div
+          {!collapsed && (
+            <div
+              style={{
+                fontSize: '0.625rem',
+                fontWeight: '800',
+                color: '#DAAE62',
+                letterSpacing: '0.08em',
+                padding: '0 8px 6px',
+                textTransform: 'uppercase',
+                fontFamily: 'var(--font-sans, Inter, sans-serif)',
+              }}
+            >
+              SOVEREIGN HUBS
+            </div>
+          )}
+
+          {sovereignHubs.map((hub) => {
+            const Icon = hub.icon;
+            const isActive = hub.activeTabs.includes(activeTab);
+
+            return (
+              <button
+                key={hub.id}
+                onClick={() => {
+                  if (setActiveTab) {
+                    setActiveTab(hub.targetTab);
+                  }
+                }}
+                title={collapsed ? hub.label : undefined}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: collapsed ? '10px 0' : '9px 12px',
+                  justifyContent: collapsed ? 'center' : 'flex-start',
+                  borderRadius: '9px',
+                  border: 'none',
+                  background: isActive ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
+                  color: isActive ? '#FFFFFF' : '#94A3B8',
+                  position: 'relative',
+                  cursor: 'pointer',
+                  fontSize: '0.8125rem',
+                  fontWeight: isActive ? '700' : '500',
+                  transition: 'all 0.15s ease',
+                  boxShadow: isActive ? 'inset 0 1px 0 0 rgba(236, 201, 134, 0.25)' : 'none',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+                    e.currentTarget.style.color = '#FFFFFF';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'transparent';
+                    e.currentTarget.style.color = '#94A3B8';
+                  }
+                }}
+              >
+                {/* Active Indicator Bar */}
+                {isActive && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      top: '6px',
+                      bottom: '6px',
+                      width: '3px',
+                      borderRadius: '0 3px 3px 0',
+                      background: '#DAAE62',
+                      boxShadow: '0 0 8px #DAAE62',
+                    }}
+                  />
+                )}
+
+                <Icon
+                  size={18}
+                  color={isActive ? '#DAAE62' : '#94A3B8'}
+                  style={{ flexShrink: 0 }}
+                />
+
+                {!collapsed && (
+                  <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {hub.label}
+                  </span>
+                )}
+
+                {!collapsed && hub.badge && (
+                  <span
+                    style={{
+                      fontSize: '0.625rem',
+                      fontWeight: '800',
+                      padding: '1px 6px',
+                      borderRadius: '4px',
+                      background: 'rgba(218, 174, 98, 0.16)',
+                      color: '#ECC986',
+                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                    }}
+                  >
+                    {hub.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {/* Sanjaya AI Co-Founder Action Button */}
+          <button
+            onClick={() => {
+              if (onOpenSanjayaVoiceModal) onOpenSanjayaVoiceModal();
+              else if (setActiveTab) setActiveTab('dashboard');
+            }}
+            title={collapsed ? 'Sanjaya Co-Founder' : undefined}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: collapsed ? '10px 0' : '9px 12px',
+              justifyContent: collapsed ? 'center' : 'flex-start',
+              borderRadius: '9px',
+              border: '1px solid rgba(218, 174, 98, 0.28)',
+              background: 'rgba(218, 174, 98, 0.08)',
+              color: '#F4F1EA',
+              position: 'relative',
+              cursor: 'pointer',
+              fontSize: '0.8125rem',
+              fontWeight: '700',
+              marginTop: '8px',
+              transition: 'all 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.16)';
+              e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.45)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.28)';
+            }}
+          >
+            <Bot size={18} style={{ color: '#ECC986', flexShrink: 0 }} />
+            {!collapsed && (
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>Sanjaya Co-Founder</span>
+                <span
                   style={{
                     fontSize: '0.625rem',
-                    fontWeight: '700',
-                    color: '#475569',
-                    letterSpacing: '0.08em',
-                    padding: '0 8px 6px',
-                    textTransform: 'uppercase',
-                    fontFamily: 'var(--font-sans, Inter, sans-serif)',
+                    fontWeight: '800',
+                    padding: '1px 5px',
+                    borderRadius: '4px',
+                    background: 'rgba(218, 174, 98, 0.2)',
+                    color: '#ECC986',
+                    border: '1px solid rgba(218, 174, 98, 0.35)',
                   }}
                 >
-                  {group.title}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  const isSanjayaAction = item.id === 'sanjaya-action';
-
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        if (item.action) {
-                          item.action();
-                        } else {
-                          setActiveTab(item.id);
-                        }
-                      }}
-                      title={collapsed ? item.label : undefined}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        padding: collapsed ? '9px 0' : '7px 10px',
-                        justifyContent: collapsed ? 'center' : 'flex-start',
-                        borderRadius: '8px',
-                        border: 'none',
-                        background: isActive
-                          ? 'rgba(218, 174, 98, 0.12)'
-                          : isSanjayaAction
-                          ? 'rgba(218, 174, 98, 0.08)'
-                          : 'transparent',
-                        color: isActive
-                          ? '#FFFFFF'
-                          : isSanjayaAction
-                          ? '#F4F1EA'
-                          : '#94A3B8',
-                        position: 'relative',
-                        cursor: 'pointer',
-                        fontSize: '0.7875rem',
-                        fontWeight: isActive ? '600' : '500',
-                        transition: 'all 0.15s ease',
-                        boxShadow: isActive ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.08)' : 'none',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isActive) {
-                          e.currentTarget.style.background = isSanjayaAction
-                            ? 'rgba(218, 174, 98, 0.14)'
-                            : 'rgba(255, 255, 255, 0.04)';
-                          e.currentTarget.style.color = '#FFFFFF';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive) {
-                          e.currentTarget.style.background = isSanjayaAction
-                            ? 'rgba(218, 174, 98, 0.08)'
-                            : 'transparent';
-                          e.currentTarget.style.color = isSanjayaAction ? '#F4F1EA' : '#94A3B8';
-                        }
-                      }}
-                    >
-                      {/* Active Left Indicator Bar */}
-                      {isActive && (
-                        <span
-                          style={{
-                            position: 'absolute',
-                            left: 0,
-                            top: '6px',
-                            bottom: '6px',
-                            width: '3px',
-                            background: '#ECC986',
-                            borderRadius: '0 2px 2px 0',
-                            boxShadow: '0 0 8px #ECC986',
-                          }}
-                        />
-                      )}
-
-                      <Icon
-                        size={16}
-                        style={{
-                          color: isActive
-                            ? '#ECC986'
-                            : isSanjayaAction
-                            ? '#ECC986'
-                            : '#64748B',
-                          flexShrink: 0,
-                        }}
-                      />
-
-                      {!collapsed && (
-                        <span style={{ flex: 1, textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {item.label}
-                        </span>
-                      )}
-
-                      {!collapsed && item.badge && (
-                        <span
-                          style={{
-                            fontSize: '0.625rem',
-                            fontWeight: '700',
-                            padding: '1px 5px',
-                            borderRadius: '4px',
-                            background: 'rgba(218, 174, 98, 0.2)',
-                            color: '#ECC986',
-                            border: '1px solid rgba(218, 174, 98, 0.35)',
-                          }}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-
-                      {!collapsed && item.superadminOnly && (
-                        <span
-                          style={{
-                            fontSize: '0.6rem',
-                            fontWeight: '700',
-                            padding: '1px 4px',
-                            borderRadius: '3px',
-                            background: 'rgba(245, 158, 11, 0.15)',
-                            color: '#FBBF24',
-                            border: '1px solid rgba(245, 158, 11, 0.3)',
-                          }}
-                        >
-                          ADMIN
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                  AI Lead
+                </span>
               </div>
-            </div>
-          ))}
+            )}
+          </button>
         </nav>
 
         {/* Bottom Footer: Pre-paid Compute Wallet & User Identity */}

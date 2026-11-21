@@ -10,6 +10,7 @@ import { WhatsAppTemplate } from '../models/WhatsAppTemplate.js';
 import { TelegramService } from '../services/messaging/TelegramService.js';
 import { SMSService } from '../services/messaging/SMSService.js';
 import { EmailSequenceService } from '../services/messaging/EmailSequenceService.js';
+import { InstagramMessengerService } from '../services/messaging/InstagramMessengerService.js';
 import { SentimentClassifier } from '../services/messaging/SentimentClassifier.js';
 import { dncComplianceService } from '../services/compliance/DNCComplianceService.js';
 import { AiOutreachDrafter } from '../services/messaging/AiOutreachDrafter.js';
@@ -247,9 +248,13 @@ router.post('/send', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
     let dispatchResult = null;
     switch (targetChannel) {
       case 'WHATSAPP': {
-        const isWindowActive = conv?.lastCustomerMessageAt
-          ? Date.now() - new Date(conv.lastCustomerMessageAt).getTime() < 24 * 3600 * 1000
+        const is24hActive = conv?.serviceWindowExpiresAt
+          ? new Date(conv.serviceWindowExpiresAt).getTime() > Date.now()
+          : (conv?.lastCustomerMessageAt ? Date.now() - new Date(conv.lastCustomerMessageAt).getTime() < 24 * 3600 * 1000 : false);
+        const isCtwaActive = conv?.ctwaWindowExpiresAt
+          ? new Date(conv.ctwaWindowExpiresAt).getTime() > Date.now()
           : false;
+        const isWindowActive = is24hActive || isCtwaActive;
 
         let contextualCampaign = req.body.templateName || req.body.campaignName || null;
         let templateParams = req.body.templateParams || null;
@@ -287,6 +292,30 @@ router.post('/send', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
             error: dispatchResult.error,
             provider: dispatchResult.provider,
             windowExpired: !isWindowActive,
+          });
+        }
+        break;
+      }
+
+      case 'INSTAGRAM_DM':
+      case 'FACEBOOK_MESSENGER': {
+        const recipientId =
+          lead?.channels?.[targetChannel === 'INSTAGRAM_DM' ? 'instagram' : 'facebook'] ||
+          req.body.recipientId ||
+          req.body.to;
+        dispatchResult = await InstagramMessengerService.sendMessage({
+          recipientId,
+          content,
+          channel: targetChannel.toLowerCase(),
+          config: {
+            pageAccessToken: req.body.pageAccessToken,
+          },
+        });
+        if (!dispatchResult.success) {
+          return res.status(400).json({
+            success: false,
+            message: `${targetChannel} Dispatch Failed: ${dispatchResult.message}`,
+            code: dispatchResult.code,
           });
         }
         break;
@@ -386,8 +415,18 @@ router.post('/send', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
  * Unified Inbound Processor Handler
  * Shared between webhooks and simulation triggers
  */
-async function processInboundMessage({ workspaceId, leadId, channel, content, senderName, mediaUrl, req }) {
-  const io = req.app.get('io');
+async function processInboundMessage({
+  workspaceId,
+  leadId,
+  channel,
+  content,
+  senderName,
+  mediaUrl,
+  ctwaClickId = null,
+  referralSource = null,
+  req,
+}) {
+  const io = req?.app?.get ? req.app.get('io') : null;
 
   // 1. Resolve Lead
   let lead = null;
@@ -418,14 +457,36 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
   // 3. AI Sentiment & Intent Classification
   const sentimentResult = await SentimentClassifier.classify(content, { channel: targetChannel, lead });
 
-  // 3b. Universal DNC & Unsubscribe Trigger: Auto-blacklist on STOP / UNSUBSCRIBE
+  // 3b. Meta 2026 Business-Bot Human Escalation Detection (English, Telugu, Hindi, Hinglish, Tinglish)
+  const isHumanEscalation = /(talk to human|real person|agent|manager|speak with human|human support|customer care|human tho matladali|agent tho matladali|manishitho matladali|agent se baat|insan se baat|kisi se baat|human chahiye|operator)/i.test(content || '');
+  if (isHumanEscalation) {
+    conv.takenOverByHuman = true;
+    conv.humanTakeover = true;
+    conv.takenOverAt = new Date();
+    if (io) {
+      io.to(effectiveWorkspaceId.toString()).emit('conversation:human_takeover_requested', {
+        conversationId: conv._id,
+        leadId: lead._id,
+        reason: 'Lead requested human assistance',
+      });
+    }
+  }
+
+  // 3c. Universal Multilingual Opt-Out Detection (STOP, UNSUBSCRIBE, aapandi, band karo, etc.)
   const upperContent = (content || '').trim().toUpperCase();
   const isStopKeyword =
     /^(STOP|UNSUBSCRIBE|CANCEL|END|QUIT|STOPALL|REVOKE)$/i.test(upperContent) ||
-    upperContent.includes('STOP') ||
-    upperContent.includes('UNSUBSCRIBE');
+    /(^|\b)(stop|unsubscribe|cancel|end|quit|stopall|revoke|aapandi|aapeyyandi|band karo|roko|ruk jao|vaddu)($|\b)/i.test(content || '');
 
   if (isStopKeyword) {
+    lead.dnc = true;
+    lead.optedOut = true;
+    lead.dncStatus = 'BLACKLISTED';
+    if (!lead.consent) lead.consent = {};
+    lead.consent.optedOutAt = new Date();
+    lead.consent.optOutChannel = targetChannel;
+    await lead.save();
+
     try {
       await dncComplianceService.registerOptOut({
         workspaceId: effectiveWorkspaceId,
@@ -440,6 +501,17 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
     } catch (e) {
       console.warn('[MessagingRoutes] Auto-DNC registration error:', e.message);
     }
+  }
+
+  // 3d. Auto-Stop-On-Reply Law:
+  // Automatically pause/cancel pending automated follow-up sequences whenever lead replies on ANY channel
+  try {
+    await DripSequence.updateMany(
+      { workspaceId: effectiveWorkspaceId, activeLeadIds: lead._id },
+      { $pull: { activeLeadIds: lead._id } }
+    );
+  } catch (dripErr) {
+    console.warn('[MessagingRoutes] Auto-stop sequence error:', dripErr.message);
   }
 
   // 4. Update Lead Pipeline Stage and Score based on Sentiment
@@ -477,11 +549,28 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
     },
   });
 
-  // 7. Update Conversation & Reset 24-Hour Meta Window
+  // 7. Update Conversation & Reset 24-Hour Meta Window + 72-Hour CTWA Free Window
   conv.activeChannel = targetChannel;
   conv.lastMessageSnippet = content.trim().substring(0, 100);
   conv.lastMessageAt = new Date();
   conv.lastCustomerMessageAt = new Date(); // Re-opens Meta 24-hour freeform care window!
+  conv.serviceWindowExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+  // Check CTWA (Click-to-WhatsApp Ad) payload
+  const resolvedCtwaClid =
+    ctwaClickId ||
+    req?.body?.ctwaClickId ||
+    req?.body?.ctwa_clid ||
+    req?.body?.referral?.ctwa_clid ||
+    req?.body?.referral?.ad_id ||
+    (req?.body?.referral ? 'CTWA_REFERRAL' : null);
+
+  if (resolvedCtwaClid) {
+    conv.ctwaWindowExpiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
+    conv.ctwaClickId = String(resolvedCtwaClid);
+    conv.referralSource = referralSource || req?.body?.referralSource || req?.body?.referral?.source_url || req?.body?.referral?.source_type || 'CTWA_AD';
+  }
+
   conv.unreadCount = (conv.unreadCount || 0) + 1;
   conv.sentiment = sentimentResult.sentiment;
   conv.aiSummary = sentimentResult.summary;
@@ -503,7 +592,8 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
 
   // 9. 24/7 Autonomous AI Deal Closer (Deferred if Human Takeover Active or STOP keyword)
   let closingResult = null;
-  if (!isStopKeyword && !conv.takenOverByHuman) {
+  const isHumanActive = Boolean(conv.takenOverByHuman || conv.humanTakeover);
+  if (!isStopKeyword && !isHumanActive) {
     try {
       closingResult = await AiDealCloser.handleInboundAndClose({
         workspaceId: effectiveWorkspaceId,
@@ -516,7 +606,7 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
     } catch (closerErr) {
       console.warn('[MessagingRoutes] AI Deal Closer auto-reply notice:', closerErr.message);
     }
-  } else if (conv.takenOverByHuman) {
+  } else if (isHumanActive) {
     console.log(`[MessagingRoutes] Human takeover active on thread ${conv._id}. AI SDR auto-reply deferred.`);
   }
 
@@ -528,6 +618,8 @@ async function processInboundMessage({ workspaceId, leadId, channel, content, se
     sentiment: sentimentResult,
     suggestedReply,
     closingResult,
+    escalatedToHuman: Boolean(isHumanEscalation),
+    optedOut: Boolean(isStopKeyword),
   };
 }
 

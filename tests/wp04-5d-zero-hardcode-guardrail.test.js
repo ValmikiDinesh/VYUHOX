@@ -594,6 +594,28 @@ describe('WP-04.5D: Automated Zero-Hardcode CI Guardrail & WP-04.6 Multi-Tenancy
       assert.ok(promptText.includes('₹'), 'Prompt for IN workspace must contain native currency symbol "₹"');
       assert.ok(promptText.includes('INR'), 'Prompt for IN workspace must contain native currency code "INR"');
     });
+
+    it('1.35. Asserts 0 occurrences of GOOGLE_ADS_SIMULATION_DRIVER across src/ production files', () => {
+      const violations = [];
+      for (const file of srcFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('GOOGLE_ADS_SIMULATION_DRIVER')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found GOOGLE_ADS_SIMULATION_DRIVER in: ${violations.join(', ')}`);
+    });
+
+    it('1.36. Asserts 0 occurrences of expired Meta Graph API "v19.0" across src/ production files', () => {
+      const violations = [];
+      for (const file of srcFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        if (content.includes('v19.0')) {
+          violations.push(path.basename(file));
+        }
+      }
+      assert.deepEqual(violations, [], `Found expired Meta API "v19.0" in: ${violations.join(', ')}`);
+    });
   });
 
   // =========================================================================

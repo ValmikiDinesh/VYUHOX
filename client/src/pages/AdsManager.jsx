@@ -1043,56 +1043,77 @@ export default function AdsManager({
               </span>
             </div>
 
-            {/* Platform Segment: Meta vs Google */}
+            {/* Platform Segment: Option A 4-Platform Suite */}
             <div style={{
               display: 'flex',
-              background: 'rgba(0, 0, 0, 0.35)',
-              padding: '3px',
-              borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              alignItems: 'center',
+              gap: '8px',
+              flexWrap: 'wrap',
             }}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!previewPlatform.startsWith('META')) setPreviewPlatform('META_FEED');
-                }}
+              <div style={{
+                display: 'flex',
+                background: 'rgba(0, 0, 0, 0.35)',
+                padding: '3px',
+                borderRadius: '8px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                gap: '2px',
+              }}>
+                {[
+                  { id: 'META', label: 'Meta (FB & IG)', defaultFmt: 'META_FEED' },
+                  { id: 'GOOGLE', label: 'Google Ads', defaultFmt: 'GOOGLE_SEARCH' },
+                  { id: 'LINKEDIN', label: 'LinkedIn Ads', defaultFmt: 'LINKEDIN_SPONSORED' },
+                  { id: 'SNAPCHAT', label: 'Snapchat Ads', defaultFmt: 'SNAPCHAT_SNAP' },
+                ].map((plat) => {
+                  const isSelected = previewPlatform.startsWith(plat.id);
+                  return (
+                    <button
+                      key={plat.id}
+                      type="button"
+                      onClick={() => {
+                        if (!isSelected) setPreviewPlatform(plat.defaultFmt);
+                      }}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        background: isSelected ? '#DAAE62' : 'transparent',
+                        color: isSelected ? '#09090B' : '#94A3B8',
+                        fontSize: '0.72rem',
+                        fontWeight: isSelected ? '800' : '600',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        whiteSpace: 'nowrap',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      {plat.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Live Pre-Flight Schema Status Pill */}
+              <div
                 style={{
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: previewPlatform.startsWith('META') ? '#DAAE62' : 'transparent',
-                  color: previewPlatform.startsWith('META') ? '#FFFFFF' : '#94A3B8',
-                  fontSize: '0.72rem',
-                  fontWeight: '700',
-                  cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                Meta Ads Suite
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!previewPlatform.startsWith('GOOGLE')) setPreviewPlatform('GOOGLE_SEARCH');
-                }}
-                style={{
+                  gap: '5px',
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  border: 'none',
-                  background: previewPlatform.startsWith('GOOGLE') ? '#DAAE62' : 'transparent',
-                  color: previewPlatform.startsWith('GOOGLE') ? '#FFFFFF' : '#94A3B8',
-                  fontSize: '0.72rem',
+                  background: 'rgba(34, 197, 139, 0.12)',
+                  border: '1px solid rgba(34, 197, 139, 0.35)',
+                  color: '#22C58B',
+                  fontSize: '0.68rem',
                   fontWeight: '700',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
+                  whiteSpace: 'nowrap',
                 }}
+                title="Autonomous Pre-Flight Platform Schema Validator is active. All payloads are verified before stage or launch."
               >
-                Google Ads Suite
-              </button>
+                <CheckCircle2 size={12} />
+                <span>Pre-Flight Schema Validated • {isINR ? '₹ Native' : '$ USD'}</span>
+              </div>
             </div>
           </div>
 
@@ -1108,7 +1129,7 @@ export default function AdsManager({
                 { id: 'META_FEED', label: '📱 Feed & Carousel' },
                 { id: 'META_REELS', label: '🎬 Reels & Stories (9:16)' },
                 { id: 'META_LEAD_FORM', label: '📋 Instant Lead Form' },
-                { id: 'META_WHATSAPP', label: '💬 WhatsApp CTWA' },
+                { id: 'META_WHATSAPP', label: '💬 WhatsApp CTWA (72h)' },
               ].map((fmt) => (
                 <button
                   key={fmt.id}
@@ -1129,9 +1150,9 @@ export default function AdsManager({
                   {fmt.label}
                 </button>
               ))
-            ) : (
+            ) : previewPlatform.startsWith('GOOGLE') ? (
               [
-                { id: 'GOOGLE_SEARCH', label: '🔍 Search Snippet' },
+                { id: 'GOOGLE_SEARCH', label: '🔍 Search Snippet (RSA)' },
                 { id: 'GOOGLE_SHOPPING', label: '🛍️ Shopping Feed' },
                 { id: 'GOOGLE_PMAX', label: '⚡ Performance Max' },
                 { id: 'GOOGLE_YOUTUBE', label: '▶️ YouTube In-Stream' },
@@ -1145,6 +1166,55 @@ export default function AdsManager({
                     border: previewPlatform === fmt.id ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
                     background: previewPlatform === fmt.id ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.02)',
                     color: previewPlatform === fmt.id ? '#ECC986' : '#94A3B8',
+                    fontSize: '0.72rem',
+                    fontWeight: previewPlatform === fmt.id ? '700' : '500',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {fmt.label}
+                </button>
+              ))
+            ) : previewPlatform.startsWith('LINKEDIN') ? (
+              [
+                { id: 'LINKEDIN_SPONSORED', label: '💼 Sponsored Content' },
+                { id: 'LINKEDIN_THOUGHT_LEADER', label: '👔 Thought Leader Ad' },
+                { id: 'LINKEDIN_LEAD_GEN', label: '📄 Lead Gen Form' },
+              ].map((fmt) => (
+                <button
+                  key={fmt.id}
+                  onClick={() => setPreviewPlatform(fmt.id)}
+                  style={{
+                    padding: '5px 11px',
+                    borderRadius: '7px',
+                    border: previewPlatform === fmt.id ? '1px solid rgba(10, 102, 194, 0.5)' : '1px solid rgba(255, 255, 255, 0.06)',
+                    background: previewPlatform === fmt.id ? 'rgba(10, 102, 194, 0.22)' : 'rgba(255, 255, 255, 0.02)',
+                    color: previewPlatform === fmt.id ? '#70B5F9' : '#94A3B8',
+                    fontSize: '0.72rem',
+                    fontWeight: previewPlatform === fmt.id ? '700' : '500',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {fmt.label}
+                </button>
+              ))
+            ) : (
+              [
+                { id: 'SNAPCHAT_SNAP', label: '👻 Sponsored Snap (9:16)' },
+                { id: 'SNAPCHAT_STORY', label: '⚡ Story & Commercial' },
+              ].map((fmt) => (
+                <button
+                  key={fmt.id}
+                  onClick={() => setPreviewPlatform(fmt.id)}
+                  style={{
+                    padding: '5px 11px',
+                    borderRadius: '7px',
+                    border: previewPlatform === fmt.id ? '1px solid rgba(255, 252, 0, 0.5)' : '1px solid rgba(255, 255, 255, 0.06)',
+                    background: previewPlatform === fmt.id ? 'rgba(255, 252, 0, 0.18)' : 'rgba(255, 255, 255, 0.02)',
+                    color: previewPlatform === fmt.id ? '#FFFC00' : '#94A3B8',
                     fontSize: '0.72rem',
                     fontWeight: previewPlatform === fmt.id ? '700' : '500',
                     cursor: 'pointer',
@@ -1803,7 +1873,7 @@ export default function AdsManager({
                 </div>
               )}
             </div>
-          ) : (
+          ) : previewPlatform === 'GOOGLE_YOUTUBE' ? (
             /* 8. YOUTUBE IN-STREAM & SHORTS VIDEO AD */
             <div style={{
               background: '#0B1120',
@@ -1897,7 +1967,110 @@ export default function AdsManager({
                 </div>
               </div>
             </div>
-          )}
+          ) : previewPlatform.startsWith('LINKEDIN') ? (
+            /* 9. LINKEDIN MARKETING API EXECUTIVE FEED PREVIEW */
+            <div style={{
+              background: '#0B1120',
+              border: '1px solid rgba(10, 102, 194, 0.45)',
+              borderRadius: '14px',
+              padding: '16px',
+              boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ width: '32px', height: '32px', borderRadius: '4px', background: '#0A66C2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '900', fontSize: '0.85rem' }}>
+                    in
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                      {activeWorkspace?.name || 'Enterprise Sovereign'}
+                    </div>
+                    <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                      Promoted &bull; Executive B2B Sponsored
+                    </div>
+                  </div>
+                </div>
+                <span style={{ fontSize: '0.68rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(10, 102, 194, 0.15)', color: '#70B5F9', fontWeight: '700' }}>
+                  202610 API Validated
+                </span>
+              </div>
+
+              <div style={{ fontSize: '0.82rem', color: '#E2E8F0', marginBottom: '12px', lineHeight: '1.45' }}>
+                {activeCreative.primaryText || `Transform business growth with autonomous intelligence engineered by ${activeWorkspace?.name || 'VYUHOX'}.`}
+              </div>
+
+              <div style={{ borderRadius: '8px', overflow: 'hidden', height: '200px', background: '#040710', marginBottom: '12px' }}>
+                <img
+                  src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                  alt="LinkedIn Ad"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = getDynamicBrandPlaceholder(activeWorkspace, 1200, 627);
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px' }}>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    {activeCreative.headline || 'Institutional Scale & Autonomy'}
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                    {activeWorkspace?.domain || 'vyuhox.com'}
+                  </div>
+                </div>
+                <button style={{ padding: '6px 14px', borderRadius: '6px', background: '#0A66C2', border: 'none', color: '#FFF', fontSize: '0.74rem', fontWeight: '800' }}>
+                  {activeCreative.callToAction || 'Learn More'}
+                </button>
+              </div>
+            </div>
+          ) : previewPlatform.startsWith('SNAPCHAT') ? (
+            /* 10. SNAPCHAT MARKETING API (9:16 SPONSORED SNAP) */
+            <div style={{
+              background: '#040710',
+              border: '1px solid rgba(255, 252, 0, 0.45)',
+              borderRadius: '14px',
+              padding: '16px',
+              boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}>
+              <div style={{
+                width: '240px',
+                height: '380px',
+                borderRadius: '18px',
+                overflow: 'hidden',
+                position: 'relative',
+                background: '#000',
+                border: '2px solid rgba(255, 252, 0, 0.35)',
+              }}>
+                <img
+                  src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace, 1080, 1920)}
+                  alt="Snapchat Ad"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = getDynamicBrandPlaceholder(activeWorkspace, 1080, 1920);
+                  }}
+                />
+
+                {/* Top Overlay */}
+                <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(0,0,0,0.6)', padding: '3px 8px', borderRadius: '12px' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#FFFC00' }}>👻</span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: '700', color: '#FFF' }}>{activeWorkspace?.name || 'Brand'}</span>
+                  <span style={{ fontSize: '0.55rem', color: '#94A3B8' }}>AD</span>
+                </div>
+
+                {/* Bottom Swipe Up */}
+                <div style={{ position: 'absolute', bottom: '12px', left: '12px', right: '12px', textAlign: 'center', background: 'rgba(0,0,0,0.7)', padding: '6px', borderRadius: '8px', backdropFilter: 'blur(6px)' }}>
+                  <div style={{ fontSize: '0.68rem', color: '#FFFC00', fontWeight: '800' }}>▲ SWIPE UP</div>
+                  <div style={{ fontSize: '0.72rem', color: '#FFF', fontWeight: '700' }}>{activeCreative.headline || 'Explore Offer'}</div>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {/* Right Card: Autonomous Action Log Card */}

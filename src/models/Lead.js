@@ -109,6 +109,16 @@ const leadSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    consent: {
+      marketingOptIn: { type: Boolean, default: false },
+      marketingOptInAt: { type: Date, default: null },
+      marketingSource: { type: String, default: '' },
+      utilityOptIn: { type: Boolean, default: true },
+      utilityOptInAt: { type: Date, default: null },
+      dltTemplateId: { type: String, default: '' },
+      optedOutAt: { type: Date, default: null },
+      optOutChannel: { type: String, default: '' },
+    },
     mxHost: {
       type: String,
       default: '',
@@ -152,6 +162,8 @@ const leadSchema = new mongoose.Schema(
       phone: { type: String, default: '' },
       linkedin: { type: String, default: '' },
       twitter: { type: String, default: '' },
+      instagram: { type: String, default: '' },
+      facebook: { type: String, default: '' },
     },
     notes: {
       type: String,

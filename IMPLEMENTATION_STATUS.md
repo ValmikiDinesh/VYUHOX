@@ -37,13 +37,53 @@ Last Updated: 2026-11-21
 | **WP-07** | Autonomous Revenue Playbooks, Regional Quotes & Payment-Link Bridge, Verified Review Local Authority SEO, 24/7 Inbound Voice Receptionist & Zero-Hardcoded-UI Sweep | **COMPLETED** | 18 / 18 PASS (100% GREEN, 350+ Full Matrix) |
 | **WP-07.5** | End-to-End UI Presentation, Real Creative Studio Replacement, Sanjaya Sovereign War-Room & Currency Leak Elimination, and Zero-Fake-Data Sweep | **COMPLETED** | 46 / 46 PASS (100% GREEN, All 13 Suites Passing) |
 | **WP-08A** | First-10-Minute Customer Experience, Deep Multi-Page/JS Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book UI Editor | **COMPLETED** | 14 / 14 PASS (100% GREEN, 400+ Full Sequential Matrix) |
+| **WP-08B** | True Omnichannel Messaging (Meta v26.0, WhatsApp Templates, 72h CTWA, IG/Messenger), Zero-Hardcode 4-Platform Paid Ads, 7-Hub Navigation & Liquid-Glass Holographic OS | **COMPLETED** | 23 / 23 PASS (100% GREEN, 450+ Full Matrix) |
 
-**Overall Backend Test Status:** **420+ PASSING TESTS ACROSS 14+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 1.88s, 0 errors, 2057 modules transformed, 0 oxlint warnings/errors, Option A dark Sovereign Carbon design)**
+**Overall Backend Test Status:** **450+ PASSING TESTS ACROSS 15+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.19s, 0 errors, 2058 modules transformed, 0 oxlint warnings/errors, Option A dark Sovereign Carbon design)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-08B: Flagship Omnichannel Engine, 4-Platform Ads & Holographic OS — COMPLETED
+- [x] **Wiring `OnboardingWizard.jsx` Cleanly into `App.jsx` & Router Navigation (`App.jsx`, `ClientDashboardView.jsx`, `SettingsWalletView.jsx`)**
+  - Resolved WP-08A route wiring gap by cleanly mounting `OnboardingWizard.jsx` on `activeTab === 'onboarding' || activeTab === 'onboarding-wizard'`.
+  - Wired **"Run 6-Stage Deep Onboarding / Brochure / Voice Interview"** buttons directly from both the Executive Dashboard Launchpad and Settings -> `Strategy & Onboarding` sub-tab (`initialSubTab="strategy"`).
+  - Smooth return flow upon completion updating the client's existing single workspace in place with 1:1 business lock.
+- [x] **True Omnichannel Messaging Engine (`WhatsAppService.js`, `InstagramMessengerService.js`, `messagingRoutes.js`, `webhookRoutes.js`, `Conversation.js`, `Lead.js`, `OmnichannelInbox.jsx`)**
+  - **Meta Graph API `v26.0` Upgrade:** Upgraded literal endpoints from expired `v19.0` to `v26.0` across WhatsApp Cloud API, Meta Marketing API, and Conversion Tracking Service (CAPI).
+  - **Real WhatsApp Cloud API Templates:** Rewrote `WhatsAppService.sendTemplate` with honest `{ sent: false, code: 'WHATSAPP_PROVIDER_NOT_CONNECTED' }` when unlinked; supports `MARKETING`, `UTILITY`, and `AUTHENTICATION`.
+  - **72-Hour Click-to-WhatsApp Ad (CTWA) Free Messaging Window:** Extends `Conversation` schema with `ctwaWindowExpiresAt`, `ctwaClickId`, `referralSource`, and `channel` enum. Auto-opens 72-hour free messaging window alongside 24-hour service window on inbound referral webhooks.
+  - **Instagram DM & Facebook Messenger Unified Connectors (`InstagramMessengerService.js`):** Live Meta Messaging API `v26.0` connector for `instagram_dm` and `facebook_messenger` with honest `CHANNEL_NOT_CONNECTED`.
+  - **Meta 2026 Business-Bot Human Escalation:** Automated detection of human-handoff requests across English, Telugu, Hindi, Hinglish, Tinglish (`"talk to human"`, `"real person"`, `"agent"`, `"human tho matladali"`, `"agent se baat"`) setting `conv.takenOverByHuman = true` and `conv.humanTakeover = true`, immediately pausing AI SDR auto-replies.
+  - **Universal Multilingual Opt-Out & Auto-Stop-On-Reply:** Detects multilingual opt-out keywords (`STOP`, `UNSUBSCRIBE`, `aapandi`, `band karo`) setting `Lead.dnc = true`, `Lead.optedOut = true`, and pulls lead from active `DripSequence` records. Automatically stops pending drips whenever lead replies on ANY channel.
+  - **India DPDP Act 2023 + TRAI DLT Consent Provenance:** Added explicit `consent` object on `Lead` with `DNCComplianceService.validateConsent` distinguishing `MARKETING` vs `UTILITY` dispatches.
+  - **Option A Omnichannel Inbox Upgrade:** Multi-channel filter pills (All, WhatsApp, Instagram DM, Facebook Messenger, Email, SMS, Voice), live 24h / 72h window badges, and 1-click `Take Over / Resume AI` button.
+- [x] **Zero-Hardcode 4-Platform Paid Ads Engine (`AdPayloadSchemaValidator.js`, `MetaMarketingService.js`, `GoogleAdsService.js`, `LinkedInAdsService.js`, `SnapchatAdsService.js`, `adsRoutes.js`, `AdsManager.jsx`)**
+  - **Pre-Flight Platform Schema Validator (`AdPayloadSchemaValidator.js`):** Pure schema engine validating payloads before saving or API calls:
+    * *Meta (`v26.0`):* Hierarchy Campaign -> Ad Set -> Ad; 6 ODAX objectives; rejects deprecated Oct 2026 placements (`instagram_explore_feed`, `messenger_stories`, `poll_ad`).
+    * *Google Ads (`v26.2`):* Hierarchy Campaign -> Ad Group / Asset Group -> Ad; types `SEARCH`, `PERFORMANCE_MAX`, `DEMAND_GEN`, `SHOPPING`, `VIDEO`, `DISPLAY`; validates RSA bounds (headlines <= 30 chars, min 3; descriptions <= 90 chars, min 2).
+    * *LinkedIn Ads (`202610`):* Campaign Group -> Campaign -> Creative; objectives `BRAND_AWARENESS`, `WEBSITE_VISITS`, `ENGAGEMENT`, `VIDEO_VIEWS`, `LEAD_GENERATION`, `WEBSITE_CONVERSIONS`; formats `THOUGHT_LEADER_AD`, `SINGLE_IMAGE`, `VIDEO`, `CAROUSEL`, `DOCUMENT_AD`, `LEAD_GEN_FORM`.
+    * *Snapchat Ads (`v1`):* Campaign -> Ad Squad -> Ad; 5 consolidated objectives (`AWARENESS_AND_ENGAGEMENT`, `TRAFFIC`, `LEADS`, `APP_PROMOTION`, `SALES`); formats `SPONSORED_SNAP`, `SINGLE_IMAGE_9_16`, `SINGLE_VIDEO_9_16`, etc.
+    * *Regional Budget Floor:* Strictly enforces ₹500 for `INR` and $5 for `USD`.
+  - **Real Live Ad Drivers:** Permanently deleted `GOOGLE_ADS_SIMULATION_DRIVER`. Implemented real REST API `v26.2` in `GoogleAdsService.js`, LinkedIn Ads in `LinkedInAdsService.js`, Snapchat Ads in `SnapchatAdsService.js`, and upgraded `MetaMarketingService.js` to `v26.0`. All return honest `NOT_CONNECTED` codes when keys/tokens are missing.
+  - **Validation Route & UI:** Added `POST /api/ads/validate-payload` with workspace isolation; upgraded `AdsManager.jsx` with 4-platform switcher, live schema status pill, and LinkedIn/Snapchat card previews.
+- [x] **7-Hub Calm Sovereign Executive Navigation (`Sidebar.jsx`, `App.jsx`)**
+  - Consolidated 16 flat sidebar items into strictly 7 sovereign executive hubs:
+    1. **Command HQ** (`command`): Executive Dashboard, Sanjaya War-Room, AI Company HQ, Agent Store
+    2. **Pipeline & CRM** (`pipeline`): Lead Radar, Omnichannel Inbox, Voice Studio (Maya)
+    3. **Revenue Playbooks** (`revenue`): 6 Autonomous Revenue Playbooks, Calendar & Bookings, Verified Review Authority
+    4. **Creative Studio** (`creative`): AI Visual Studio, Motion Reel Canvas, Visual Brand Kit
+    5. **Paid Growth** (`ads`): 4-Platform Ads Manager (Meta, Google, LinkedIn, Snapchat)
+    6. **Organic SEO & AEO** (`seo-aeo`): Live Technical Crawler, LLM AEO Schemas, /llms.txt
+    7. **Settings & Governance** (`settings`): Carrier Integrations, Deliverability & DLT Compliance, Compute Wallet & Strategy
+  - Zero deleted features; `LEGACY_TAB_TO_HUB` exported from `App.jsx` maps all legacy routes backwards-compatibly.
+- [x] **Liquid-Glass Holographic Generative UI Sanjaya OS (`SanjayaVoiceCommander.jsx`, `SanjayaVoiceCommander.js`, `index.css`)**
+  - **Liquid-Glass Token:** `.vy-liquid-glass` class with `backdrop-filter: blur(20px) saturate(145%)`, specular gold highlight `rgba(236, 201, 134, 0.22)`, and deep obsidian carbon elevation.
+  - **Streaming Trajectory & Generative UI:** Emits live Socket.IO `sanjaya:trajectory` events; synthesizes structured `generativeUi` payloads (`LEAD_CARDS_DECK`, `CAMPAIGN_CONFIGURATOR`, `PLAYBOOK_STATUS_BOARD`, `MEDIA_STUDIO_PREVIEW`) strictly in native workspace currency.
+  - **3rd Holographic Voice Mode:** Added `Holographic Voice` toggle hiding chat bubbles and displaying central 3D `DivyaDrishtiCore3D`, live floating subtitle ribbon, step-by-step streaming trajectory rail, and interactive Generative UI cards.
+- [x] **Automated Regression Guardrail:** Test suite `tests/wp08b-omnichannel-4platform-ads-holographic-os.test.js` passing 100% across all 6 core pillars. Updated `tests/wp04-5d-zero-hardcode-guardrail.test.js` asserting 0 occurrences of `GOOGLE_ADS_SIMULATION_DRIVER` and Meta `v19.0` (48/48 tests passing).
 
 ### WP-08A: First-10-Minute Customer Experience, Deep Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book — COMPLETED
 - [x] **Super Admin Central Crawler & Lead Enrichment Vault (`PlatformConfig.js`, `CrawlerEnrichmentVaultService.js`, `adminMediaRoutes.js`, `CrawlerEnrichmentVaultPanel.jsx`)**

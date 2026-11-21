@@ -37,13 +37,21 @@ export default function SettingsWalletView({
   onUpdateWalletSettings,
   currency = 'INR',
   exchangeRate = null,
+  onNavigateTab,
+  initialSubTab = 'wallet',
 }) {
   const isWorkspaceINR = activeWorkspace?.billingRegion === 'IN' || activeWorkspace?.currency === 'INR';
   const isINR = isWorkspaceINR;
   const currencySymbol = isINR ? '₹' : '$';
 
   // Sub-Navigation Tabs
-  const [activeSubTab, setActiveSubTab] = useState('wallet'); // 'wallet' | 'integrations' | 'workspace' | 'brand_voice'
+  const [activeSubTab, setActiveSubTab] = useState(initialSubTab || 'wallet');
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveSubTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   // Brand Voice & Proof Library State
   const [brandVoice, setBrandVoice] = useState({
@@ -349,6 +357,7 @@ export default function SettingsWalletView({
           { id: 'wallet', label: 'Growth Wallet & Ledger', icon: CreditCard },
           { id: 'integrations', label: 'Channel Integrations', icon: Key },
           { id: 'workspace', label: 'Workspace & Autonomy', icon: Building2 },
+          { id: 'strategy', label: 'Strategy & Onboarding', icon: Globe },
           { id: 'brand_voice', label: 'Brand Voice & Proof Library', icon: Sparkles },
           { id: 'brand_kit', label: 'Visual Brand Kit', icon: Palette },
         ].map((tab) => {
@@ -1060,6 +1069,141 @@ export default function SettingsWalletView({
               <span>{isSavingWs ? 'Saving Changes...' : 'Save Workspace Changes'}</span>
             </button>
           </form>
+        </SurfaceCard>
+      )}
+
+      {/* SUB-TAB 3.5: STRATEGY & ONBOARDING (WP-08B) */}
+      {activeSubTab === 'strategy' && (
+        <SurfaceCard padding="28px" variant="base" style={{ maxWidth: '860px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'rgba(218, 174, 98, 0.12)',
+                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Globe size={20} color="#ECC986" />
+              </div>
+              <div>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                  Strategy &amp; Deep Onboarding Engine
+                </h3>
+                <p style={{ fontSize: '0.8125rem', color: '#9E9B93', margin: '2px 0 0' }}>
+                  Calibrated Business Brain, 1:1 Workspace Lock &amp; Sovereign Growth Intelligence
+                </p>
+              </div>
+            </div>
+            <StatusPill
+              variant={activeWorkspace?.onboardingStatus === 'COMPLETED' ? 'success' : 'warning'}
+              label={activeWorkspace?.onboardingStatus === 'COMPLETED' ? 'Brain Calibrated' : 'Calibration Ready'}
+            />
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: '14px',
+              marginBottom: '24px',
+            }}
+          >
+            <div
+              style={{
+                padding: '14px 16px',
+                borderRadius: '10px',
+                background: 'rgba(12, 12, 15, 0.7)',
+                border: '1px solid rgba(244, 241, 234, 0.08)',
+              }}
+            >
+              <div style={{ fontSize: '0.6875rem', color: '#9E9B93', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+                Business Identity
+              </div>
+              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F4F1EA', marginTop: '4px' }}>
+                {activeWorkspace?.name || 'Your Enterprise'}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#DAAE62', marginTop: '2px' }}>
+                Industry: {activeWorkspace?.industry || 'Technology & Professional Services'}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '14px 16px',
+                borderRadius: '10px',
+                background: 'rgba(12, 12, 15, 0.7)',
+                border: '1px solid rgba(244, 241, 234, 0.08)',
+              }}
+            >
+              <div style={{ fontSize: '0.6875rem', color: '#9E9B93', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+                Regional Currency Lock
+              </div>
+              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F4F1EA', marginTop: '4px' }}>
+                {isWorkspaceINR ? 'India Regional (INR ₹ • Razorpay + GST)' : 'Global Regional (USD $ • Stripe)'}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#22C58B', marginTop: '2px' }}>
+                1:1 Sovereign Tenant Lock Active
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '18px 20px',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(17, 17, 20, 0.95) 100%)',
+              border: '1px solid rgba(218, 174, 98, 0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Sparkles size={16} color="#ECC986" />
+              <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
+                6-Stage Deep Calibration: Web Crawler, PDF Brochure &amp; Voice Interview
+              </span>
+            </div>
+            <p style={{ fontSize: '0.8125rem', color: '#F4F1EA', margin: 0, lineHeight: 1.55 }}>
+              Launch the deep onboarding wizard to ingest your company website, analyze product brochures, or hold an interactive spoken interview with Alexander Vance. Updates your single workspace in-place without data loss.
+            </p>
+            <div style={{ paddingTop: '6px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onNavigateTab) {
+                    onNavigateTab('onboarding');
+                  } else {
+                    window.location.hash = '#onboarding';
+                  }
+                }}
+                style={{
+                  background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
+                  color: '#09090B',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '10px 22px',
+                  fontWeight: '700',
+                  fontSize: '0.8125rem',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 14px rgba(218, 174, 98, 0.25)',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                <Sparkles size={14} />
+                <span>Run 6-Stage Deep Onboarding / Brochure / Voice Interview</span>
+              </button>
+            </div>
+          </div>
         </SurfaceCard>
       )}
 

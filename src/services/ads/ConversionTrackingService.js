@@ -65,7 +65,7 @@ export class ConversionTrackingService {
     // Live dispatch if token exists
     if (accessToken && !accessToken.startsWith('sim_')) {
       try {
-        const res = await fetch(`https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${accessToken}`, {
+        const res = await fetch(`https://graph.facebook.com/v26.0/${pixelId}/events?access_token=${accessToken}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

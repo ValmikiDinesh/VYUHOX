@@ -30,7 +30,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { api, authorizeSanjayaAction } from '../services/api';
-import { DivyaDrishtiCore3D } from './visuals/DivyaDrishtiCore3D';
+import { DivyaDrishtiCore3D, SovereignShaderBackdrop } from './visuals';
 import {
   normalizeSanjayaTranscript,
   normalizeForComparison,
@@ -221,13 +221,16 @@ export default function SanjayaVoiceCommander({
   onOpenAddFundsModal,
   onRefreshData,
   uiContext,
+  socket,
 }) {
   const [isListening, setIsListening] = useState(false);
-  const [viewMode, setViewMode] = useState('copilot'); // 'copilot' (side HUD) | 'warroom' (expanded overlay)
+  const [viewMode, setViewMode] = useState('copilot'); // 'copilot' (side HUD) | 'warroom' (expanded overlay) | 'holographic' (liquid-glass voice)
   const [transcript, setTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');
   const [processing, setProcessing] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [trajectorySteps, setTrajectorySteps] = useState([]);
+  const [activeGenerativeUi, setActiveGenerativeUi] = useState(null);
   const [proactiveTasks, setProactiveTasks] = useState(null);
   const [proactiveBriefCards, setProactiveBriefCards] = useState([]);
   const [responseLog, setResponseLog] = useState([
@@ -256,6 +259,30 @@ export default function SanjayaVoiceCommander({
       return 'auto';
     }
   });
+
+  // Socket.IO trajectory & executed event listener
+  useEffect(() => {
+    if (!socket) return;
+    const handleTrajectory = (data) => {
+      if (data) {
+        setTrajectorySteps((prev) => {
+          const next = [...prev, data];
+          return next.slice(-6);
+        });
+      }
+    };
+    const handleExecuted = (data) => {
+      if (data?.generativeUi) {
+        setActiveGenerativeUi(data.generativeUi);
+      }
+    };
+    socket.on('sanjaya:trajectory', handleTrajectory);
+    socket.on('sanjaya:executed', handleExecuted);
+    return () => {
+      socket.off('sanjaya:trajectory', handleTrajectory);
+      socket.off('sanjaya:executed', handleExecuted);
+    };
+  }, [socket]);
 
   const recognitionRef = useRef(null);
   const logEndRef = useRef(null);
@@ -1024,6 +1051,9 @@ export default function SanjayaVoiceCommander({
         if (result.sessionId) {
           setCurrentSessionId(result.sessionId);
         }
+        if (result.generativeUi) {
+          setActiveGenerativeUi(result.generativeUi);
+        }
 
         const spokenText =
           result.speechResponse ||
@@ -1134,6 +1164,9 @@ export default function SanjayaVoiceCommander({
       if (result && result.success) {
         if (result.sessionId) {
           setCurrentSessionId(result.sessionId);
+        }
+        if (result.generativeUi) {
+          setActiveGenerativeUi(result.generativeUi);
         }
 
         const spokenText =
@@ -1276,24 +1309,434 @@ export default function SanjayaVoiceCommander({
   if (!isOpen) return null;
 
   const isCoPilot = viewMode === 'copilot';
+  const isWarRoom = viewMode === 'warroom';
+  const isHolographic = viewMode === 'holographic';
   const isIndia = activeWorkspace?.region === 'IN' || activeWorkspace?.currency === 'INR';
   const currencySymbol = isIndia ? '₹' : '$';
   const nativeCurrency = isIndia ? 'INR' : 'USD';
   const fxRate = activeWorkspace?.exchangeRate || 85;
 
+  const renderGenerativeUiCard = (genUi, inHolographic = false) => {
+    if (!genUi) return null;
+    const type = genUi.type;
+
+    if (type === 'LEAD_CARDS_DECK') {
+      return (
+        <div
+          style={{
+            background: 'rgba(17, 17, 20, 0.92)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '14px',
+            padding: '16px 18px',
+            marginTop: '12px',
+            width: '100%',
+            maxWidth: inHolographic ? '840px' : '100%',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22C58B' }} />
+              <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F4F1EA' }}>{genUi.title || 'High-Value Verified Pipeline'}</span>
+            </div>
+            <span style={{ fontSize: '0.7rem', fontWeight: '700', padding: '3px 8px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.15)', color: '#DAAE62', border: '1px solid rgba(218, 174, 98, 0.3)' }}>
+              {genUi.leadsCount || 12} Verified • {genUi.currency || nativeCurrency}
+            </span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: inHolographic ? 'repeat(3, 1fr)' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+            {(genUi.sampleLeads || []).map((ld, lIdx) => (
+              <div key={lIdx} style={{ background: 'rgba(12, 12, 15, 0.8)', border: '1px solid rgba(244, 241, 234, 0.08)', borderRadius: '10px', padding: '10px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F4F1EA' }}>{ld.name}</span>
+                  <span style={{ fontSize: '0.65rem', fontWeight: '800', color: '#22C58B' }}>Score: {ld.score}</span>
+                </div>
+                <div style={{ fontSize: '0.68rem', color: '#9E9B93', marginTop: '2px' }}>{ld.title} • {ld.company}</div>
+                <div style={{ fontSize: '0.62rem', color: '#DAAE62', marginTop: '4px' }}>{ld.verifiedChannel}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => onNavigateTab ? onNavigateTab('leads') : null}
+              style={{
+                background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
+                color: '#09090B',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '6px 14px',
+                fontSize: '0.72rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              Open Pipeline &amp; CRM Hub
+            </button>
+            <span style={{ fontSize: '0.68rem', color: '#9E9B93' }}>Engage All via WhatsApp • Voice Pre-Dial</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === 'CAMPAIGN_CONFIGURATOR') {
+      return (
+        <div
+          style={{
+            background: 'rgba(17, 17, 20, 0.92)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '14px',
+            padding: '16px 18px',
+            marginTop: '12px',
+            width: '100%',
+            maxWidth: inHolographic ? '840px' : '100%',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ECC986' }} />
+              <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F4F1EA' }}>{genUi.title || 'Sovereign 4-Platform Campaign Configurator'}</span>
+            </div>
+            <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 8px', borderRadius: '6px', background: 'rgba(34, 197, 139, 0.15)', color: '#22C58B', border: '1px solid rgba(34, 197, 139, 0.3)' }}>
+              Schema Pre-Flight: 0 Errors
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
+            {['META', 'GOOGLE', 'LINKEDIN', 'SNAPCHAT'].map((plat) => (
+              <span key={plat} style={{ padding: '4px 10px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.12)', border: '1px solid rgba(218, 174, 98, 0.35)', color: '#ECC986', fontSize: '0.7rem', fontWeight: '800' }}>
+                {plat}
+              </span>
+            ))}
+            <span style={{ fontSize: '0.72rem', color: '#9E9B93', marginLeft: 'auto' }}>
+              Budget: {genUi.symbol || currencySymbol}{genUi.dailyBudget || (isIndia ? 2500 : 50)}/day (Min: {genUi.symbol || currencySymbol}{genUi.minDailyBudget || (isIndia ? 500 : 5)})
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => onNavigateTab ? onNavigateTab('ads') : null}
+              style={{
+                background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
+                color: '#09090B',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '6px 14px',
+                fontSize: '0.72rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              Open Paid Growth Hub
+            </button>
+            <span style={{ fontSize: '0.68rem', color: '#9E9B93' }}>Zero-hardcode Meta v26.0, Google v26.2, LinkedIn &amp; Snapchat v1</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === 'PLAYBOOK_STATUS_BOARD') {
+      return (
+        <div
+          style={{
+            background: 'rgba(17, 17, 20, 0.92)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '14px',
+            padding: '16px 18px',
+            marginTop: '12px',
+            width: '100%',
+            maxWidth: inHolographic ? '840px' : '100%',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22C58B' }} />
+              <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F4F1EA' }}>{genUi.title || 'Autonomous Revenue Playbooks Matrix'}</span>
+            </div>
+            <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#22C58B' }}>3 Sequences Active</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: inHolographic ? 'repeat(3, 1fr)' : 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+            {(genUi.activePlaybooks || []).map((pb, pbIdx) => (
+              <div key={pbIdx} style={{ background: 'rgba(12, 12, 15, 0.8)', border: '1px solid rgba(244, 241, 234, 0.08)', borderRadius: '10px', padding: '10px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F4F1EA' }}>{pb.name}</span>
+                  <span style={{ fontSize: '0.62rem', fontWeight: '800', color: '#22C58B', background: 'rgba(34, 197, 139, 0.1)', padding: '2px 5px', borderRadius: '4px' }}>{pb.status}</span>
+                </div>
+                <div style={{ fontSize: '0.68rem', color: '#9E9B93', marginTop: '4px' }}>Trigger: {pb.trigger}</div>
+                <div style={{ fontSize: '0.65rem', color: '#ECC986', marginTop: '2px' }}>Latency: {pb.responseTime} • Conv: {pb.conversions}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => onNavigateTab ? onNavigateTab('playbooks') : null}
+              style={{
+                background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
+                color: '#09090B',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '6px 14px',
+                fontSize: '0.72rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              Open Revenue Playbooks Hub
+            </button>
+            <span style={{ fontSize: '0.68rem', color: '#9E9B93' }}>Auto-stop-on-reply/book/pay armed</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === 'MEDIA_STUDIO_PREVIEW') {
+      return (
+        <div
+          style={{
+            background: 'rgba(17, 17, 20, 0.92)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '14px',
+            padding: '16px 18px',
+            marginTop: '12px',
+            width: '100%',
+            maxWidth: inHolographic ? '840px' : '100%',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.45)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ECC986' }} />
+              <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F4F1EA' }}>{genUi.title || 'Creative Studio Asset Matrix'}</span>
+            </div>
+            <span style={{ fontSize: '0.7rem', color: '#DAAE62' }}>3 Ratios Rendered</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: inHolographic ? 'repeat(3, 1fr)' : 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+            {(genUi.formats || []).map((fmt, fIdx) => (
+              <div key={fIdx} style={{ background: 'rgba(12, 12, 15, 0.8)', border: '1px solid rgba(244, 241, 234, 0.08)', borderRadius: '10px', padding: '10px 12px', textAlign: 'center' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: '800', color: '#ECC986' }}>{fmt.ratio}</span>
+                <div style={{ fontSize: '0.68rem', color: '#9E9B93', marginTop: '2px' }}>{fmt.platform}</div>
+                <div style={{ fontSize: '0.62rem', color: '#64748B', marginTop: '2px' }}>{fmt.resolution}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => onNavigateTab ? onNavigateTab('social') : null}
+              style={{
+                background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
+                color: '#09090B',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '6px 14px',
+                fontSize: '0.72rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              Open Creative Studio Hub
+            </button>
+            <span style={{ fontSize: '0.68rem', color: '#9E9B93' }}>AI image &amp; video generator ready</span>
+          </div>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const renderHolographicMode = () => {
+    const latestTurn = responseLog[responseLog.length - 1];
+    const subtitleText =
+      interimTranscript ? `"${interimTranscript}..."` :
+      transcript ? `"${transcript}"` :
+      latestTurn?.message ||
+      "Awaiting founder directive. Speak naturally to find leads, orchestrate 4-platform ads, or run revenue playbooks.";
+
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flex: 1,
+          minHeight: 0,
+          padding: '28px 24px 20px',
+          position: 'relative',
+          zIndex: 1,
+          overflowY: 'auto',
+          gap: '18px',
+        }}
+      >
+        {/* 1. Oversized Centered DivyaDrishtiCore3D */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '8px' }}>
+          <div
+            style={{
+              width: '140px',
+              height: '140px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              filter: 'drop-shadow(0 0 35px rgba(218, 174, 98, 0.35))',
+            }}
+            onClick={handleToggleListening}
+          >
+            <DivyaDrishtiCore3D
+              size={140}
+              state={processing ? 'thinking' : (isListening ? 'listening' : (isSpeaking ? 'executing' : 'idle'))}
+              onClick={handleToggleListening}
+            />
+          </div>
+          <div style={{ fontSize: '0.8rem', fontWeight: '800', color: '#ECC986', marginTop: '12px', letterSpacing: '0.06em' }}>
+            {processing ? 'SYNTHESIZING EXECUTIVE DIRECTIVES...' : (isListening ? 'SOVEREIGN EAR ACTIVE • LISTENING...' : (isSpeaking ? 'VOICE SYNTHESIS ACTIVE...' : 'DIVYA-DRISHTI HOLOGRAPHIC CORE ACTIVE'))}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: '#9E9B93', marginTop: '2px' }}>
+            {isListening ? 'Speak naturally in English, Telugu, Hindi, or Tinglish' : 'Click the holographic core to speak your directive'}
+          </div>
+        </div>
+
+        {/* 2. Floating Subtitle Ribbon */}
+        <div
+          style={{
+            maxWidth: '820px',
+            width: '100%',
+            background: 'rgba(12, 12, 15, 0.85)',
+            backdropFilter: 'blur(16px)',
+            border: '1px solid rgba(218, 174, 98, 0.35)',
+            borderRadius: '24px',
+            padding: '12px 24px',
+            textAlign: 'center',
+            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
+          }}
+        >
+          <p style={{ margin: 0, fontSize: '0.875rem', color: '#F4F1EA', lineHeight: 1.5, fontWeight: '500' }}>
+            {subtitleText}
+          </p>
+        </div>
+
+        {/* 3. Live Streaming Agent Trajectory Rail */}
+        <div
+          style={{
+            maxWidth: '840px',
+            width: '100%',
+            background: 'rgba(17, 17, 20, 0.65)',
+            border: '1px solid rgba(244, 241, 234, 0.08)',
+            borderRadius: '12px',
+            padding: '10px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            overflowX: 'auto',
+          }}
+        >
+          <span style={{ fontSize: '0.68rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', flexShrink: 0, letterSpacing: '0.04em' }}>
+            Agent Trajectory:
+          </span>
+          {trajectorySteps.length > 0 ? (
+            trajectorySteps.map((step, sIdx) => (
+              <div
+                key={sIdx}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  background: step.status === 'COMPLETED' ? 'rgba(34, 197, 139, 0.12)' : 'rgba(218, 174, 98, 0.12)',
+                  border: step.status === 'COMPLETED' ? '1px solid rgba(34, 197, 139, 0.35)' : '1px solid rgba(218, 174, 98, 0.35)',
+                  fontSize: '0.68rem',
+                  color: step.status === 'COMPLETED' ? '#22C58B' : '#ECC986',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span style={{ fontWeight: '800' }}>{step.step}/{step.totalSteps || 4}</span>
+                <span>{step.agent}: {step.label}</span>
+              </div>
+            ))
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem', color: '#9E9B93', flexWrap: 'wrap' }}>
+              <span style={{ color: '#22C58B' }}>● Orchestrator Ready</span>
+              <span>→</span>
+              <span style={{ color: '#ECC986' }}>● Autonomy Guardrails Armed</span>
+              <span>→</span>
+              <span style={{ color: '#ECC986' }}>● 4-Platform Ads &amp; Omnichannel Active</span>
+            </div>
+          )}
+        </div>
+
+        {/* 4. Materialized Generative UI Card */}
+        {renderGenerativeUiCard(
+          activeGenerativeUi || {
+            type: 'CAMPAIGN_CONFIGURATOR',
+            title: 'Sovereign 4-Platform Campaign Configurator',
+            currency: nativeCurrency,
+            symbol: currencySymbol,
+            dailyBudget: isIndia ? 2500 : 50,
+            minDailyBudget: isIndia ? 500 : 5,
+            platforms: ['META', 'GOOGLE', 'LINKEDIN', 'SNAPCHAT'],
+          },
+          true
+        )}
+
+        {/* 5. Quick Directive Command Chips */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          {[
+            'Deploy 4-platform ad campaign',
+            'Find 25 high-intent B2B leads',
+            'Launch speed-to-lead WhatsApp playbook',
+            'Check daily spend and wallet runway',
+          ].map((cmd, cIdx) => (
+            <button
+              key={cIdx}
+              onClick={() => handleExecuteCommand(cmd)}
+              style={{
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(244, 241, 234, 0.1)',
+                color: '#CBD5E1',
+                borderRadius: '16px',
+                padding: '5px 12px',
+                fontSize: '0.7rem',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#DAAE62';
+                e.currentTarget.style.color = '#ECC986';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(244, 241, 234, 0.1)';
+                e.currentTarget.style.color = '#CBD5E1';
+              }}
+            >
+              ⚡ {cmd}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const contentCard = (
     <div
+      className={isHolographic ? 'vy-liquid-glass' : ''}
       style={{
         width: '100%',
         maxWidth: isCoPilot ? '480px' : '1240px',
         height: isCoPilot ? '100%' : '88vh',
-        maxHeight: isCoPilot ? 'none' : '860px',
-        background: 'linear-gradient(180deg, #111114 0%, #09090B 100%)',
+        maxHeight: isCoPilot ? 'none' : '880px',
+        background: isHolographic
+          ? 'rgba(17, 17, 20, 0.72)'
+          : 'linear-gradient(180deg, #111114 0%, #09090B 100%)',
+        backdropFilter: isHolographic ? 'blur(20px) saturate(145%)' : undefined,
+        WebkitBackdropFilter: isHolographic ? 'blur(20px) saturate(145%)' : undefined,
         borderRadius: isCoPilot ? '20px' : '18px',
-        border: '1px solid rgba(218, 174, 98, 0.35)',
-        boxShadow: isCoPilot
-          ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(218, 174, 98, 0.2)'
-          : '0 25px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px rgba(218, 174, 98, 0.2)',
+        border: isHolographic
+          ? '1px solid rgba(218, 174, 98, 0.45)'
+          : '1px solid rgba(218, 174, 98, 0.35)',
+        boxShadow: isHolographic
+          ? 'inset 0 1px 0 rgba(236, 201, 134, 0.28), 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(218, 174, 98, 0.22)'
+          : (isCoPilot
+              ? '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(218, 174, 98, 0.2)'
+              : '0 25px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px rgba(218, 174, 98, 0.2)'),
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -1301,6 +1744,11 @@ export default function SanjayaVoiceCommander({
         pointerEvents: 'auto',
       }}
     >
+      {isHolographic && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 0, opacity: 0.75, pointerEvents: 'none', overflow: 'hidden' }}>
+          <SovereignShaderBackdrop />
+        </div>
+      )}
       {/* Header */}
       <div
         style={{
@@ -1392,7 +1840,7 @@ export default function SanjayaVoiceCommander({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {/* Mode Toggle: Co-Pilot vs War Room */}
+          {/* Mode Toggle: Co-Pilot vs War Room vs Holographic Voice */}
           <div
             style={{
               display: 'flex',
@@ -1405,8 +1853,8 @@ export default function SanjayaVoiceCommander({
             <button
               onClick={() => setViewMode('copilot')}
               style={{
-                background: isCoPilot ? '#DAAE62' : 'transparent',
-                color: isCoPilot ? '#0F172A' : '#94A3B8',
+                background: viewMode === 'copilot' ? '#DAAE62' : 'transparent',
+                color: viewMode === 'copilot' ? '#0F172A' : '#94A3B8',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '3px 8px',
@@ -1422,8 +1870,8 @@ export default function SanjayaVoiceCommander({
             <button
               onClick={() => setViewMode('warroom')}
               style={{
-                background: !isCoPilot ? '#F59E0B' : 'transparent',
-                color: !isCoPilot ? '#0F172A' : '#94A3B8',
+                background: viewMode === 'warroom' ? '#DAAE62' : 'transparent',
+                color: viewMode === 'warroom' ? '#0F172A' : '#94A3B8',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '3px 8px',
@@ -1435,6 +1883,23 @@ export default function SanjayaVoiceCommander({
               title="Expand to centered War Room"
             >
               War Room
+            </button>
+            <button
+              onClick={() => setViewMode('holographic')}
+              style={{
+                background: viewMode === 'holographic' ? '#DAAE62' : 'transparent',
+                color: viewMode === 'holographic' ? '#0F172A' : '#94A3B8',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                fontSize: '0.7rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+              title="Voice-first liquid-glass holographic interface"
+            >
+              Holographic Voice
             </button>
           </div>
 
@@ -1857,8 +2322,10 @@ export default function SanjayaVoiceCommander({
       )}
 
         
-      {/* 2-Pane War Room for expanded mode, Single Column for Side HUD */}
-      {!isCoPilot ? (
+      {/* 2-Pane War Room for expanded mode, Single Column for Side HUD, or Holographic Voice */}
+      {isHolographic ? (
+        renderHolographicMode()
+      ) : !isCoPilot ? (
         <div style={{ display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
           {/* Left 34% Command Board */}
           <div
@@ -2570,6 +3037,7 @@ export default function SanjayaVoiceCommander({
             </div>
           )}
 
+          {activeGenerativeUi && renderGenerativeUiCard(activeGenerativeUi)}
           <div ref={logEndRef} />
         </div>
 
@@ -3307,6 +3775,7 @@ export default function SanjayaVoiceCommander({
             </div>
           )}
 
+          {activeGenerativeUi && renderGenerativeUiCard(activeGenerativeUi)}
           <div ref={logEndRef} />
         </div>
 

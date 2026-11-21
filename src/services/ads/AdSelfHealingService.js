@@ -8,7 +8,7 @@
  * 2. LLM-Powered Rewrite: Uses LlmGatewayService to automatically re-architect headlines
  *    and primary copy into compliant, high-converting copy that adheres to strict platform policies.
  * 3. Autonomous Resubmission: Updates the ad creative in database, bumps version, records healing audit log,
- *    and resubmits directly to Meta Graph API v19.0 / Google Ads API.
+ *    and resubmits directly to Meta Graph API v26.0 / Google Ads API.
  * 4. Real-time Telemetry: Broadcasts self-healing actions via WebSockets to AdsManager UI.
  */
 

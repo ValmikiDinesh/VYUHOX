@@ -41,6 +41,56 @@ import SpamChecker from './pages/FreeTools/SpamChecker';
 import IcpCalculator from './pages/FreeTools/IcpCalculator';
 import DnsTester from './pages/FreeTools/DnsTester';
 import AISoftwareOrganization from './pages/evolution/AISoftwareOrganization';
+import OnboardingWizard from './pages/OnboardingWizard';
+
+export const LEGACY_TAB_TO_HUB = {
+  // Command HQ
+  dashboard: { hub: 'command', subTab: 'dashboard', label: 'Executive Dashboard' },
+  command: { hub: 'command', subTab: 'dashboard', label: 'Command HQ' },
+  sanjaya: { hub: 'command', subTab: 'sanjaya', label: 'Sanjaya Co-Founder' },
+  'ai-company': { hub: 'command', subTab: 'ai-company', label: 'AI Company HQ' },
+  'ai-software-org': { hub: 'command', subTab: 'ai-software-org', label: 'AI Software Org' },
+  'agent-store': { hub: 'command', subTab: 'agent-store', label: 'Agent Store' },
+
+  // Pipeline & CRM
+  pipeline: { hub: 'pipeline', subTab: 'leads', label: 'Pipeline & CRM' },
+  leads: { hub: 'pipeline', subTab: 'leads', label: 'Lead Finder & CRM' },
+  inbox: { hub: 'pipeline', subTab: 'inbox', label: 'Omnichannel Inbox' },
+  voice: { hub: 'pipeline', subTab: 'voice', label: 'Voice Studio (Maya)' },
+
+  // Revenue Playbooks
+  revenue: { hub: 'revenue', subTab: 'playbooks', label: 'Revenue Playbooks' },
+  playbooks: { hub: 'revenue', subTab: 'playbooks', label: '6 Playbooks & Quotes' },
+  calendar: { hub: 'revenue', subTab: 'calendar', label: 'Calendar & Bookings' },
+  reviews: { hub: 'revenue', subTab: 'reviews', label: 'Verified Reviews' },
+
+  // Creative Studio
+  creative: { hub: 'creative', subTab: 'creative', label: 'Creative Studio' },
+  social: { hub: 'creative', subTab: 'creative', label: 'Creative Studio' },
+
+  // Paid Growth
+  growth: { hub: 'ads', subTab: 'ads', label: 'Paid Growth' },
+  ads: { hub: 'ads', subTab: 'ads', label: 'Paid Growth' },
+
+  // Organic SEO & AEO
+  seo: { hub: 'seo-aeo', subTab: 'seo-aeo', label: 'Organic SEO & AEO' },
+  'seo-aeo': { hub: 'seo-aeo', subTab: 'seo-aeo', label: 'Organic SEO & AEO' },
+
+  // Settings & Governance
+  settings: { hub: 'settings', subTab: 'wallet', label: 'Settings & Governance' },
+  wallet: { hub: 'settings', subTab: 'wallet', label: 'Wallet & Billing' },
+  brand_kit: { hub: 'settings', subTab: 'brand_kit', label: 'Visual Brand Kit' },
+  'brand-kit': { hub: 'settings', subTab: 'brand_kit', label: 'Visual Brand Kit' },
+  strategy: { hub: 'settings', subTab: 'strategy', label: 'Strategy & Onboarding' },
+  onboarding: { hub: 'settings', subTab: 'onboarding', label: 'Strategy & Onboarding' },
+  integrations: { hub: 'settings', subTab: 'integrations', label: 'Carrier Integrations' },
+  carriers: { hub: 'settings', subTab: 'integrations', label: 'Carrier Integrations' },
+  compliance: { hub: 'settings', subTab: 'compliance', label: 'Deliverability & DNC' },
+  deliverability: { hub: 'settings', subTab: 'compliance', label: 'Deliverability & DNC' },
+
+  // Superadmin
+  'admin-plans': { hub: 'admin-plans', subTab: 'admin-plans', label: 'Super Admin Console' },
+};
 
 import ModeSwitchModal from './components/ModeSwitchModal';
 import NewLeadModal from './components/modals/NewLeadModal';
@@ -1404,6 +1454,23 @@ export default function App() {
           />
         )}
 
+        {(activeTab === 'onboarding' || activeTab === 'onboarding-wizard') && (
+          <OnboardingWizard
+            activeWorkspace={activeWorkspace}
+            socket={socket}
+            onComplete={(updatedWs) => {
+              if (updatedWs) {
+                setActiveWorkspace(updatedWs);
+                authStorage.setActiveWorkspace(updatedWs);
+                if (updatedWs.operatingMode) {
+                  setOperatingMode(updatedWs.operatingMode);
+                }
+              }
+              setActiveTab('dashboard');
+            }}
+          />
+        )}
+
         {activeTab === 'settings' && (
           <SettingsWalletView
             activeWorkspace={activeWorkspace}
@@ -1418,6 +1485,8 @@ export default function App() {
             }}
             currency={currency}
             exchangeRate={exchangeRate}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            initialSubTab="wallet"
           />
         )}
 
@@ -1561,6 +1630,7 @@ export default function App() {
         onToggleOperatingMode={handleToggleOperatingMode}
         onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
         onRefreshData={refreshWorkspaceData}
+        socket={socket}
       />
 
       {/* Unified Tactical Command Dock (Sanjaya + Support with zero overlap) */}
