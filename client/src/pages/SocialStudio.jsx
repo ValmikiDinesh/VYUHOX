@@ -33,6 +33,7 @@ import {
   Radio,
   Upload,
   UploadCloud,
+  X,
   FileVideo,
   FileImage,
   Trash2,
@@ -3013,7 +3014,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               <button
                 type="button"
                 onClick={() => {
-                  const text = `${activeWorkspace?.name || 'VYUHOX'} social media creative for ${promptTopic || 'business'}. Format: ${promptPostType}. 8k resolution, cinematic lighting, ultra-realistic commercial photography.`;
+                  const text = `${activeWorkspace?.name || 'VYUHOX'} social media creative for ${promptText || 'business'}. Format: ${promptPostType}. 8k resolution, cinematic lighting, ultra-realistic commercial photography.`;
                   navigator.clipboard?.writeText(text);
                   showToast('📋 Creative prompt copied! Opening Google Flow Studio (flow.google.com)...');
                   window.open('https://flow.google.com', '_blank');

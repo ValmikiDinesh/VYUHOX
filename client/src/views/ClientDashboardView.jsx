@@ -119,6 +119,7 @@ export default function ClientDashboardView({
   const [serviceModalOpen, setServiceModalOpen] = useState(false);
   const [serviceEditForm, setServiceEditForm] = useState({ index: null, name: '', category: 'CORE_SERVICE', description: '', deliverable: '' });
   const [targetingModalOpen, setTargetingModalOpen] = useState(false);
+  const [savingServices, setSavingServices] = useState(false);
   const [targetingForm, setTargetingForm] = useState({
     whoWillBuy: '',
     whoCanBuy: '',

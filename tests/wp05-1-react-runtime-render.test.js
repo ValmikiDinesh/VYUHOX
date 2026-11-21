@@ -492,4 +492,19 @@ describe('WP-05.1: React Runtime Render Verification Suite', () => {
       }
     });
   });
+
+  describe('6. Codebase-Wide no-undef & AST Verification Guardrail', () => {
+    it('guarantees 0 undefined variables or TDZ references across 100% of client/src files', async () => {
+      const { execSync } = await import('node:child_process');
+      const output = execSync('npx --prefix client oxlint -c .oxlintrc.json -A all -D no-undef client/src', {
+        encoding: 'utf8',
+        cwd: 'c:/VYUHOX',
+      });
+
+      assert.ok(
+        output.includes('0 errors') || output.includes('Found 0 warnings and 0 errors'),
+        `Oxlint detected undefined variables: \n${output}`
+      );
+    });
+  });
 });

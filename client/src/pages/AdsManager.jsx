@@ -631,6 +631,7 @@ export default function AdsManager({
 
   // Active creative for preview
   const hasRealCreative = !!(selectedCampaignForPreview?.primaryCreative || selectedCampaignForPreview?.creatives?.[0] || (campaigns.length > 0 && campaigns[0]?.primaryCreative));
+  const activeCampaign = selectedCampaignForPreview || campaigns[0] || null;
   const activeCreative = selectedCampaignForPreview?.primaryCreative || selectedCampaignForPreview?.creatives?.[0] || (campaigns[0]?.primaryCreative) || {
     headline: `Experience Premium Solutions with ${activeWorkspace?.name || 'Our Brand'}`,
     primaryText: `Discover how ${activeWorkspace?.name || 'our team'} delivers bespoke ${activeWorkspace?.industry || 'solutions'} tailored for high-intent clients.`,

@@ -28,6 +28,7 @@ import {
   FileText,
   ChevronRight,
   Headphones,
+  Bot,
   Send,
   TrendingUp,
   Square,

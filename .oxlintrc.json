@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "no-undef": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true,
+    "node": true
+  }
+}

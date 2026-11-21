@@ -1431,7 +1431,7 @@ export default function SuperAdminDashboard({
                               if (nextId !== null && nextId.trim() !== '') {
                                 try {
                                   await api.updateWorkspace(w._id, { dedicatedCallerId: nextId.trim() });
-                                  fetchTenants();
+                                  loadTenantsAndTickets();
                                 } catch (err) {
                                   alert('Failed to update dedicated caller ID: ' + err.message);
                                 }
@@ -1482,7 +1482,7 @@ export default function SuperAdminDashboard({
                               try {
                                 const nextState = !w.byocEnabled;
                                 await api.updateWorkspace(w._id, { byocEnabled: nextState });
-                                fetchTenants();
+                                loadTenantsAndTickets();
                               } catch (err) {
                                 alert('Failed to toggle BYOC: ' + err.message);
                               }
@@ -5704,7 +5704,8 @@ export default function SuperAdminDashboard({
                       if (res.data?.success) {
                         showToast(`Workspace region switched to ${nextRegion}`);
                         setInspectDrawerWs({ ...inspectDrawerWs, billingRegion: nextRegion, currency: nextRegion === 'IN' ? 'INR' : 'USD' });
-                        loadWorkspaces();
+                        loadTenantsAndTickets();
+                        if (onRefreshWorkspaces) onRefreshWorkspaces();
                       }
                     } catch (err) {
                       showToast('Failed to switch region: ' + (err.response?.data?.message || err.message), 'error');
