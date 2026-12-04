@@ -144,23 +144,24 @@ router.post('/register', async (req, res) => {
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const cleanEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: cleanEmail });
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
     }
 
     if (user.isActive === false) {
-      return res.status(403).json({ success: false, message: 'Account is deactivated or suspended.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Account is deactivated or suspended.' });
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
     }
 
     const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
@@ -168,59 +169,67 @@ router.post('/login', async (req, res) => {
     if (user.workspaceId) {
       workspace = await Workspace.findById(user.workspaceId);
     }
-    if (!workspace) {
+    if (!workspace && user.role !== 'superadmin') {
+      workspace = await Workspace.findOne({
+        $or: [{ ownerId: user._id }, { ownerEmail: cleanEmail }],
+      });
+    }
+    if (!workspace && user.role === 'superadmin') {
       workspace = await Workspace.findOne();
     }
 
     return res.json({
       success: true,
       token,
+      role: user.role,
+      isSuperAdmin: user.role === 'superadmin',
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
+        isSuperAdmin: user.role === 'superadmin',
         isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
         workspaceId: workspace ? workspace._id : null,
       },
       workspace,
     });
   } catch (error) {
-    console.error('Login error:', error);
-    return res.status(500).json({ success: false, message: 'Login failed', error: error.message });
+    console.error('Login error:', error.message);
+    return res.status(500).json({ success: false, message: 'Login failed' });
   }
 });
 
 // POST /api/auth/admin-login (Dedicated Super Admin Master Control)
 router.post('/admin-login', async (req, res) => {
   try {
-    const { email, password, adminKey } = req.body;
-    if (!email || !password) {
+    const { email, password, adminKey } = req.body || {};
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
       return res.status(400).json({ success: false, message: 'Super Admin email and password are required.' });
     }
 
     const MASTER_KEY = process.env.ADMIN_MASTER_KEY || 'vyuhox2026';
     if (adminKey && adminKey !== MASTER_KEY) {
-      return res.status(403).json({ success: false, message: 'Invalid Admin Security Key. Access strictly restricted.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Invalid Admin Security Key. Access strictly restricted.' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Super Admin account not found.' });
+      return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Super Admin account not found.' });
     }
 
     if (user.isActive === false) {
-      return res.status(403).json({ success: false, message: 'Account is deactivated or suspended.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Account is deactivated or suspended.' });
     }
 
     // Explicit check: only superadmin role permitted
     if (user.role !== 'superadmin') {
-      return res.status(403).json({ success: false, message: 'Access Denied: This portal is strictly restricted to Super Administrators.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Access Denied: This portal is strictly restricted to Super Administrators.' });
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
+      return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid admin credentials.' });
     }
 
     const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
@@ -229,19 +238,22 @@ router.post('/admin-login', async (req, res) => {
     return res.json({
       success: true,
       token,
+      role: 'superadmin',
+      isSuperAdmin: true,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: 'superadmin',
+        isSuperAdmin: true,
         isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
         workspaceId: workspace ? workspace._id : null,
       },
       workspace,
     });
   } catch (error) {
-    console.error('Admin login error:', error);
-    return res.status(500).json({ success: false, message: 'Admin login failed', error: error.message });
+    console.error('Admin login error:', error.message);
+    return res.status(500).json({ success: false, message: 'Admin login failed' });
   }
 });
 
@@ -254,7 +266,9 @@ router.get('/me', authMiddleware, async (req, res) => {
       if (user.workspaceId) {
         query = { _id: user.workspaceId };
       } else if (user.email) {
-        query = { ownerEmail: user.email };
+        query = { $or: [{ ownerId: user._id }, { ownerEmail: user.email }] };
+      } else {
+        query = { ownerId: user._id };
       }
     }
 
@@ -268,7 +282,7 @@ router.get('/me', authMiddleware, async (req, res) => {
       activeWorkspace = await Workspace.findById(user.workspaceId);
     }
     if (!activeWorkspace && user?.email) {
-      activeWorkspace = await Workspace.findOne({ ownerEmail: user.email });
+      activeWorkspace = await Workspace.findOne({ $or: [{ ownerId: user._id }, { ownerEmail: user.email }] });
     }
     if (!activeWorkspace && workspaces.length > 0) {
       activeWorkspace = workspaces[0];
@@ -280,6 +294,7 @@ router.get('/me', authMiddleware, async (req, res) => {
         // Safe auto-creation of the user's isolated workspace if missing
         activeWorkspace = await Workspace.create({
           name: `${user.name || user.email.split('@')[0]}'s Workspace`,
+          ownerId: user._id,
           ownerEmail: user.email,
           ownerName: user.name || '',
           operatingMode: 'AI_COMPANY',
@@ -312,14 +327,19 @@ router.get('/me', authMiddleware, async (req, res) => {
       };
     });
 
+    const resolvedWs = enrichedActiveWs || activeWorkspace;
+
     return res.json({
       success: true,
       user,
+      role: user?.role || 'workspace_owner',
+      isSuperAdmin: user?.role === 'superadmin',
+      workspace: resolvedWs,
       workspaces: sanitizedWorkspaces,
-      activeWorkspace: enrichedActiveWs || activeWorkspace,
+      activeWorkspace: resolvedWs,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Failed to load authenticated profile' });
   }
 });
 
@@ -327,7 +347,7 @@ router.get('/me', authMiddleware, async (req, res) => {
 router.patch('/admin/users/:userId/status', authMiddleware, async (req, res) => {
   try {
     if (req.user?.role !== 'superadmin') {
-      return res.status(403).json({ success: false, message: 'Superadmin privileges required.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', error: 'FORBIDDEN_SUPERADMIN_REQUIRED', message: 'Superadmin privileges required.' });
     }
 
     const { userId } = req.params;
@@ -396,7 +416,7 @@ router.patch('/admin/users/:userId/status', authMiddleware, async (req, res) => 
 router.patch('/admin/users/:userId/role', authMiddleware, async (req, res) => {
   try {
     if (req.user?.role !== 'superadmin') {
-      return res.status(403).json({ success: false, message: 'Superadmin privileges required.' });
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', error: 'FORBIDDEN_SUPERADMIN_REQUIRED', message: 'Superadmin privileges required.' });
     }
 
     const { userId } = req.params;

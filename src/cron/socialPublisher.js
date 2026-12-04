@@ -45,6 +45,7 @@ export async function checkAndPublishPendingPosts(io = null) {
     let awaitingOauthCount = 0;
 
     for (const post of pendingPosts) {
+      try {
       // Check workspace config for Autopilot vs Review & Approve
       const config = await SocialAccountConfig.findOne({ workspaceId: post.workspaceId });
       const isAutopilot = config ? config.autopilotEnabled : true;
@@ -129,6 +130,9 @@ export async function checkAndPublishPendingPosts(io = null) {
         post.failureReason = pubErr.message || 'Platform API dispatch timeout';
         await post.save();
       }
+      } catch (postLoopErr) {
+        console.error(`[SocialPublisher] Isolated error for post ${post?._id}:`, postLoopErr.message);
+      }
     }
 
     return { publishedCount, awaitingOauthCount };
@@ -142,6 +146,7 @@ export async function checkAndPublishPendingPosts(io = null) {
  * Initializes the background scheduler (runs every 15 minutes + initial run)
  */
 export function initSocialPublisher(app) {
+  if (process.env.NODE_ENV === 'test') return;
   const io = app.get('io');
 
   console.log('[SocialPublisher] Social Media Publishing Cron registered (Interval: 15m)');

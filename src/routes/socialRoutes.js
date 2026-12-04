@@ -15,6 +15,7 @@ import { checkAndPublishPendingPosts } from '../cron/socialPublisher.js';
 import { CumulativeContextService } from '../services/ai/CumulativeContextService.js';
 import { MultiProviderVisualGateway } from '../services/visual/MultiProviderVisualGateway.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { stripMassAssignmentFields } from '../middleware/security.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 
@@ -1122,9 +1123,10 @@ router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('worksp
 router.put('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const workspaceId = req.workspaceId || req.params.workspaceId;
+    const safeUpdate = stripMassAssignmentFields(req.body, ['_id', 'workspaceId']);
     const config = await SocialAccountConfig.findOneAndUpdate(
       { workspaceId },
-      { $set: req.body },
+      { $set: safeUpdate },
       { new: true, upsert: true }
     );
     return res.json({ success: true, config });

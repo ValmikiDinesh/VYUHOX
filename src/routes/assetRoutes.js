@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import path from 'path';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { escapeRegExp } from '../middleware/security.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { AdCreative } from '../models/AdCreative.js';
@@ -34,7 +35,7 @@ router.get('/workspace', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       const cleanType = assetType.trim();
       filter.$or = [
         { assetType: cleanType.toUpperCase() },
-        { mimeType: new RegExp(cleanType, 'i') },
+        { mimeType: new RegExp(escapeRegExp(cleanType), 'i') },
       ];
     }
 
@@ -301,14 +302,15 @@ router.post('/:id/publish', authMiddleware, async (req, res) => {
       const targetWs = userWsId || asset.workspaceId.toString();
 
       // Check social post reference
+      const safeAssetFilenameRegex = new RegExp(escapeRegExp(asset.filename));
       const postRef = await SocialPost.findOne({
         workspaceId: targetWs,
         status: { $in: ['PUBLISHED', 'SCHEDULED'] },
         $or: [
           { mediaUrl: asset.url },
           { mediaUrls: asset.url },
-          { mediaUrl: new RegExp(asset.filename) },
-          { mediaUrls: new RegExp(asset.filename) },
+          { mediaUrl: safeAssetFilenameRegex },
+          { mediaUrls: safeAssetFilenameRegex },
         ],
       });
       if (postRef) isApprovedWorkflow = true;
@@ -322,7 +324,7 @@ router.post('/:id/publish', authMiddleware, async (req, res) => {
           status: 'ACTIVE',
           $or: [
             { mediaUrl: asset.url },
-            { mediaUrl: new RegExp(asset.filename) },
+            { mediaUrl: safeAssetFilenameRegex },
           ],
         }).lean();
 

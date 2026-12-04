@@ -76,23 +76,31 @@ router.post('/instant-diagnosis', rateLimitIp, async (req, res) => {
     const urlObj = new URL(url);
     const domainName = urlObj.hostname.replace(/^www\./, '');
 
-    // 2. Fast live scan of target homepage
+    // 2. Fast live scan of target homepage (SSRF redirect-hop safe)
     let html = '';
     let responseStatus = 200;
 
     try {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(8000),
+      const { response } = await LiveSeoCrawlerService.safeFetch(url, {
+        timeoutMs: 8000,
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 (compatible; VYUHOX/2.0; +https://vyuhox.ai/bot)',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         },
       });
-      responseStatus = response.status;
-      if (response.ok) {
+      responseStatus = response?.status || 200;
+      if (response?.ok) {
         html = await response.text();
       }
     } catch (fetchErr) {
+      if (fetchErr?.code === 'INVALID_OR_BLOCKED_URL') {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_OR_BLOCKED_URL',
+          error: 'INVALID_OR_BLOCKED_URL',
+          message: `SSRF Security Block: ${fetchErr.message}`,
+        });
+      }
       console.warn(`[InstantDiagnosis] Fetch warning for ${url}: ${fetchErr.message}`);
     }
 

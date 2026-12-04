@@ -1,6 +1,6 @@
 # IMPLEMENTATION STATUS — VYUHOX
 
-Last Updated: 2026-11-21
+Last Updated: 2026-12-04
 
 ---
 
@@ -38,13 +38,25 @@ Last Updated: 2026-11-21
 | **WP-07.5** | End-to-End UI Presentation, Real Creative Studio Replacement, Sanjaya Sovereign War-Room & Currency Leak Elimination, and Zero-Fake-Data Sweep | **COMPLETED** | 46 / 46 PASS (100% GREEN, All 13 Suites Passing) |
 | **WP-08A** | First-10-Minute Customer Experience, Deep Multi-Page/JS Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book UI Editor | **COMPLETED** | 14 / 14 PASS (100% GREEN, 400+ Full Sequential Matrix) |
 | **WP-08B** | True Omnichannel Messaging (Meta v26.0, WhatsApp Templates, 72h CTWA, IG/Messenger), Zero-Hardcode 4-Platform Paid Ads, 7-Hub Navigation & Liquid-Glass Holographic OS | **COMPLETED** | 23 / 23 PASS (100% GREEN, 450+ Full Matrix) |
+| **WP-08D-1** | Zero-Trust Backend Security, Multi-Tenancy IDOR/RBAC/SSRF/NoSQL/ReDoS Hardening, Auth/401 Hygiene, Atomic Wallet Ledger, Route Parity & Sanjaya Overhaul | **COMPLETED** | 8 / 8 PASS (319 / 319 Sequential Matrix across 16 Suites, 0 Failures) |
 
-**Overall Backend Test Status:** **450+ PASSING TESTS ACROSS 15+ SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
+**Overall Backend Test Status:** **319 / 319 PASSING TESTS ACROSS 16 SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
 **Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.19s, 0 errors, 2058 modules transformed, 0 oxlint warnings/errors, Option A dark Sovereign Carbon design)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-08D-1: Zero-Trust Backend Security, Auth Hygiene, Atomic Wallet & Sanjaya Hardening — COMPLETED
+- [x] **Zero-Trust Route, RBAC, IDOR & Socket.IO Hardening (`security.js`, `auth.js`, `server.js`, all routes)**
+  - Enforced `authMiddleware` + `verifyWorkspaceAccess` / `requireSuperAdmin` across `integrationRoutes.js`, `supportRoutes.js`, `seoToolsRoutes.js`, `visualRoutes.js`, `workspaceRoutes.js`, and `calendarRoutes.js`.
+  - Eliminated cross-tenant fallback in `authRoutes.js` (`/login`, `/me`) and scoped IDOR queries by `{ _id, workspaceId }` across CRM, Inbox, Ads, Social, Voice, DNC, Evolution, and Visual routes.
+  - Added global `noSqlInjectionGuard`, `escapeRegExp` ReDoS defense, `stripMassAssignmentFields`, sanitized `globalErrorHandler`, `configureSocketServer(io)` (`joinWorkspace` / `join_workspace`), and expanded SSRF redirect/IPv6 defenses via `LiveSeoCrawlerService.safeFetch`.
+- [x] **Cryptographic Webhooks & Atomic Conditional Wallet (`webhookRoutes.js`, `PaymentWebhookService.js`, `WalletLedgerService.js`)**
+  - Enforced constant-time `X-Hub-Signature-256` verification on Meta/WhatsApp/Ads webhooks, removed non-test fallback secrets in `PaymentWebhookService`, and implemented atomic conditional `Wallet.findOneAndUpdate({ workspaceId, balanceUSD: { $gte } }, { $inc })` debits.
+- [x] **Sanjaya Sovereign OS Overhaul, Cron Isolation & Route Parity (`SanjayaVoiceCommander.js`, `sanjayaRoutes.js`, `cron/*.js`)**
+  - Added 4-second `(workspaceId, threadId, normalizedCommand)` voice command deduplication, stopped canned intent hijacking, added `sanitizeSanjayaResponse` enforcing canonical 6-agent roster, clean text (zero JSON key leaks / model-latency banners), and strict regional currency lock.
+  - Added `/api/webhooks/whatsapp` and `/api/voice/webhook` parity routes and isolated per-item cron loops. Verified via `tests/wp08d1-backend-security-sanjaya-hardening.test.js` (`8/8 PASS`) and full 16-suite sequential matrix (`319/319 PASS`).
 
 ### WP-08B: Flagship Omnichannel Engine, 4-Platform Ads & Holographic OS — COMPLETED
 - [x] **Wiring `OnboardingWizard.jsx` Cleanly into `App.jsx` & Router Navigation (`App.jsx`, `ClientDashboardView.jsx`, `SettingsWalletView.jsx`)**

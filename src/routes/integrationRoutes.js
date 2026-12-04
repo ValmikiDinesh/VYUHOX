@@ -13,7 +13,7 @@
 import express from 'express';
 import { IntegrationConfig } from '../models/IntegrationConfig.js';
 import { Workspace } from '../models/Workspace.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -107,9 +107,9 @@ async function ensureWorkspaceIntegrations(workspaceId) {
  * GET /api/integrations/:workspaceId
  * Returns all channel integrations scoped strictly to workspaceId
  */
-router.get('/:workspaceId', async (req, res) => {
+router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.params;
+    const workspaceId = req.workspaceId;
     await ensureWorkspaceIntegrations(workspaceId);
 
     const integrations = await IntegrationConfig.find({ workspaceId }).sort({ createdAt: 1 }).lean();
@@ -130,9 +130,10 @@ router.get('/:workspaceId', async (req, res) => {
  * POST /api/integrations/oauth/connect
  * 2-Click OAuth Connection simulator / dispatcher
  */
-router.post('/oauth/connect', async (req, res) => {
+router.post('/oauth/connect', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, serviceName, accountEmail, callerIdPhone, customCredentials = {} } = req.body;
+    const { serviceName, accountEmail, callerIdPhone, customCredentials = {} } = req.body;
+    const workspaceId = req.workspaceId;
 
     if (!workspaceId || !serviceName) {
       return res.status(400).json({ success: false, message: 'workspaceId and serviceName are required' });
@@ -188,9 +189,10 @@ router.post('/oauth/connect', async (req, res) => {
  * POST /api/integrations/ping
  * Performs a live test ping on a connected integration to verify token latency & carrier handshake
  */
-router.post('/ping', async (req, res) => {
+router.post('/ping', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, serviceName } = req.body;
+    const { serviceName } = req.body;
+    const workspaceId = req.workspaceId;
     const integration = await IntegrationConfig.findOne({ workspaceId, serviceName });
 
     if (!integration) {
@@ -220,9 +222,10 @@ router.post('/ping', async (req, res) => {
  * POST /api/integrations/disconnect
  * Revokes OAuth grant or disconnects channel from workspace
  */
-router.post('/disconnect', async (req, res) => {
+router.post('/disconnect', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, serviceName } = req.body;
+    const { serviceName } = req.body;
+    const workspaceId = req.workspaceId;
     const integration = await IntegrationConfig.findOne({ workspaceId, serviceName });
 
     if (!integration) {

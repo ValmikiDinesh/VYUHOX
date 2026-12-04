@@ -367,8 +367,9 @@ class CalendarService {
    * Enforces distributed lock, validates target interval, verifies overlap collisions,
    * updates slotLockKey to free old interval and claim new interval.
    */
-  async rescheduleAppointment({ appointmentId, newStartTime, newEndTime, reason = '', io }) {
-    const app = await Appointment.findById(appointmentId);
+  async rescheduleAppointment({ appointmentId, workspaceId = null, newStartTime, newEndTime, reason = '', io }) {
+    const query = workspaceId ? { _id: appointmentId, workspaceId } : { _id: appointmentId };
+    const app = await Appointment.findOne(query);
     if (!app) {
       const err = new Error('Appointment not found');
       err.statusCode = 404;
@@ -465,8 +466,9 @@ class CalendarService {
    * When an appointment is CANCELLED, atomically acquires workspace-level distributed lock
    * and unsets slotLockKey so the slot can be safely re-booked without race conditions.
    */
-  async updateAppointmentStatus({ appointmentId, status, notes = '', io }) {
-    const existing = await Appointment.findById(appointmentId);
+  async updateAppointmentStatus({ appointmentId, workspaceId = null, status, notes = '', io }) {
+    const query = workspaceId ? { _id: appointmentId, workspaceId } : { _id: appointmentId };
+    const existing = await Appointment.findOne(query);
     if (!existing) {
       const notFoundErr = new Error('Appointment not found');
       notFoundErr.statusCode = 404;
@@ -498,7 +500,11 @@ class CalendarService {
           updateDoc.$unset = { slotLockKey: 1 };
         }
 
-        const app = await Appointment.findByIdAndUpdate(appointmentId, updateDoc, { new: true, session });
+        const app = await Appointment.findOneAndUpdate(
+          { _id: appointmentId, workspaceId: existing.workspaceId },
+          updateDoc,
+          { new: true, session }
+        );
 
         await session.commitTransaction();
 
@@ -617,6 +623,7 @@ class CalendarService {
     const sentReminders = [];
 
     for (const app of upcomingAppointments) {
+      try {
       const minutesUntil = Math.max(1, Math.round((new Date(app.startTime).getTime() - now.getTime()) / (60 * 1000)));
 
       // Send SMS Reminder
@@ -636,12 +643,15 @@ class CalendarService {
       await app.save();
       sentReminders.push(app._id);
 
-      if (io) {
+      if (io && app.workspaceId) {
         io.to(app.workspaceId.toString()).emit('calendar:reminder_dispatched', {
           appointmentId: app._id,
           attendeeName: app.attendeeName,
           minutesUntil,
         });
+      }
+      } catch (appErr) {
+        console.warn(`[CalendarService] Isolated reminder error for appointment ${app?._id}:`, appErr.message);
       }
     }
 

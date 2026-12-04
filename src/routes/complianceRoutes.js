@@ -285,7 +285,7 @@ router.delete('/dnc/:id', authMiddleware, async (req, res) => {
     }
 
     const io = req.app.get('io');
-    const result = await dncComplianceService.removeDncEntry(req.params.id, io);
+    const result = await dncComplianceService.removeDncEntry(req.params.id, io, dncDoc.workspaceId);
     return res.json(result);
   } catch (error) {
     console.error('[ComplianceRoutes] Error removing from DNC:', error);

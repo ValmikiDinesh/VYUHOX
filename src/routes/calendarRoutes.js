@@ -4,7 +4,7 @@ import { calendarService } from '../services/calendar/CalendarService.js';
 import { Workspace } from '../models/Workspace.js';
 import { Lead } from '../models/Lead.js';
 import { Appointment } from '../models/Appointment.js';
-import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -228,6 +228,7 @@ router.patch('/appointments/:id', authMiddleware, async (req, res) => {
     if (newStartTime) {
       const result = await calendarService.rescheduleAppointment({
         appointmentId: id,
+        workspaceId: appointment.workspaceId,
         newStartTime,
         newEndTime,
         reason: rescheduleReason,
@@ -238,6 +239,7 @@ router.patch('/appointments/:id', authMiddleware, async (req, res) => {
 
     const result = await calendarService.updateAppointmentStatus({
       appointmentId: id,
+      workspaceId: appointment.workspaceId,
       status,
       notes,
       io,
@@ -329,7 +331,7 @@ router.post('/calcom/connect', authMiddleware, verifyWorkspaceAccess('workspaceI
  * POST /api/calendar/reminders/process
  * Trigger reminder dispatch check
  */
-router.post('/reminders/process', authMiddleware, async (req, res) => {
+router.post('/reminders/process', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
     const result = await calendarService.processUpcomingReminders(io);

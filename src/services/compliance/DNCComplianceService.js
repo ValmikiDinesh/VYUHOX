@@ -1,5 +1,6 @@
 import { DncRecord } from '../../models/DncRecord.js';
 import { Lead } from '../../models/Lead.js';
+import { escapeRegExp } from '../../middleware/security.js';
 
 class DNCComplianceService {
   /**
@@ -157,11 +158,12 @@ class DNCComplianceService {
     const query = { workspaceId, active: true };
 
     if (search) {
+      const safeSearch = escapeRegExp(search);
       query.$or = [
-        { phone: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { leadName: { $regex: search, $options: 'i' } },
-        { reason: { $regex: search, $options: 'i' } },
+        { phone: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { leadName: { $regex: safeSearch, $options: 'i' } },
+        { reason: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -183,8 +185,9 @@ class DNCComplianceService {
   /**
    * Remove or unblock a contact from the DNC list
    */
-  async removeDncEntry(dncId, io) {
-    const record = await DncRecord.findByIdAndDelete(dncId);
+  async removeDncEntry(dncId, io, workspaceId = null) {
+    const query = workspaceId ? { _id: dncId, workspaceId } : { _id: dncId };
+    const record = await DncRecord.findOneAndDelete(query);
     if (record && io) {
       io.to(record.workspaceId.toString()).emit('compliance:dnc_removed', { dncId });
     }

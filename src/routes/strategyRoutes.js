@@ -1104,10 +1104,10 @@ router.post('/scan-public', async (req, res) => {
     });
 
     const recommendedTeam = [
-      { role: 'CMO', name: 'Sophia Sterling', monthlyFee: 49, purpose: 'Iterates high-performing Meta/Google hooks and optimizes ROAS 24/7.' },
-      { role: 'SDR', name: 'Sarah Cole', monthlyFee: 39, purpose: 'Dispatches personalized multi-channel cold emails and WhatsApp introductions.' },
-      { role: 'VOICE_CLOSER', name: 'Maya Vance', monthlyFee: 49, purpose: 'Dials inbound leads in under 45 seconds with sub-800ms speech synthesis.' },
-      { role: 'CFO', name: 'Julian Vance', monthlyFee: 39, purpose: 'Tracks CAC/LTV unit economics and prevents budget leakage.' },
+      { role: 'CMO', name: 'Ethan', monthlyFee: 49, purpose: 'Iterates high-performing Meta/Google hooks and optimizes ROAS 24/7.' },
+      { role: 'SDR', name: 'Sarah', monthlyFee: 39, purpose: 'Dispatches personalized multi-channel cold emails and WhatsApp introductions.' },
+      { role: 'VOICE_CLOSER', name: 'Maya', monthlyFee: 49, purpose: 'Dials inbound leads in under 45 seconds with sub-800ms speech synthesis.' },
+      { role: 'CFO', name: 'Marcus', monthlyFee: 39, purpose: 'Tracks CAC/LTV unit economics and prevents budget leakage.' },
     ];
 
     return res.json({
@@ -1482,7 +1482,7 @@ router.get('/employee-roles', authMiddleware, (req, res) => {
         title: 'Chief Revenue Officer (CRO)',
         echelon: 'EXECUTIVE_LEADERSHIP',
         coreResponsibilities: ['Pipeline orchestration', 'Margin guardrails', 'Monetization structures'],
-        aiAgentMapping: { name: 'Julian Vance', role: 'Autonomous Revenue Operations & Margin Guardian' },
+        aiAgentMapping: { name: 'Marcus', role: 'Autonomous Chief Financial Officer & Margin Guardian' },
       },
       {
         id: 'INBOUND_PHONE_CLOSER',

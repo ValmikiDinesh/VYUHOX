@@ -7,8 +7,13 @@ import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import { validateJwtConfiguration, verifyToken } from './src/config/jwt.js';
-import { User } from './src/models/User.js';
+import { validateJwtConfiguration } from './src/config/jwt.js';
+import {
+  configureSocketServer,
+  globalErrorHandler,
+  noSqlInjectionGuard,
+  sanitizeErrorMessage,
+} from './src/middleware/security.js';
 import { connectDB } from './src/config/db.js';
 import { seedDatabase } from './src/seed.js';
 
@@ -55,11 +60,11 @@ dotenv.config();
 
 // Global crash guards (prevents network ECONNRESET, HTTP2 stream drops, or socket hiccups from crashing server)
 process.on('uncaughtException', (err) => {
-  console.error('[CRASH GUARD] Intercepted uncaughtException:', err?.message || err);
+  console.error('[CRASH GUARD] Intercepted uncaughtException:', sanitizeErrorMessage(err?.message || err));
 });
 
 process.on('unhandledRejection', (reason) => {
-  console.error('[CRASH GUARD] Intercepted unhandledRejection:', reason?.message || reason);
+  console.error('[CRASH GUARD] Intercepted unhandledRejection:', sanitizeErrorMessage(reason?.message || reason));
 });
 
 const app = express();
@@ -77,99 +82,8 @@ app.set('io', io);
 agentEventBus.setSocketIO(io);
 EvolutionOrchestrator.setSocketIO(io);
 
-// Socket.io connection-level JWT authentication middleware
-io.use(async (socket, next) => {
-  try {
-    let token = socket.handshake.auth?.token || socket.handshake.headers?.authorization;
-    if (token && typeof token === 'string' && token.startsWith('Bearer ')) {
-      token = token.slice(7);
-    }
-
-    if (!token) {
-      return next(new Error('Authentication required. No token provided.'));
-    }
-
-    let decoded;
-    try {
-      decoded = verifyToken(token);
-    } catch (tokenErr) {
-      return next(new Error('Authentication failed: ' + tokenErr.message));
-    }
-
-    if (!decoded || !decoded.userId || !mongoose.Types.ObjectId.isValid(decoded.userId)) {
-      return next(new Error('User not found or session expired.'));
-    }
-
-    const user = await User.findById(decoded.userId).select('-passwordHash').lean();
-
-    if (!user) {
-      return next(new Error('User not found or session expired.'));
-    }
-
-    if (user.isActive === false) {
-      return next(new Error('Account has been deactivated or suspended.'));
-    }
-
-    const userTokenVersion = user.tokenVersion || 0;
-    if (decoded.tokenVersion !== undefined && decoded.tokenVersion < userTokenVersion) {
-      return next(new Error('Session has been revoked. Please log in again.'));
-    }
-
-    socket.data.user = user;
-    socket.data.userId = user._id.toString();
-    socket.data.role = user.role;
-    socket.data.workspaceId = user.workspaceId ? user.workspaceId.toString() : null;
-
-    next();
-  } catch (err) {
-    return next(new Error('Authentication failed: ' + err.message));
-  }
-});
-
-// Socket connection and room assignment
-io.on('connection', (socket) => {
-  // Join platform-wide superadmin feed if superadmin
-  if (socket.data.role === 'superadmin') {
-    socket.join('superadmin_feed');
-  }
-
-  // Join specific workspace room with strict tenant isolation
-  socket.on('joinWorkspace', (workspaceId) => {
-    if (!workspaceId) return;
-
-    const requestedWs = workspaceId.toString();
-    const authorizedWs = socket.data.workspaceId ? socket.data.workspaceId.toString() : null;
-    const isSuperadmin = socket.data.role === 'superadmin';
-
-    if (requestedWs === 'superadmin_feed' && !isSuperadmin) {
-      socket.emit('error:forbidden', {
-        success: false,
-        message: 'Security & Privacy Policy Violation: superadmin_feed is strictly reserved for superadmin users.',
-      });
-      return;
-    }
-
-    // Strict multi-tenant isolation check:
-    if (!isSuperadmin && (!authorizedWs || requestedWs !== authorizedWs)) {
-      console.warn(`[SECURITY] Socket ${socket.id} (user ${socket.data.userId}) attempted unauthorized join to workspace ${requestedWs}`);
-      socket.emit('error:forbidden', {
-        success: false,
-        message: 'Security & Privacy Policy Violation: Cross-tenant room subscription is strictly forbidden.',
-      });
-      return;
-    }
-
-    socket.join(requestedWs);
-  });
-
-  socket.on('leaveWorkspace', (workspaceId) => {
-    if (workspaceId) {
-      socket.leave(workspaceId.toString());
-    }
-  });
-
-  socket.on('disconnect', () => { });
-});
+// Socket.io connection-level JWT authentication and MongoDB-verified tenant room isolation
+configureSocketServer(io);
 
 // Middlewares
 app.use(cors());
@@ -182,6 +96,7 @@ app.use(
   })
 );
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(noSqlInjectionGuard);
 
 // Serve static client public files (uploads, media, audio)
 // Initialize multi-tenant storage directories and local published delivery ONLY when local storage is active
@@ -322,14 +237,8 @@ app.use(['/published', '/uploads'], (req, res) => {
   res.status(404).json({ success: false, message: 'Media asset not found' });
 });
 
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error('[Server Error]:', err);
-  res.status(500).json({
-    success: false,
-    message: err.message || 'Internal Server Error',
-  });
-});
+// Global Error Handler (sanitized)
+app.use(globalErrorHandler);
 
 const PORT = process.env.PORT || 5000;
 

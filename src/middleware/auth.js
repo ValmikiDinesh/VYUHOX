@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { verifyToken } from '../config/jwt.js';
 import { User } from '../models/User.js';
+import { requireSuperAdmin as _requireSuperAdmin, sanitizeErrorMessage } from './security.js';
+
+export const requireSuperAdmin = _requireSuperAdmin;
 
 export const authMiddleware = async (req, res, next) => {
   try {
@@ -12,33 +15,58 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     if (!token) {
-      return res.status(401).json({ success: false, message: 'Authentication required. No token provided.' });
+      return res.status(401).json({
+        success: false,
+        code: 'AUTH_REQUIRED',
+        message: 'Authentication required. No token provided.',
+      });
     }
 
     let decoded;
     try {
       decoded = verifyToken(token);
     } catch (err) {
-      return res.status(401).json({ success: false, message: 'Invalid or expired token', error: err.message });
+      const code = err?.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'TOKEN_INVALID';
+      return res.status(401).json({
+        success: false,
+        code,
+        message: 'Invalid or expired token',
+      });
     }
 
     if (!decoded || !decoded.userId || !mongoose.Types.ObjectId.isValid(decoded.userId)) {
-      return res.status(401).json({ success: false, message: 'User not found or session expired.' });
+      return res.status(401).json({
+        success: false,
+        code: 'TOKEN_INVALID',
+        message: 'User not found or session expired.',
+      });
     }
 
     const user = await User.findById(decoded.userId).select('-passwordHash').lean();
 
     if (!user) {
-      return res.status(401).json({ success: false, message: 'User not found or session expired.' });
+      return res.status(401).json({
+        success: false,
+        code: 'TOKEN_INVALID',
+        message: 'User not found or session expired.',
+      });
     }
 
     if (user.isActive === false) {
-      return res.status(403).json({ success: false, message: 'Account has been deactivated or suspended.' });
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN',
+        message: 'Account has been deactivated or suspended.',
+      });
     }
 
     const userTokenVersion = user.tokenVersion || 0;
     if (decoded.tokenVersion !== undefined && decoded.tokenVersion < userTokenVersion) {
-      return res.status(401).json({ success: false, message: 'Session has been revoked. Please log in again.' });
+      return res.status(401).json({
+        success: false,
+        code: 'TOKEN_INVALID',
+        message: 'Session has been revoked. Please log in again.',
+      });
     }
 
     req.user = user;
@@ -59,11 +87,20 @@ export const authMiddleware = async (req, res, next) => {
       req.workspaceId = userWsId || (user.role === 'superadmin' ? requestedWsId : null);
     }
 
+    req.workspace = req.workspaceId ? { _id: req.workspaceId } : null;
+
     next();
   } catch (error) {
-    return res.status(401).json({ success: false, message: 'Invalid or expired token', error: error.message });
+    console.error('[AuthMiddleware Error]:', sanitizeErrorMessage(error?.message || String(error)));
+    return res.status(503).json({
+      success: false,
+      code: 'AUTH_SERVICE_UNAVAILABLE',
+      message: 'Authentication verification temporarily unavailable.',
+    });
   }
 };
+
+export const requireAuth = authMiddleware;
 
 /**
  * verifyWorkspaceAccess

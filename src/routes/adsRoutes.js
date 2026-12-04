@@ -28,6 +28,7 @@ import { CreativeDirectorAgent } from '../services/ads/CreativeDirectorAgent.js'
 import { MultiProviderVisualGateway } from '../services/visual/MultiProviderVisualGateway.js';
 import { UniversalBusinessContext } from '../services/ai/UniversalBusinessContext.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { validateWebhookHmacTimingSafe } from '../middleware/security.js';
 
 const router = express.Router();
 
@@ -593,14 +594,19 @@ router.post('/campaigns/:id/toggle', authMiddleware, async (req, res) => {
 
 // Also support PATCH /campaigns/:id/toggle for compatibility
 router.patch('/campaigns/:id/toggle', authMiddleware, async (req, res) => {
-  const campaign = await AdCampaign.findById(req.params.id);
-  if (!campaign) return res.status(404).json({ success: false, message: 'Campaign not found' });
-  if (req.user?.role !== 'superadmin' && campaign.workspaceId.toString() !== req.workspaceId?.toString()) {
-    return res.status(403).json({ success: false, message: 'Forbidden: Access to another client campaign is prohibited.' });
+  try {
+    const campaign = await AdCampaign.findById(req.params.id);
+    if (!campaign) return res.status(404).json({ success: false, message: 'Campaign not found' });
+    if (req.user?.role !== 'superadmin' && campaign.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({ success: false, code: 'FORBIDDEN_WORKSPACE_ACCESS', error: 'FORBIDDEN_WORKSPACE_ACCESS', message: 'Forbidden: Access to another client campaign is prohibited.' });
+    }
+    campaign.status = campaign.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
+    await campaign.save();
+    return res.json({ success: true, campaign, message: `Campaign is now ${campaign.status}!` });
+  } catch (error) {
+    console.error('[AdsRoutes] PATCH toggle error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to toggle campaign status' });
   }
-  campaign.status = campaign.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
-  await campaign.save();
-  return res.json({ success: true, campaign, message: `Campaign is now ${campaign.status}!` });
 });
 
 /**
@@ -935,6 +941,20 @@ router.post('/google/audit-store', authMiddleware, async (req, res) => {
  */
 router.post('/webhooks/rejection', async (req, res) => {
   try {
+    const appSecret = process.env.META_APP_SECRET || process.env.ADS_WEBHOOK_SECRET || '';
+    const sigHeader = req.headers['x-hub-signature-256'] || req.headers['x-ads-signature-256'];
+    if (appSecret || sigHeader) {
+      const valid = validateWebhookHmacTimingSafe({
+        rawBody: req.rawBody || JSON.stringify(req.body || {}),
+        signature: sigHeader,
+        secret: appSecret,
+        prefix: 'sha256=',
+      });
+      if (!valid) {
+        return res.status(401).json({ success: false, code: 'WEBHOOK_SIGNATURE_INVALID', message: 'Invalid ad webhook signature.' });
+      }
+    }
+
     const { externalAdId, creativeId, rejectionCode, policyDetails, platform = 'META' } = req.body;
     console.log(`[AdsWebhook] Received ${platform} rejection webhook for Ad: ${externalAdId || creativeId}`);
 

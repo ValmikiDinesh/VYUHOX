@@ -9,7 +9,7 @@
 import express from 'express';
 import dns from 'dns/promises';
 import mongoose from 'mongoose';
-import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
 import { DigitalPrAgent } from '../services/seo/DigitalPrAgent.js';
 import { AeoSchemaService } from '../services/seo/AeoSchemaService.js';
 import { LiveSeoCrawlerService } from '../services/seo/LiveSeoCrawlerService.js';
@@ -145,7 +145,7 @@ OUTPUT STRICT JSON:
     let resultJson = null;
     try {
       const llmRes = await LlmGatewayService.execute({
-        workspaceId: req.user?.workspaceId || req.body?.workspaceId || null,
+        workspaceId: req.user?.workspaceId || null,
         module: 'seoAeo',
         tier: 'balanced',
         prompt,
@@ -258,9 +258,9 @@ router.post('/dns-lookup', async (req, res) => {
  * 4. GET /api/seo-tools/aeo-pack/:workspaceId
  * Returns the complete AEO Optimization Pack for a client workspace
  */
-router.get('/aeo-pack/:workspaceId', async (req, res) => {
+router.get('/aeo-pack/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.params;
+    const workspaceId = req.workspaceId;
     const aeoPack = await AeoSchemaService.generateClientAeoPack(workspaceId);
     return res.json({ success: true, aeoPack });
   } catch (error) {
@@ -281,13 +281,10 @@ router.get('/master-schema', (req, res) => {
 /**
  * 6. Digital PR Endpoints
  */
-router.get('/digital-pr/pitches', async (req, res) => {
+router.get('/digital-pr/pitches', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.query;
-    let ws = null;
-    if (workspaceId) {
-      ws = await Workspace.findById(workspaceId).lean();
-    }
+    const workspaceId = req.workspaceId;
+    const ws = workspaceId ? await Workspace.findById(workspaceId).lean() : null;
     await DigitalPrAgent.syncOpportunities(ws);
     const pitches = await JournalistPitch.find().sort({ createdAt: -1 });
     return res.json({ success: true, pitches });
@@ -297,14 +294,12 @@ router.get('/digital-pr/pitches', async (req, res) => {
   }
 });
 
-router.post('/digital-pr/generate-pitch', async (req, res) => {
+router.post('/digital-pr/generate-pitch', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { pitchId, founderInfo, workspaceId } = req.body;
+    const { pitchId, founderInfo } = req.body;
+    const workspaceId = req.workspaceId;
     if (!pitchId) return res.status(400).json({ success: false, message: 'pitchId required' });
-    let ws = null;
-    if (workspaceId) {
-      ws = await Workspace.findById(workspaceId).lean();
-    }
+    const ws = workspaceId ? await Workspace.findById(workspaceId).lean() : null;
     const pitch = await DigitalPrAgent.generatePitchQuote(pitchId, founderInfo, ws);
     return res.json({ success: true, pitch });
   } catch (error) {
@@ -313,7 +308,7 @@ router.post('/digital-pr/generate-pitch', async (req, res) => {
   }
 });
 
-router.post('/digital-pr/submit', async (req, res) => {
+router.post('/digital-pr/submit', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const { pitchId } = req.body;
     if (!pitchId) return res.status(400).json({ success: false, message: 'pitchId required' });
@@ -325,7 +320,7 @@ router.post('/digital-pr/submit', async (req, res) => {
   }
 });
 
-router.post('/digital-pr/mark-accepted', async (req, res) => {
+router.post('/digital-pr/mark-accepted', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const { pitchId, backlinkUrl } = req.body;
     if (!pitchId) return res.status(400).json({ success: false, message: 'pitchId required' });
@@ -341,9 +336,10 @@ router.post('/digital-pr/mark-accepted', async (req, res) => {
  * 7. POST /api/seo-tools/auto-pilot/toggle
  * Toggle 24/7 Autonomous AI Auto-Pilot for SEO/AEO
  */
-router.post('/auto-pilot/toggle', async (req, res) => {
+router.post('/auto-pilot/toggle', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId, enabled } = req.body;
+    const { enabled } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
     const ws = await Workspace.findById(workspaceId);
     if (!ws) return res.status(404).json({ success: false, message: 'Workspace not found' });
@@ -366,9 +362,9 @@ router.post('/auto-pilot/toggle', async (req, res) => {
  * 8. POST /api/seo-tools/one-click-launch
  * 1-Click Launch AI SEO & AEO Engine
  */
-router.post('/one-click-launch', async (req, res) => {
+router.post('/one-click-launch', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
-    const { workspaceId } = req.body;
+    const workspaceId = req.workspaceId;
     if (!workspaceId) return res.status(400).json({ success: false, message: 'workspaceId is required' });
     const ws = await Workspace.findById(workspaceId);
     if (!ws) return res.status(404).json({ success: false, message: 'Workspace not found' });

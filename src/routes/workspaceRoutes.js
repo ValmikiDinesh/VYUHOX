@@ -26,7 +26,9 @@ import { SocialAccountConfig } from '../models/SocialAccountConfig.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { VoiceAgentConfig } from '../models/VoiceAgentConfig.js';
 import { A2PRegistration } from '../models/A2PRegistration.js';
-import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { AuditLog } from '../models/AuditLog.js';
+import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
+import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
 
 const router = express.Router();
 
@@ -225,7 +227,7 @@ router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
       return res.status(404).json({ success: false, message: 'Workspace not found' });
     }
 
-    // Strict Mutation Guard: Clients can NEVER mutate billingRegion, currency, or paymentGateway
+    // Strict Mutation Guard: Clients can NEVER mutate privileged tenancy/billing/role fields
     if (!isSuperAdmin) {
       if (
         (req.body.currency && req.body.currency !== existing.currency) ||
@@ -243,18 +245,18 @@ router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
     const { name, industry, domain, operatingMode, branding, logo, businessCategory, businessModelDescription, gstin } = req.body;
     const updateData = {};
 
-    if (name) updateData.name = name;
-    if (industry) updateData.industry = industry;
-    if (domain !== undefined) updateData.domain = domain;
-    if (businessCategory !== undefined) updateData.businessCategory = businessCategory;
-    if (businessModelDescription !== undefined) updateData.businessModelDescription = businessModelDescription;
-    if (operatingMode) updateData.operatingMode = operatingMode;
-    if (logo !== undefined) updateData.logo = logo;
-    if (branding) updateData.branding = branding;
-    if (gstin !== undefined) updateData.gstin = gstin;
-    if (req.body.byocEnabled !== undefined) updateData.byocEnabled = req.body.byocEnabled;
-    if (req.body.ownerPhone !== undefined) updateData.ownerPhone = req.body.ownerPhone;
-    if (req.body.dedicatedCallerId !== undefined) updateData.dedicatedCallerId = req.body.dedicatedCallerId;
+    if (name !== undefined && typeof name === 'string') updateData.name = name;
+    if (industry !== undefined && typeof industry === 'string') updateData.industry = industry;
+    if (domain !== undefined && typeof domain === 'string') updateData.domain = domain;
+    if (businessCategory !== undefined && typeof businessCategory === 'string') updateData.businessCategory = businessCategory;
+    if (businessModelDescription !== undefined && typeof businessModelDescription === 'string') updateData.businessModelDescription = businessModelDescription;
+    if (operatingMode && ['TOOL', 'AI_COMPANY'].includes(operatingMode)) updateData.operatingMode = operatingMode;
+    if (logo !== undefined && typeof logo === 'string') updateData.logo = logo;
+    if (branding && typeof branding === 'object' && !Array.isArray(branding)) updateData.branding = branding;
+    if (gstin !== undefined && typeof gstin === 'string') updateData.gstin = gstin;
+    if (req.body.byocEnabled !== undefined) updateData.byocEnabled = Boolean(req.body.byocEnabled);
+    if (req.body.ownerPhone !== undefined && typeof req.body.ownerPhone === 'string') updateData.ownerPhone = req.body.ownerPhone;
+    if (req.body.dedicatedCallerId !== undefined && typeof req.body.dedicatedCallerId === 'string') updateData.dedicatedCallerId = req.body.dedicatedCallerId;
 
     if (isSuperAdmin) {
       if (req.body.baseCountry !== undefined) updateData.baseCountry = req.body.baseCountry;
@@ -309,12 +311,13 @@ router.put('/:id/billing-region', authMiddleware, async (req, res) => {
 
     // Audit log
     await AuditLog.create({
-      workspaceId: workspace._id,
-      userId: req.user._id,
-      userEmail: req.user.email,
-      action: 'SUPERADMIN_OVERRIDE_BILLING_REGION',
-      category: 'BILLING',
-      details: {
+      adminEmail: req.user.email,
+      adminName: req.user.name || 'Super Admin',
+      actionType: 'BILLING_REGION_OVERRIDE',
+      targetWorkspaceId: workspace._id,
+      targetWorkspaceName: workspace.name,
+      details: `Super Admin overrode billing region to ${targetRegion} (${targetCountry}, ${targetCurrency}, ${targetGateway})`,
+      metadata: {
         newCountry: targetCountry,
         newRegion: targetRegion,
         newCurrency: targetCurrency,
@@ -361,7 +364,7 @@ router.patch('/:id/operating-mode', authMiddleware, verifyWorkspaceAccess('id'),
 });
 
 // PATCH /api/workspaces/:id/superadmin-manage - Master control for superadmin over workspace features
-router.patch('/:id/superadmin-manage', authMiddleware, async (req, res) => {
+router.patch('/:id/superadmin-manage', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { operatingMode, planTier, hiredAgents, addCreditsUSD } = req.body;
     const updateObj = {};
@@ -381,22 +384,18 @@ router.patch('/:id/superadmin-manage', authMiddleware, async (req, res) => {
 
     let updatedWallet = null;
     if (addCreditsUSD && Number(addCreditsUSD) > 0) {
-      updatedWallet = await Wallet.findOneAndUpdate(
-        { workspaceId: workspace._id },
-        {
-          $inc: { balanceUSD: Number(addCreditsUSD) },
-          $push: {
-            transactions: {
-              type: 'BONUS',
-              amountUSD: Number(addCreditsUSD),
-              description: 'Super Admin Courtesy Credit Grant',
-              referenceId: `ADMIN_GRANT_${Date.now()}`,
-              createdAt: new Date(),
-            },
-          },
-        },
-        { new: true, upsert: true }
-      );
+      const refId = `ADMIN_GRANT_${workspace._id}_${Date.now()}`;
+      const creditResult = await WalletLedgerService.recordCredit({
+        workspaceId: workspace._id,
+        amountUSD: Number(addCreditsUSD),
+        description: 'Super Admin Courtesy Credit Grant',
+        referenceId: refId,
+        gateway: 'SUPERADMIN_DIRECT',
+        actorType: 'SUPERADMIN',
+        actorId: req.user._id,
+        metadata: { actorEmail: req.user.email },
+      });
+      updatedWallet = creditResult.wallet || (await Wallet.findOne({ workspaceId: workspace._id }));
     }
 
     return res.json({ success: true, workspace, wallet: updatedWallet });

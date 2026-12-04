@@ -17,14 +17,20 @@ import { WholesaleTelemetryService } from '../services/WholesaleTelemetryService
 import { PaymentWebhookService } from '../services/billing/PaymentWebhookService.js';
 import { CurrencyExchangeService } from '../services/billing/CurrencyExchangeService.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { stripMassAssignmentFields } from '../middleware/security.js';
+import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
 
 const router = express.Router();
 
 // Role-based access guard: Superadmin required for platform-wide metrics & controls
 const requireSuperAdmin = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ success: false, code: 'AUTH_REQUIRED', message: 'Authentication required.' });
+  }
   if (req.user?.role !== 'superadmin') {
     return res.status(403).json({
       success: false,
+      code: 'FORBIDDEN',
       error: 'FORBIDDEN_SUPERADMIN_REQUIRED',
       message: 'Access denied: Super Admin authorization is required.',
     });
@@ -219,7 +225,7 @@ router.post('/plans', authMiddleware, requireSuperAdmin, async (req, res) => {
 router.put('/plans/:id', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+    const updateData = stripMassAssignmentFields(req.body, ['_id']);
 
     const updatedPlan = await PricingPlan.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
     if (!updatedPlan) {
@@ -1563,38 +1569,38 @@ router.post('/inject-wallet-credit', authMiddleware, requireSuperAdmin, async (r
     }
 
     const numericAmount = Number(amountUSD);
-    let wallet = await Wallet.findOne({ workspaceId });
-    if (!wallet) {
-      wallet = new Wallet({ workspaceId, balanceUSD: 0 });
-    }
+    const actualAdminEmail = req.user?.email || adminEmail;
+    const actualAdminName = req.user?.name || adminName;
+    const refId = `ADM-INJ-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
-    const previousBalance = wallet.balanceUSD;
-    wallet.balanceUSD = Math.round((wallet.balanceUSD + numericAmount) * 100) / 100;
-    wallet.transactions.push({
-      type: 'CREDIT',
+    const creditResult = await WalletLedgerService.recordCredit({
+      workspaceId,
       amountUSD: numericAmount,
-      description: `Manual Injection by ${adminName}: ${reason}`,
-      timestamp: new Date(),
-      referenceId: `ADM-INJ-${Date.now().toString().slice(-6)}`,
+      description: `Manual Injection by ${actualAdminName}: ${reason}`,
+      referenceId: refId,
+      gateway: 'SUPERADMIN_DIRECT',
+      actorType: 'SUPERADMIN',
+      actorId: req.user?._id || null,
+      metadata: { reason, adminEmail: actualAdminEmail },
     });
 
-    await wallet.save();
-
+    const newBalance = creditResult.balanceUSD;
+    const previousBalance = Math.round((newBalance - numericAmount) * 100) / 100;
     const workspace = await Workspace.findById(workspaceId).select('name ownerEmail').lean();
 
     await AuditLog.create({
-      adminEmail,
-      adminName,
+      adminEmail: actualAdminEmail,
+      adminName: actualAdminName,
       actionType: 'WALLET_CREDITED',
       targetWorkspaceId: workspaceId,
       targetWorkspaceName: workspace?.name || 'Workspace',
       details: `Injected $${numericAmount.toFixed(2)} USD into wallet. Reason: ${reason}`,
-      metadata: { previousBalance, newBalance: wallet.balanceUSD, reason },
+      metadata: { previousBalance, newBalance, reason },
     });
 
     if (io) {
       io.to(workspaceId.toString()).emit('wallet:balance_updated', {
-        balanceUSD: wallet.balanceUSD,
+        balanceUSD: newBalance,
         creditedAmount: numericAmount,
         reason,
       });
@@ -1603,7 +1609,7 @@ router.post('/inject-wallet-credit', authMiddleware, requireSuperAdmin, async (r
     return res.json({
       success: true,
       message: `Successfully credited $${numericAmount.toFixed(2)} USD to ${workspace?.name || 'workspace'}`,
-      balanceUSD: wallet.balanceUSD,
+      balanceUSD: newBalance,
     });
   } catch (error) {
     console.error('[BillingRoutes] Error injecting credit:', error);

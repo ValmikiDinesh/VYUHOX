@@ -393,7 +393,7 @@ router.post('/send', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
 
     // 5. Emit Socket.io events
     const io = req.app.get('io');
-    if (io) {
+    if (io && conv) {
       const populatedConv = await Conversation.findById(conv._id).populate('leadId').lean();
       io.to(effectiveWorkspaceId.toString()).emit('message:sent', { message, conversation: populatedConv });
       io.to(effectiveWorkspaceId.toString()).emit('conversation:updated', { conversation: populatedConv });
@@ -718,7 +718,12 @@ router.post('/ai-suggest', authMiddleware, verifyWorkspaceAccess('workspaceId'),
     }
 
     if (!lead && leadId) {
-      lead = await Lead.findById(leadId);
+      const scopedWs = wsId || req.workspaceId;
+      lead = await Lead.findOne(
+        scopedWs && req.user?.role !== 'superadmin'
+          ? { _id: leadId, workspaceId: scopedWs }
+          : { _id: leadId, ...(req.user?.role === 'superadmin' ? {} : { workspaceId: req.workspaceId }) }
+      );
     }
 
     const sentimentResult = await SentimentClassifier.classify(contentToAnalyze || '');
@@ -982,7 +987,10 @@ router.post('/conversations/:conversationId/takeover', authMiddleware, verifyWor
     const { conversationId } = req.params;
     const { takenOverByHuman = true, repName = 'Support Agent', repId = null } = req.body;
 
-    const conv = await Conversation.findById(conversationId);
+    const query = req.user?.role === 'superadmin'
+      ? { _id: conversationId }
+      : { _id: conversationId, workspaceId: req.workspaceId };
+    const conv = await Conversation.findOne(query);
     if (!conv) {
       return res.status(404).json({ success: false, message: 'Conversation not found' });
     }
@@ -1025,7 +1033,10 @@ router.post('/conversations/:conversationId/notes', authMiddleware, verifyWorksp
       return res.status(400).json({ success: false, message: 'Note content cannot be empty' });
     }
 
-    const conv = await Conversation.findById(conversationId);
+    const query = req.user?.role === 'superadmin'
+      ? { _id: conversationId }
+      : { _id: conversationId, workspaceId: req.workspaceId };
+    const conv = await Conversation.findOne(query);
     if (!conv) {
       return res.status(404).json({ success: false, message: 'Conversation not found' });
     }
@@ -1067,7 +1078,10 @@ router.post('/conversations/:conversationId/assign', authMiddleware, verifyWorks
     const { conversationId } = req.params;
     const { repId, repName } = req.body;
 
-    const conv = await Conversation.findById(conversationId);
+    const query = req.user?.role === 'superadmin'
+      ? { _id: conversationId }
+      : { _id: conversationId, workspaceId: req.workspaceId };
+    const conv = await Conversation.findOne(query);
     if (!conv) {
       return res.status(404).json({ success: false, message: 'Conversation not found' });
     }

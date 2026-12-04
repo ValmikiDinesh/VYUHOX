@@ -24,6 +24,7 @@ export class AdOptimizerEngine {
     const actionsApplied = [];
 
     for (const campaign of campaigns) {
+      try {
       const { _id, campaignName, dailyBudget, status, targetCpa = 35, metrics = {} } = campaign;
       const spend = metrics.spend || campaign.totalSpend || 0;
       const conversions = metrics.conversions || 0;
@@ -151,6 +152,9 @@ export class AdOptimizerEngine {
           io.to(campaign.workspaceId.toString()).emit('ad:campaign_updated', { campaign });
         }
       }
+      } catch (campaignErr) {
+        console.error(`[AdOptimizer] Failed optimizing campaign ${campaign?._id}:`, campaignErr.message);
+      }
     }
 
     return {
@@ -166,6 +170,7 @@ export class AdOptimizerEngine {
  * Initializes the background recurring cron schedule
  */
 export const initAdOptimizerCron = (io = null) => {
+  if (process.env.NODE_ENV === 'test') return;
   if (cronInterval) clearInterval(cronInterval);
 
   console.log('[AdOptimizer] 24/7 Autonomous Paid Ads Budget Optimizer online (Interval: 10m)');

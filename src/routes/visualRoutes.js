@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { VisualAiService } from '../services/visual/VisualAiService.js';
 import { GtmStrategy } from '../models/GtmStrategy.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
@@ -258,33 +259,51 @@ router.post('/canva/autofill', authMiddleware, verifyWorkspaceAccess('workspaceI
  * POST /api/visual/generate-deck
  * Generate an executive 6-slide Pitch Deck for GTM Strategy
  */
-router.post('/generate-deck', async (req, res) => {
+router.post('/generate-deck', authMiddleware, async (req, res) => {
   try {
     const { strategyId, strategy: directStrategy } = req.body;
     let strategyData = directStrategy;
 
     if (!strategyData && strategyId) {
-      strategyData = await GtmStrategy.findById(strategyId).lean();
+      if (!mongoose.Types.ObjectId.isValid(strategyId)) {
+        return res.status(400).json({ success: false, message: 'Invalid strategyId' });
+      }
+      const query = req.user.role === 'superadmin'
+        ? { _id: strategyId }
+        : { _id: strategyId, workspaceId: req.workspaceId };
+      strategyData = await GtmStrategy.findOne(query).lean();
+      if (!strategyData) {
+        return res.status(404).json({ success: false, message: 'Strategy not found' });
+      }
     }
 
     const deck = VisualAiService.generatePitchDeck(strategyData);
     return res.json(deck);
   } catch (error) {
     console.error('[VisualRoutes] Deck generation failed:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Deck generation failed' });
   }
 });
 
 /**
  * POST /api/visual/download-pptx
  */
-router.post('/download-pptx', async (req, res) => {
+router.post('/download-pptx', authMiddleware, async (req, res) => {
   try {
     const { strategyId, strategy: directStrategy } = req.body;
     let strategyData = directStrategy;
 
     if (!strategyData && strategyId) {
-      strategyData = await GtmStrategy.findById(strategyId).lean();
+      if (!mongoose.Types.ObjectId.isValid(strategyId)) {
+        return res.status(400).json({ success: false, message: 'Invalid strategyId' });
+      }
+      const query = req.user.role === 'superadmin'
+        ? { _id: strategyId }
+        : { _id: strategyId, workspaceId: req.workspaceId };
+      strategyData = await GtmStrategy.findOne(query).lean();
+      if (!strategyData) {
+        return res.status(404).json({ success: false, message: 'Strategy not found' });
+      }
     }
 
     const buffer = await VisualAiService.generatePptxBuffer(strategyData);
@@ -296,20 +315,29 @@ router.post('/download-pptx', async (req, res) => {
     return res.send(buffer);
   } catch (error) {
     console.error('[VisualRoutes] PPTX generation error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'PPTX generation failed' });
   }
 });
 
 /**
  * GET /api/visual/download-pptx
  */
-router.get('/download-pptx', async (req, res) => {
+router.get('/download-pptx', authMiddleware, async (req, res) => {
   try {
     const { strategyId } = req.query;
     let strategyData = null;
 
     if (strategyId) {
-      strategyData = await GtmStrategy.findById(strategyId).lean();
+      if (!mongoose.Types.ObjectId.isValid(strategyId)) {
+        return res.status(400).json({ success: false, message: 'Invalid strategyId' });
+      }
+      const query = req.user.role === 'superadmin'
+        ? { _id: strategyId }
+        : { _id: strategyId, workspaceId: req.workspaceId };
+      strategyData = await GtmStrategy.findOne(query).lean();
+      if (!strategyData) {
+        return res.status(404).json({ success: false, message: 'Strategy not found' });
+      }
     }
 
     const buffer = await VisualAiService.generatePptxBuffer(strategyData);
@@ -328,20 +356,29 @@ router.get('/download-pptx', async (req, res) => {
 /**
  * POST /api/visual/funnel-flow
  */
-router.post('/funnel-flow', async (req, res) => {
+router.post('/funnel-flow', authMiddleware, async (req, res) => {
   try {
     const { strategyId, strategy: directStrategy } = req.body;
     let strategyData = directStrategy;
 
     if (!strategyData && strategyId) {
-      strategyData = await GtmStrategy.findById(strategyId).lean();
+      if (!mongoose.Types.ObjectId.isValid(strategyId)) {
+        return res.status(400).json({ success: false, message: 'Invalid strategyId' });
+      }
+      const query = req.user.role === 'superadmin'
+        ? { _id: strategyId }
+        : { _id: strategyId, workspaceId: req.workspaceId };
+      strategyData = await GtmStrategy.findOne(query).lean();
+      if (!strategyData) {
+        return res.status(404).json({ success: false, message: 'Strategy not found' });
+      }
     }
 
     const flow = VisualAiService.generateFunnelFlow(strategyData);
     return res.json({ success: true, flow });
   } catch (error) {
     console.error('[VisualRoutes] Funnel flow generation failed:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Funnel flow generation failed' });
   }
 });
 

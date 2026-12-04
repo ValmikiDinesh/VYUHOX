@@ -11,6 +11,7 @@
 import mongoose from 'mongoose';
 import { AdCampaign } from '../../models/AdCampaign.js';
 import { AdPayloadSchemaValidator } from './AdPayloadSchemaValidator.js';
+import { LiveSeoCrawlerService } from '../seo/LiveSeoCrawlerService.js';
 
 export class GoogleAdsService {
   /**
@@ -199,9 +200,19 @@ export class GoogleAdsService {
     if (!targetUrl.startsWith('http')) targetUrl = `https://${targetUrl}`;
 
     try {
-      const resp = await fetch(targetUrl, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' },
+      const { response: resp } = await LiveSeoCrawlerService.safeFetch(targetUrl, {
+        timeoutMs: 8000,
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VYUHOX-MerchantAudit/2.0; +https://vyuhox.com/bot)' },
       });
+      if (!resp) {
+        return {
+          success: false,
+          targetUrl,
+          isCompliant: false,
+          error: 'Target store unreachable.',
+          missingRequirements: ['Unable to crawl site URL. Ensure domain is live and accessible via HTTPS.'],
+        };
+      }
       const html = await resp.text();
 
       const hasRefund = /refund|return policy|returns & refunds/i.test(html);

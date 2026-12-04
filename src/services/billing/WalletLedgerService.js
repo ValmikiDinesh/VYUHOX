@@ -15,6 +15,7 @@ export class WalletLedgerService {
     amountUSD,
     description,
     referenceId,
+    idempotencyKey = null,
     gateway = 'INTERNAL',
     gatewayEventId = null,
     orderId = null,
@@ -23,12 +24,15 @@ export class WalletLedgerService {
     metadata = {},
     session = null,
   }) {
-    if (!workspaceId || amountUSD <= 0) {
+    if (!workspaceId || !amountUSD || Number(amountUSD) <= 0) {
       throw new Error('Valid workspaceId and positive amountUSD are required for credit.');
     }
 
-    const cleanAmount = Math.round(amountUSD * 100) / 100;
-    const ref = referenceId || `CR_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const cleanAmount = Math.round(Number(amountUSD) * 100) / 100;
+    const ref =
+      referenceId ||
+      idempotencyKey ||
+      `CR_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
     const executeOperation = async (activeSession) => {
       // Prevent duplicate referenceId in ledger
@@ -41,30 +45,35 @@ export class WalletLedgerService {
           wallet: currentWallet,
           ledger: existingEntry,
           balanceUSD: existingEntry.balanceAfterUSD,
+          newBalanceUSD: existingEntry.balanceAfterUSD,
           message: `Transaction ${ref} already recorded in ledger.`,
         };
       }
 
-      let wallet = await Wallet.findOne({ workspaceId }).session(activeSession);
-      if (!wallet) {
-        wallet = new Wallet({ workspaceId, balanceUSD: 0, transactions: [] });
+      const wallet = await Wallet.findOneAndUpdate(
+        { workspaceId },
+        {
+          $setOnInsert: { workspaceId },
+          $inc: { balanceUSD: cleanAmount },
+          $push: {
+            transactions: {
+              type: 'CREDIT',
+              amountUSD: cleanAmount,
+              description,
+              timestamp: new Date(),
+              referenceId: ref,
+            },
+          },
+        },
+        { new: true, upsert: true, session: activeSession }
+      );
+
+      const balanceAfterUSD = Math.round((wallet.balanceUSD || 0) * 100) / 100;
+      const balanceBeforeUSD = Math.round((balanceAfterUSD - cleanAmount) * 100) / 100;
+      if (wallet.balanceUSD !== balanceAfterUSD) {
+        await Wallet.updateOne({ _id: wallet._id }, { $set: { balanceUSD: balanceAfterUSD } }, { session: activeSession });
+        wallet.balanceUSD = balanceAfterUSD;
       }
-
-      const balanceBeforeUSD = wallet.balanceUSD || 0;
-      const balanceAfterUSD = Math.round((balanceBeforeUSD + cleanAmount) * 100) / 100;
-
-      wallet.balanceUSD = balanceAfterUSD;
-
-      // Dual-write to embedded array for 100% backward compatibility
-      wallet.transactions.push({
-        type: 'CREDIT',
-        amountUSD: cleanAmount,
-        description,
-        timestamp: new Date(),
-        referenceId: ref,
-      });
-
-      await wallet.save({ session: activeSession });
 
       // Append to decoupled WalletLedger
       const [ledger] = await WalletLedger.create(
@@ -95,6 +104,7 @@ export class WalletLedgerService {
         wallet,
         ledger,
         balanceUSD: balanceAfterUSD,
+        newBalanceUSD: balanceAfterUSD,
       };
     };
 
@@ -134,17 +144,21 @@ export class WalletLedgerService {
     amountUSD,
     description,
     referenceId,
+    idempotencyKey = null,
     actorType = 'AI_AGENT',
     actorId = null,
     metadata = {},
     session = null,
   }) {
-    if (!workspaceId || amountUSD <= 0) {
+    if (!workspaceId || !amountUSD || Number(amountUSD) <= 0) {
       throw new Error('Valid workspaceId and positive amountUSD are required for debit.');
     }
 
-    const cleanAmount = Math.round(amountUSD * 100) / 100;
-    const ref = referenceId || `DB_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const cleanAmount = Math.round(Number(amountUSD) * 100) / 100;
+    const ref =
+      referenceId ||
+      idempotencyKey ||
+      `DB_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
     const executeOperation = async (activeSession) => {
       const existingEntry = await WalletLedger.findOne({ referenceId: ref }).session(activeSession);
@@ -156,30 +170,44 @@ export class WalletLedgerService {
           wallet: currentWallet,
           ledger: existingEntry,
           balanceUSD: existingEntry.balanceAfterUSD,
+          newBalanceUSD: existingEntry.balanceAfterUSD,
           message: `Transaction ${ref} already recorded in ledger.`,
         };
       }
 
-      const wallet = await Wallet.findOne({ workspaceId }).session(activeSession);
-      if (!wallet || wallet.balanceUSD < cleanAmount) {
-        throw new Error(`Insufficient wallet balance ($${wallet?.balanceUSD || 0}) for required debit ($${cleanAmount}).`);
+      // Atomic conditional balance check + decrement prevents concurrent overdrafts / race conditions
+      const wallet = await Wallet.findOneAndUpdate(
+        { workspaceId, balanceUSD: { $gte: cleanAmount } },
+        {
+          $inc: { balanceUSD: -cleanAmount },
+          $push: {
+            transactions: {
+              type: 'DEBIT',
+              amountUSD: cleanAmount,
+              description,
+              timestamp: new Date(),
+              referenceId: ref,
+            },
+          },
+        },
+        { new: true, session: activeSession }
+      );
+
+      if (!wallet) {
+        const existingWallet = await Wallet.findOne({ workspaceId }).session(activeSession).lean();
+        const err = new Error(
+          `Insufficient wallet balance ($${existingWallet?.balanceUSD || 0}) for required debit ($${cleanAmount}).`
+        );
+        err.code = 'INSUFFICIENT_BALANCE';
+        throw err;
       }
 
-      const balanceBeforeUSD = wallet.balanceUSD;
-      const balanceAfterUSD = Math.round((balanceBeforeUSD - cleanAmount) * 100) / 100;
-
-      wallet.balanceUSD = balanceAfterUSD;
-
-      // Dual-write to embedded array
-      wallet.transactions.push({
-        type: 'DEBIT',
-        amountUSD: cleanAmount,
-        description,
-        timestamp: new Date(),
-        referenceId: ref,
-      });
-
-      await wallet.save({ session: activeSession });
+      const balanceAfterUSD = Math.max(0, Math.round((wallet.balanceUSD || 0) * 100) / 100);
+      const balanceBeforeUSD = Math.round((balanceAfterUSD + cleanAmount) * 100) / 100;
+      if (wallet.balanceUSD !== balanceAfterUSD) {
+        await Wallet.updateOne({ _id: wallet._id }, { $set: { balanceUSD: balanceAfterUSD } }, { session: activeSession });
+        wallet.balanceUSD = balanceAfterUSD;
+      }
 
       const [ledger] = await WalletLedger.create(
         [
@@ -207,6 +235,7 @@ export class WalletLedgerService {
         wallet,
         ledger,
         balanceUSD: balanceAfterUSD,
+        newBalanceUSD: balanceAfterUSD,
       };
     };
 

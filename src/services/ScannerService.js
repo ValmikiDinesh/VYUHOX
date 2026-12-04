@@ -26,11 +26,13 @@ export class ScannerService {
       if (url.includes('maps.app.goo.gl') || url.includes('goo.gl/maps')) {
         if (onProgress) onProgress(20, 'Resolving Google Maps short link...');
         try {
-          const resolved = await fetch(url, { method: 'GET', redirect: 'follow' });
-          if (resolved.url && !resolved.url.includes('maps.app.goo.gl')) {
-            url = resolved.url;
+          const { finalUrl } = await LiveSeoCrawlerService.safeFetch(url, { method: 'GET', timeoutMs: 6000 });
+          if (finalUrl && !finalUrl.includes('maps.app.goo.gl')) {
+            url = finalUrl;
           }
-        } catch (e) {}
+        } catch (e) {
+          if (e?.code === 'INVALID_OR_BLOCKED_URL') throw e;
+        }
       }
 
       const isGoogleMaps = /(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|maps\.google\.)/i.test(url);
@@ -104,11 +106,11 @@ export class ScannerService {
       // 2. Discover High-Priority Internal Links (sitemap.xml + nav DOM)
       if (onProgress) onProgress(35, `Discovering sitemap.xml & prioritizing high-signal internal pages...`);
       try {
-        const sitemapRes = await fetch(`${origin}/sitemap.xml`, {
-          signal: AbortSignal.timeout(3000),
+        const { response: sitemapRes } = await LiveSeoCrawlerService.safeFetch(`${origin}/sitemap.xml`, {
+          timeoutMs: 3000,
           headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VYUHOX/2.0; +https://vyuhox.ai/bot)' },
         });
-        if (sitemapRes.ok) {
+        if (sitemapRes?.ok) {
           const smXml = await sitemapRes.text();
           const smLinks = smXml.match(/<loc>(https?:\/\/[^<]+)<\/loc>/gi) || [];
           for (const loc of smLinks) {
@@ -167,12 +169,9 @@ export class ScannerService {
    * For Single Page Applications (SPAs / CSR), automatically discovers and parses client-side JavaScript bundles.
    */
   static async fetchAndParsePage(pageUrl, pageType = 'GENERAL', timeoutMs = 8000) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
     try {
-      const response = await fetch(pageUrl, {
-        signal: controller.signal,
+      const { response } = await LiveSeoCrawlerService.safeFetch(pageUrl, {
+        timeoutMs,
         headers: {
           'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 (compatible; VYUHOX/2.0; +https://vyuhox.ai/bot)',
@@ -182,10 +181,9 @@ export class ScannerService {
           Connection: 'close',
         },
       });
-      clearTimeout(timeoutId);
 
-      if (!response.ok) {
-        return { ok: false, status: response.status, url: pageUrl };
+      if (!response || !response.ok) {
+        return { ok: false, status: response?.status || 500, url: pageUrl };
       }
 
       const html = await response.text();
@@ -390,18 +388,15 @@ export class ScannerService {
 
         for (const scriptUrl of appScripts) {
           try {
-            const scriptCtrl = new AbortController();
-            const sTimeout = setTimeout(() => scriptCtrl.abort(), 6000);
-            const scriptRes = await fetch(scriptUrl, {
-              signal: scriptCtrl.signal,
+            const { response: scriptRes } = await LiveSeoCrawlerService.safeFetch(scriptUrl, {
+              timeoutMs: 6000,
               headers: {
                 'User-Agent': 'Mozilla/5.0 (compatible; VYUHOX/2.0; +https://vyuhox.ai/bot)',
                 Connection: 'close',
               },
             });
-            clearTimeout(sTimeout);
 
-            if (scriptRes.ok) {
+            if (scriptRes?.ok) {
               const js = await scriptRes.text();
 
               // Extract internal routes: path:"/..." or to:"/..."

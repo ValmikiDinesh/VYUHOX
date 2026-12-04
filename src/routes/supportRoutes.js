@@ -7,7 +7,9 @@ import { Wallet } from '../models/Wallet.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { Workspace } from '../models/Workspace.js';
-import { authMiddleware } from '../middleware/auth.js';
+import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
+import { escapeRegExp } from '../middleware/security.js';
+import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 
 const router = express.Router();
@@ -173,7 +175,7 @@ router.get('/attachment/:filename', authMiddleware, async (req, res) => {
           { workspaceId: userWsId },
           { userEmail },
         ],
-        'attachments.fileUrl': new RegExp(safeFilename),
+        'attachments.fileUrl': new RegExp(escapeRegExp(safeFilename)),
       });
 
       if (!authorizedTicket && req.user?.role !== 'workspace_owner') {
@@ -236,14 +238,11 @@ router.get('/announcement', async (req, res) => {
  * POST /api/support/ticket
  * Client endpoint: Submit a support ticket with auto-attached technical diagnostics
  */
-router.post('/ticket', async (req, res) => {
+router.post('/ticket', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const io = req.app.get('io');
     const {
-      workspaceId,
       workspaceName,
-      userId,
-      userEmail,
       userName,
       subject,
       message,
@@ -251,6 +250,9 @@ router.post('/ticket', async (req, res) => {
       diagnosticsSnapshot = {},
       attachments = [],
     } = req.body;
+    const workspaceId = req.workspaceId;
+    const userId = req.user._id;
+    const userEmail = req.user.email;
 
     if (!workspaceId || !userEmail || !subject || !message) {
       return res.status(400).json({
@@ -311,24 +313,28 @@ router.post('/ticket', async (req, res) => {
  * GET /api/support/tickets
  * Super Admin or Client: List tickets
  */
-router.get('/tickets', async (req, res) => {
+router.get('/tickets', authMiddleware, async (req, res) => {
   try {
     const { workspaceId, status, priority, limit = 100 } = req.query;
     const filter = {};
 
-    if (workspaceId) filter.workspaceId = workspaceId;
+    if (req.user?.role === 'superadmin') {
+      if (workspaceId) filter.workspaceId = workspaceId;
+    } else {
+      filter.workspaceId = req.workspaceId;
+    }
     if (status && status !== 'ALL') filter.status = status;
     if (priority && priority !== 'ALL') filter.priority = priority;
 
     const tickets = await SupportTicket.find(filter)
       .sort({ createdAt: -1 })
-      .limit(Number(limit))
+      .limit(Math.min(Number(limit) || 100, 500))
       .lean();
 
     return res.json({ success: true, count: tickets.length, tickets });
   } catch (error) {
     console.error('[SupportRoutes] Error listing tickets:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Failed to list tickets' });
   }
 });
 
@@ -336,7 +342,7 @@ router.get('/tickets', async (req, res) => {
  * PUT /api/support/tickets/:id
  * Super Admin: Update ticket status, resolution notes, and optionally inject wallet credit
  */
-router.put('/tickets/:id', async (req, res) => {
+router.put('/tickets/:id', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
     const { id } = req.params;
@@ -344,10 +350,10 @@ router.put('/tickets/:id', async (req, res) => {
       status,
       adminNotes,
       creditAmountUSD = 0,
-      adminEmail = 'founder@vyuhox.ai',
-      adminName = 'Super Admin',
       attachments = [],
     } = req.body;
+    const adminEmail = req.user.email;
+    const adminName = req.user.name || 'Super Admin';
 
     const ticket = await SupportTicket.findById(id);
     if (!ticket) {
@@ -364,29 +370,25 @@ router.put('/tickets/:id', async (req, res) => {
     let credited = 0;
     let updatedWalletBalance = null;
 
-    // Credit injection directly from support ticket resolution
+    // Credit injection directly from support ticket resolution via atomic ledger
     if (creditAmountUSD && Number(creditAmountUSD) > 0) {
       credited = Number(creditAmountUSD);
       ticket.creditedAmountUSD = (ticket.creditedAmountUSD || 0) + credited;
 
-      let wallet = await Wallet.findOne({ workspaceId: ticket.workspaceId });
-      if (!wallet) {
-        wallet = new Wallet({ workspaceId: ticket.workspaceId, balanceUSD: 0 });
-      }
-
-      wallet.balanceUSD = Math.round((wallet.balanceUSD + credited) * 100) / 100;
-      wallet.transactions.push({
-        type: 'CREDIT',
+      const refId = `SUP_${ticket.ticketNumber}_${Date.now()}`;
+      const creditResult = await WalletLedgerService.recordCredit({
+        workspaceId: ticket.workspaceId,
         amountUSD: credited,
         description: `Support Resolution Credit (Ticket #${ticket.ticketNumber}): ${adminNotes || 'Platform Compensation'}`,
-        timestamp: new Date(),
-        referenceId: ticket.ticketNumber,
+        referenceId: refId,
+        gateway: 'SUPERADMIN_DIRECT',
+        actorType: 'SUPERADMIN',
+        actorId: req.user._id,
+        metadata: { ticketNumber: ticket.ticketNumber, actorEmail: adminEmail },
       });
 
-      await wallet.save();
-      updatedWalletBalance = wallet.balanceUSD;
+      updatedWalletBalance = creditResult.balanceUSD ?? creditResult.wallet?.balanceUSD ?? null;
 
-      // Audit log entry for credit injection
       await AuditLog.create({
         adminEmail,
         adminName,
@@ -394,12 +396,16 @@ router.put('/tickets/:id', async (req, res) => {
         targetWorkspaceId: ticket.workspaceId,
         targetWorkspaceName: ticket.workspaceName,
         details: `Injected $${credited.toFixed(2)} USD via Support Ticket #${ticket.ticketNumber}`,
-        metadata: { ticketNumber: ticket.ticketNumber, previousBalance: wallet.balanceUSD - credited, newBalance: wallet.balanceUSD },
+        metadata: {
+          ticketNumber: ticket.ticketNumber,
+          previousBalance: updatedWalletBalance !== null ? Math.round((updatedWalletBalance - credited) * 100) / 100 : null,
+          newBalance: updatedWalletBalance,
+        },
       });
 
-      if (io) {
+      if (io && updatedWalletBalance !== null) {
         io.to(ticket.workspaceId.toString()).emit('wallet:balance_updated', {
-          balanceUSD: wallet.balanceUSD,
+          balanceUSD: updatedWalletBalance,
           creditedAmount: credited,
           ticketNumber: ticket.ticketNumber,
         });

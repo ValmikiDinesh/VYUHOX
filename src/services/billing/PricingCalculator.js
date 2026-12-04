@@ -5,7 +5,7 @@ import { CurrencyExchangeService } from './CurrencyExchangeService.js';
 export const AGENT_CATALOG = {
   CMO: {
     role: 'CMO',
-    name: 'Sophia Sterling',
+    name: 'Ethan',
     title: 'AI Chief Marketing Officer',
     monthlyCost: 49,
     description: 'Directs lead scrapers, generates 4-phase viral Reels, and iterates ad creatives based on objection feedback.',
@@ -15,7 +15,7 @@ export const AGENT_CATALOG = {
   },
   SDR: {
     role: 'SDR',
-    name: 'Marcus Cole',
+    name: 'Sarah',
     title: 'AI Lead Development Representative',
     monthlyCost: 39,
     description: 'Scans and enriches lead waterfall, personalizes outbound emails, and converses on WhatsApp.',
@@ -25,7 +25,7 @@ export const AGENT_CATALOG = {
   },
   VOICE_CLOSER: {
     role: 'VOICE_CLOSER',
-    name: 'Maya Vance',
+    name: 'Maya',
     title: 'AI Senior Voice Closer & AE',
     monthlyCost: 49,
     description: 'Sub-45s inbound speed-to-lead phone dialing, qualification discovery, and automated demo scheduling.',
@@ -35,7 +35,7 @@ export const AGENT_CATALOG = {
   },
   CFO: {
     role: 'CFO',
-    name: 'Julian Vance',
+    name: 'Marcus',
     title: 'AI Chief Financial Officer & RevOps',
     monthlyCost: 39,
     description: 'Monitors Stripe recurring billing, audits CAC/LTV ratios (21.4x), and enforces ad spend stop-loss ceilings.',
@@ -45,10 +45,10 @@ export const AGENT_CATALOG = {
   },
   CUSTOMER_SUCCESS: {
     role: 'CUSTOMER_SUCCESS',
-    name: 'Chloe Kim',
+    name: 'Chloe',
     title: 'AI Head of Customer Success & Retention',
     monthlyCost: 39,
-    description: 'Monitors Binance/Bybit API keys, sends automated onboarding support via WhatsApp, and prevents churn.',
+    description: 'Monitors integrations, sends automated onboarding support via WhatsApp, and prevents churn.',
     humanSalaryEquivalent: '$6,000 / mo',
     badgeColor: '#8B5CF6',
     category: 'Retention & Onboarding',
@@ -147,7 +147,7 @@ export class PricingCalculator {
         details: AGENT_CATALOG[h.agentRole] || {},
       })),
       activeHiredCount: activeHired.length,
-      walletBalanceUSD: wallet ? wallet.balanceUSD : 50.0,
+      walletBalanceUSD: wallet ? wallet.balanceUSD : 0,
       exchangeRate: await CurrencyExchangeService.getUsdToInrRate(),
       agentCatalog: Object.values(AGENT_CATALOG),
       availablePlans: PLAN_TIERS,

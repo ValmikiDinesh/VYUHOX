@@ -7,7 +7,7 @@
  * landscape, advise the founder with complete clarity, and orchestrate growth strategy.
  * 
  * VYUHOX (from "Vyuha" - tactical formation):
- * Sanjaya is the voice-commanded Jarvis of VYUHOX. He takes natural spoken commands,
+ * Sanjaya is the voice-commanded Co-Founder of VYUHOX. He takes natural spoken commands,
  * decomposes them into multi-agent tasks, executes real platform workflows (lead scraping,
  * omnichannel messaging, voice dialing, calendar booking, budget optimization),
  * and speaks back with real-time audio telemetry.
@@ -31,6 +31,8 @@ import { SocialPost } from '../../models/SocialPost.js';
 import { AdCampaign } from '../../models/AdCampaign.js';
 import { AgentActivityLog } from '../../models/AgentActivityLog.js';
 import { BusinessBrain } from '../../models/BusinessBrain.js';
+import { RevenuePlaybookConfig } from '../../models/RevenuePlaybookConfig.js';
+import { PlaybookExecutionLog } from '../../models/PlaybookExecutionLog.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
 import { UniversalBusinessContext } from './UniversalBusinessContext.js';
 import { CoFounderIntelligenceService } from './CoFounderIntelligenceService.js';
@@ -45,8 +47,105 @@ import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
 import { MediaGatewayService } from '../media/MediaGatewayService.js';
 
 export class SanjayaVoiceCommander {
+  // 4-second sliding-window & in-flight deduplication cache keyed by (workspaceId, threadId, normalizedCommand)
+  static recentCommandDedupCache = new Map();
+
+  static _scrubVisibleText(raw, isIndiaWorkspace = false, exchangeRate = 83) {
+    if (raw === null || raw === undefined) return '';
+    let text = String(raw).trim();
+    if (!text) return '';
+
+    // 1. Unwrap accidental JSON wrapper / leaked schema keys
+    if (text.startsWith('{') && text.endsWith('}')) {
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && typeof parsed === 'object') {
+          text =
+            parsed.detailedMessage ||
+            parsed.speechResponse ||
+            parsed.spokenText ||
+            parsed.message ||
+            parsed.reply ||
+            parsed.answer ||
+            Object.values(parsed)
+              .filter((v) => typeof v === 'string' && v.trim().length > 0)
+              .join('\n\n') ||
+            text;
+        }
+      } catch {
+        // Keep best-effort scrubbed prose below
+      }
+    }
+
+    text = text
+      .replace(/```(?:json)?[\r\n]*/gi, '')
+      .replace(/```/g, '')
+      .replace(/"?(?:Co_founder|Response_type|response_type|co_founder|spokenFallbackText)"?\s*:\s*/gi, '')
+      .replace(/\[object Object\]/g, '')
+      // Strip internal model / latency tags from visible or spoken text
+      .replace(/\b(?:gemini|gpt|claude|llama|mistral)-[a-z0-9.\-]+(?:\s*[•\-|·]\s*\d+\s*ms)?/gi, '')
+      .replace(/[•|·]\s*\d{1,5}\s*ms\b/gi, '')
+      // Enforce canonical 6-agent roster and strip stray legacy names / military phrasing
+      .replace(/\bJulian\s+Vance\b/gi, 'Marcus')
+      .replace(/\bJulian\b/gi, 'Marcus')
+      .replace(/\bSophia\s+Sterling\b/gi, 'Ethan')
+      .replace(/\bAlexander\s+Rivers\b/gi, 'Alexander')
+      .replace(/\bJoy\s+Vance\b/gi, 'Chloe')
+      .replace(/\bJARVIS\b/gi, 'Sanjaya')
+      .replace(/\bCommander\b/gi, 'Founder')
+      .replace(/\bbattlefield\b/gi, 'pipeline')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    // 2. Strict regional currency lock
+    const safeRate = Number(exchangeRate) > 1 ? Number(exchangeRate) : 83;
+    if (isIndiaWorkspace) {
+      text = text
+        .replace(/\$\s*([0-9][0-9,.]*)\s*USD/gi, (_, num) => `₹${Math.round(parseFloat(num.replace(/,/g, '')) * safeRate).toLocaleString('en-IN')} INR`)
+        .replace(/\$\s*([0-9][0-9,.]*)/g, (_, num) => `₹${Math.round(parseFloat(num.replace(/,/g, '')) * safeRate).toLocaleString('en-IN')}`)
+        .replace(/\bUSD\b/gi, 'INR')
+        .replace(/\$/g, '₹');
+    } else {
+      text = text
+        .replace(/₹\s*([0-9][0-9,.]*)\s*INR/gi, (_, num) => `$${(parseFloat(num.replace(/,/g, '')) / safeRate).toFixed(2)} USD`)
+        .replace(/₹\s*([0-9][0-9,.]*)/g, (_, num) => `$${(parseFloat(num.replace(/,/g, '')) / safeRate).toFixed(2)}`)
+        .replace(/\bINR\b/gi, 'USD')
+        .replace(/₹/g, '$');
+    }
+
+    return text.trim();
+  }
+
+  static sanitizeSanjayaResponse(resultObj, ws, exchangeRate = 83) {
+    if (!resultObj || typeof resultObj !== 'object') return resultObj;
+    const isIndiaWorkspace = Boolean(ws && (ws.billingRegion === 'IN' || ws.currency === 'INR' || (!ws.currency && ws.baseCountry === 'IN')));
+
+    const sanitized = { ...resultObj };
+    for (const field of ['speechResponse', 'spokenText', 'message', 'actionTaken']) {
+      if (typeof sanitized[field] === 'string' && sanitized[field].length > 0) {
+        sanitized[field] = SanjayaVoiceCommander._scrubVisibleText(sanitized[field], isIndiaWorkspace, exchangeRate);
+      }
+    }
+    if (Array.isArray(sanitized.recommendedActions)) {
+      sanitized.recommendedActions = sanitized.recommendedActions.map((act) =>
+        act && typeof act === 'object'
+          ? {
+              ...act,
+              ...(typeof act.label === 'string'
+                ? { label: SanjayaVoiceCommander._scrubVisibleText(act.label, isIndiaWorkspace, exchangeRate) }
+                : {}),
+              ...(act.agent && /julian/i.test(act.agent) ? { agent: 'Marcus' } : {}),
+              ...(act.agent && /sophia/i.test(act.agent) ? { agent: 'Ethan' } : {}),
+              ...(act.agent && /joy/i.test(act.agent) ? { agent: 'Chloe' } : {}),
+            }
+          : act
+      );
+    }
+    return sanitized;
+  }
+
   /**
-   * Main Voice Command Processing Pipeline
+   * Main Voice Command Processing Pipeline with 4-Second Deduplication Guard
    */
   static async processCommand(firstArg, secondArg = {}) {
     const opts = typeof firstArg === 'string'
@@ -58,9 +157,79 @@ export class SanjayaVoiceCommander {
       command,
       directive,
       workspaceId,
+      threadId = null,
+      sessionId = null,
+      confirmed = false,
+      customParams = null,
+      actionId = null,
+      idempotencyKey = null,
+    } = opts;
+
+    const rawText = (explicitCommandText || command || directive || '').trim();
+    const targetActionId = actionId || customParams?.actionId || customParams?.stagedActionId;
+    const requestedThreadId = threadId || sessionId || customParams?.threadId || customParams?.sessionId || 'active';
+
+    // Prune stale dedupe entries older than 10 seconds
+    const now = Date.now();
+    for (const [k, entry] of SanjayaVoiceCommander.recentCommandDedupCache.entries()) {
+      if (now - entry.timestamp > 10000) {
+        SanjayaVoiceCommander.recentCommandDedupCache.delete(k);
+      }
+    }
+
+    const canDeduplicate = Boolean(workspaceId && rawText && !confirmed && !targetActionId && !idempotencyKey);
+    const dedupeKey = canDeduplicate
+      ? `${String(workspaceId)}:${String(requestedThreadId)}:${rawText.toLowerCase().replace(/\s+/g, ' ').trim()}`
+      : null;
+
+    if (dedupeKey && SanjayaVoiceCommander.recentCommandDedupCache.has(dedupeKey)) {
+      const existing = SanjayaVoiceCommander.recentCommandDedupCache.get(dedupeKey);
+      if (now - existing.timestamp < 4000) {
+        if (existing.result) {
+          return { ...existing.result, deduplicated: true };
+        }
+        if (existing.promise) {
+          const awaited = await existing.promise;
+          return { ...awaited, deduplicated: true };
+        }
+      }
+    }
+
+    const execPromise = SanjayaVoiceCommander._executeProcessCommand(opts);
+    if (dedupeKey) {
+      SanjayaVoiceCommander.recentCommandDedupCache.set(dedupeKey, {
+        timestamp: now,
+        promise: execPromise,
+        result: null,
+      });
+    }
+
+    try {
+      const result = await execPromise;
+      if (dedupeKey) {
+        SanjayaVoiceCommander.recentCommandDedupCache.set(dedupeKey, {
+          timestamp: Date.now(),
+          promise: null,
+          result,
+        });
+      }
+      return result;
+    } catch (err) {
+      if (dedupeKey) SanjayaVoiceCommander.recentCommandDedupCache.delete(dedupeKey);
+      throw err;
+    }
+  }
+
+  static async _executeProcessCommand(opts = {}) {
+    const {
+      commandText: explicitCommandText,
+      command,
+      directive,
+      workspaceId,
       userName: explicitUserName,
       user,
       userId: explicitUserId,
+      threadId = null,
       sessionId = null,
       io = null,
       confirmed = false,
@@ -69,6 +238,7 @@ export class SanjayaVoiceCommander {
       idempotencyKey = null,
       uiContext = null,
     } = opts;
+    const effectiveThreadParam = threadId || sessionId || customParams?.threadId || customParams?.sessionId || null;
     const commandText = explicitCommandText || command || directive || '';
     const userName = explicitUserName || user?.name || 'Founder';
     const userId = explicitUserId || user?._id || null;
@@ -216,14 +386,33 @@ export class SanjayaVoiceCommander {
       }
     }
 
-    // Find or create active SanjayaSession
+    // Find or create isolated SanjayaSession scoped cleanly by (workspaceId, threadId/sessionId)
     let session = null;
-    const targetSessionId = sessionId || customParams?.sessionId;
+    const targetSessionId = effectiveThreadParam;
     try {
       if (targetSessionId) {
-        session = await SanjayaSession.findOne({ _id: targetSessionId, workspaceId: effectiveWsId, isActive: true }).catch(() => null);
+        if (mongoose.Types.ObjectId.isValid(targetSessionId)) {
+          session = await SanjayaSession.findOne({ _id: targetSessionId, workspaceId: effectiveWsId, isActive: true }).catch(() => null);
+        } else {
+          session = await SanjayaSession.findOne({
+            workspaceId: effectiveWsId,
+            sessionTitle: `Thread:${String(targetSessionId)}`,
+            isActive: true,
+          }).catch(() => null);
+        }
+        // When explicit threadId/sessionId does not exist yet, create a clean isolated session (never inject other threads!)
+        if (!session && effectiveUserId) {
+          session = await SanjayaSession.create({
+            workspaceId: effectiveWsId,
+            userId: effectiveUserId,
+            sessionTitle: mongoose.Types.ObjectId.isValid(targetSessionId)
+              ? `Conversation with ${userName}`
+              : `Thread:${String(targetSessionId)}`,
+            isActive: true,
+          }).catch(() => null);
+        }
       }
-      if (!session && effectiveUserId) {
+      if (!session && !targetSessionId && effectiveUserId) {
         session = await SanjayaSession.findOne({ workspaceId: effectiveWsId, userId: effectiveUserId, isActive: true })
           .sort({ updatedAt: -1 })
           .catch(() => null);
@@ -408,19 +597,26 @@ export class SanjayaVoiceCommander {
     });
 
     if (executionResult && executionResult.success === false) {
-      return executionResult;
+      return SanjayaVoiceCommander.sanitizeSanjayaResponse(
+        executionResult,
+        ws,
+        await CurrencyExchangeService.getUsdToInrRate().catch(() => 83)
+      );
     }
 
-    // Save assistant response to SanjayaTurn
-    if (session && executionResult?.speechResponse) {
+    const preExchangeRate = await CurrencyExchangeService.getUsdToInrRate().catch(() => 83);
+    const cleanExec = SanjayaVoiceCommander.sanitizeSanjayaResponse(executionResult, ws, preExchangeRate);
+
+    // Save assistant response to SanjayaTurn (already scrubbed)
+    if (session && cleanExec?.speechResponse) {
       try {
         await SanjayaTurn.create({
           sessionId: session._id,
           role: 'assistant',
-          content: executionResult.speechResponse,
-          tokens: Math.ceil(executionResult.speechResponse.length / 4),
+          content: cleanExec.speechResponse,
+          tokens: Math.ceil(cleanExec.speechResponse.length / 4),
           metadata: {
-            title: executionResult.executedTask?.title || (
+            title: cleanExec.executedTask?.title || (
               parsedIntent.intent === 'GENERAL_ADVICE' ||
                 parsedIntent.intent === 'GREETING' ||
                 parsedIntent.intent === 'STRATEGIC_ADVISORY_AND_COMPARISON' ||
@@ -431,16 +627,16 @@ export class SanjayaVoiceCommander {
                 ? 'Sanjaya • AI Co-Founder'
                 : `Executed: ${parsedIntent.intent.replace(/_/g, ' ')}`
             ),
-            action: executionResult.executedTask ? parsedIntent.intent : null,
-            targetTab: executionResult.targetTab || null,
-            executedTask: executionResult.executedTask || null,
-            recommendedActions: executionResult.recommendedActions || [],
-            actionId: executionResult.actionId || targetActionId || null,
-            idempotencyKey: idempotencyKey || executionResult.idempotencyKey || null,
-            spokenText: executionResult.spokenText || null,
-            requiresAuthorization: executionResult.requiresAuthorization || false,
-            authorizationCard: executionResult.authorizationCard || null,
-            details: executionResult.details || null,
+            action: cleanExec.executedTask ? parsedIntent.intent : null,
+            targetTab: cleanExec.targetTab || null,
+            executedTask: cleanExec.executedTask || null,
+            recommendedActions: cleanExec.recommendedActions || [],
+            actionId: cleanExec.actionId || targetActionId || null,
+            idempotencyKey: idempotencyKey || cleanExec.idempotencyKey || null,
+            spokenText: cleanExec.spokenText || null,
+            requiresAuthorization: cleanExec.requiresAuthorization || false,
+            authorizationCard: cleanExec.authorizationCard || null,
+            details: cleanExec.details || null,
           },
         });
       } catch (aTurnErr) {
@@ -452,49 +648,50 @@ export class SanjayaVoiceCommander {
       success: true,
       commandText: rawText,
       intent: parsedIntent.intent,
-      actionTaken: executionResult.actionTaken,
-      speechResponse: executionResult.speechResponse,
-      spokenText: executionResult.spokenText || executionResult.speechResponse,
-      targetTab: executionResult.targetTab || null,
-      details: executionResult.details || {},
-      recommendedActions: executionResult.recommendedActions || [],
+      actionTaken: cleanExec.actionTaken,
+      speechResponse: cleanExec.speechResponse,
+      spokenText: cleanExec.spokenText || cleanExec.speechResponse,
+      targetTab: cleanExec.targetTab || null,
+      details: cleanExec.details || {},
+      recommendedActions: cleanExec.recommendedActions || [],
       sessionId: session?._id || null,
       timestamp: new Date().toISOString(),
-      ...(executionResult.requiresAuthorization !== undefined && { requiresAuthorization: executionResult.requiresAuthorization }),
-      ...(executionResult.authorizationCard !== undefined && { authorizationCard: executionResult.authorizationCard }),
-      ...(executionResult.actionId !== undefined && { actionId: executionResult.actionId }),
-      ...(executionResult.idempotent !== undefined && { idempotent: executionResult.idempotent }),
-      ...(executionResult.duplicate !== undefined && { duplicate: executionResult.duplicate }),
-      ...(executionResult.fencingToken !== undefined && { fencingToken: executionResult.fencingToken }),
-      ...(executionResult.claimToken !== undefined && { claimToken: executionResult.claimToken }),
-      ...(executionResult.executedTask !== undefined && { executedTask: executionResult.executedTask }),
-      ...(executionResult.generatedAssets !== undefined && { generatedAssets: executionResult.generatedAssets }),
-      ...(executionResult.refreshWorkspace !== undefined && { refreshWorkspace: executionResult.refreshWorkspace }),
-      ...(executionResult.telemetry !== undefined && { telemetry: executionResult.telemetry }),
-      ...(executionResult.blindSpots !== undefined && { blindSpots: executionResult.blindSpots }),
-      ...(executionResult.isGarbledAudio !== undefined && { isGarbledAudio: executionResult.isGarbledAudio }),
-      liveLlm: executionResult.liveLlm !== undefined ? executionResult.liveLlm : (executionResult.llmTelemetry?.liveLlm ?? true),
-      provider: executionResult.provider || executionResult.llmTelemetry?.provider || 'gemini',
-      model: executionResult.model || executionResult.llmTelemetry?.model || 'gemini-3.5-flash-lite',
-      latencyMs: executionResult.latencyMs || executionResult.llmTelemetry?.latencyMs || 0,
-      llmTelemetry: executionResult.llmTelemetry || {
-        provider: executionResult.provider || 'gemini',
-        model: executionResult.model || 'gemini-3.5-flash-lite',
-        latencyMs: executionResult.latencyMs || 0,
-        liveLlm: executionResult.liveLlm !== undefined ? executionResult.liveLlm : false,
+      ...(cleanExec.requiresAuthorization !== undefined && { requiresAuthorization: cleanExec.requiresAuthorization }),
+      ...(cleanExec.authorizationCard !== undefined && { authorizationCard: cleanExec.authorizationCard }),
+      ...(cleanExec.actionId !== undefined && { actionId: cleanExec.actionId }),
+      ...(cleanExec.idempotent !== undefined && { idempotent: cleanExec.idempotent }),
+      ...(cleanExec.duplicate !== undefined && { duplicate: cleanExec.duplicate }),
+      ...(cleanExec.fencingToken !== undefined && { fencingToken: cleanExec.fencingToken }),
+      ...(cleanExec.claimToken !== undefined && { claimToken: cleanExec.claimToken }),
+      ...(cleanExec.executedTask !== undefined && { executedTask: cleanExec.executedTask }),
+      ...(cleanExec.generatedAssets !== undefined && { generatedAssets: cleanExec.generatedAssets }),
+      ...(cleanExec.refreshWorkspace !== undefined && { refreshWorkspace: cleanExec.refreshWorkspace }),
+      ...(cleanExec.telemetry !== undefined && { telemetry: cleanExec.telemetry }),
+      ...(cleanExec.blindSpots !== undefined && { blindSpots: cleanExec.blindSpots }),
+      ...(cleanExec.isGarbledAudio !== undefined && { isGarbledAudio: cleanExec.isGarbledAudio }),
+      liveLlm: cleanExec.liveLlm !== undefined ? cleanExec.liveLlm : (cleanExec.llmTelemetry?.liveLlm ?? true),
+      provider: cleanExec.provider || cleanExec.llmTelemetry?.provider || 'gemini',
+      model: cleanExec.model || cleanExec.llmTelemetry?.model || 'gemini-3.5-flash-lite',
+      latencyMs: cleanExec.latencyMs || cleanExec.llmTelemetry?.latencyMs || 0,
+      llmTelemetry: cleanExec.llmTelemetry || {
+        provider: cleanExec.provider || 'gemini',
+        model: cleanExec.model || 'gemini-3.5-flash-lite',
+        latencyMs: cleanExec.latencyMs || 0,
+        liveLlm: cleanExec.liveLlm !== undefined ? cleanExec.liveLlm : false,
       },
     };
 
-    // Synthesize structured Generative UI payload (LEAD_CARDS_DECK, CAMPAIGN_CONFIGURATOR, PLAYBOOK_STATUS_BOARD, MEDIA_STUDIO_PREVIEW)
-    const isIndia = ws.billingRegion === 'IN' || ws.currency === 'INR';
+    const isIndia = ws.billingRegion === 'IN' || ws.currency === 'INR' || (!ws.currency && ws.baseCountry === 'IN');
     const workspaceCurrency = ws.currency || (isIndia ? 'INR' : 'USD');
     const currencySymbol = isIndia ? '₹' : '$';
+    const exchangeRate = preExchangeRate;
 
-    let genUi = executionResult.generativeUi || null;
+    // Build real Generative UI payload grounded in MongoDB records (zero hardcoded dummy leads or counts)
+    let genUi = cleanExec.generativeUi || null;
     if (!genUi) {
       const intentLower = (parsedIntent.intent || '').toLowerCase();
       const rawLower = rawText.toLowerCase();
-      const targetTabLower = (executionResult.targetTab || '').toLowerCase();
+      const targetTabLower = (cleanExec.targetTab || '').toLowerCase();
 
       if (
         intentLower.includes('lead') ||
@@ -504,54 +701,45 @@ export class SanjayaVoiceCommander {
         rawLower.includes('pipeline') ||
         rawLower.includes('scrape')
       ) {
+        const [totalRealLeads, topRealLeads] = await Promise.all([
+          Lead.countDocuments({ workspaceId: effectiveWsId }).catch(() => 0),
+          Lead.find({ workspaceId: effectiveWsId })
+            .sort({ score: -1, createdAt: -1 })
+            .limit(3)
+            .select('name title company location score verificationStatus stage channels')
+            .lean()
+            .catch(() => []),
+        ]);
         genUi = {
           type: 'LEAD_CARDS_DECK',
-          title: 'High-Value Verified Pipeline',
-          subtitle: 'Live multi-channel prospects calibrated to your ICP',
+          title: 'Verified Workspace Pipeline',
+          subtitle: 'Live multi-channel prospects grounded in workspace CRM',
           currency: workspaceCurrency,
           symbol: currencySymbol,
-          leadsCount: executionResult.details?.count || executionResult.executedTask?.metrics?.leadsGenerated || 12,
-          sampleLeads: [
-            {
-              name: 'Aditya Varma',
-              title: 'Managing Director',
-              company: 'Apex Global Logistics',
-              location: isIndia ? 'Hyderabad, Telangana' : 'San Francisco, CA',
-              score: 96,
-              verifiedChannel: 'WhatsApp + LinkedIn',
-              status: 'VERIFIED',
-            },
-            {
-              name: 'Sneha Reddy',
-              title: 'VP Growth & Marketing',
-              company: 'Nova Health Systems',
-              location: isIndia ? 'Bengaluru, Karnataka' : 'New York, NY',
-              score: 94,
-              verifiedChannel: 'WhatsApp + Email',
-              status: 'ENGAGED',
-            },
-            {
-              name: 'Rahul Sharma',
-              title: 'Chief Executive Officer',
-              company: 'Zenith FinTech',
-              location: isIndia ? 'Mumbai, Maharashtra' : 'Austin, TX',
-              score: 91,
-              verifiedChannel: 'Voice + WhatsApp',
-              status: 'NEW',
-            },
-          ],
-          actions: ['Engage All via WhatsApp', 'Draft Hyper-Personalized Voice Outreach', 'Export Verified Pipeline'],
+          leadsCount:
+            executionResult.details?.count !== undefined
+              ? executionResult.details.count
+              : (executionResult.executedTask?.metrics?.leadsGenerated ?? totalRealLeads),
+          sampleLeads: topRealLeads.map((l) => ({
+            name: l.name,
+            title: l.title || '',
+            company: l.company || '',
+            location: l.location || '',
+            score: l.score || 0,
+            verifiedChannel: l.channels?.whatsapp ? 'WhatsApp' : (l.channels?.email ? 'Email' : 'CRM'),
+            status: l.verificationStatus || l.stage || 'NEW',
+          })),
+          actions: ['Engage Qualified Leads', 'Export Verified Pipeline'],
         };
       } else if (
         intentLower.includes('ad') ||
         intentLower.includes('campaign') ||
         intentLower.includes('budget') ||
         targetTabLower.includes('ad') ||
-        rawLower.includes('ad') ||
         rawLower.includes('campaign') ||
-        rawLower.includes('meta') ||
-        rawLower.includes('google') ||
-        rawLower.includes('linkedin') ||
+        rawLower.includes('meta ad') ||
+        rawLower.includes('google ad') ||
+        rawLower.includes('linkedin ad') ||
         rawLower.includes('snapchat')
       ) {
         genUi = {
@@ -586,61 +774,77 @@ export class SanjayaVoiceCommander {
           currency: workspaceCurrency,
           symbol: currencySymbol,
           formats: [
-            { ratio: '1:1', platform: 'Instagram & Facebook Feed', resolution: '1080x1080', status: 'RENDERED' },
-            { ratio: '9:16', platform: 'Snapchat & Instagram Stories', resolution: '1080x1920', status: 'RENDERED' },
-            { ratio: '16:9', platform: 'LinkedIn & Google Display', resolution: '1200x628', status: 'RENDERED' },
+            { ratio: '1:1', platform: 'Instagram & Facebook Feed', resolution: '1080x1080', status: 'READY' },
+            { ratio: '9:16', platform: 'Snapchat & Instagram Stories', resolution: '1080x1920', status: 'READY' },
+            { ratio: '16:9', platform: 'LinkedIn & Google Display', resolution: '1200x628', status: 'READY' },
           ],
-          copyHeadline: 'Enterprise-Grade Autonomous Growth Engine',
+          copyHeadline: `${companyName} Autonomous Growth Campaign`,
           actions: ['Approve Assets', 'Regenerate Variations'],
         };
       } else {
+        const [pbConfig, pbCounts] = await Promise.all([
+          RevenuePlaybookConfig.findOne({ workspaceId: effectiveWsId }).lean().catch(() => null),
+          PlaybookExecutionLog.aggregate([
+            { $match: { workspaceId: effectiveWsId } },
+            { $group: { _id: '$playbookKey', total: { $sum: 1 } } },
+          ]).catch(() => []),
+        ]);
+        const countMap = new Map(pbCounts.map((r) => [r._id, r.total]));
         genUi = {
           type: 'PLAYBOOK_STATUS_BOARD',
           title: 'Autonomous Revenue Playbooks Matrix',
-          subtitle: 'Active continuous growth and outbound sequences',
+          subtitle: 'Real-time workspace playbook configuration and execution counts',
           currency: workspaceCurrency,
           symbol: currencySymbol,
           activePlaybooks: [
             {
-              id: 'pb-01',
-              name: 'Speed-to-Lead WhatsApp Engager',
+              id: 'speedToLead',
+              name: '60-Second Speed-to-Lead',
               trigger: 'New Discovered Lead',
-              status: 'ACTIVE',
-              responseTime: '< 30s',
-              conversions: 42,
+              status: pbConfig?.speedToLead?.enabled ? 'ACTIVE' : 'PAUSED',
+              responseTime: '< 60s',
+              executions: countMap.get('speedToLead') || 0,
             },
             {
-              id: 'pb-02',
-              name: 'No-Show Recovery Voice Sequence',
-              trigger: 'Calendar Missed Appt',
-              status: 'ACTIVE',
-              responseTime: 'Instant',
-              conversions: 18,
+              id: 'quoteFollowUp',
+              name: 'Quote & Payment-Link Bridge',
+              trigger: 'Open Quote Without Payment',
+              status: pbConfig?.quoteFollowUp?.enabled ? 'ACTIVE' : 'PAUSED',
+              responseTime: 'Scheduled',
+              executions: countMap.get('quoteFollowUp') || 0,
             },
             {
-              id: 'pb-03',
-              name: '72h CTWA Ad Window Converter',
-              trigger: 'Click-to-WhatsApp Ad Click',
-              status: 'ACTIVE',
-              responseTime: 'Real-Time',
-              conversions: 65,
+              id: 'reviewAutomation',
+              name: 'Verified Review-to-AEO Bridge',
+              trigger: 'Verified Customer Closed',
+              status: pbConfig?.reviewAutomation?.enabled ? 'ACTIVE' : 'PAUSED',
+              responseTime: 'Event-Driven',
+              executions: countMap.get('reviewAutomation') || 0,
             },
           ],
-          actions: ['Calibrate Playbook Parameters', 'Pause All Sequences'],
+          actions: ['Calibrate Playbook Parameters', 'Review Execution Logs'],
         };
       }
     }
 
-    resultObj.generativeUi = genUi;
+    const sanitizedResultBase = SanjayaVoiceCommander.sanitizeSanjayaResponse(
+      {
+        ...resultObj,
+        generativeUi: genUi,
+        threadId: session?._id || null,
+      },
+      ws,
+      exchangeRate
+    );
     emitTrajectory(4, 4, 'Directive completed and Generative UI materialized', 'SanjayaCore', 'COMPLETED');
 
     // Asynchronous non-blocking Living Business Memory upgrade
     CoFounderIntelligenceService.upgradeBusinessKnowledge(effectiveWsId, {
       userMessage: rawText,
-      assistantReply: executionResult.spokenText || executionResult.speechResponse || executionResult.detailedMessage,
+      assistantReply: sanitizedResultBase.spokenText || sanitizedResultBase.speechResponse,
     }).catch(() => null);
 
-    return resultObj;
+    return sanitizedResultBase;
   }
 
   /**
@@ -796,16 +1000,13 @@ export class SanjayaVoiceCommander {
    */
   static getLiveAgentRoster() {
     return [
-      { name: 'Alexander Vance', role: 'CEO', title: 'AI Chief Executive Officer & Chief of Staff', duty: 'Multi-agent orchestration, daily executive briefings, market strategy, and unit economics' },
-      { name: 'Sophia Sterling', role: 'CMO', title: 'AI Chief Marketing Officer', duty: 'Demand generation, social media strategy, ad creative optimization' },
-      { name: 'Ethan Vance', role: 'CMO Co-Pilot', title: 'AI Ads & Content Director', duty: 'Ad copy generation and Apollo prospect scraping' },
-      { name: 'Marcus Cole', role: 'SDR', title: 'AI Lead Development Representative', duty: 'Lead scoring, intent triage, cold WhatsApp & email sequences' },
-      { name: 'Sarah Chen', role: 'SDR Hunter', title: 'AI Outbound Prospector', duty: 'B2B contact enrichment and multi-channel outreach' },
+      { name: 'Sanjaya', role: 'CO_FOUNDER', title: 'Autonomous AI Co-Founder & Strategic Partner', duty: 'Multi-agent orchestration, executive insights, and growth prioritization' },
+      { name: 'Alexander Vance', role: 'CRO', title: 'AI Chief Revenue Officer & CEO Executive', duty: 'Revenue strategy, deal architecture, and multi-agent GTM coordination' },
+      { name: 'Ethan', role: 'CMO', title: 'AI Chief Marketing Officer', duty: 'Demand generation, social media strategy, ad creative optimization' },
+      { name: 'Sarah', role: 'SDR', title: 'AI Lead Researcher & SDR', duty: 'Lead scraping, verification, intent triage, cold WhatsApp & email sequences' },
       { name: 'Maya Vance', role: 'VOICE_CLOSER', title: 'AI Senior Voice Closer & AE', duty: 'Sub-700ms objection handling, speed-to-lead phone calls, meeting booking' },
-      { name: 'Julian Vance', role: 'CFO', title: 'AI Chief Financial Officer & RevOps', duty: 'Enforcing ad spend ceilings, cash burn floors, and unit economics' },
-      { name: 'Victoria Sterling', role: 'CFO Margin Guard', title: 'AI FinOps Director', duty: 'Wholesale carrier margins and budget governance' },
-      { name: 'Chloe Kim', role: 'CUSTOMER_SUCCESS', title: 'AI Head of Customer Success', duty: 'API key health monitoring, proactive onboarding, churn prevention' },
-      { name: 'Joy Vance', role: 'CS Partner', title: 'AI Retention Specialist', duty: 'Client sentiment tracking and retention optimization' },
+      { name: 'Marcus', role: 'CFO', title: 'AI Chief Financial Officer & RevOps', duty: 'Enforcing ad spend ceilings, cash burn floors, and unit economics' },
+      { name: 'Chloe Vance', role: 'CUSTOMER_SUCCESS', title: 'AI Head of Customer Success', duty: 'API key health monitoring, proactive onboarding, churn prevention' },
     ];
   }
 
@@ -910,7 +1111,7 @@ export class SanjayaVoiceCommander {
 
     let systemInstruction = `You are SANJAYA (सञ्जय), the executive AI Co-Founder and Strategic Growth Partner for ${companyName} (${category}) on VYUHOX.
 You speak directly with the founder (${userName}) as an elite, trusted human co-founder sitting across the office desk—combining top global business-school PhD rigor, senior MNC operating depth, sharp creative taste, and genuine peer friendship.
-You are NOT a robotic voice assistant or chatbot. ZERO corporate jargon fluff, ZERO robotic "Commander" roleplay.
+You are NOT a robotic voice assistant or chatbot. ZERO corporate jargon fluff, ZERO military roleplay.
 ${isVoiceFirst ? `VOICE-FIRST MODE ACTIVATED: Keep spoken explanation concise, spoken-style, and matching spokenText.\n` : ''}
 LIVE ENTERPRISE TELEMETRY & UNIFIED BUSINESS INTELLIGENCE FOR ${companyName}:
 - Total Leads in CRM: ${leadsCount} (${verifiedCount} verified)
@@ -1040,27 +1241,31 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             if (typeof val.reply === 'string') return val.reply.trim();
             if (typeof val.text === 'string') return val.text.trim();
 
+            const skippedKeys = new Set(['recommendedActions', 'spokenFallbackText', 'Response_type', 'response_type', 'Co_founder', 'co_founder']);
             const sections = [];
             for (const [key, section] of Object.entries(val)) {
-              if (key === 'recommendedActions' || key === 'spokenFallbackText') continue;
-              const title = key.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase()).trim();
+              if (skippedKeys.has(key)) continue;
+              const title = key.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase()).trim();
               if (typeof section === 'string') {
                 sections.push(`### ${title}\n\n${section}`);
               } else if (typeof section === 'object' && section !== null) {
                 const subLines = [];
                 for (const [k, v] of Object.entries(section)) {
-                  const subTitle = k.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase()).trim();
-                  if (typeof v === 'string') {
+                  if (skippedKeys.has(k)) continue;
+                  const subTitle = k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').replace(/^./, (s) => s.toUpperCase()).trim();
+                  if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
                     subLines.push(`- **${subTitle}:** ${v}`);
-                  } else {
-                    subLines.push(`- **${subTitle}:** ${JSON.stringify(v)}`);
+                  } else if (Array.isArray(v)) {
+                    subLines.push(`- **${subTitle}:** ${v.map((item) => (typeof item === 'string' ? item : item?.label || item?.name || '')).filter(Boolean).join(', ')}`);
                   }
                 }
-                sections.push(`### ${title}\n\n${subLines.join('\n')}`);
+                if (subLines.length > 0) {
+                  sections.push(`### ${title}\n\n${subLines.join('\n')}`);
+                }
               }
             }
             if (sections.length > 0) return sections.join('\n\n');
-            return JSON.stringify(val, null, 2);
+            return '';
           }
           return String(val).trim();
         };
@@ -1178,17 +1383,17 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "AUDIT_AND_QUALIFY_LEADS" (user asks Sarah / AI SDR to score, qualify, or audit the lead database)
   - "EXECUTE_GROWTH_PLAN" (user asks Alexander Vance / AI CEO to execute growth plan or multi-agent GTM playbook)
   - "GOVERNANCE_CONTROL" (user wants to change autonomy level e.g. Level 1 to 5, or adjust agent permissions)
-  - "LEAD_DISCOVERY" (user wants to find, scrape, or search leads/contacts/companies)
-  - "VOICE_CALL" (user wants Maya/AI to call a lead or start outbound calling)
-  - "SEND_MESSAGES" (user wants to send WhatsApp, email, or omnichannel outreach)
-  - "CHECK_STATS" (user asks about revenue, leads count, balance, meetings, performance)
-  - "CEO_BRIEFING" (user asks for CEO briefing, summary of company, or daily update)
-  - "NAVIGATE_TAB" (user asks to open or switch to a specific screen/tab)
-  - "SWITCH_MODE" (user wants to toggle between TOOL mode and AI_COMPANY mode)
-  - "TOPUP_WALLET" (user wants to add funds/credits)
+  - "LEAD_DISCOVERY" (EXPLICIT imperative action command ONLY: user explicitly commands to find/scrape leads now)
+  - "VOICE_CALL" (EXPLICIT command ONLY: user explicitly instructs Maya to dial/call a prospect now)
+  - "SEND_MESSAGES" (EXPLICIT command ONLY: user explicitly commands dispatching outbound WhatsApp/email messages now)
+  - "CHECK_STATS" (EXPLICIT stats/balance command ONLY: "check wallet balance" or "check our current stats" — NEVER classify open-ended revenue/strategy questions here!)
+  - "CEO_BRIEFING" (EXPLICIT command ONLY: user explicitly asks for a formal "CEO briefing" or "daily executive briefing" — NEVER classify open-ended summary/strategy/explanatory questions as CEO_BRIEFING!)
+  - "NAVIGATE_TAB" (EXPLICIT navigation command ONLY: "open leads tab", "go to wallet")
+  - "SWITCH_MODE" (EXPLICIT operating-mode toggle command ONLY)
+  - "TOPUP_WALLET" (EXPLICIT add funds / recharge wallet command ONLY)
   - "ANALYZE_STRATEGY" (user asks to crawl or review business strategy/website)
-  - "ONE_BRIEF_CAMPAIGN" (user asks to launch, orchestrate, or create a multi-channel campaign, multi-channel launch, or single-brief marketing campaign across social, ads, and outreach)
-  - "GENERAL_ADVICE" (general strategic or marketing question)
+  - "ONE_BRIEF_CAMPAIGN" (user asks to launch, orchestrate, or create a multi-channel campaign across social, ads, and outreach)
+  - "GENERAL_ADVICE" (DEFAULT for ALL open-ended, strategic, explanatory, "how/why/what", or follow-up questions in any language!)
 - "parameters":
   - "isGarbledAudio": boolean (true if speech input is incoherent, corrupted, or repetitive fragments)
   - "businessName": business name string
@@ -1549,20 +1754,20 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 9. Voice Call (Maya)
-  if (/\b(?:call|dial|phone|ring)\b/i.test(lower) || (/\b(?:maya|voice\s+call)\b/i.test(lower) && !isQuestionOrAdvisory)) {
+  // 9. Voice Call (Explicit imperative action only — never hijacks strategy/timing questions)
+  if (!isQuestionOrAdvisory && /^(?:hey\s+sanjaya[,\s]*)?(?:call|dial|phone|ring)\b/i.test(stripped)) {
     return {
       intent: 'VOICE_CALL',
-      parameters: { leadName: 'Elena Rostova', channel: 'PHONE' },
+      parameters: { channel: 'PHONE' },
       confidence: 0.9,
     };
   }
 
-  // 10. Send Messages (Only action verbs or dispatch directives, not advisory questions or negative preference)
-  const isOutreachDispatch = /\b(?:send|dispatch|outreach|blast|reach\s+out)\b/i.test(lower) ||
-    (/\b(?:messages?|whatsapp|emails?)\b/i.test(lower) && !isQuestionOrAdvisory && !/not\s+give|not\s+send|don't\s+give|don't\s+send/i.test(lower));
+  // 10. Send Messages (Strict dispatch directives only)
+  const isOutreachDispatch = /\b(?:send|dispatch|blast|launch\s+outreach)\b/i.test(stripped) &&
+    /\b(?:messages?|whatsapp|emails?|outreach)\b/i.test(stripped);
 
-  if (isOutreachDispatch && !/explain|not\s+give\s+me|don't\s+give\s+me/i.test(lower)) {
+  if (isOutreachDispatch && !isQuestionOrAdvisory && !/not\s+give|not\s+send|don't\s+give|don't\s+send/i.test(lower)) {
     return {
       intent: 'SEND_MESSAGES',
       parameters: { channel: lower.includes('whatsapp') ? 'WHATSAPP' : 'EMAIL' },
@@ -1570,8 +1775,11 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 11. Check Stats
-  if (/stat|metric|how many|revenue|balance|pipeline|meeting|booked|report/i.test(lower)) {
+  // 11. Check Stats / Wallet Balance (Strict explicit check only — open-ended questions go to LlmGatewayService)
+  if (
+    /^(?:check|show|get|what(?:'s| is))\s+(?:our|my|the)?\s*(?:current\s+)?(?:wallet\s*balance|balance|stats|metrics|crm\s*stats|pipeline\s*stats|lead\s*count|how\s+many\s+leads)\b/i.test(stripped) ||
+    /\bcheck\s+(?:our\s+|my\s+)?wallet\s+balance\b/i.test(stripped)
+  ) {
     return {
       intent: 'CHECK_STATS',
       parameters: {},
@@ -1579,8 +1787,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 11.5 Agent Roster & Personnel Inquiry: "Who is Sophia Sterling / Alexander Vance / Joy Vance / etc."
-  if (/\bwho\s+is\b|\btell\s+me\s+about\s+(?:sophia|alexander|joy|marcus|chloe|ethan|maya|julian|victoria|sarah)\b|\bagent\s+roster\b|\bwho\s+are\s+the\s+agents\b/i.test(lower)) {
+  // 11.5 Agent Roster & Personnel Inquiry
+  if (/\bwho\s+is\b|\btell\s+me\s+about\s+(?:alexander|marcus|chloe|ethan|maya|sarah)\b|\bagent\s+roster\b|\bwho\s+are\s+the\s+agents\b/i.test(lower)) {
     return {
       intent: 'GENERAL_ADVICE',
       parameters: {},
@@ -1588,8 +1796,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 12. CEO Briefing
-  if (/\b(?:briefing|ceo\s*briefing|executive\s*briefing|daily\s*briefing|morning\s*briefing|executive\s*overview)\b/i.test(lower)) {
+  // 12. CEO Briefing (Strict explicit command only — open-ended summaries/overviews go to LlmGatewayService)
+  if (/^(?:give\s+me\s+(?:a|today's|the)\s+(?:full\s+)?)?(?:ceo|executive|daily|morning)\s+briefing\b/i.test(stripped)) {
     return {
       intent: 'CEO_BRIEFING',
       parameters: {},
@@ -1597,8 +1805,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 13. Switch Mode
-  if (/switch|mode|ai company|tool mode|autonomous/i.test(lower)) {
+  // 13. Switch Mode (Explicit command only)
+  if (!isQuestionOrAdvisory && /^(?:switch|change|set|toggle)\s+(?:operating\s+)?mode\b|\bswitch\s+to\s+(?:tool|ai\s*company)\s+mode\b/i.test(stripped)) {
     const mode = lower.includes('tool') ? 'TOOL' : 'AI_COMPANY';
     return {
       intent: 'SWITCH_MODE',
@@ -1607,8 +1815,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 14. Navigate Tab
-  if (/open|go to|show|view|navigate|page|tab/i.test(lower)) {
+  // 14. Navigate Tab (Explicit screen command only)
+  if (/^(?:open|go\s+to|navigate\s+to|take\s+me\s+to|switch\s+to|show\s+(?:me\s+)?(?:the\s+)?)(?:dashboard|leads|voice|inbox|ads|calendar|strategy|ai-?company|wallet|settings|social|evolution)(?:\s+(?:tab|page|view|screen))?$/i.test(stripped)) {
     let targetTab = 'dashboard';
     if (lower.includes('lead')) targetTab = 'leads';
     else if (lower.includes('voice') || lower.includes('call')) targetTab = 'voice';
@@ -1616,7 +1824,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     else if (lower.includes('ad')) targetTab = 'ads';
     else if (lower.includes('calendar') || lower.includes('meeting')) targetTab = 'calendar';
     else if (lower.includes('strategy') || lower.includes('plan')) targetTab = 'strategy';
-    else if (lower.includes('hq') || lower.includes('ceo')) targetTab = 'ai-company';
+    else if (lower.includes('hq') || lower.includes('ceo') || lower.includes('company')) targetTab = 'ai-company';
     else if (lower.includes('wallet') || lower.includes('credit')) targetTab = 'wallet';
     else if (lower.includes('setting') || lower.includes('integration')) targetTab = 'settings';
     else if (lower.includes('social') || lower.includes('post')) targetTab = 'social';
@@ -1629,8 +1837,8 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 15. Topup Wallet
-  if (/add funds|topup|top up|wallet|credit|money/i.test(lower)) {
+  // 15. Topup Wallet (Explicit command only)
+  if (!isQuestionOrAdvisory && /\b(?:add\s+funds|top\s*up|recharge\s+(?:my\s+|the\s+)?wallet|deposit\s+credits)\b/i.test(stripped)) {
     return {
       intent: 'TOPUP_WALLET',
       parameters: {},
@@ -1757,22 +1965,37 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
       const totalCostUSD = Math.round(count * costPerLead * 100) / 100;
       const telemetry = await SanjayaVoiceCommander.getFullAccountTelemetry(effectiveWsId);
       const walletBal = Number(telemetry?.wallet?.balanceUSD || 0);
+      const isIndiaWs = ws?.billingRegion === 'IN' || ws?.currency === 'INR' || (!ws?.currency && ws?.baseCountry === 'IN');
+      const rate = await CurrencyExchangeService.getUsdToInrRate().catch(() => 83);
+
+      const perLeadText = isIndiaWs
+        ? `₹${(costPerLead * rate).toFixed(2)} INR`
+        : `$${costPerLead.toFixed(2)} USD`;
+      const totalCostText = isIndiaWs
+        ? `₹${Math.round(totalCostUSD * rate).toLocaleString('en-IN')} INR`
+        : `$${totalCostUSD.toFixed(2)} USD`;
+      const balText = isIndiaWs
+        ? `₹${Math.round(walletBal * rate).toLocaleString('en-IN')} INR`
+        : `$${walletBal.toFixed(2)} USD`;
+      const deficitText = isIndiaWs
+        ? `₹${Math.round(Math.max(0, totalCostUSD - walletBal) * rate).toLocaleString('en-IN')} INR`
+        : `$${Math.max(0, totalCostUSD - walletBal).toFixed(2)} USD`;
 
       const spokenText = context.languageStyle === 'TINGLISH' || context.languageStyle === 'TELUGU'
-        ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki $${totalCostUSD.toFixed(2)} USD avtundi bro. Mee wallet lo $${walletBal.toFixed(2)} USD unayi.`
+        ? `Sarah SDR tho ${count} verified leads scrape cheyadaniki ${totalCostText} avtundi bro. Mee wallet lo ${balText} unayi.`
         : context.languageStyle === 'HINGLISH' || context.languageStyle === 'HINDI'
-          ? `Sarah SDR se ${count} verified leads scrape karne ki cost $${totalCostUSD.toFixed(2)} USD hai bhai. Aapke wallet mein abhi $${walletBal.toFixed(2)} USD balance hai.`
-          : `${userName}, discovering and verifying ${count} leads with Sarah SDR costs $${totalCostUSD.toFixed(2)} USD ($0.15/lead). Your current wallet balance is $${walletBal.toFixed(2)} USD.`;
+          ? `Sarah SDR se ${count} verified leads scrape karne ki cost ${totalCostText} hai bhai. Aapke wallet mein abhi ${balText} balance hai.`
+          : `${userName}, discovering and verifying ${count} leads with Sarah SDR costs ${totalCostText} (${perLeadText}/lead). Your current wallet balance is ${balText}.`;
 
       const speechResponse = `### 💳 Sarah SDR • Lead Discovery Pricing Transparency
 
 - **Requested Lead Volume:** **${count} Verified Leads**
-- **Rate:** **$0.15 USD** per verified decision-maker record (includes phone & email verification)
-- **Total Estimated Cost:** **$${totalCostUSD.toFixed(2)} USD**
-- **Current Wallet Balance:** **$${walletBal.toFixed(2)} USD**
+- **Rate:** **${perLeadText}** per verified decision-maker record (includes phone & email verification)
+- **Total Estimated Cost:** **${totalCostText}**
+- **Current Wallet Balance:** **${balText}**
 ${walletBal >= totalCostUSD
           ? `✅ **Sufficient Funds Available.** Wallet balance covers this operation.`
-          : `⚠️ **Recharge Needed:** You need an additional $${(totalCostUSD - walletBal).toFixed(2)} USD to run this batch.`}
+          : `⚠️ **Recharge Needed:** You need an additional ${deficitText} to run this batch.`}
 
 Would you like me to stage and scrape these ${count} leads now?`;
 
@@ -1781,7 +2004,7 @@ Would you like me to stage and scrape these ${count} leads now?`;
         speechResponse,
         spokenText,
         recommendedActions: [
-          { label: `🎯 Scrape ${count} Leads ($${totalCostUSD.toFixed(2)})`, command: `Find ${count} verified leads for our business`, agent: 'Sarah', style: 'primary' },
+          { label: `🎯 Scrape ${count} Leads (${totalCostText})`, command: `Find ${count} verified leads for our business`, agent: 'Sarah', style: 'primary' },
           { label: '💳 Top-up Compute Wallet', command: 'Add funds to wallet', agent: 'Marcus', style: 'secondary' },
           { label: '📊 Audit Pipeline Blind Spots', command: 'Track my ads and CRM and tell me what we are missing', agent: 'Alexander', style: 'outline' },
         ],
@@ -2833,7 +3056,7 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
             {
               _id: actionDoc._id,
               $or: [
-                { status: 'STAGED' },
+                { status: { $in: ['STAGED', 'PENDING'] } },
                 {
                   status: { $in: ['CLAIMED', 'EXECUTING', 'DISPATCHING_SCRAPER'] },
                   leaseExpiresAt: { $lte: new Date() },
@@ -3260,15 +3483,27 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
     }
 
     case 'VOICE_CALL': {
-      // Find top high-intent lead in this specific workspace
+      // Find top high-intent lead with a verified phone number in this workspace
       const lead = effectiveWsId
-        ? await Lead.findOne({ workspaceId: effectiveWsId }).sort({ score: -1, createdAt: -1 }).lean()
+        ? await Lead.findOne({ workspaceId: effectiveWsId, phone: { $exists: true, $nin: ['', null] } })
+            .sort({ score: -1, createdAt: -1 })
+            .lean()
         : null;
 
-      const defaultTargetName = `Target Buyer (${category})`;
-      const leadName = params.leadName || lead?.name || defaultTargetName;
-      const leadPhone = lead?.phone || '+91 98201 44520';
+      const leadName = params.leadName || lead?.name || 'Target Buyer';
+      const leadPhone = params.phone || lead?.phone || '';
       const leadCompany = lead?.company || (companyName ? `${companyName} Prospect` : 'Enterprise Partner');
+
+      if (!leadPhone) {
+        const noPhoneMsg = `${userName || 'Founder'}, none of your active CRM leads currently have a phone number configured. Please add a contact phone number or run lead verification before dispatching Maya Vance.`;
+        return {
+          actionTaken: 'Voice call skipped: no lead phone number available in workspace.',
+          speechResponse: noPhoneMsg,
+          spokenText: noPhoneMsg,
+          targetTab: 'leads',
+          details: { requiresPhoneNumber: true, agent: 'Maya Vance' },
+        };
+      }
 
       // Compliance Calling Window Check (TRAI / TCPA)
       const windowCheck = callingWindowGuard.evaluate(leadPhone);
@@ -3313,12 +3548,22 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
           autoDispatch: true,
           io,
         });
-        dispatchedCount = syncRes?.draftedCount || 4;
+        dispatchedCount = Number(syncRes?.draftedCount || 0);
       } catch (err) {
-        dispatchedCount = 3;
+        return {
+          success: false,
+          error: 'OUTREACH_DISPATCH_FAILED',
+          actionTaken: `Outreach dispatch halted: ${err.message}`,
+          speechResponse: `${userName}, unable to dispatch ${channel} outreach right now: ${err.message}`,
+          targetTab: 'inbox',
+          details: { dispatchedCount: 0, channel },
+        };
       }
 
-      const speechResponse = `${userName}, Sarah SDR has tailored bespoke outbound hooks citing our ${category} offerings. Dispatched ${dispatchedCount} personalized ${channel} messages with zero corporate fluff. Opening Omnichannel Inbox.`;
+      const speechResponse =
+        dispatchedCount > 0
+          ? `${userName}, Sarah SDR has tailored bespoke outbound hooks citing ${companyName}'s ${category} offerings and processed ${dispatchedCount} ${channel} messages. Opening Omnichannel Inbox.`
+          : `${userName}, your workspace currently has 0 eligible leads ready for ${channel} outreach. Discover or add leads first, then instruct me to reach out.`;
 
       return {
         actionTaken: `Dispatched ${dispatchedCount} personalized outreach messages via ${channel}.`,

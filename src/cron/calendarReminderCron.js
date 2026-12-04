@@ -3,6 +3,7 @@ import { calendarService } from '../services/calendar/CalendarService.js';
 let reminderInterval = null;
 
 export const initCalendarReminderCron = (io) => {
+  if (process.env.NODE_ENV === 'test') return;
   if (reminderInterval) {
     clearInterval(reminderInterval);
   }

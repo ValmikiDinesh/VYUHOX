@@ -32,16 +32,34 @@ export class LiveSeoCrawlerService {
    */
   static isPrivateOrBlockedIp(ip) {
     if (!ip || typeof ip !== 'string') return true;
-    const cleanIp = ip.trim();
+    // Strip IPv6 brackets [::1] and zone index %eth0 if present
+    let cleanIp = ip.trim().replace(/^\[|\]$/g, '').split('%')[0].toLowerCase();
+    if (!cleanIp) return true;
 
-    // IPv6 Loopback and Link-Local
+    // Extract IPv4 from IPv4-mapped IPv6 addresses (e.g., ::ffff:127.0.0.1 or ::ffff:7f00:1)
+    if (cleanIp.startsWith('::ffff:')) {
+      const mapped = cleanIp.slice(7);
+      if (mapped.includes('.')) {
+        cleanIp = mapped;
+      } else {
+        const hexGroups = mapped.split(':');
+        if (hexGroups.length === 2) {
+          const hi = parseInt(hexGroups[0], 16);
+          const lo = parseInt(hexGroups[1], 16);
+          if (!isNaN(hi) && !isNaN(lo)) {
+            cleanIp = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+          }
+        }
+      }
+    }
+
+    // IPv6 Loopback, Unspecified, Link-Local (fe80::/10), Unique Local (fc00::/7)
     if (
       cleanIp === '::1' ||
       cleanIp === '::' ||
       cleanIp === '0:0:0:0:0:0:0:1' ||
-      cleanIp.toLowerCase().startsWith('fe80:') ||
-      cleanIp.toLowerCase().startsWith('fc00:') ||
-      cleanIp.toLowerCase().startsWith('fd00:')
+      /^fe[89ab][0-9a-f]:/i.test(cleanIp) ||
+      /^f[cd][0-9a-f]{2}:/i.test(cleanIp)
     ) {
       return true;
     }
@@ -49,25 +67,19 @@ export class LiveSeoCrawlerService {
     // IPv4 Checks
     const parts = cleanIp.split('.').map(Number);
     if (parts.length === 4 && parts.every((p) => !isNaN(p) && p >= 0 && p <= 255)) {
-      const [o1, o2] = parts;
-      // 0.0.0.0/8 (Broadcast/This host)
-      if (o1 === 0) return true;
-      // 127.0.0.0/8 (Loopback)
-      if (o1 === 127) return true;
-      // 10.0.0.0/8 (Private)
-      if (o1 === 10) return true;
-      // 172.16.0.0/12 (Private: 172.16.0.0 - 172.31.255.255)
-      if (o1 === 172 && o2 >= 16 && o2 <= 31) return true;
-      // 192.168.0.0/16 (Private)
-      if (o1 === 192 && o2 === 168) return true;
-      // 169.254.0.0/16 (Link-Local / AWS/Cloud Metadata 169.254.169.254)
-      if (o1 === 169 && o2 === 254) return true;
-      // 100.64.0.0/10 (Carrier-Grade NAT)
-      if (o1 === 100 && o2 >= 64 && o2 <= 127) return true;
-      // 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 (TEST-NET)
-      if (o1 === 192 && o2 === 0 && parts[2] === 2) return true;
-      // 224.0.0.0/4 (Multicast) & 240.0.0.0/4 (Reserved)
-      if (o1 >= 224) return true;
+      const [o1, o2, o3] = parts;
+      if (o1 === 0) return true; // 0.0.0.0/8
+      if (o1 === 127) return true; // 127.0.0.0/8 Loopback
+      if (o1 === 10) return true; // 10.0.0.0/8 Private
+      if (o1 === 172 && o2 >= 16 && o2 <= 31) return true; // 172.16.0.0/12 Private
+      if (o1 === 192 && o2 === 168) return true; // 192.168.0.0/16 Private
+      if (o1 === 169 && o2 === 254) return true; // 169.254.0.0/16 Link-Local / Cloud Metadata
+      if (o1 === 100 && o2 >= 64 && o2 <= 127) return true; // 100.64.0.0/10 CGNAT
+      if (o1 === 192 && o2 === 0 && (o3 === 0 || o3 === 2)) return true; // 192.0.0.0/24 & TEST-NET-1
+      if (o1 === 198 && (o2 === 18 || o2 === 19)) return true; // 198.18.0.0/15 Benchmarking
+      if (o1 === 198 && o2 === 51 && o3 === 100) return true; // 198.51.100.0/24 TEST-NET-2
+      if (o1 === 203 && o2 === 0 && o3 === 113) return true; // 203.0.113.0/24 TEST-NET-3
+      if (o1 >= 224) return true; // Multicast & Reserved
     }
 
     return false;

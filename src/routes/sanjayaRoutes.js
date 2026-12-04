@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import multer from 'multer';
 import { SanjayaVoiceCommander } from '../services/ai/SanjayaVoiceCommander.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
@@ -310,7 +311,7 @@ router.get('/welcome', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
 
     const welcomePrompt = `You are an elite AI Co-Founder greeting the founder (${userName}) opening a new strategy session.
 Using the business dossier and live telemetry below, formulate a warm, razor-sharp, peer-to-peer opening greeting (max 2 concise sentences) and 3-4 context-specific high-ROI starter commands tailored specifically to what this business needs right now.
-ZERO robotic "Commander" roleplay. ZERO chatbot fluff.
+ZERO military roleplay. ZERO chatbot fluff.
 STRICT CURRENCY RULE: Strictly obey the WORKSPACE CURRENCY LAW in the context below. If region is India / INR, quote all wallet, budget, and CAC figures in Indian Rupees (₹/INR) only — NEVER mention $ or USD!
 
 CONTEXT:
@@ -410,7 +411,8 @@ router.post('/command', authMiddleware, verifyWorkspaceAccess('workspaceId'), as
       workspaceId,
       userName,
       userId: req.user?._id,
-      sessionId: req.body?.sessionId || customParams?.sessionId,
+      threadId: req.body?.threadId || req.body?.sessionId || customParams?.threadId || customParams?.sessionId,
+      sessionId: req.body?.threadId || req.body?.sessionId || customParams?.threadId || customParams?.sessionId,
       io,
       confirmed: !!confirmed,
       customParams,
@@ -527,7 +529,8 @@ router.post('/authorize-action', authMiddleware, verifyWorkspaceAccess('workspac
       workspaceId,
       userName,
       userId: req.user?._id,
-      sessionId: req.body?.sessionId || parameters?.sessionId,
+      threadId: req.body?.threadId || req.body?.sessionId || parameters?.threadId || parameters?.sessionId,
+      sessionId: req.body?.threadId || req.body?.sessionId || parameters?.threadId || parameters?.sessionId,
       io,
       confirmed: true,
       customParams: parameters,
@@ -702,23 +705,32 @@ router.get('/history', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
   try {
     const workspaceId = req.workspaceId;
     const userId = req.user?._id;
+    const requestedThread = req.query?.threadId || req.query?.sessionId || null;
 
     if (!workspaceId) {
       return res.status(400).json({ success: false, message: 'Workspace context is required.' });
     }
 
-    // Find active session for user in this workspace
-    let session = await SanjayaSession.findOne({
-      workspaceId,
-      userId,
-      isActive: true,
-    }).sort({ updatedAt: -1 });
-
-    if (!session) {
+    let session = null;
+    if (requestedThread) {
+      if (mongoose.Types.ObjectId.isValid(requestedThread)) {
+        session = await SanjayaSession.findOne({ _id: requestedThread, workspaceId });
+      } else {
+        session = await SanjayaSession.findOne({ workspaceId, sessionTitle: `Thread:${String(requestedThread)}` });
+      }
+    } else {
       session = await SanjayaSession.findOne({
         workspaceId,
+        userId,
         isActive: true,
       }).sort({ updatedAt: -1 });
+
+      if (!session) {
+        session = await SanjayaSession.findOne({
+          workspaceId,
+          isActive: true,
+        }).sort({ updatedAt: -1 });
+      }
     }
 
     let rawTurns = [];
@@ -776,6 +788,7 @@ router.get('/history', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
     return res.json({
       success: true,
       sessionId: session?._id || null,
+      threadId: session?._id || null,
       turns,
       agentTimeline,
       governance,
@@ -784,16 +797,16 @@ router.get('/history', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
     console.error('[GET /api/sanjaya/history Error]:', error);
     return res.status(500).json({
       success: false,
-      message: error.message || 'Failed to retrieve Sanjaya history.',
+      message: 'Failed to retrieve Sanjaya history.',
     });
   }
 });
 
 /**
- * POST /api/sanjaya/session/new
- * Archives active conversation thread and starts a clean, fresh session
+ * POST /api/sanjaya/session/new & POST /api/sanjaya/threads/new
+ * Archives active conversation thread and starts a clean, fresh isolated thread/session
  */
-router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+const handleStartNewThread = async (req, res) => {
   try {
     const workspaceId = req.workspaceId;
     const userId = req.user?._id;
@@ -809,7 +822,7 @@ router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId')
       { $set: { isActive: false } }
     );
 
-    // Create fresh active session
+    // Create fresh isolated session
     const newSession = await SanjayaSession.create({
       workspaceId,
       userId,
@@ -820,16 +833,21 @@ router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId')
     return res.status(201).json({
       success: true,
       sessionId: newSession._id,
+      threadId: newSession._id,
+      turns: [],
       message: 'New conversation session started.',
     });
   } catch (error) {
     console.error('[POST /api/sanjaya/session/new Error]:', error);
     return res.status(500).json({
       success: false,
-      message: error.message || 'Failed to start new Sanjaya session.',
+      message: 'Failed to start new Sanjaya session.',
     });
   }
-});
+};
+
+router.post('/session/new', authMiddleware, verifyWorkspaceAccess('workspaceId'), handleStartNewThread);
+router.post('/threads/new', authMiddleware, verifyWorkspaceAccess('workspaceId'), handleStartNewThread);
 
 /**
  * POST /api/sanjaya/governance

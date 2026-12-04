@@ -87,15 +87,24 @@ export class PaymentWebhookService {
    * Resolves gateway secret from environment or PlatformConfig
    */
   static async resolveSecret(provider) {
+    const isTestEnv = process.env.NODE_ENV === 'test' && process.env.DISABLE_TEST_WEBHOOK_FALLBACK !== 'true';
     if (provider === 'STRIPE') {
       if (process.env.STRIPE_WEBHOOK_SECRET) return process.env.STRIPE_WEBHOOK_SECRET;
       const cfg = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-      return cfg?.integrations?.stripeGlobal?.webhookSecret || process.env.STRIPE_SECRET_KEY || 'whsec_vyuhox_stripe_test_secret_32_chars_min';
+      return (
+        cfg?.integrations?.stripeGlobal?.webhookSecret ||
+        process.env.STRIPE_SECRET_KEY ||
+        (isTestEnv ? 'whsec_vyuhox_stripe_test_secret_32_chars_min' : null)
+      );
     }
     if (provider === 'RAZORPAY') {
       if (process.env.RAZORPAY_WEBHOOK_SECRET) return process.env.RAZORPAY_WEBHOOK_SECRET;
       const cfg = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-      return cfg?.integrations?.razorpayIndia?.webhookSecret || process.env.RAZORPAY_KEY_SECRET || 'rzp_sec_vyuhox_razorpay_test_secret_32_chars';
+      return (
+        cfg?.integrations?.razorpayIndia?.webhookSecret ||
+        process.env.RAZORPAY_KEY_SECRET ||
+        (isTestEnv ? 'rzp_sec_vyuhox_razorpay_test_secret_32_chars' : null)
+      );
     }
     return null;
   }

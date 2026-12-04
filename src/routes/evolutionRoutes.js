@@ -10,6 +10,7 @@ import { AgentMessage } from '../models/evolution/AgentMessage.js';
 import { EvolutionOrchestrator } from '../services/evolution/EvolutionOrchestrator.js';
 import { DigitalTwinService } from '../services/evolution/DigitalTwinService.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { stripMassAssignmentFields } from '../middleware/security.js';
 
 const router = express.Router();
 
@@ -49,7 +50,7 @@ router.get('/project', async (req, res) => {
 router.put('/project', async (req, res) => {
   try {
     const project = await EvolutionOrchestrator.getOrInitProject(req.workspaceId);
-    Object.assign(project, req.body);
+    Object.assign(project, stripMassAssignmentFields(req.body, ['_id', 'workspaceId']));
     if (req.workspaceId) project.workspaceId = req.workspaceId;
     await project.save();
     res.json({ success: true, project });

@@ -15,6 +15,7 @@ import { telecomRouter } from '../services/voice/TelecomRouter.js';
 import { exotelGateway } from '../services/voice/ExotelGateway.js';
 import { telnyxGateway } from '../services/voice/TelnyxGateway.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { stripMassAssignmentFields } from '../middleware/security.js';
 import { VoiceWebhookOutbox } from '../models/VoiceWebhookOutbox.js';
 import { VoiceWebhookOutboxService } from '../services/voice/VoiceWebhookOutboxService.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
@@ -713,7 +714,7 @@ router.post('/calls/:callId/end', authMiddleware, async (req, res) => {
  * 5. Lead-to-workspace tenant matching before mutating CRM records
  * 6. Scoped socket room emission to callLog.workspaceId
  */
-router.post('/webhook/completed', async (req, res) => {
+const handleVoiceWebhookCompleted = async (req, res) => {
   try {
     // 1. Provider Verification (Fail-Closed)
     const authResult = verifyVoiceWebhook(req);
@@ -907,9 +908,12 @@ router.post('/webhook/completed', async (req, res) => {
     });
   } catch (error) {
     console.error('[VoiceRoutes] Webhook completed error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Voice webhook processing failed' });
   }
-});
+};
+
+router.post('/webhook/completed', handleVoiceWebhookCompleted);
+router.post('/webhook', handleVoiceWebhookCompleted);
 
 /**
  * POST /api/voice/speed-to-lead
@@ -994,7 +998,8 @@ router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('worksp
 router.put('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const workspaceId = req.workspaceId;
-    const config = await VoiceAgentConfig.findOneAndUpdate({ workspaceId }, req.body, {
+    const safeUpdate = stripMassAssignmentFields(req.body, ['_id', 'workspaceId']);
+    const config = await VoiceAgentConfig.findOneAndUpdate({ workspaceId }, { $set: safeUpdate }, {
       new: true,
       upsert: true,
     });
@@ -1017,7 +1022,7 @@ router.post('/simulate-live-call', authMiddleware, verifyWorkspaceAccess('worksp
 
     let lead = null;
     if (leadId) {
-      lead = await Lead.findById(leadId);
+      lead = await Lead.findOne({ _id: leadId, workspaceId });
     }
     if (!lead && workspaceId) {
       lead = await Lead.findOne({ workspaceId }).sort({ createdAt: -1 });

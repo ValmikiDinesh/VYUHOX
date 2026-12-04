@@ -6,6 +6,7 @@ import { Message } from '../models/Message.js';
 import { CallLog } from '../models/CallLog.js';
 import { BusinessBrain } from '../models/BusinessBrain.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
+import { escapeRegExp, stripMassAssignmentFields } from '../middleware/security.js';
 import { AiOutreachDrafter } from '../services/messaging/AiOutreachDrafter.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { AutonomousPlaybookEngine } from '../services/playbooks/AutonomousPlaybookEngine.js';
@@ -61,12 +62,13 @@ export const handleCsvExport = async (req, res) => {
       query.stage = status;
     }
     if (search) {
+      const safeSearch = escapeRegExp(search);
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { title: { $regex: search, $options: 'i' } },
-        { location: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { company: { $regex: safeSearch, $options: 'i' } },
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { location: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -202,11 +204,12 @@ router.get('/', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req
       query.source = source;
     }
     if (search) {
+      const safeSearch = escapeRegExp(search);
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { title: { $regex: search, $options: 'i' } },
+        { name: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
+        { company: { $regex: safeSearch, $options: 'i' } },
+        { title: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -331,10 +334,11 @@ router.post('/', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (re
 // PUT /api/leads/:id - Update lead details
 router.put('/:id', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
+    const safeUpdate = stripMassAssignmentFields(req.body, ['_id']);
     const lead = await Lead.findOneAndUpdate(
       { _id: req.params.id, workspaceId: req.workspaceId },
-      req.body,
-      { new: true }
+      { $set: safeUpdate },
+      { new: true, runValidators: true }
     );
     if (!lead) {
       return res.status(404).json({ success: false, message: 'Lead not found' });
