@@ -218,10 +218,11 @@ router.post('/upload', authMiddleware, verifyWorkspaceAccess(), upload.single('f
 router.get('/integrations/status', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const workspaceId = req.workspaceId || req.query.workspaceId || req.headers['x-workspace-id'];
-    let config = await SocialAccountConfig.findOne({ workspaceId }).lean();
-    if (!config) {
-      config = await SocialAccountConfig.create({ workspaceId });
-    }
+    let config = await SocialAccountConfig.findOneAndUpdate(
+      { workspaceId },
+      { $setOnInsert: { workspaceId } },
+      { upsert: true, new: true }
+    ).lean();
 
     const platforms = ['linkedin', 'meta', 'instagram', 'x', 'tiktok', 'youtube'];
     const statuses = {};
@@ -1105,10 +1106,11 @@ router.post('/posts/:id/reschedule', authMiddleware, async (req, res) => {
 router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const workspaceId = req.workspaceId || req.params.workspaceId;
-    let config = await SocialAccountConfig.findOne({ workspaceId });
-    if (!config) {
-      config = await SocialAccountConfig.create({ workspaceId });
-    }
+    const config = await SocialAccountConfig.findOneAndUpdate(
+      { workspaceId },
+      { $setOnInsert: { workspaceId } },
+      { upsert: true, new: true }
+    );
     return res.json({ success: true, config });
   } catch (error) {
     console.error('[SocialRoutes] Config fetch error:', error);

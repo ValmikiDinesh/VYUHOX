@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { authStorage } from '../services/authStorage';
 
 export default function OnboardingWizard({
   activeWorkspace,
@@ -55,7 +56,7 @@ export default function OnboardingWizard({
     primaryValueProposition: '',
   });
 
-  const workspaceId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+  const workspaceId = activeWorkspace?._id || authStorage.getActiveWsId();
   const currencySymbol = activeWorkspace?.currency === 'INR' ? '₹' : '$';
 
   // Read prefilled URL from localStorage or query if available

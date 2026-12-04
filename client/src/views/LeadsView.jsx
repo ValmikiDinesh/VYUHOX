@@ -17,6 +17,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { authStorage } from '../services/authStorage';
+import { notifyToast } from '../utils/safeFormat';
 
 export default function LeadsView({
   leads = [],
@@ -57,7 +59,7 @@ export default function LeadsView({
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExportCSV = async () => {
-    const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+    const wsId = activeWorkspace?._id || authStorage.getActiveWsId();
     if (!wsId) return;
     setIsExporting(true);
     try {
@@ -68,7 +70,7 @@ export default function LeadsView({
       });
     } catch (err) {
       console.error('Failed to export leads CSV:', err);
-      alert(err.message || 'Failed to export leads CSV');
+      notifyToast(err.message || 'Failed to export leads CSV', 'error');
     } finally {
       setIsExporting(false);
     }

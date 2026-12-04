@@ -50,23 +50,23 @@ export default function SanjayaWorkforcePage({
     telugu: {
       lang: 'Telugu (తెలుగు) / Tinglish',
       prompt: 'ఈరోజు high-intent outbound leads pipeline status enti?',
-      replyScript: 'నమస్కారం కమాండర్! ఈరోజు 142 కొత్త leads enrich అయ్యాయి. Sarah Chen 85 personalized emails dispatch చేసింది, Maya Vance కి 3 inbound calls schedule అయ్యాయి.',
-      replyLatin: 'Namaskaram! Ee roju 142 kotha leads enrich ayyayi. Sarah Chen 85 personalized emails dispatch chesindi, Maya Vance ki 3 inbound calls schedule ayyayi.',
-      actions: 'Dispatched outbound email batch • Maya calendar locked',
+      replyScript: 'నమస్కారం! ఈరోజు కొత్త leads enrich అయ్యాయి. Sarah Chen personalized emails dispatch చేసింది, Maya Vance కి inbound calls schedule అయ్యాయి.',
+      replyLatin: 'Namaskaram Founder! Ee roju kotha leads enrich ayyayi. Sarah Chen personalized emails dispatch chesindi, Maya Vance ki inbound calls schedule ayyayi.',
+      actions: 'Dispatched outbound email batch • Maya calendar synced',
     },
     hindi: {
       lang: 'Hindi (हिन्दी) / Hinglish',
       prompt: 'Is hafte hamari paid ads ka ROAS kaisa perform kar raha hai?',
-      replyScript: 'नमस्ते कमांडर! हमारा Google Search campaign 3.8x ROAS deliver kar raha hai. Sophia ne underperforming Meta ad sets se budget high-converting keywords me shift kar diya hai.',
-      replyLatin: 'Namaste Commander! Hamara Google Search campaign 3.8x ROAS deliver kar raha hai. Sophia ne underperforming Meta ad sets se budget high-converting keywords me shift kar diya hai.',
-      actions: 'Shifted $140 daily spend • Guardrails intact',
+      replyScript: 'नमस्ते! हमारा Google Search campaign steady ROAS deliver kar raha hai. Ethan ne underperforming Meta ad sets se budget high-converting keywords me shift kiya hai.',
+      replyLatin: 'Namaste Founder! Hamara Google Search campaign steady ROAS deliver kar raha hai. Ethan ne underperforming Meta ad sets se budget high-converting keywords me shift kiya hai.',
+      actions: 'Rebalanced campaign spend • L3 guardrails active',
     },
     english: {
       lang: 'English (Executive Global)',
       prompt: 'Give me our top 3 enterprise bottleneck risks for this quarter.',
-      replyScript: 'Commander, Marcus Cole reports CAC is stable at $84, but Sarah SDR notes delivery drop-off on legacy Outlook domains. I recommend enabling automated SPF/DKIM rotation immediately.',
+      replyScript: 'Founder, Marcus Cole reports unit economics are on target, and Sarah Chen notes delivery variance on legacy domains. Enabling automated SPF/DKIM rotation protects inbox placement.',
       replyLatin: null,
-      actions: 'DNS audit triggered • Executive report sent to inbox',
+      actions: 'DNS audit recommended • Executive brief ready',
     },
   };
 
@@ -105,7 +105,7 @@ export default function SanjayaWorkforcePage({
       level: 5,
       badge: 'Level 5: Full Autonomy (Self-Driving Enterprise)',
       color: '#ECC986',
-      desc: 'Self-driving revenue company. All 8 executives coordinate cross-functional GTM with cryptographic double-entry ledger protection and kill switch.',
+      desc: 'Self-driving revenue company. Sanjaya and all 6 specialists coordinate cross-functional GTM with double-entry ledger protection and kill switch.',
       humanRole: 'Shareholder / Founder Vision Directives',
     },
   ];
@@ -116,7 +116,7 @@ export default function SanjayaWorkforcePage({
     {
       name: 'Sanjaya (सञ्जय)',
       role: 'Omniscient AI Co-Founder',
-      dept: 'Battlefield Strategy & Executive Voice',
+      dept: 'Executive Strategy & Voice Orchestrator',
       duty: 'Synthesizes real-time company telemetry, detects strategic blind spots, and speaks directly with the founder in natural multilingual voice.',
       color: '#ECC986',
     },
@@ -124,15 +124,8 @@ export default function SanjayaWorkforcePage({
       name: 'Alexander Vance',
       role: 'Autonomous Chief Executive Officer',
       dept: 'Corporate Governance & Alignment',
-      duty: 'Aligns all 7 AI executives to company ARR milestones, resolves inter-agent resource conflicts, and sets cross-department goals.',
+      duty: 'Aligns all 6 AI specialists to company revenue milestones, resolves inter-agent resource conflicts, and sets cross-department goals.',
       color: '#ECC986',
-    },
-    {
-      name: 'Sophia Sterling',
-      role: 'Chief Revenue Officer (CRO)',
-      dept: 'Revenue & Pipeline Velocity',
-      duty: 'Orchestrates the entire sales funnel from lead ingestion to high-value contract closure. Manages ad spend efficiency and CAC/LTV.',
-      color: '#10B981',
     },
     {
       name: 'Ethan Vance',
@@ -174,8 +167,8 @@ export default function SanjayaWorkforcePage({
   return (
     <div>
       <SeoHead
-        title="Sanjaya AI Co-Founder & The 8 Aligned Executives | VYUHOX"
-        description="Meet Sanjaya (multilingual voice AI co-founder) and the 8 aligned AI executives running your autonomous company with L1-L5 autonomy governance."
+        title="Sanjaya AI Co-Founder & 6 Aligned AI Specialists | VYUHOX"
+        description="Meet Sanjaya (multilingual voice AI co-founder) and 6 aligned AI specialists running your autonomous company with L1-L5 autonomy governance."
         canonicalUrl="https://vyuhox.com/sanjaya"
       />
 
@@ -216,7 +209,7 @@ export default function SanjayaWorkforcePage({
           </h1>
 
           <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '740px' }}>
-            Speak naturally to your AI Co-Founder in any language. Eight specialized AI executives work in continuous alignment under strict five-level autonomy guardrails.
+            Speak naturally to your AI Co-Founder in any language. Sanjaya coordinates six specialized AI executives working in continuous alignment under five-level autonomy guardrails.
           </p>
 
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>

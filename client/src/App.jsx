@@ -108,13 +108,39 @@ import { api } from './services/api';
 import { authStorage } from './services/authStorage';
 
 export default function App() {
+  const activePortal = authStorage.getPortalFromPath();
   const [workspaces, setWorkspaces] = useState([]);
   const [activeWorkspace, setActiveWorkspace] = useState(() => {
     try {
-      return authStorage.getActiveWorkspace();
-    } catch (e) {}
+      return authStorage.getActiveWorkspace(activePortal);
+    } catch {}
     return null;
   });
+  const [isVerifyingAdmin, setIsVerifyingAdmin] = useState(() => {
+    try {
+      return activePortal === 'admin' && Boolean(authStorage.getToken('admin'));
+    } catch {
+      return false;
+    }
+  });
+  const [sessionNotice, setSessionNotice] = useState(null);
+  const [appToast, setAppToast] = useState(null);
+
+  useEffect(() => {
+    let timer = null;
+    const handleToast = (e) => {
+      const detail = e?.detail || {};
+      if (!detail.message) return;
+      setAppToast({ message: detail.message, type: detail.type || 'info' });
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setAppToast(null), 4500);
+    };
+    window.addEventListener('vyuhox:toast', handleToast);
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('vyuhox:toast', handleToast);
+    };
+  }, []);
   const [leads, setLeads] = useState([]);
   const [stats, setStats] = useState(null);
   const [wallet, setWallet] = useState(null);
@@ -202,39 +228,35 @@ export default function App() {
       }
     }
 
-    // Check existing stored authentication
-    let storedToken = null;
-    let storedUser = null;
-    try {
-      storedToken = authStorage.getToken();
-      storedUser = authStorage.getUser();
-    } catch (e) {}
-
-    const isSuperAdmin = storedUser?.role === 'superadmin';
-
-    // Super Admin routes: if already logged in as superadmin, stay in 'app'
-    if (path === '/admin' || path === '/admin/login' || path.startsWith('/admin')) {
-      if (storedToken && isSuperAdmin) {
-        if (typeof window !== 'undefined' && window.history?.replaceState && path === '/admin/login') {
+    // HARD PORTAL GATE: /admin routes ONLY check vyuhox_admin_* and NEVER render Client Portal
+    if (path === '/admin' || path === '/admin/login' || path.startsWith('/admin/')) {
+      const adminToken = authStorage.getToken('admin');
+      const adminUser = authStorage.getUser('admin');
+      if (adminToken && (!adminUser || adminUser.role === 'superadmin')) {
+        if (typeof window !== 'undefined' && window.history?.replaceState && path !== '/admin') {
           window.history.replaceState({}, '', '/admin');
         }
-        return 'app';
+        return 'admin_portal';
       }
       return 'admin_login';
     }
+
+    // Client auth routes strictly use vyuhox_client_* session
+    const clientToken = authStorage.getToken('client');
+    const clientUser = authStorage.getUser('client');
     if (path === '/login' || path === '/signin') {
-      if (storedToken && storedUser) {
+      if (clientToken && clientUser && clientUser.role !== 'superadmin') {
         if (typeof window !== 'undefined' && window.history?.replaceState) {
-          window.history.replaceState({}, '', isSuperAdmin ? '/admin' : '/app');
+          window.history.replaceState({}, '', '/app');
         }
         return 'app';
       }
       return 'client_login';
     }
     if (path === '/signup' || path === '/register') {
-      if (storedToken && storedUser) {
+      if (clientToken && clientUser && clientUser.role !== 'superadmin') {
         if (typeof window !== 'undefined' && window.history?.replaceState) {
-          window.history.replaceState({}, '', isSuperAdmin ? '/admin' : '/app');
+          window.history.replaceState({}, '', '/app');
         }
         return 'app';
       }
@@ -255,7 +277,7 @@ export default function App() {
     if (path === '/aisoftwareorganization' || path.startsWith('/aisoftwareorganization')) {
       return 'ai_software_organization';
     }
-    if (path === '/app' || path === '/admin/app' || path === '/playbooks' || path.startsWith('/app/playbooks')) {
+    if (path === '/app' || path === '/playbooks' || path.startsWith('/app/')) {
       return 'app';
     }
     // Public Marketing & Architecture Pages
@@ -285,10 +307,6 @@ export default function App() {
     }
     if (path === '/terms' || path.startsWith('/terms')) {
       return 'terms';
-    }
-    // If super admin is active, keep in console
-    if (storedToken && isSuperAdmin) {
-      return 'app';
     }
     return 'landing';
   };
@@ -352,6 +370,7 @@ export default function App() {
 
   // Strict Regional Currency Lock: Client workspaces bind strictly to IN (INR) or GLOBAL (USD)
   useEffect(() => {
+    if (authStorage.getPortalFromPath() === 'admin') return;
     if (activeWorkspace) {
       if (activeWorkspace.billingRegion === 'IN' || activeWorkspace.currency === 'INR') {
         setCurrencyState('INR');
@@ -361,11 +380,11 @@ export default function App() {
     }
   }, [activeWorkspace]);
 
-  // Current Logged-In User Identity
+  // Current Logged-In User Identity scoped strictly to active portal ('admin' vs 'client')
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      return authStorage.getUser();
-    } catch (e) {
+      return authStorage.getUser(activePortal);
+    } catch {
       return null;
     }
   });
@@ -373,36 +392,39 @@ export default function App() {
   // Role / Persona Simulation (superadmin, client_ai, client_tool)
   const [rolePersona, setRolePersona] = useState(() => {
     try {
-      const u = authStorage.getUser();
-      const w = authStorage.getActiveWorkspace();
+      const portal = authStorage.getPortalFromPath();
+      if (portal === 'admin') return 'superadmin';
+      const u = authStorage.getUser('client');
+      const w = authStorage.getActiveWorkspace('client');
       if (u) {
         if (u.role === 'superadmin') return 'superadmin';
         const isPaidAi = w?.operatingMode === 'AI_COMPANY' && w?.subscription?.planTier && w?.subscription?.planTier !== 'NONE';
         return isPaidAi ? 'client_ai' : 'client_tool';
       }
-    } catch (e) {}
+    } catch {}
     return 'client_tool';
   });
   const [isAdminInspectionMode, setIsAdminInspectionMode] = useState(false);
   const [adminActivePillar, setAdminActivePillar] = useState('vitals');
   const [pendingTicketsCount, setPendingTicketsCount] = useState(0);
 
-  // Super Admin Pending Support Tickets Counter
+  // Super Admin Pending Support Tickets Counter (only in active /admin portal)
   useEffect(() => {
-    if (rolePersona === 'superadmin' || currentUser?.role === 'superadmin') {
+    const portal = authStorage.getPortalFromPath();
+    if (portal === 'admin' && currentView === 'admin_portal' && currentUser?.role === 'superadmin') {
       const fetchPendingTickets = async () => {
         try {
           const res = await api.getSupportTickets({ status: 'OPEN' });
           if (res?.success && Array.isArray(res.tickets)) {
             setPendingTicketsCount(res.tickets.length);
           }
-        } catch (e) {}
+        } catch {}
       };
       fetchPendingTickets();
       const interval = setInterval(fetchPendingTickets, 30000);
       return () => clearInterval(interval);
     }
-  }, [rolePersona, currentUser]);
+  }, [currentView, currentUser]);
 
   const handleSwitchToPlatformHQ = () => {
     const hqWs =
@@ -413,7 +435,7 @@ export default function App() {
       ) || workspaces[0];
     if (hqWs) {
       setActiveWorkspace(hqWs);
-      authStorage.setActiveWsId(hqWs._id);
+      authStorage.setActiveWsId(hqWs._id, 'admin');
       setOperatingMode(hqWs.operatingMode || 'AI_COMPANY');
       setIsAdminInspectionMode(true);
       setActiveTab('dashboard');
@@ -421,20 +443,6 @@ export default function App() {
       setIsNewWorkspaceModalOpen(true);
     }
   };
-
-
-  // Sync hash and history state changes with currentView
-  useEffect(() => {
-    const handleUrlChange = () => {
-      setCurrentView(getViewFromLocation());
-    };
-    window.addEventListener('hashchange', handleUrlChange);
-    window.addEventListener('popstate', handleUrlChange);
-    return () => {
-      window.removeEventListener('hashchange', handleUrlChange);
-      window.removeEventListener('popstate', handleUrlChange);
-    };
-  }, []);
 
   // Modals
   const [isModeModalOpen, setIsModeModalOpen] = useState(false);
@@ -471,27 +479,56 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // 1. Initial Load: Fetch Workspaces & Match Logged-In User
-  useEffect(() => {
-    const initApp = async () => {
-      try {
-        const token = authStorage.getToken();
-        if (!token) {
-          setCurrentUser(null);
-          setActiveWorkspace(null);
-          setWorkspaces([]);
-          return;
-        }
+  // 1. Portal-Isolated Session Verification & Hydration
+  const currentPortalScope = currentView === 'admin_portal' || currentView === 'admin_login' ? 'admin' : 'client';
 
-        const meRes = await api.getMe(token);
-        if (meRes.success && meRes.user) {
+  useEffect(() => {
+    let cancelled = false;
+    const EXPLICIT_AUTH_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_INVALID', 'AUTH_REQUIRED']);
+
+    const initPortalSession = async () => {
+      const portal = authStorage.getPortalFromPath();
+      const token = authStorage.getToken(portal);
+      const cachedUser = authStorage.getUser(portal);
+      const cachedWs = authStorage.getActiveWorkspace(portal);
+
+      if (!token) {
+        if (cancelled) return;
+        setIsVerifyingAdmin(false);
+        setCurrentUser(null);
+        setActiveWorkspace(null);
+        setWorkspaces([]);
+        if (portal === 'admin') {
+          setCurrentView('admin_login');
+        }
+        return;
+      }
+
+      if (portal === 'admin') {
+        setIsVerifyingAdmin(true);
+      }
+
+      try {
+        const meRes = await api.getMe(token, portal);
+        if (cancelled) return;
+
+        if (meRes?.success && meRes.user) {
+          if (portal === 'admin' && meRes.user.role !== 'superadmin') {
+            authStorage.clearSession('admin');
+            setCurrentUser(null);
+            setActiveWorkspace(null);
+            setWorkspaces([]);
+            setCurrentView('admin_login');
+            return;
+          }
+
           setCurrentUser(meRes.user);
-          authStorage.setUser(meRes.user);
+          authStorage.setUser(meRes.user, portal);
 
           const wsList = meRes.workspaces || [];
           setWorkspaces(wsList);
 
-          const savedWsId = authStorage.getActiveWsId();
+          const savedWsId = authStorage.getActiveWsId(portal);
           let matchedWs = null;
 
           if (savedWsId && wsList.length > 0) {
@@ -506,45 +543,99 @@ export default function App() {
 
           if (matchedWs) {
             setActiveWorkspace(matchedWs);
-            authStorage.setActiveWorkspace(matchedWs);
+            authStorage.setActiveWorkspace(matchedWs, portal);
             setOperatingMode(matchedWs.operatingMode || 'TOOL');
           }
 
-          if (meRes.user.role === 'superadmin') {
+          if (portal === 'admin' || meRes.user.role === 'superadmin') {
             setRolePersona('superadmin');
+            if (portal === 'admin') {
+              setCurrentView('admin_portal');
+            }
           } else {
-            const isPaidAi = matchedWs?.operatingMode === 'AI_COMPANY' && matchedWs?.subscription?.planTier && matchedWs?.subscription?.planTier !== 'NONE';
+            const isPaidAi =
+              matchedWs?.operatingMode === 'AI_COMPANY' &&
+              matchedWs?.subscription?.planTier &&
+              matchedWs?.subscription?.planTier !== 'NONE';
             setRolePersona(isPaidAi ? 'client_ai' : 'client_tool');
           }
         } else {
-          // Token invalid or expired
-          authStorage.clearSession();
-          setCurrentUser(null);
-          setActiveWorkspace(null);
-          setWorkspaces([]);
+          const isExplicitAuthFail =
+            meRes?.httpStatus === 401 && EXPLICIT_AUTH_CODES.has(meRes?.code || '');
+          const isForbiddenUser = meRes?.httpStatus === 403 && meRes?.code === 'FORBIDDEN';
+
+          if (isExplicitAuthFail || isForbiddenUser) {
+            authStorage.clearSession(portal);
+            setCurrentUser(null);
+            setActiveWorkspace(null);
+            setWorkspaces([]);
+            if (portal === 'admin') {
+              setCurrentView('admin_login');
+            }
+          } else if (cachedUser) {
+            // Preserve valid cached session on transient 5xx / network errors
+            setCurrentUser(cachedUser);
+            if (cachedWs) setActiveWorkspace(cachedWs);
+            if (portal === 'admin' && cachedUser.role === 'superadmin') {
+              setRolePersona('superadmin');
+              setCurrentView('admin_portal');
+            }
+          }
         }
-      } catch (err) {
-        console.error('Failed to initialize session:', err);
+      } catch {
+        if (!cancelled && cachedUser) {
+          setCurrentUser(cachedUser);
+          if (cachedWs) setActiveWorkspace(cachedWs);
+          if (portal === 'admin' && cachedUser.role === 'superadmin') {
+            setRolePersona('superadmin');
+            setCurrentView('admin_portal');
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setIsVerifyingAdmin(false);
+        }
       }
     };
-    initApp();
-  }, []);
 
-  // Graceful 401 Session Expiry Listener
+    initPortalSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentPortalScope]);
+
+  // Graceful Explicit-Auth 401 Session Expiry Listener (Strictly Portal-Scoped)
   useEffect(() => {
-    const handleSessionExpired = () => {
-      console.warn('[App] Session expired (HTTP 401). Transitioning to login cleanly...');
-      authStorage.clearSession();
-      setCurrentUser(null);
-      setActiveWorkspace(null);
-      setWorkspaces([]);
-      setRolePersona('client_ai');
-      navigateTo('/login');
+    const handleSessionExpired = (event) => {
+      const detail = event?.detail || {};
+      const expiredPortal = detail.portal || authStorage.getPortalFromPath();
+      const activePortalNow = authStorage.getPortalFromPath();
+      if (!['TOKEN_EXPIRED', 'TOKEN_INVALID', 'AUTH_REQUIRED'].includes(detail.code || '')) {
+        return;
+      }
+
+      authStorage.clearSession(expiredPortal);
+
+      if (expiredPortal === activePortalNow) {
+        if (socket) {
+          socket.removeAllListeners();
+          socket.disconnect();
+          setSocket(null);
+          setSocketConnected(false);
+        }
+        setCurrentUser(null);
+        setActiveWorkspace(null);
+        setWorkspaces([]);
+        setIsAdminInspectionMode(false);
+        setRolePersona(activePortalNow === 'admin' ? 'superadmin' : 'client_tool');
+        setSessionNotice(detail.message || 'Your session expired. Please sign in again.');
+        navigateTo(activePortalNow === 'admin' ? '/admin' : '/login');
+      }
     };
 
     window.addEventListener('vyuhox:session_expired', handleSessionExpired);
     return () => window.removeEventListener('vyuhox:session_expired', handleSessionExpired);
-  }, []);
+  }, [socket]);
 
   
   // Super Admin Global Announcement Listener
@@ -568,13 +659,18 @@ export default function App() {
     }
   }, [socket]);
 
-  // 2. Setup Socket.io connection with JWT auth
+  // 2. Setup Socket.io connection with portal-scoped JWT auth and deterministic cleanup
   useEffect(() => {
-    const token = authStorage.getToken();
-    if (!token) {
+    const isAuthenticatedView = currentView === 'app' || currentView === 'admin_portal';
+    const portal = currentView === 'admin_portal' ? 'admin' : 'client';
+    const token = isAuthenticatedView ? authStorage.getToken(portal) : null;
+
+    if (!token || !currentUser) {
       if (socket) {
+        socket.removeAllListeners();
         socket.disconnect();
         setSocket(null);
+        setSocketConnected(false);
       }
       return;
     }
@@ -587,7 +683,7 @@ export default function App() {
 
     s.on('connect', () => {
       setSocketConnected(true);
-      const wsId = localStorage.getItem('vyuhox_active_ws_id');
+      const wsId = authStorage.getActiveWsId(portal);
       if (wsId) {
         s.emit('joinWorkspace', wsId);
       }
@@ -598,13 +694,16 @@ export default function App() {
     });
 
     return () => {
+      s.removeAllListeners();
       s.disconnect();
+      setSocketConnected(false);
     };
-  }, [currentUser]);
+  }, [currentUser, currentView]);
 
-  // 3. When activeWorkspace changes or tab switches, join room and fetch latest workspace data
+  // 3. When activeWorkspace changes or tab switches inside active portal workspace, join room and fetch latest workspace data
   useEffect(() => {
     if (!activeWorkspace) return;
+    if (currentView !== 'app' && !(currentView === 'admin_portal' && isAdminInspectionMode)) return;
 
     if (socket && socket.connected) {
       socket.emit('joinWorkspace', activeWorkspace._id);
@@ -613,7 +712,7 @@ export default function App() {
     setOperatingMode(activeWorkspace.operatingMode || 'AI_COMPANY');
 
     refreshWorkspaceData();
-  }, [activeWorkspace, socket, activeTab]);
+  }, [activeWorkspace, socket, activeTab, currentView, isAdminInspectionMode]);
 
   const refreshWorkspaceData = async () => {
     if (!activeWorkspace) return;
@@ -667,10 +766,10 @@ export default function App() {
     };
 
     const handleSuperAdminAlert = (alertData) => {
-      if (rolePersona === 'superadmin' || currentUser?.role === 'superadmin') {
-        const audio = new Audio('/audio/ding.mp3');
-        audio.play().catch(() => {});
-        alert(`🚨 [SUPERADMIN CRITICAL ALERT: AI QUOTA / API OUTAGE]\n\nDiagnostic: ${alertData.diagnostic}\n\nAction Required: ${alertData.instruction}`);
+      if (authStorage.getPortalFromPath() === 'admin' && currentUser?.role === 'superadmin') {
+        setSessionNotice(
+          `Admin Alert: ${alertData?.diagnostic || 'API quota/provider issue detected.'} ${alertData?.instruction || ''}`.trim()
+        );
       }
     };
 
@@ -822,55 +921,72 @@ export default function App() {
   const handleAdminAuthSuccess = (user, workspace, chosenCurr, token = null) => {
     if (chosenCurr) setCurrency(chosenCurr);
     setIsAdminInspectionMode(false);
+    setIsVerifyingAdmin(false);
+    setSessionNotice(null);
     setRolePersona('superadmin');
-    const adminUser = user || {
-      id: 'usr_superadmin',
-      name: 'Super Admin',
-      email: 'admin@vyuhox.ai',
-      role: 'superadmin',
-    };
-    setCurrentUser(adminUser);
-    authStorage.setUser(adminUser);
-    if (token) authStorage.setToken(token);
+    if (!user || user.role !== 'superadmin' || !token) {
+      return;
+    }
+    authStorage.setSession(token, user, workspace, 'admin');
+    setCurrentUser(user);
     if (workspace) {
       setActiveWorkspace(workspace);
-      authStorage.setActiveWorkspace(workspace);
     }
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState({}, '', '/admin');
+    }
+    setCurrentView('admin_portal');
+    api.getMe(token, 'admin').then((meRes) => {
+      if (meRes?.success && Array.isArray(meRes.workspaces)) {
+        setWorkspaces(meRes.workspaces);
+      }
+    }).catch(() => {});
+  };
+
+  const handleClientAuthSuccess = (user, workspace, chosenCurr, role = 'client_tool', token = null) => {
+    if (chosenCurr) setCurrency(chosenCurr);
+    setSessionNotice(null);
+    if (user?.role === 'superadmin' && token) {
+      authStorage.setSession(token, user, workspace, 'admin');
+      handleAdminAuthSuccess(user, workspace, chosenCurr, token);
+      return;
+    }
+    setIsAdminInspectionMode(false);
+    setRolePersona(role);
+    setCurrentUser(user);
+    if (token) authStorage.setSession(token, user, workspace, 'client');
+    if (workspace) {
+      setActiveWorkspace(workspace);
+      setWorkspaces([workspace]);
+    }
+    setOperatingMode(workspace?.operatingMode || 'TOOL');
+    setActiveTab('dashboard');
     if (typeof window !== 'undefined' && window.history?.replaceState) {
       window.history.replaceState({}, '', '/app');
     }
     navigateTo('/app');
   };
 
-  const handleClientAuthSuccess = (user, workspace, chosenCurr, role = 'client_tool', token = null) => {
-    if (chosenCurr) setCurrency(chosenCurr);
+  const handleSignOut = (portalOverride = null) => {
+    const portalToClear =
+      portalOverride === 'admin' || portalOverride === 'client'
+        ? portalOverride
+        : currentView === 'admin_portal' || authStorage.getPortalFromPath() === 'admin'
+        ? 'admin'
+        : 'client';
+    authStorage.clearSession(portalToClear);
+    if (socket) {
+      socket.removeAllListeners();
+      socket.disconnect();
+      setSocket(null);
+      setSocketConnected(false);
+    }
     setIsAdminInspectionMode(false);
-    setRolePersona(role);
-    setCurrentUser(user);
-    if (token) authStorage.setToken(token);
-    if (user) authStorage.setUser(user);
-    if (workspace) {
-      setActiveWorkspace(workspace);
-      authStorage.setActiveWorkspace(workspace);
-      if (user?.role !== 'superadmin') {
-        setWorkspaces([workspace]);
-      }
-    }
-    setOperatingMode(workspace?.operatingMode || 'TOOL');
-    setActiveTab('dashboard');
-    if (typeof window !== 'undefined' && window.history?.replaceState) {
-      window.history.replaceState({}, '', user?.role === 'superadmin' ? '/admin' : '/app');
-    }
-    navigateTo(user?.role === 'superadmin' ? '/admin' : '/app');
-  };
-
-  const handleSignOut = () => {
-    authStorage.clearSession();
     setCurrentUser(null);
     setActiveWorkspace(null);
     setWorkspaces([]);
-    setRolePersona('client_ai');
-    navigateTo('/login');
+    setRolePersona(portalToClear === 'admin' ? 'superadmin' : 'client_tool');
+    navigateTo(portalToClear === 'admin' ? '/admin' : '/login');
   };
 
   const handleEnterApp = (user, workspace, chosenCurr, role) => {
@@ -1062,30 +1178,10 @@ export default function App() {
     );
   }
 
-  // 8. Enforce Authentication for App Workspace
-  if (currentView === 'app' && !currentUser && !authStorage.getToken()) {
-    return (
-      <ClientAuthPage
-        initialMode="signin"
-        defaultCurrency={currency}
-        onAuthSuccess={handleClientAuthSuccess}
-        onBackToLanding={handleViewLanding}
-      />
-    );
-  }
-
-  // Handle Role Persona Simulation Switching
-  const handleChangeRolePersona = (roleId) => {
-    setIsAdminInspectionMode(false);
-    setRolePersona(roleId);
-    if (roleId === 'client_ai') {
-      setOperatingMode('AI_COMPANY');
-      setActiveTab('dashboard');
-    } else if (roleId === 'client_tool') {
-      setOperatingMode('TOOL');
-      setActiveTab('dashboard');
-    }
-  };
+  // 8. HARD ROUTE GATE: /admin paths NEVER render ClientAuthPage, Client Sidebar/TopBar, or ClientDashboardView
+  const isAdminPath =
+    typeof window !== 'undefined' && window.location?.pathname?.toLowerCase().startsWith('/admin');
+  const adminTokenPresent = Boolean(authStorage.getToken('admin'));
 
   const refreshWorkspaces = async () => {
     try {
@@ -1098,15 +1194,57 @@ export default function App() {
     }
   };
 
-  return (
-    <div className="app-container">
-      {rolePersona === 'superadmin' && !isAdminInspectionMode ? (
-        <>
+  if (isAdminPath || currentView === 'admin_portal') {
+    if (isVerifyingAdmin && currentUser?.role !== 'superadmin') {
+      return (
+        <div
+          style={{
+            minHeight: '100vh',
+            background: 'var(--vy-bg-canvas, #09090B)',
+            color: 'var(--vy-text-primary, #F4F1EA)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '14px',
+            fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)',
+          }}
+        >
+          <div
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              border: '2px solid rgba(218, 174, 98, 0.25)',
+              borderTopColor: 'var(--vy-accent-gold, #DAAE62)',
+              animation: 'spin 0.9s linear infinite',
+            }}
+          />
+          <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--vy-text-secondary, #9E9B93)' }}>
+            Verifying Super Admin Mission Control...
+          </div>
+        </div>
+      );
+    }
+
+    if (!adminTokenPresent || currentUser?.role !== 'superadmin') {
+      return (
+        <AdminAuthPage
+          onAuthSuccess={handleAdminAuthSuccess}
+          onBackToLanding={handleViewLanding}
+        />
+      );
+    }
+
+    if (!isAdminInspectionMode) {
+      return (
+        <div className="app-container">
           <SuperAdminSidebar
             activePillar={adminActivePillar}
             setActivePillar={setAdminActivePillar}
             onSwitchToPlatformHQ={handleSwitchToPlatformHQ}
-            onLogout={handleSignOut}
+            onLogout={() => handleSignOut('admin')}
+            currentUser={currentUser}
             pendingTicketsCount={pendingTicketsCount}
           />
           <main className="main-content">
@@ -1119,11 +1257,41 @@ export default function App() {
               onToggleCurrency={(c) => setCurrency(c)}
               exchangeRate={exchangeRate}
               pendingTicketsCount={pendingTicketsCount}
-              onLogout={handleSignOut}
+              onLogout={() => handleSignOut('admin')}
               onViewLanding={handleViewLanding}
             />
 
-            {/* Global System Announcement Banner */}
+            {sessionNotice && (
+              <div
+                style={{
+                  background: 'rgba(218, 174, 98, 0.14)',
+                  borderBottom: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
+                  color: 'var(--vy-text-primary, #F4F1EA)',
+                  padding: '10px 24px',
+                  fontSize: '0.82rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>{sessionNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setSessionNotice(null)}
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
+                    borderRadius: '6px',
+                    padding: '2px 10px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {globalAnnouncement?.active && globalAnnouncement.message && (
               <div
                 style={{
@@ -1135,7 +1303,7 @@ export default function App() {
                       ? 'linear-gradient(90deg, #DC2626 0%, #991B1B 100%)'
                       : globalAnnouncement.severity === 'WARNING'
                       ? 'linear-gradient(90deg, #D97706 0%, #B45309 100%)'
-                      : 'linear-gradient(90deg, #DAAE62 0%, #0369A1 100%)',
+                      : 'linear-gradient(90deg, #DAAE62 0%, #B88E3E 100%)',
                   color: '#FFFFFF',
                   padding: '10px 24px',
                   fontSize: '0.82rem',
@@ -1147,11 +1315,11 @@ export default function App() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📢</span>
                   <span>{globalAnnouncement.message}</span>
                 </div>
                 <button
-                  onClick={() => setGlobalAnnouncement(prev => prev ? { ...prev, active: false } : null)}
+                  type="button"
+                  onClick={() => setGlobalAnnouncement((prev) => (prev ? { ...prev, active: false } : null))}
                   style={{
                     background: 'rgba(0,0,0,0.25)',
                     border: 'none',
@@ -1175,6 +1343,7 @@ export default function App() {
               onSelectPillar={setAdminActivePillar}
               onInspectWorkspace={(ws) => {
                 setActiveWorkspace(ws);
+                authStorage.setActiveWorkspace(ws, 'admin');
                 setOperatingMode(ws.operatingMode || 'TOOL');
                 setIsAdminInspectionMode(true);
                 setActiveTab('dashboard');
@@ -1182,63 +1351,123 @@ export default function App() {
               onRefreshWorkspaces={refreshWorkspaces}
             />
           </main>
-        </>
-      ) : (
-        <>
-          {/* Responsive Multi-Tenant Navigation Sidebar */}
-          <Sidebar
-            workspaces={workspaces}
-            activeWorkspace={activeWorkspace}
-            currentUser={currentUser}
-            onSelectWorkspace={(ws) => {
-              setActiveWorkspace(ws);
-              if (ws?._id) authStorage.setActiveWsId(ws._id);
-              setOperatingMode(ws.operatingMode || 'AI_COMPANY');
-            }}
-            onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
-            operatingMode={operatingMode}
-            onToggleOperatingMode={handleToggleOperatingMode}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            wallet={wallet}
-            onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
-            rolePersona={rolePersona}
-            currency={currency}
-            exchangeRate={exchangeRate}
-            onViewLanding={handleViewLanding}
-            onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
-          />
+        </div>
+      );
+    }
+  }
 
-          {/* Main View Area */}
-          <main className="main-content">
-            <TopBar
-              currentUser={currentUser}
-              workspaces={workspaces}
-              activeWorkspace={activeWorkspace}
-              onSelectWorkspace={(ws) => {
-                setActiveWorkspace(ws);
-                if (ws?._id) authStorage.setActiveWsId(ws._id);
-                setOperatingMode(ws.operatingMode || 'AI_COMPANY');
+  // 9. Enforce Authentication for Client App Workspace
+  if (currentView === 'app' && !authStorage.getToken('client')) {
+    return (
+      <ClientAuthPage
+        initialMode="signin"
+        defaultCurrency={currency}
+        onAuthSuccess={handleClientAuthSuccess}
+        onBackToLanding={handleViewLanding}
+      />
+    );
+  }
+
+  // Handle Role Persona Simulation Switching
+  const handleChangeRolePersona = (roleId) => {
+    setIsAdminInspectionMode(false);
+    setRolePersona(roleId);
+    if (roleId === 'client_ai') {
+      setOperatingMode('AI_COMPANY');
+      setActiveTab('dashboard');
+    } else if (roleId === 'client_tool') {
+      setOperatingMode('TOOL');
+      setActiveTab('dashboard');
+    }
+  };
+
+  return (
+    <div className="app-container">
+      {/* Responsive Multi-Tenant Navigation Sidebar */}
+      <Sidebar
+        workspaces={workspaces}
+        activeWorkspace={activeWorkspace}
+        currentUser={currentUser}
+        onSelectWorkspace={(ws) => {
+          setActiveWorkspace(ws);
+          if (ws?._id) authStorage.setActiveWsId(ws._id, isAdminPath ? 'admin' : 'client');
+          setOperatingMode(ws.operatingMode || 'AI_COMPANY');
+        }}
+        onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
+        operatingMode={operatingMode}
+        onToggleOperatingMode={handleToggleOperatingMode}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        wallet={wallet}
+        onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
+        rolePersona={rolePersona}
+        currency={currency}
+        exchangeRate={exchangeRate}
+        onViewLanding={handleViewLanding}
+        onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
+      />
+
+      {/* Main View Area */}
+      <main className="main-content">
+        <TopBar
+          currentUser={currentUser}
+          workspaces={workspaces}
+          activeWorkspace={activeWorkspace}
+          onSelectWorkspace={(ws) => {
+            setActiveWorkspace(ws);
+            if (ws?._id) authStorage.setActiveWsId(ws._id, isAdminPath ? 'admin' : 'client');
+            setOperatingMode(ws.operatingMode || 'AI_COMPANY');
+          }}
+          onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
+          operatingMode={operatingMode}
+          onToggleOperatingMode={handleToggleOperatingMode}
+          onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
+          wallet={wallet}
+          onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
+          socketConnected={socketConnected}
+          onViewLanding={handleViewLanding}
+          onSignOut={() => handleSignOut(isAdminPath ? 'admin' : 'client')}
+          currency={currency}
+          exchangeRate={exchangeRate}
+          onToggleCurrency={(c) => setCurrency(c)}
+          rolePersona={rolePersona}
+          onChangeRolePersona={handleChangeRolePersona}
+          onNavigateTab={(tab) => setActiveTab(tab)}
+          onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          activeTab={activeTab}
+        />
+
+        {sessionNotice && (
+          <div
+            style={{
+              background: 'rgba(218, 174, 98, 0.14)',
+              borderBottom: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
+              color: 'var(--vy-text-primary, #F4F1EA)',
+              padding: '10px 24px',
+              fontSize: '0.82rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>{sessionNotice}</span>
+            <button
+              type="button"
+              onClick={() => setSessionNotice(null)}
+              style={{
+                background: 'transparent',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
+                borderRadius: '6px',
+                padding: '2px 10px',
+                cursor: 'pointer',
               }}
-              onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
-              operatingMode={operatingMode}
-              onToggleOperatingMode={handleToggleOperatingMode}
-              onOpenNewLeadModal={() => setIsNewLeadModalOpen(true)}
-              wallet={wallet}
-              onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
-              socketConnected={socketConnected}
-              onViewLanding={handleViewLanding}
-              onSignOut={handleSignOut}
-              currency={currency}
-              exchangeRate={exchangeRate}
-              onToggleCurrency={(c) => setCurrency(c)}
-              rolePersona={rolePersona}
-              onChangeRolePersona={handleChangeRolePersona}
-              onNavigateTab={(tab) => setActiveTab(tab)}
-              onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
-              onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-              activeTab={activeTab}
-            />
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         
         {/* Global System Announcement Banner */}
@@ -1578,9 +1807,6 @@ export default function App() {
 
               </main>
 
-        </>
-      )}
-
       {/* Interactive Modals */}
       <NewLeadModal
         isOpen={isNewLeadModalOpen}
@@ -1667,10 +1893,54 @@ export default function App() {
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={(ws) => {
           setActiveWorkspace(ws);
-          authStorage.setActiveWsId(ws._id);
+          authStorage.setActiveWsId(ws._id, isAdminPath ? 'admin' : 'client');
         }}
         onViewLanding={handleViewLanding}
       />
+
+      {appToast?.message && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            bottom: '24px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 10050,
+            background:
+              appToast.type === 'error'
+                ? 'rgba(229, 72, 77, 0.96)'
+                : appToast.type === 'success'
+                ? 'rgba(34, 197, 139, 0.96)'
+                : 'rgba(17, 17, 20, 0.96)',
+            color: appToast.type === 'info' ? 'var(--vy-text-primary, #F4F1EA)' : '#09090B',
+            border: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
+            borderRadius: '10px',
+            padding: '10px 18px',
+            fontSize: '0.84rem',
+            fontWeight: '700',
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <span>{appToast.message}</span>
+          <button
+            type="button"
+            onClick={() => setAppToast(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              fontWeight: '800',
+              cursor: 'pointer',
+            }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
     </div>
   );
 }

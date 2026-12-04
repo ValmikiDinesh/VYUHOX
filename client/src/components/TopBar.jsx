@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { formatWalletCurrency } from '../utils/safeFormat';
 import {
   Search,
   Sparkles,
@@ -59,10 +60,10 @@ export default function TopBar({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const walletBalance = Number(wallet?.balanceUSD ?? 0);
-  const formattedBalance = isINR
-    ? (exchangeRate ? `₹${(walletBalance * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : `₹${(walletBalance * 83).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`)
-    : `$${walletBalance.toFixed(2)}`;
+  const formattedBalance = formatWalletCurrency(wallet?.balanceUSD ?? 0, {
+    isINR,
+    exchangeRate,
+  });
 
   // Tab label helper for breadcrumbs
   const tabLabels = {
@@ -305,17 +306,17 @@ export default function TopBar({
 
         {/* Live Cluster Socket Telemetry Dot */}
         <div
-          title={socketConnected ? 'Cluster Live & Synchronized' : 'Connecting to Cluster...'}
+          title={socketConnected ? 'Realtime WebSocket Connected' : 'Realtime WebSocket Reconnecting'}
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '5px',
             padding: '2px 8px',
             borderRadius: '9999px',
-            background: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.22)',
+            background: socketConnected ? 'rgba(34, 197, 139, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+            border: socketConnected ? '1px solid rgba(34, 197, 139, 0.25)' : '1px solid rgba(245, 158, 11, 0.25)',
             fontSize: '0.6875rem',
-            color: '#10B981',
+            color: socketConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-status-warn, #F59E0B)',
             fontWeight: '600',
           }}
         >
@@ -324,12 +325,11 @@ export default function TopBar({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              background: '#10B981',
-              boxShadow: '0 0 6px rgba(16, 185, 129, 0.5)',
+              background: socketConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-status-warn, #F59E0B)',
               animation: socketConnected ? 'pulse 2s infinite' : 'none',
             }}
           />
-          <span>{socketConnected ? 'Live' : 'Syncing'}</span>
+          <span>{socketConnected ? 'Realtime Active' : 'Connecting'}</span>
         </div>
       </div>
 
@@ -391,7 +391,7 @@ export default function TopBar({
             gap: '6px',
             background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)',
             border: '1px solid rgba(218, 174, 98, 0.35)',
-            color: '#A5B4FC',
+            color: 'var(--vy-accent-gold-hi, #ECC986)',
             borderRadius: '6px',
             padding: '4px 10px',
             fontSize: '0.75rem',
@@ -473,8 +473,8 @@ export default function TopBar({
               alignItems: 'center',
               gap: '4px',
               borderRadius: '6px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
-              color: '#FFFFFF',
+              background: 'var(--vy-gradient-brand, linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%))',
+              color: '#09090B',
               border: 'none',
               cursor: 'pointer',
               fontWeight: '600',

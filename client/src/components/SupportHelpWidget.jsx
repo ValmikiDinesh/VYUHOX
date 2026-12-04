@@ -111,8 +111,8 @@ export default function SupportHelpWidget({
   const fetchWorkspaceTickets = async () => {
     try {
       const res = await api.get(`/api/support/tickets?workspaceId=${activeWorkspace?._id}&limit=10`);
-      if (res?.data?.success) {
-        setRecentTickets(res.data.tickets || []);
+      if (res?.success || res?.data?.success) {
+        setRecentTickets(res.tickets || res.data?.tickets || []);
       }
     } catch (err) {
       console.warn('[SupportWidget] Error fetching history:', err);
@@ -152,14 +152,14 @@ export default function SupportHelpWidget({
       };
 
       const res = await api.post('/api/support/ticket', payload);
-      if (res?.data?.success) {
-        setSubmittedTicket(res.data.ticket);
+      if (res?.success || res?.data?.success) {
+        setSubmittedTicket(res.ticket || res.data?.ticket);
         setSubject('');
         setMessage('');
         setAttachments([]);
         fetchWorkspaceTickets();
       } else {
-        setError(res?.data?.message || 'Failed to submit ticket');
+        setError(res?.message || res?.data?.message || 'Failed to submit ticket');
       }
     } catch (err) {
       console.error('[SupportWidget] Submit failed:', err);

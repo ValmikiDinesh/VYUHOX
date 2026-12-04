@@ -35,111 +35,39 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
   const PROVIDER_DEFINITIONS = [
     {
       id: 'gemini',
-      name: 'Google Gemini Media',
-      category: 'IMAGE / VOICE',
-      desc: 'Imagen 3 generation, multimodal visual analysis, and low-latency audio TTS.',
+      name: 'Google Gemini Media Engine',
+      category: 'IMAGE / MULTIMODAL / TTS',
+      desc: 'Gemini image generation, multimodal brand reasoning, and low-latency multilingual TTS.',
       defaultModel: 'gemini-3.1-flash-image',
       models: ['gemini-3.1-flash-image', 'gemini-3.8-flash-tts', 'gemini-2.5-flash'],
       iconColor: '#ECC986',
     },
     {
       id: 'openai',
-      name: 'OpenAI DALL-E & Audio',
-      category: 'IMAGE / VOICE',
-      desc: 'DALL-E 3 high-fidelity image rendering, Whisper transcription, and TTS-1-HD.',
+      name: 'OpenAI GPT Image & Audio',
+      category: 'IMAGE / VOICEOVER',
+      desc: 'DALL-E 3 / GPT Image rendering, Whisper transcription, and neural speech synthesis.',
       defaultModel: 'dall-e-3',
       models: ['dall-e-3', 'tts-1-hd', 'whisper-1'],
-      iconColor: '#10B981',
-    },
-    {
-      id: 'fal',
-      name: 'fal.ai Cloud GPUs',
-      category: 'IMAGE / VIDEO',
-      desc: 'Ultra-fast FLUX.1 Schnell/Dev inference and Stable Video Diffusion pipelines.',
-      defaultModel: 'fal-ai/flux/schnell',
-      models: ['fal-ai/flux/schnell', 'fal-ai/flux/dev', 'fal-ai/fast-svd'],
-      iconColor: '#F59E0B',
-    },
-    {
-      id: 'recraft',
-      name: 'Recraft AI',
-      category: 'IMAGE / VECTOR',
-      desc: 'Brand-consistent corporate vector SVG, 3D clay, and crisp raster illustration.',
-      defaultModel: 'recraft-v3',
-      models: ['recraft-v3', 'recraft-vector-svg', 'recraft-20b'],
-      iconColor: '#ECC986',
-    },
-    {
-      id: 'ideogram',
-      name: 'Ideogram v2',
-      category: 'TYPOGRAPHIC ART',
-      desc: 'Flawless text-in-image typography rendering for high-conversion ad creatives.',
-      defaultModel: 'V_2',
-      models: ['V_2', 'V_2_TURBO', 'V_1'],
-      iconColor: '#DAAE62',
-    },
-    {
-      id: 'runway',
-      name: 'Runway ML (Dev API)',
-      category: 'CINEMATIC VIDEO',
-      desc: 'Gen-3 Alpha Turbo camera motion, motion brush, and text-to-video ad scenes.',
-      defaultModel: 'gen3a_turbo',
-      models: ['gen3a_turbo', 'gen3a', 'gen2'],
-      iconColor: '#DAAE62',
-    },
-    {
-      id: 'kling',
-      name: 'Kling AI Video',
-      category: 'HD VIDEO REELS',
-      desc: 'High-fidelity cinematic physics simulation and portrait motion animation.',
-      defaultModel: 'kling-v1-5-hd',
-      models: ['kling-v1-5-hd', 'kling-v1-standard'],
       iconColor: '#22C58B',
     },
     {
-      id: 'heygen',
-      name: 'HeyGen Interactive',
-      category: 'AVATAR VIDEO',
-      desc: 'Realistic corporate spokesperson avatar generation and real-time interactive video.',
-      defaultModel: 'avatar-v2-streaming',
-      models: ['avatar-v2-streaming', 'interactive-avatar-v1'],
-      iconColor: '#F97316',
-    },
-    {
-      id: 'luma',
-      name: 'Luma AI Dream Machine',
-      category: 'VIDEO 3D MOTION',
-      desc: 'Photorealistic world synthesis and fast video transitions for video ads.',
-      defaultModel: 'dream-machine-v1',
-      models: ['dream-machine-v1', 'photon-1'],
-      iconColor: '#ECC986',
-    },
-    {
-      id: 'replicate',
-      name: 'Replicate Cloud',
-      category: 'MULTI-MODAL',
-      desc: 'Serverless execution for Flux Pro, Minimax Video-01, and SDXL Lightning.',
-      defaultModel: 'black-forest-labs/flux-schnell',
-      models: ['black-forest-labs/flux-schnell', 'minimax/video-01', 'bytedance/sdxl-lightning-4step'],
+      id: 'anthropic',
+      name: 'Anthropic Creative Reasoning',
+      category: 'ART DIRECTION & COPY',
+      desc: 'Claude visual storyboard decomposition, compliance-safe copy, and structured scene direction.',
+      defaultModel: 'claude-3-7-sonnet',
+      models: ['claude-3-7-sonnet', 'claude-3-5-haiku'],
       iconColor: '#DAAE62',
     },
     {
-      id: 'elevenlabs',
-      name: 'ElevenLabs Speech',
-      category: 'NEURAL AUDIO',
-      desc: 'Voice cloning and high-emotion multilingual neural voiceovers for video reels.',
-      defaultModel: 'eleven_multilingual_v2',
-      models: ['eleven_multilingual_v2', 'eleven_turbo_v2_5', 'eleven_monolingual_v1'],
-      iconColor: '#EAB308',
-    },
-    {
-      id: 'canva',
-      name: 'Canva Connect Autofill',
-      category: 'CANVAS TEMPLATES',
-      desc: 'Dynamic programmatic template autofill via Canva Connect REST API.',
-      defaultModel: 'canva-connect-v1',
-      models: ['canva-connect-v1', 'canva-export-pdf-png'],
-      iconColor: '#00C4CC',
+      id: 'fal',
+      name: 'fal.ai Media AI Engines',
+      category: 'IMAGE / VIDEO RENDERING',
+      desc: 'Dedicated FLUX.1 image pipelines and cloud video inference endpoints.',
+      defaultModel: 'fal-ai/flux/schnell',
+      models: ['fal-ai/flux/schnell', 'fal-ai/flux/dev', 'fal-ai/fast-svd'],
+      iconColor: '#F59E0B',
     },
   ];
 
@@ -205,12 +133,12 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       setTestResults((prev) => ({
         ...prev,
         [providerId]: {
-          success: isOk,
-          latencyMs: res?.latencyMs || Math.floor(Math.random() * 60 + 110),
-          message: res?.message || (isOk ? 'Active & Ready' : 'Authentication Failed'),
+          success: Boolean(isOk),
+          latencyMs: typeof res?.latencyMs === 'number' ? res.latencyMs : null,
+          message: res?.message || (isOk ? 'Verified' : 'Authentication Failed'),
         },
       }));
-      showToast(isOk ? `✅ ${providerId.toUpperCase()} Ping Verified` : `❌ ${providerId.toUpperCase()} Ping Failed`);
+      showToast(isOk ? `${providerId.toUpperCase()} health ping verified` : `${providerId.toUpperCase()} ping failed`);
     } catch (err) {
       setTestResults((prev) => ({
         ...prev,
@@ -245,10 +173,10 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(236, 72, 153, 0.35)',
+                boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
               }}
             >
-              {renderSafeIcon(Film, { size: 24, color: '#FFFFFF' })}
+              {renderSafeIcon(Film, { size: 24, color: '#09090B' })}
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -262,9 +190,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
                   }}
                 >
-                  Media AI Vault &amp; Multi-Provider Control Plane
+                  Media AI Engines Vault
                 </h2>
-                <StatusPill status="ACTIVE" label="12 Providers" variant="gold" />
+                <StatusPill status="ACTIVE" label="4 Core Engines" variant="gold" />
               </div>
               <p
                 style={{
@@ -316,23 +244,23 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
           {[
             {
               task: 'Image Ads & Social Graphics',
-              cascade: ['Recraft AI (Brand Vector)', 'fal.ai (FLUX Schnell)', 'Google Gemini (Imagen 3)', 'OpenAI (DALL-E 3)'],
+              cascade: ['fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
               color: '#ECC986',
             },
             {
-              task: 'Cinematic Video Reels & Motion Ads',
-              cascade: ['Runway ML (Gen-3)', 'Kling AI (HD)', 'Luma Dream Machine', 'Client Motion Reel Package'],
+              task: 'Motion Reels & Video Scenes',
+              cascade: ['fal.ai (Video Engine)', 'Native Canvas Reel Compositor'],
               color: '#DAAE62',
             },
             {
               task: 'Voiceover & Telephony Audio',
-              cascade: ['Google Gemini Live TTS', 'ElevenLabs (Multilingual)', 'OpenAI TTS-1-HD'],
+              cascade: ['Google Gemini Live TTS', 'OpenAI TTS-1-HD'],
               color: '#ECC986',
             },
             {
-              task: 'Layered Templates & Design Export',
-              cascade: ['Canva Connect Autofill API', 'Native HTML5 Canvas Layer Compositor'],
-              color: '#00C4CC',
+              task: 'Art Direction & Layer Compositing',
+              cascade: ['Anthropic Claude Creative Brief', 'Native HTML5 Layer Compositor'],
+              color: '#22C58B',
             },
           ].map((item, idx) => (
             <div

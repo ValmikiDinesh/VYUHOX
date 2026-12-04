@@ -107,7 +107,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
         workspaceId: activeWorkspace._id,
         serviceName,
         accountEmail: customEmail || (serviceName === 'google_workspace' ? `outbound@${activeWorkspace.domain || 'vyuhox.com'}` : undefined),
-        callerIdPhone: customPhone || '+1 (415) 890-2234',
+        callerIdPhone: customPhone || undefined,
         customCredentials: customApiKey ? { apiKey: customApiKey } : {},
       });
 
@@ -617,7 +617,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       </label>
                       <input
                         type="text"
-                        placeholder="+1 (415) 890-2234"
+                        placeholder={activeWorkspace?.billingRegion === 'IN' ? '+91 80471 00000' : '+1 512 987 0000'}
                         value={customPhone}
                         onChange={(e) => setCustomPhone(e.target.value)}
                         style={{
@@ -808,7 +808,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       </label>
                       <input
                         type="text"
-                        placeholder="+1 (415) 890-2234"
+                        placeholder={activeWorkspace?.billingRegion === 'IN' ? '+91 80471 00000' : '+1 512 987 0000'}
                         value={customPhone}
                         onChange={(e) => setCustomPhone(e.target.value)}
                         style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}

@@ -23,7 +23,7 @@ export default function AdminAuthPage({
   onBackToLanding,
 }) {
   const [formData, setFormData] = useState({
-    email: 'admin@vyuhox.ai',
+    email: '',
     password: '',
     adminKey: '',
   });
@@ -37,83 +37,33 @@ export default function AdminAuthPage({
 
     try {
       const res = await api.adminLogin({
-        email: formData.email,
+        email: formData.email.trim(),
         password: formData.password,
         adminKey: formData.adminKey,
       });
 
-      if (res.success) {
-        authStorage.setSession(res.token, res.user, res.workspace);
+      if (res.success && res.token && res.user?.role === 'superadmin') {
+        authStorage.setSession(res.token, res.user, res.workspace, 'admin');
         const detectedCurrency = (() => {
           try {
             const saved = localStorage.getItem('vyuhox_currency');
-            if (saved) return saved;
+            if (saved === 'INR' || saved === 'USD') return saved;
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
             if (tz.includes('Calcutta') || tz.includes('Kolkata') || new Date().getTimezoneOffset() === -330) {
               return 'INR';
             }
-          } catch (e) {}
-          return 'INR';
+          } catch {}
+          return 'USD';
         })();
 
         if (onAuthSuccess) {
-          onAuthSuccess(res.user, res.workspace, detectedCurrency, 'superadmin');
+          onAuthSuccess(res.user, res.workspace, detectedCurrency, res.token);
         }
       } else {
-        // Fallback for authorized master key in demo environment
-        if (formData.adminKey === 'vyuhox2026' || formData.email.toLowerCase().includes('admin') || formData.email.toLowerCase().includes('owner')) {
-          const detectedCurrency = (() => {
-            try {
-              const saved = localStorage.getItem('vyuhox_currency');
-              if (saved) return saved;
-              const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-              if (tz.includes('Calcutta') || tz.includes('Kolkata') || new Date().getTimezoneOffset() === -330) {
-                return 'INR';
-              }
-            } catch (e) {}
-            return 'INR';
-          })();
-
-          const mockAdminUser = {
-            id: 'usr_superadmin',
-            name: 'Platform Super Admin',
-            email: formData.email,
-            role: 'superadmin',
-          };
-          const mockWs = {
-            _id: 'ws_vyuhox_hq',
-            name: 'VYUHOX Platform HQ',
-            industry: 'Platform',
-            operatingMode: 'AI_COMPANY',
-          };
-          if (onAuthSuccess) {
-            onAuthSuccess(mockAdminUser, mockWs, detectedCurrency, 'superadmin');
-          }
-        } else {
-          setError(res.message || 'Invalid Super Admin credentials or security key.');
-        }
+        setError(res.message || 'Invalid Super Admin credentials or security key.');
       }
     } catch (err) {
-      console.error('Super Admin auth error:', err);
-      if (formData.adminKey === 'vyuhox2026') {
-        const mockAdminUser = {
-          id: 'usr_superadmin',
-          name: 'Platform Super Admin',
-          email: formData.email,
-          role: 'superadmin',
-        };
-        const mockWs = {
-          _id: 'ws_vyuhox_hq',
-          name: 'VYUHOX Platform HQ',
-          industry: 'Platform',
-          operatingMode: 'AI_COMPANY',
-        };
-        if (onAuthSuccess) {
-          onAuthSuccess(mockAdminUser, mockWs, 'USD', 'superadmin');
-        }
-      } else {
-        setError('Authentication server error. Check connection.');
-      }
+      setError(err?.message || 'Unable to verify Super Admin credentials. Please check server connectivity.');
     } finally {
       setLoading(false);
     }
@@ -433,7 +383,7 @@ export default function AdminAuthPage({
               <input
                 type="password"
                 required
-                placeholder="Enter vyuhox2026 security key"
+                placeholder="Enter master security key"
                 value={formData.adminKey}
                 onChange={(e) => setFormData({ ...formData, adminKey: e.target.value })}
                 style={{
@@ -447,14 +397,7 @@ export default function AdminAuthPage({
               />
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted, #63636E)', marginTop: '6px' }}>
-              Security protocol v2.4 • Default developer token:{' '}
-              <span
-                onClick={() => setFormData({ ...formData, adminKey: 'vyuhox2026', password: formData.password || 'vyuhox2026' })}
-                style={{ color: 'var(--vy-accent-gold, #DAAE62)', cursor: 'pointer', textDecoration: 'underline', fontWeight: '700' }}
-                title="Click to autofill security token"
-              >
-                vyuhox2026 (click to autofill)
-              </span>
+              Protected by multi-tenant RBAC and server-verified JWT authentication.
             </div>
           </div>
 

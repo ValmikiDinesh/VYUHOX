@@ -54,7 +54,7 @@ export default function SolutionsPage({
         'Inbound inquiries are answered within 14 seconds by Maya Vance (Voice Closer) to qualify budget and tech stack.',
         'Qualified enterprise demos are booked directly into Account Executive Google Calendars.',
       ],
-      executives: ['Sarah Chen (SDR)', 'Sophia Sterling (CRO)', 'Maya Vance (Closer)'],
+      executives: ['Sarah Chen (SDR)', 'Alexander Vance (CEO)', 'Maya Vance (Closer)'],
       metrics: [
         { label: 'Speed to Inbound Lead', value: '<14 seconds' },
         { label: 'Demo Show-up Rate', value: '88%+' },
@@ -74,7 +74,7 @@ export default function SolutionsPage({
         'Autonomous Paid Ads Optimizer tracks real-time ROAS across Meta and Google, auto-shifting budgets.',
         'Automated white-label executive reporting delivers clean weekly GTM summaries to client founders.',
       ],
-      executives: ['Ethan Vance (CMO)', 'Sophia Sterling (CRO)', 'Marcus Cole (CFO)'],
+      executives: ['Ethan Vance (CMO)', 'Alexander Vance (CEO)', 'Marcus Cole (CFO)'],
       metrics: [
         { label: 'Clients per Manager', value: '5x Scale' },
         { label: 'ROAS Efficiency', value: '+32% Avg' },
@@ -114,7 +114,7 @@ export default function SolutionsPage({
         'Automated WhatsApp conversational recovery messages re-engage high-intent shoppers within 15 minutes.',
         'SEO/AEO engine optimizes product catalog pages for Google Shopping and conversational search.',
       ],
-      executives: ['Ethan Vance (CMO)', 'Sarah Chen (SDR)', 'Sophia Sterling (CRO)'],
+      executives: ['Ethan Vance (CMO)', 'Sarah Chen (SDR)', 'Marcus Cole (CFO)'],
       metrics: [
         { label: 'Cart Recovery Lift', value: '+22%' },
         { label: 'Creative Fatigue Cut', value: 'Real-time' },

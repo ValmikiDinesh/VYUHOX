@@ -243,7 +243,7 @@ export default function HomePage({
               margin: '0 auto 36px auto',
             }}
           >
-            A unified digital workforce of 8 specialized agents running your entire revenue engine—from waterfall lead discovery and autonomous paid ads to omnichannel pipeline closing and Sanjaya voice co-founder intelligence.
+            A unified digital workforce of Sanjaya AI Co-Founder and 6 specialized agents running your revenue engine—from waterfall lead discovery and paid ads optimization to omnichannel pipeline closing and voice qualification.
           </p>
 
           {/* Sovereign Glass Live AI Growth Diagnosis Bar */}
@@ -1007,7 +1007,7 @@ export default function HomePage({
       >
         <div style={{ maxWidth: '780px', margin: '0 auto' }}>
           <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
-            14-Day Production Pilot
+            LIVE SANJAYA INTELLIGENCE & 1:1 WORKSPACE ISOLATION
           </Badge>
 
           <h2

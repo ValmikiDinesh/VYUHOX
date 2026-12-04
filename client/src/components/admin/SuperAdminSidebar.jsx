@@ -19,6 +19,7 @@ export default function SuperAdminSidebar({
   setActivePillar,
   onSwitchToPlatformHQ,
   onLogout,
+  currentUser,
   pendingTicketsCount = 0,
 }) {
   const navItems = [
@@ -40,25 +41,25 @@ export default function SuperAdminSidebar({
       id: 'llm_control',
       label: 'AI LLM Control Plane',
       icon: Cpu,
-      description: 'Tier routing, models & failover cascade',
+      description: 'Gemini, OpenAI & Anthropic failover',
     },
     {
       id: 'media_vault',
-      label: 'Media AI Vault (12 Providers)',
+      label: 'Media AI Engines Vault',
       icon: Film,
-      description: 'Runway, fal, Kling, HeyGen, Luma & Canva',
+      description: 'Gemini, OpenAI & fal.ai Media Engines',
     },
     {
       id: 'integrations',
-      label: 'Carrier Integrations & Kill-Switch',
+      label: 'Crawler & Provider Vaults',
       icon: Radio,
-      description: 'Apollo, Twilio, Gemini & circuit breaker',
+      description: 'Firecrawl, Jina, Crawl4AI, Outscraper, Apollo, Apify, BounceBan',
     },
     {
       id: 'finops',
       label: 'FinOps, Rates & Audit Trail',
       icon: DollarSign,
-      description: 'Zero-overdraft rates, DNC & logs',
+      description: 'Regional price books, GST & audit logs',
     },
   ];
 
@@ -68,19 +69,19 @@ export default function SuperAdminSidebar({
         width: '290px',
         minWidth: '290px',
         height: '100vh',
-        background: 'linear-gradient(180deg, #070B14 0%, #030712 100%)',
-        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'linear-gradient(180deg, var(--vy-bg-surface, #111114) 0%, var(--vy-bg-canvas, #09090B) 100%)',
+        borderRight: '1px solid rgba(212, 212, 216, 0.14)',
         display: 'flex',
         flexDirection: 'column',
         zIndex: 50,
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans, Inter, system-ui, sans-serif)',
       }}
     >
       {/* Platform Master Header */}
       <div
         style={{
           padding: '24px 20px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          borderBottom: '1px solid rgba(212, 212, 216, 0.08)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -89,32 +90,33 @@ export default function SuperAdminSidebar({
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 65%, #8A6B32 100%)',
+              border: '1px solid rgba(212, 212, 216, 0.25)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
-              color: '#FFFFFF',
+              boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
+              color: '#09090B',
             }}
           >
             <ShieldCheck size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '900', color: '#FFFFFF', letterSpacing: '-0.02em' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: '900', color: 'var(--vy-text-primary, #F4F1EA)', letterSpacing: '-0.02em' }}>
               VYUHOX
             </div>
-            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--vy-accent-gold-hi, #ECC986)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
               Master Platform Console
             </div>
           </div>
         </div>
 
-        {/* Live System Pill */}
+        {/* Governance Posture Pill */}
         <div
           style={{
             marginTop: '14px',
-            background: 'rgba(16, 185, 129, 0.1)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
+            background: 'rgba(212, 212, 216, 0.06)',
+            border: '1px solid rgba(212, 212, 216, 0.18)',
             borderRadius: '20px',
             padding: '4px 12px',
             display: 'flex',
@@ -123,11 +125,11 @@ export default function SuperAdminSidebar({
             fontSize: '0.72rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#10B981', fontWeight: '700' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', display: 'inline-block' }} />
-            <span>Sovereign Engine Online</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--vy-text-primary, #F4F1EA)', fontWeight: '700' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--vy-accent-gold, #DAAE62)', display: 'inline-block' }} />
+            <span>Zero-Trust Control Plane</span>
           </div>
-          <span style={{ color: '#64748B', fontSize: '0.68rem' }}>v1.0.0</span>
+          <span style={{ color: 'var(--vy-text-secondary, #9E9B93)', fontSize: '0.68rem' }}>RBAC</span>
         </div>
       </div>
 
@@ -250,8 +252,8 @@ export default function SuperAdminSidebar({
 
         {/* Founder Logout */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px', padding: '0 4px' }}>
-          <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
-            Logged in: <strong style={{ color: '#F1F5F9' }}>founder@vyuhox.ai</strong>
+          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+            Operator: <strong style={{ color: 'var(--vy-text-primary, #F4F1EA)' }}>{currentUser?.email || 'Super Admin'}</strong>
           </div>
           <button
             onClick={onLogout}

@@ -741,27 +741,6 @@ router.get('/brand-voice/:workspaceId', authMiddleware, verifyWorkspaceAccess('w
       return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
     }
 
-    let brain = await BusinessBrain.findOne({ workspaceId });
-    if (!brain) {
-      const ws = await Workspace.findById(workspaceId).lean();
-      brain = await BusinessBrain.create({
-        workspaceId,
-        businessName: ws?.name || 'Our Enterprise',
-        brandVoiceAndProof: {
-          toneStyle: 'Concise, authoritative B2B executive with warm human touch',
-          doRules: [
-            'Speak with authoritative confidence grounded in measurable commercial outcomes',
-            'Keep communication concise and low-friction for decision makers',
-          ],
-          bannedWords: ['synergy', 'revolutionary', 'game-changer', 'rockstar', 'guru'],
-          proofPoints: [],
-          coreOffersAndPricing: [],
-          commonObjections: [],
-          updatedAt: new Date(),
-        },
-      });
-    }
-
     const defaultBrandVoice = {
       toneStyle: 'Concise, authoritative B2B executive with warm human touch',
       doRules: [
@@ -775,9 +754,21 @@ router.get('/brand-voice/:workspaceId', authMiddleware, verifyWorkspaceAccess('w
       updatedAt: new Date(),
     };
 
+    const brain = await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      {
+        $setOnInsert: {
+          workspaceId,
+          businessName: (await Workspace.findById(workspaceId).select('name').lean())?.name || 'Enterprise Workspace',
+          brandVoiceAndProof: defaultBrandVoice,
+        },
+      },
+      { upsert: true, new: true }
+    ).lean();
+
     return res.json({
       success: true,
-      brandVoiceAndProof: brain.brandVoiceAndProof || defaultBrandVoice,
+      brandVoiceAndProof: brain?.brandVoiceAndProof || defaultBrandVoice,
     });
   } catch (error) {
     console.error('[StrategyRoutes] GET brand-voice error:', error);
@@ -844,14 +835,16 @@ router.get('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAcce
       return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
     }
 
-    let brain = await BusinessBrain.findOne({ workspaceId });
-    if (!brain) {
-      const ws = await Workspace.findById(workspaceId);
-      brain = await BusinessBrain.create({
-        workspaceId,
-        businessName: ws?.name || 'Workspace Enterprise',
-      });
-    }
+    const brain = await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      {
+        $setOnInsert: {
+          workspaceId,
+          businessName: (await Workspace.findById(workspaceId).select('name').lean())?.name || 'Workspace Enterprise',
+        },
+      },
+      { upsert: true, new: true }
+    );
 
     const defaultBrandKit = {
       logoAssetId: null,
@@ -886,14 +879,16 @@ router.put('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAcce
       return res.status(400).json({ success: false, message: 'Invalid workspace ID format' });
     }
 
-    let brain = await BusinessBrain.findOne({ workspaceId });
-    if (!brain) {
-      const ws = await Workspace.findById(workspaceId);
-      brain = await BusinessBrain.create({
-        workspaceId,
-        businessName: ws?.name || 'Workspace Enterprise',
-      });
-    }
+    const brain = await BusinessBrain.findOneAndUpdate(
+      { workspaceId },
+      {
+        $setOnInsert: {
+          workspaceId,
+          businessName: (await Workspace.findById(workspaceId).select('name').lean())?.name || 'Workspace Enterprise',
+        },
+      },
+      { upsert: true, new: true }
+    );
 
     const updates = req.body || {};
     const current = brain.visualBrandKit || {};

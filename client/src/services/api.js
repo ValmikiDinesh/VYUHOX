@@ -1,10 +1,22 @@
-import { authStorage } from './authStorage';
+import { authStorage } from './authStorage.js';
 
 const API_BASE = '/api';
 
-export const getAuthHeaders = (extra = {}) => {
-  const token = authStorage.getToken();
-  const wsId = authStorage.getActiveWsId();
+const EXPLICIT_AUTH_ERROR_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_INVALID', 'AUTH_REQUIRED']);
+
+export const resolveRequestPortal = (url = '') => {
+  if (typeof url === 'string') {
+    if (url.includes('/api/admin') || url.includes('/auth/admin-login')) {
+      return 'admin';
+    }
+  }
+  return authStorage.getPortalFromPath();
+};
+
+export const getAuthHeaders = (extra = {}, portal = null) => {
+  const activePortal = authStorage.resolvePortal(portal);
+  const token = authStorage.getToken(activePortal);
+  const wsId = authStorage.getActiveWsId(activePortal);
   const headers = { ...extra };
   if (token && !headers['Authorization'] && !headers['authorization']) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -16,29 +28,49 @@ export const getAuthHeaders = (extra = {}) => {
 };
 
 export const authedFetch = async (url, options = {}) => {
-  const token = authStorage.getToken();
-  const wsId = authStorage.getActiveWsId();
-  const headers = { ...(options.headers || {}) };
+  const { portal: explicitPortal, ...fetchOptions } = options || {};
+  const portal = explicitPortal ? authStorage.resolvePortal(explicitPortal) : resolveRequestPortal(url);
+  const token = authStorage.getToken(portal);
+  const wsId = authStorage.getActiveWsId(portal);
+  const headers = { ...(fetchOptions.headers || {}) };
   if (token && !headers['Authorization'] && !headers['authorization']) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   if (wsId && !headers['x-workspace-id']) {
     headers['x-workspace-id'] = String(wsId);
   }
-  const res = await fetch(url, { ...options, headers });
+  const hadAuthHeader = Boolean(headers['Authorization'] || headers['authorization']);
+  const res = await fetch(url, { ...fetchOptions, headers });
 
-  // Global 401 Session Expiry Interceptor
-  if (res.status === 401) {
-    const isAuthRoute = typeof url === 'string' && (url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/bootstrap'));
+  // Global 401 Session Expiry Interceptor — ONLY clear portal session on explicit VYUHOX auth errors when a token was sent
+  if (res.status === 401 && hadAuthHeader) {
+    const isAuthRoute =
+      typeof url === 'string' &&
+      (url.includes('/auth/login') ||
+        url.includes('/auth/admin-login') ||
+        url.includes('/auth/register') ||
+        url.includes('/auth/bootstrap') ||
+        url.includes('/auth/setup-password'));
     if (!isAuthRoute && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-      const now = Date.now();
-      if (!window._last401Dispatch || now - window._last401Dispatch > 3000) {
-        window._last401Dispatch = now;
-        window.dispatchEvent(
-          new CustomEvent('vyuhox:session_expired', {
-            detail: { status: 401, url, message: 'Your session has expired. Please sign in again.' },
-          })
-        );
+      const cloned = await res.clone().json().catch(() => null);
+      const errCode = cloned?.code || '';
+      if (EXPLICIT_AUTH_ERROR_CODES.has(errCode)) {
+        const now = Date.now();
+        const throttleKey = `_last401Dispatch_${portal}`;
+        if (!window[throttleKey] || now - window[throttleKey] > 2000) {
+          window[throttleKey] = now;
+          window.dispatchEvent(
+            new CustomEvent('vyuhox:session_expired', {
+              detail: {
+                status: 401,
+                portal,
+                code: errCode,
+                url,
+                message: cloned?.message || 'Your session has expired. Please sign in again.',
+              },
+            })
+          );
+        }
       }
     }
   }
@@ -52,33 +84,74 @@ export const safeFetchJson = async (url, options = {}) => {
     const text = await res.text();
     if (!text || !text.trim()) {
       if (!res.ok) {
-        return { success: false, message: `Server returned HTTP ${res.status} with empty response.` };
+        return {
+          success: false,
+          httpStatus: res.status,
+          message: `Server returned HTTP ${res.status} with empty response.`,
+        };
       }
-      return { success: true };
+      return { success: true, httpStatus: res.status };
     }
     try {
       const data = JSON.parse(text);
       if (!res.ok && data.success === undefined) {
         data.success = false;
       }
-      return data;
-    } catch (parseErr) {
-      if (!res.ok) {
-        return { success: false, message: `Server error (${res.status}): ${text.slice(0, 150)}` };
+      if (data && typeof data === 'object' && data.httpStatus === undefined) {
+        data.httpStatus = res.status;
       }
-      return { success: false, message: `Unexpected response format: ${text.slice(0, 100)}` };
+      return data;
+    } catch {
+      if (!res.ok) {
+        return {
+          success: false,
+          httpStatus: res.status,
+          message: `Server error (${res.status}): ${text.slice(0, 150)}`,
+        };
+      }
+      return {
+        success: false,
+        httpStatus: res.status,
+        message: `Unexpected response format: ${text.slice(0, 100)}`,
+      };
     }
   } catch (networkErr) {
     return {
       success: false,
+      httpStatus: 0,
+      isNetworkError: true,
       message: networkErr.message?.includes('abort')
-        ? 'Scan request timed out. The server is still crawling in background.'
+        ? 'Request timed out. The server is continuing in background.'
         : `Network connection error: ${networkErr.message}`,
     };
   }
 };
 
 export const api = {
+  // Generic portal-aware JSON helpers returning axios-compatible { data, status, ...data }
+  request: async (method, url, body = undefined, options = {}) => {
+    const fetchOpts = {
+      method,
+      ...options,
+      headers: {
+        ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
+      ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
+    };
+    const data = await safeFetchJson(url, fetchOpts);
+    return {
+      ...(data && typeof data === 'object' ? data : {}),
+      data,
+      status: data?.httpStatus || (data?.success ? 200 : 500),
+    };
+  },
+  get: (url, options = {}) => api.request('GET', url, undefined, options),
+  post: (url, body, options = {}) => api.request('POST', url, body, options),
+  put: (url, body, options = {}) => api.request('PUT', url, body, options),
+  patch: (url, body, options = {}) => api.request('PATCH', url, body, options),
+  delete: (url, options = {}) => api.request('DELETE', url, undefined, options),
+
   // Auth
   login: async (credentials) => {
     const res = await authedFetch(`${API_BASE}/auth/login`, {
@@ -291,7 +364,7 @@ export const api = {
   // Wallet
   getExchangeRate: async () => {
     try {
-      const res = await fetch(`${API_BASE}/wallet/exchange-rate`);
+      const res = await authedFetch(`${API_BASE}/wallet/exchange-rate`);
       if (!res.ok) return { success: false, exchangeRate: null };
       return await res.json();
     } catch {
@@ -344,10 +417,14 @@ export const api = {
   },
 
   // Auth / Me
-  getMe: async (token) => {
-    const headers = getAuthHeaders(token ? { Authorization: `Bearer ${token}` } : {});
-    const res = await authedFetch(`${API_BASE}/auth/me`, { headers });
-    return res.json();
+  getMe: async (token = null, portal = null) => {
+    const activePortal = authStorage.resolvePortal(portal);
+    const resolvedToken = token || authStorage.getToken(activePortal);
+    const headers = getAuthHeaders(
+      resolvedToken ? { Authorization: `Bearer ${resolvedToken}` } : {},
+      activePortal
+    );
+    return safeFetchJson(`${API_BASE}/auth/me`, { headers, portal: activePortal });
   },
 
   // Strategy (Phase 2)
@@ -2121,6 +2198,9 @@ export const api = {
       body: JSON.stringify({ url }),
     });
   },
+  getPublicPricing: async (country = 'IN') => {
+    return safeFetchJson(`${API_BASE}/public/pricing?country=${encodeURIComponent(country || 'IN')}`);
+  },
   getCrawlerVault: async () => {
     return safeFetchJson(`${API_BASE}/admin/crawler-vault`, {
       headers: getAuthHeaders(),
@@ -2153,10 +2233,12 @@ export const api = {
     });
   },
   onboardBrochure: async (formData, wsId) => {
-    const token = authStorage.getToken();
-    const activeWs = wsId || authStorage.getActiveWsId();
-    const res = await fetch(`${API_BASE}/strategy/onboard-brochure`, {
+    const portal = 'client';
+    const token = authStorage.getToken(portal);
+    const activeWs = wsId || authStorage.getActiveWsId(portal);
+    const res = await authedFetch(`${API_BASE}/strategy/onboard-brochure`, {
       method: 'POST',
+      portal,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(activeWs ? { 'x-workspace-id': activeWs } : {}),
@@ -2199,12 +2281,14 @@ export const autofillCanvaTemplate = (payload) => api.autofillCanvaTemplate(payl
 export const getWorkspaceAssets = (params) => api.getWorkspaceAssets(params);
 export const listWorkspaceAssets = (workspaceId, params = {}) => api.getWorkspaceAssets({ workspaceId, ...params });
 export const uploadWorkspaceAsset = async (workspaceId, formData) => {
-  const token = authStorage.getToken();
-  const res = await fetch(`${API_BASE}/assets/upload`, {
+  const portal = authStorage.getPortalFromPath();
+  const token = authStorage.getToken(portal);
+  const res = await authedFetch(`${API_BASE}/assets/upload`, {
     method: 'POST',
+    portal,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      'x-workspace-id': workspaceId,
+      ...(workspaceId ? { 'x-workspace-id': workspaceId } : {}),
     },
     body: formData,
   });

@@ -131,8 +131,8 @@ export default function ClientAuthPage({
           password: formData.password,
         });
 
-        if (res.success) {
-          authStorage.setSession(res.token, res.user, res.workspace);
+        if (res.success && res.token) {
+          authStorage.setSession(res.token, res.user, res.workspace, 'client');
           const isAiCompanyPaid =
             res.workspace?.operatingMode === 'AI_COMPANY' &&
             res.workspace?.subscription?.planTier &&
@@ -151,8 +151,9 @@ export default function ClientAuthPage({
           password: formData.password,
         });
 
-        if (res.success) {
-          authStorage.setSession(res.token, res.user, res.workspace);
+        if (res.success && res.token) {
+          const targetPortal = res.user?.role === 'superadmin' ? 'admin' : 'client';
+          authStorage.setSession(res.token, res.user, res.workspace, targetPortal);
           const isAiCompanyPaid =
             res.workspace?.operatingMode === 'AI_COMPANY' &&
             res.workspace?.subscription?.planTier &&
@@ -302,7 +303,7 @@ export default function ClientAuthPage({
               margin: 0,
             }}
           >
-            Sanjaya 360° AI Commander orchestrates speed-to-lead, missed-call text-backs, regional quotes, and verified local authority with zero manual drag.
+            Sanjaya 360° AI Co-Founder orchestrates speed-to-lead, missed-call text-backs, regional quotes, and verified local authority with zero manual drag.
           </p>
         </div>
 

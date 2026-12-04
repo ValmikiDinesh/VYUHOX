@@ -284,39 +284,43 @@ export default function SettingsWalletView({
 
   const integrations = [
     {
-      name: 'Bland.ai / Maya Voice WebRTC',
+      name: 'Maya Voice Closer Telephony',
       category: 'Voice Closer',
-      status: 'Connected',
-      variant: 'success',
-      desc: 'Sub-second real-time conversational telephony agent engine',
+      status: activeWorkspace?.dedicatedCallerId ? 'Configured' : 'Standby',
+      variant: activeWorkspace?.dedicatedCallerId ? 'success' : 'warning',
+      desc: activeWorkspace?.dedicatedCallerId
+        ? `Dedicated Caller ID: ${activeWorkspace.dedicatedCallerId}`
+        : 'Assign or configure a verified outbound telephony trunk in Settings -> Integrations.',
     },
     {
-      name: 'Twilio / Exotel Carrier Gateway',
+      name: 'Telecom Carrier Gateway (Twilio / Exotel)',
       category: 'Telecom Carrier',
-      status: 'Connected',
-      variant: 'success',
-      desc: 'A2P 10DLC and TRAI certified compliant high-throughput routing',
+      status: activeWorkspace?.billingRegion ? `${activeWorkspace.billingRegion} Policy` : 'Standby',
+      variant: 'neutral',
+      desc: activeWorkspace?.billingRegion === 'IN'
+        ? 'TRAI / DLT calling hours enforced for India workspaces'
+        : 'TCPA calling hours and A2P compliance enforced',
     },
     {
-      name: 'Resend Dedicated Email MX',
+      name: 'Transactional & Outbound Email',
       category: 'Email Deliverability',
-      status: 'Active',
-      variant: 'success',
-      desc: 'Isolated IP reputation pools, SPF/DKIM/DMARC 100% verified',
+      status: activeWorkspace?.complianceStatus === 'VERIFIED' ? 'Verified' : 'Setup Needed',
+      variant: activeWorkspace?.complianceStatus === 'VERIFIED' ? 'success' : 'warning',
+      desc: 'Configure SPF, DKIM, and DMARC records in Compliance & Deliverability.',
     },
     {
       name: 'Meta Ads Manager API',
       category: 'Paid Acquisition',
-      status: 'Standby',
-      variant: 'warning',
-      desc: 'Conversions API (CAPI) & real-time Lead Ads webhook sync',
+      status: 'Connect in Integrations',
+      variant: 'neutral',
+      desc: 'Link your Meta Ad Account before launching autonomous ad campaigns.',
     },
     {
       name: 'Google Ads API',
       category: 'Search & PMax',
-      status: 'Standby',
-      variant: 'warning',
-      desc: 'Performance Max attribution & autonomous ROAS optimization',
+      status: 'Connect in Integrations',
+      variant: 'neutral',
+      desc: 'Link your Google Ads Customer ID before syncing Performance Max.',
     },
   ];
 
@@ -759,18 +763,18 @@ export default function SettingsWalletView({
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <h3 style={{ fontSize: '1.125rem', fontWeight: '800', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
-                      VYUHOX Managed AI Engine: Active
+                      VYUHOX Zero-Key AI Gateway
                     </h3>
-                    <StatusPill status="Zero-Key Enterprise Gateway" variant="gold" pulse />
+                    <StatusPill status="Zero-Key Enterprise Gateway" variant="gold" />
                   </div>
                   <p style={{ fontSize: '0.8125rem', color: '#94A3B8', margin: '4px 0 0 0', maxWidth: '780px', lineHeight: 1.5 }}>
-                    Your workspace is fully connected to VYUHOX&apos;s centrally managed AI Gateway. All workspace intelligence — Sanjaya Co-Founder, Maya Voice Closer, Waterfall Lead Outreach, Social Video Studio, and Paid Ads Optimizer — automatically inherit central multi-model LLM compute. <strong>Zero client API keys required.</strong>
+                    Workspaces inherit multi-provider LLM routing managed securely in Super Admin Vaults with AES-256-GCM encryption. <strong>Zero client API keys required.</strong>
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Provider Support Pills */}
+            {/* Platform LLM Engines */}
             <div
               style={{
                 display: 'flex',
@@ -783,14 +787,13 @@ export default function SettingsWalletView({
               }}
             >
               <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
-                Active LLM Providers:
+                Supported LLM Failover Chain:
               </span>
               {[
-                { name: 'Google Gemini 2.5 Flash / Pro', status: 'Healthy' },
-                { name: 'Anthropic Claude 3.5 Sonnet', status: 'Standby' },
-                { name: 'OpenAI GPT-4o / Whisper', status: 'Standby' },
-                { name: 'DeepSeek V3 / R1', status: 'Standby' },
-                { name: 'Groq Llama 3.3 70B', status: 'Ultra-Fast' },
+                { name: 'Google Gemini', role: 'Primary Reasoning' },
+                { name: 'OpenAI GPT', role: 'Structured Fallback' },
+                { name: 'Anthropic Claude', role: 'Deep Strategy' },
+                { name: 'fal.ai Media Engines', role: 'Visual & Video' },
               ].map((p) => (
                 <span
                   key={p.name}
@@ -806,9 +809,9 @@ export default function SettingsWalletView({
                     padding: '3px 8px',
                   }}
                 >
-                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10B981' }} />
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--vy-accent-gold, #DAAE62)' }} />
                   <strong>{p.name}</strong>
-                  <span style={{ color: '#64748B', fontSize: '0.65rem' }}>({p.status})</span>
+                  <span style={{ color: '#64748B', fontSize: '0.65rem' }}>({p.role})</span>
                 </span>
               ))}
             </div>

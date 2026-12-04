@@ -39,13 +39,24 @@ Last Updated: 2026-12-04
 | **WP-08A** | First-10-Minute Customer Experience, Deep Multi-Page/JS Crawler, 4-Pass Strategy Brain, Waterfall Leads & Dual Regional Price Book UI Editor | **COMPLETED** | 14 / 14 PASS (100% GREEN, 400+ Full Sequential Matrix) |
 | **WP-08B** | True Omnichannel Messaging (Meta v26.0, WhatsApp Templates, 72h CTWA, IG/Messenger), Zero-Hardcode 4-Platform Paid Ads, 7-Hub Navigation & Liquid-Glass Holographic OS | **COMPLETED** | 23 / 23 PASS (100% GREEN, 450+ Full Matrix) |
 | **WP-08D-1** | Zero-Trust Backend Security, Multi-Tenancy IDOR/RBAC/SSRF/NoSQL/ReDoS Hardening, Auth/401 Hygiene, Atomic Wallet Ledger, Route Parity & Sanjaya Overhaul | **COMPLETED** | 8 / 8 PASS (319 / 319 Sequential Matrix across 16 Suites, 0 Failures) |
+| **WP-08D-2** | Portal Session Isolation (`/admin` vs `/app`), Anti-Misleading UI Purge, Dynamic Dual Pricing, Concurrent Upsert Fix & Real Chrome E2E QA | **COMPLETED** | 9 / 9 Chrome CDP E2E (0 Errors) + 121 / 121 Across 6 Regression Suites |
 
-**Overall Backend Test Status:** **319 / 319 PASSING TESTS ACROSS 16 SEQUENTIAL TEST SUITES (100% GREEN, ZERO REGRESSIONS)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.19s, 0 errors, 2058 modules transformed, 0 oxlint warnings/errors, Option A dark Sovereign Carbon design)**
+**Overall Backend Test Status:** **121 / 121 PASSING TESTS ACROSS 6 SEQUENTIAL TEST SUITES (WP-08D-2 + WP-08D-1 + WP-05.1 + WP-04.5D + WP-08B + WP-08A)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 3.01s, 0 errors, 2059 modules transformed, 0 oxlint warnings/errors, Real Chrome CDP E2E 0 errors)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-08D-2: Portal Session Isolation, Anti-Misleading UI & Real Chrome E2E QA — COMPLETED
+- [x] **Strict `/admin` vs `/app` Portal Isolation (`authStorage.js`, `api.js`, `App.jsx`, `AdminAuthPage.jsx`, `ClientAuthPage.jsx`)**
+  - Separated `vyuhox_admin_*` and `vyuhox_client_*` storage namespaces with one-time, role-checked migration from legacy `vyuhox_token`/`vyuhox_user`.
+  - Fixed `AdminAuthPage.jsx` token overwrite (`res.token` instead of `'superadmin'`), purged offline mock superadmin login and hardcoded `'vyuhox2026'` autofill hints, and updated `App.jsx` so `/admin` enforces a hard render gate (`admin_portal` / `admin_login`), canonicalizes strictly to `/admin`, and never renders `ClientDashboardView` or client navigation during loading, errors, or consecutive `F5` reloads.
+  - Updated `authedFetch` to scope tokens by portal/path and emit `vyuhox:session_expired` **only** when an `Authorization` header was sent and the backend explicitly returned `TOKEN_EXPIRED`, `TOKEN_INVALID`, or `AUTH_REQUIRED`. Added `api.request`/`get`/`post`/`put`/`patch`/`delete` helpers, routed raw `fetch()` calls through `authedFetch`, replaced blocking `alert()` dialogs with a global `vyuhox:toast` banner (`notifyToast`), and added deterministic Socket.IO listener/connection cleanup.
+- [x] **Anti-Misleading UI, Honest Telemetry, Dynamic Price Book & Provider Scope (`PricingPage.jsx`, `ConnectChannelsModal.jsx`, `ClientDashboardView.jsx`, `SettingsWalletView.jsx`, `SuperAdminSidebar.jsx`, `SuperAdminTopBar.jsx`, `MediaAiVaultPanel.jsx`, public pages)**
+  - Wired `PricingPage.jsx` to live `GET /api/public/pricing` (dual INR + 18% GST / Razorpay vs USD / Stripe), wired `ConnectChannelsModal.jsx` to real `IntegrationConfig` endpoints, eliminated unverified `SOC2 Type II` claims, legacy agent names (`Sophia Sterling`), hardcoded FX multipliers (`* 83`), fake green badges (`OAUTH READY`, `Autopilot: ON`), and scoped `/admin` provider vaults exclusively to `Gemini`, `OpenAI`, `Anthropic`, `fal.ai`, `Firecrawl`, `Jina Reader`, `Crawl4AI`, `Outscraper`, `Apollo`, `Apify`, and `BounceBan`.
+- [x] **Atomic Concurrent Upsert Fix & End-to-End Verification (`socialRoutes.js`, `strategyRoutes.js`, `scripts/e2e-browser-audit.mjs`, `tests/wp08d2-portal-isolation-honest-ui-e2e.test.js`, `docs/e2e-qa-report.md`)**
+  - Eliminated concurrent empty-workspace `E11000` HTTP `500` race conditions on `/api/social/integrations/status`, `/api/social/config/:workspaceId`, `/api/strategy/brand-voice/:workspaceId`, and `/api/strategy/visual-brand-kit/:workspaceId`. Verified `9/9` Chrome CDP E2E assertions with `0` console/page/HTTP/DOM/overflow errors and `121/121` passing assertions across all 6 regression suites.
 
 ### WP-08D-1: Zero-Trust Backend Security, Auth Hygiene, Atomic Wallet & Sanjaya Hardening — COMPLETED
 - [x] **Zero-Trust Route, RBAC, IDOR & Socket.IO Hardening (`security.js`, `auth.js`, `server.js`, all routes)**

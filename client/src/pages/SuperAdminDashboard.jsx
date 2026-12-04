@@ -1435,7 +1435,7 @@ export default function SuperAdminDashboard({
                                   await api.updateWorkspace(w._id, { dedicatedCallerId: nextId.trim() });
                                   loadTenantsAndTickets();
                                 } catch (err) {
-                                  alert('Failed to update dedicated caller ID: ' + err.message);
+                                  showToast('Failed to update dedicated caller ID: ' + err.message, 'error');
                                 }
                               }
                             }}
@@ -1486,7 +1486,7 @@ export default function SuperAdminDashboard({
                                 await api.updateWorkspace(w._id, { byocEnabled: nextState });
                                 loadTenantsAndTickets();
                               } catch (err) {
-                                alert('Failed to toggle BYOC: ' + err.message);
+                                showToast('Failed to toggle BYOC: ' + err.message, 'error');
                               }
                             }}
                             title="Toggle Custom VIP Enterprise BYOC (Bring Your Own Carrier)"
@@ -3476,7 +3476,7 @@ export default function SuperAdminDashboard({
                         >
                           <Check size={16} color="#10B981" style={{ flexShrink: 0 }} />
                           <div style={{ fontSize: '0.74rem', color: '#34D399', fontWeight: '700' }}>
-                            Zero Configuration Required — Active & Operational Across All Client Workspaces Out-of-the-Box
+                            Centrally Managed Platform Engines Enabled via Encrypted Admin Vaults
                           </div>
                         </div>
                       )}
@@ -5074,7 +5074,7 @@ export default function SuperAdminDashboard({
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
               {[
                 { id: 'onboardingStrategy', name: 'Onboarding & Strategic Positioning', tier: 'Deep' },
-                { id: 'sanjaya', name: 'Sanjaya Voice Co-Founder & Commander', tier: 'Fast / Balanced' },
+                { id: 'sanjaya', name: 'Sanjaya AI Co-Founder & Orchestrator', tier: 'Fast / Balanced' },
                 { id: 'crmOutreach', name: 'CRM & Multi-Channel Lead Outreach', tier: 'Balanced' },
                 { id: 'socialStudio', name: 'Marketing & Social Media Studio', tier: 'Balanced' },
                 { id: 'paidAds', name: 'Paid Ads Optimizer & Creative Director', tier: 'Balanced' },

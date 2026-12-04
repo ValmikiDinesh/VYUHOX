@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatWalletCurrency } from '../utils/safeFormat';
 import {
   LayoutDashboard,
   Users,
@@ -84,7 +85,13 @@ export default function Sidebar({
       targetTab: 'playbooks',
       label: 'Revenue Playbooks',
       icon: Zap,
-      badge: '6 Live',
+      badge:
+        activeWorkspace?.subscription?.status === 'active' ||
+        (activeWorkspace?.operatingMode === 'AI_COMPANY' &&
+          activeWorkspace?.subscription?.planTier &&
+          activeWorkspace?.subscription?.planTier !== 'NONE')
+          ? '6 Live'
+          : null,
       activeTabs: ['revenue', 'playbooks', 'calendar', 'reviews'],
     },
     {
@@ -120,10 +127,10 @@ export default function Sidebar({
 
   const brandName = 'VYUHOX';
   const isWorkspaceINR = activeWorkspace?.billingRegion === 'IN' || activeWorkspace?.currency === 'INR';
-  const walletBalanceNum = Number(wallet?.balanceUSD ?? 0);
-  const formattedBalance = isWorkspaceINR
-    ? (exchangeRate ? `₹${(walletBalanceNum * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : `₹${(walletBalanceNum * 83).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`)
-    : `$${walletBalanceNum.toFixed(2)}`;
+  const formattedBalance = formatWalletCurrency(wallet?.balanceUSD ?? 0, {
+    isINR: isWorkspaceINR,
+    exchangeRate,
+  });
 
   const sidebarWidth = collapsed ? '64px' : '240px';
 

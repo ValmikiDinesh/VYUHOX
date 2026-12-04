@@ -21,6 +21,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { notifyToast } from '../utils/safeFormat';
 import {
   resolveSafeMediaUrl,
   isSafeMediaUrl,
@@ -130,7 +131,7 @@ export default function VisualCreativeStudio({
       }
     } catch (err) {
       console.error('Failed to generate image:', err);
-      alert('Image generation failed: ' + err.message);
+      notifyToast('Image generation failed: ' + err.message, 'error');
     } finally {
       setIsGeneratingImage(false);
     }
@@ -143,7 +144,7 @@ export default function VisualCreativeStudio({
       await api.downloadPptxFile(strategy || deck);
     } catch (err) {
       console.error('Failed to download PPTX:', err);
-      alert('Failed to generate PowerPoint file: ' + err.message);
+      notifyToast('Failed to generate PowerPoint file: ' + err.message, 'error');
     } finally {
       setIsDownloadingPptx(false);
     }

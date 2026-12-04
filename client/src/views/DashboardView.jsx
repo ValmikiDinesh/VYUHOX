@@ -141,7 +141,7 @@ export default function DashboardView({
         tabs={[
           { id: 'overview', label: 'Executive Overview', icon: Activity, count: totalLeads },
           { id: 'pipeline', label: 'Pipeline & Revenue Flow', icon: Target },
-          { id: 'agents', label: 'Autonomous Agents & Live Activity', icon: Bot, badge: '6 Active' },
+          { id: 'agents', label: 'Autonomous Agents & Activity', icon: Bot, badge: '6 Specialists' },
           { id: 'velocity', label: 'Growth, Media & SEO Velocity', icon: Film, badge: 'Zero-Key' },
         ]}
         activeTab={activeDashboardView}
@@ -445,7 +445,7 @@ export default function DashboardView({
               </h3>
             </div>
             <span style={{ fontSize: '0.6875rem', color: '#64748B', fontFamily: 'var(--font-mono, monospace)' }}>
-              LIVE SOCKET
+              WORKSPACE STREAM
             </span>
           </div>
 

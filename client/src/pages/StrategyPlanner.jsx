@@ -56,6 +56,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
+import { notifyToast } from '../utils/safeFormat';
 import VisualCreativeStudio from '../components/VisualCreativeStudio';
 
 export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab }) {
@@ -210,7 +211,7 @@ export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab
   const handleStartScan = async (targetUrlToScan) => {
     const finalUrl = (targetUrlToScan || urlInput).trim();
     if (!finalUrl) {
-      alert('Please enter your website URL (e.g. https://yourbusiness.com)');
+      notifyToast('Please enter your website URL (e.g. https://yourbusiness.com)', 'error');
       return;
     }
     let wsId = activeWorkspace?._id || authStorage.getActiveWsId();
@@ -228,7 +229,7 @@ export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab
     }
 
     if (!wsId) {
-      alert('Active workspace is loading. Please select your business workspace from the top menu first.');
+      notifyToast('Active workspace is loading. Please try again in a moment.', 'error');
       return;
     }
 
@@ -241,11 +242,11 @@ export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab
         setStrategy(res.strategy);
         initEditForm(res.strategy);
       } else if (res && !res.success) {
-        alert(res.message || 'Scanning did not return a valid strategy.');
+        notifyToast(res.message || 'Scanning did not return a valid strategy.', 'error');
       }
     } catch (err) {
       console.error('Scan failed:', err);
-      alert('Scanning notice: ' + (err.message || 'Unable to complete scan'));
+      notifyToast('Scanning notice: ' + (err.message || 'Unable to complete scan'), 'error');
     } finally {
       setIsScanning(false);
     }
@@ -272,11 +273,11 @@ export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab
           setStrategy(stratRes.strategy);
           initEditForm(stratRes.strategy);
         }
-        alert(`🚀 Success! AI Booking Micro-Site published live at: ${res.microSiteUrl}`);
+        notifyToast(`AI Booking Micro-Site published at: ${res.microSiteUrl}`, 'success');
       }
     } catch (err) {
       console.error('No-website onboarding error:', err);
-      alert('Onboarding error: ' + err.message);
+      notifyToast('Onboarding error: ' + err.message, 'error');
     } finally {
       setIsNoWebOnboarding(false);
     }
@@ -340,7 +341,7 @@ export default function StrategyPlanner({ activeWorkspace, socket, onNavigateTab
       }
     } catch (err) {
       console.error('Failed to update strategy:', err);
-      alert('Failed to save changes: ' + err.message);
+      notifyToast('Failed to save changes: ' + err.message, 'error');
     }
   };
 
@@ -2344,7 +2345,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                         rows={4}
                         value={editForm.clientNotes}
                         onChange={(e) => setEditForm({ ...editForm, clientNotes: e.target.value })}
-                        placeholder="e.g. Focus outbound strictly on Series A-C US tech companies. Exclude existing customers. Emphasize SOC2 compliance in all voice scripts."
+                        placeholder="e.g. Focus outbound strictly on Series A-C tech companies. Exclude existing customers. Highlight AES-256-GCM vault isolation in outreach scripts."
                         className="input-glass"
                         style={{ marginTop: '6px', resize: 'vertical' }}
                       />

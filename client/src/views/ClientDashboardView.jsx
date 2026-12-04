@@ -43,6 +43,7 @@ import {
   Activity,
   Film,
 } from 'lucide-react';
+import { notifyToast, formatWalletCurrency } from '../utils/safeFormat';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 import ExecutiveBriefingCard from '../components/ExecutiveBriefingCard';
@@ -299,7 +300,7 @@ export default function ClientDashboardView({
       }
     } catch (err) {
       console.error('Update services error:', err);
-      alert('Failed to update services: ' + err.message);
+      notifyToast('Failed to update services: ' + err.message, 'error');
     } finally {
       setSavingServices(false);
     }
@@ -352,17 +353,17 @@ export default function ClientDashboardView({
   const handleStartCrawl = async (targetUrlToScan) => {
     const finalUrl = (targetUrlToScan || urlInput).trim();
     if (!finalUrl) {
-      alert('Please enter your website URL (e.g. https://yourbusiness.com)');
+      notifyToast('Please enter your website URL (e.g. https://yourbusiness.com)', 'error');
       return;
     }
-    let wsId = activeWorkspace?._id || authStorage.getActiveWsId();
+    let wsId = activeWorkspace?._id || authStorage.getActiveWsId('client');
     if (!wsId) {
       try {
         const wsRes = await api.getWorkspaces();
         if (wsRes.success && wsRes.workspaces && wsRes.workspaces.length > 0) {
           const firstWs = wsRes.workspaces[0];
           wsId = firstWs._id;
-          authStorage.setActiveWorkspace(firstWs);
+          authStorage.setActiveWorkspace(firstWs, 'client');
         }
       } catch (err) {
         console.warn('Auto-resolve workspace error:', err);
@@ -370,7 +371,7 @@ export default function ClientDashboardView({
     }
 
     if (!wsId) {
-      alert('Active workspace is loading. Please select your business workspace from the top menu first.');
+      notifyToast('Active workspace is still loading. Please try again in a moment.', 'error');
       return;
     }
 
@@ -381,23 +382,23 @@ export default function ClientDashboardView({
       if (res.success && res.strategy) {
         setActiveStrategy(res.strategy);
         if (res.workspace) {
-          authStorage.setActiveWorkspace(res.workspace);
+          authStorage.setActiveWorkspace(res.workspace, 'client');
           if (onUpdateActiveWorkspace) {
             onUpdateActiveWorkspace(res.workspace);
           }
         }
         await loadBrainStatus();
         await loadBriefing();
-        setScanStatus('Strategy synthesized! Brain fully trained!');
+        setScanStatus('Strategy synthesized! Brain trained.');
         setTimeout(() => {
           onNavigateTab('strategy');
         }, 800);
       } else {
-        alert(res.message || 'Crawl failed');
+        notifyToast(res.message || 'Crawl failed', 'error');
       }
     } catch (err) {
       console.error('Crawl error:', err);
-      alert('Scanning failed: ' + (err.message || 'Unable to scan website'));
+      notifyToast('Scanning failed: ' + (err.message || 'Unable to scan website'), 'error');
     } finally {
       setIsScanning(false);
     }
@@ -1387,7 +1388,7 @@ export default function ClientDashboardView({
           tabs={[
             { id: 'overview', label: 'Executive Overview', icon: Activity, count: leads.length },
             { id: 'pipeline', label: 'Pipeline & Revenue Flow', icon: Target },
-            { id: 'agents', label: 'Autonomous Agents & Live Activity', icon: Bot, badge: '6 Active' },
+            { id: 'agents', label: 'Autonomous Agents & Activity', icon: Bot, badge: hasStrategy ? '6 Specialists' : 'Setup Needed' },
             { id: 'velocity', label: 'Growth, Media & SEO Velocity', icon: Film, badge: 'Zero-Key' },
           ]}
           activeTab={activeDashboardView}
@@ -1400,7 +1401,7 @@ export default function ClientDashboardView({
       {/* ========================================================================= */}
       {activeDashboardView === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Living Autonomous Execution Ticker & Telemetry Strip */}
+          {/* Honest Workspace Readiness Telemetry Strip */}
           <div className="specular-glass" style={{
             borderRadius: '12px',
             padding: '12px 18px',
@@ -1412,25 +1413,38 @@ export default function ClientDashboardView({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="live-dot" style={{ background: '#10B981', boxShadow: '0 0 10px #10B981', width: '8px', height: '8px' }} />
+                <span
+                  className={hasStrategy ? 'live-dot' : ''}
+                  style={{
+                    background: hasStrategy ? '#22C58B' : '#F59E0B',
+                    boxShadow: hasStrategy ? '0 0 10px #22C58B' : 'none',
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                  }}
+                />
                 <span style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  Growth Engine: Active (Working 24/7)
+                  {hasStrategy
+                    ? `Workspace Active (${operatingMode === 'AI_COMPANY' ? 'AI Company Mode' : 'Operator Tool Mode'})`
+                    : 'Onboarding Pending — Train Business Brain to Activate'}
                 </span>
               </div>
               <span style={{ color: '#475569' }}>|</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-                <span style={{ color: '#ECC986', fontWeight: '700' }}>Your Website &amp; Services:</span>
-                <span>Learned ✓</span>
+                <span style={{ color: '#ECC986', fontWeight: '700' }}>Business Context:</span>
+                <span>{hasStrategy ? 'Grounded ✓' : 'Not Configured'}</span>
               </div>
               <span style={{ color: '#475569' }}>•</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#CBD5E1' }}>
-                <span style={{ color: '#34D399', fontWeight: '700' }}>Deliverability Pre-Flight:</span>
-                <span style={{ fontVariantNumeric: 'tabular-nums' }}>SPF/DKIM/DMARC 100% Valid • A2P 10DLC Pre-Approved</span>
+                <span style={{ color: '#DAAE62', fontWeight: '700' }}>Compliance &amp; DNS:</span>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {activeWorkspace?.complianceStatus === 'VERIFIED' ? 'Verified' : 'Configure in Settings -> Compliance'}
+                </span>
               </div>
               <span style={{ color: '#475569' }}>•</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', color: '#DAAE62', fontWeight: '700' }}>
-                <span style={{ color: '#DAAE62', fontWeight: '700' }}>AI Phone Closer:</span>
-                <span>Ready to Call Leads</span>
+                <span style={{ color: '#DAAE62', fontWeight: '700' }}>Voice Closer:</span>
+                <span>{leads.length > 0 ? 'Ready for Outbound Queue' : 'Add Leads to Queue'}</span>
               </div>
             </div>
 
@@ -1482,19 +1496,23 @@ export default function ClientDashboardView({
                   gap: '16px',
                 }}
               >
-                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '18px' }}>
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(218, 174, 98, 0.25)', padding: '18px' }}>
                   <KpiCard
-                    title="Callback Speed"
-                    value="< 45s"
-                    change="Instant"
-                    isPositive={true}
-                    subtitle="Calls prospects before competitors respond"
+                    title="Outbound Calls"
+                    value={`${stats?.callsCompleted ?? 0}`}
+                    change={(stats?.callsCompleted || 0) > 0 ? 'Logged' : null}
+                    isPositive={(stats?.callsCompleted || 0) > 0}
+                    subtitle={(stats?.callsCompleted || 0) > 0 ? 'Verified Maya voice calls completed' : 'No calls placed yet'}
                     icon={PhoneCall}
-                    accentColor="#10B981"
+                    accentColor="#22C58B"
                     onClick={() => onNavigateTab('voice')}
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[45, 42, 38, 40, 32, 28, 25]} color="#10B981" height={24} />
+                    <SparklineChart
+                      data={(stats?.callsCompleted || 0) > 0 ? [0, Math.ceil((stats.callsCompleted || 0) * 0.5), stats.callsCompleted] : [0, 0, 0, 0]}
+                      color="#22C58B"
+                      height={24}
+                    />
                   </div>
                 </div>
 
@@ -1504,29 +1522,37 @@ export default function ClientDashboardView({
                     value={`${leads.length}`}
                     change={leads.length > 0 ? `+${leads.length}` : null}
                     isPositive={leads.length > 0}
-                    subtitle={leads.length > 0 ? 'Verified emails & phone numbers' : 'Click to discover first batch'}
+                    subtitle={leads.length > 0 ? 'Scoped workspace CRM leads' : 'Run Lead Discovery to populate CRM'}
                     icon={Users}
                     accentColor="#DAAE62"
                     onClick={() => onNavigateTab('leads')}
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[0, Math.max(1, Math.floor(leads.length * 0.3)), Math.max(2, Math.floor(leads.length * 0.6)), leads.length]} color="#DAAE62" height={24} />
+                    <SparklineChart
+                      data={leads.length > 0 ? [0, Math.max(1, Math.floor(leads.length * 0.3)), Math.max(2, Math.floor(leads.length * 0.6)), leads.length] : [0, 0, 0, 0]}
+                      color="#DAAE62"
+                      height={24}
+                    />
                   </div>
                 </div>
 
-                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)', padding: '18px' }}>
+                <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(218, 174, 98, 0.25)', padding: '18px' }}>
                   <KpiCard
                     title="Scheduled Meetings"
                     value={`${stats?.meetingsBooked || 0}`}
-                    change={(stats?.meetingsBooked || 0) > 0 ? 'Active' : null}
+                    change={(stats?.meetingsBooked || 0) > 0 ? 'Booked' : null}
                     isPositive={(stats?.meetingsBooked || 0) > 0}
-                    subtitle="Synced to connected calendars"
+                    subtitle={(stats?.meetingsBooked || 0) > 0 ? 'Calendar appointments scheduled' : 'No bookings scheduled yet'}
                     icon={Calendar}
                     accentColor="#ECC986"
                     onClick={() => onNavigateTab('calendar')}
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[0, 0, 1, 1, 2, (stats?.meetingsBooked || 0)]} color="#ECC986" height={24} />
+                    <SparklineChart
+                      data={(stats?.meetingsBooked || 0) > 0 ? [0, 1, stats.meetingsBooked] : [0, 0, 0, 0]}
+                      color="#ECC986"
+                      height={24}
+                    />
                   </div>
                 </div>
 
@@ -1534,45 +1560,54 @@ export default function ClientDashboardView({
                   <KpiCard
                     title="Estimated Pipeline"
                     value={`${currencySymbol}${leads.length > 0 ? displayVal : '0'}`}
-                    change={leads.length > 0 ? `${leads.length} deals` : null}
+                    change={leads.length > 0 ? `${leads.length} leads` : null}
                     isPositive={leads.length > 0}
-                    subtitle={leads.length > 0 ? 'Potential deal value from active leads' : 'Calculates as leads advance'}
+                    subtitle={leads.length > 0 ? 'Derived from workspace leads' : 'Calculates once leads are added'}
                     icon={DollarSign}
                     accentColor="#F59E0B"
                   />
                   <div style={{ marginTop: '8px' }}>
-                    <SparklineChart data={[0, Math.floor(totalPipelineUSD * 0.2), Math.floor(totalPipelineUSD * 0.6), totalPipelineUSD]} color="#F59E0B" height={24} />
+                    <SparklineChart
+                      data={leads.length > 0 ? [0, Math.floor(totalPipelineUSD * 0.2), Math.floor(totalPipelineUSD * 0.6), totalPipelineUSD] : [0, 0, 0, 0]}
+                      color="#F59E0B"
+                      height={24}
+                    />
                   </div>
                 </div>
               </div>
             );
           })()}
 
-          {/* 6-Agent Autonomous Status Strip */}
+          {/* Canonical AI Specialist Fleet Status Strip */}
           <SurfaceCard>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Bot size={18} color="#DAAE62" />
                   <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                    Autonomous Workforce Fleet (6 Specialized AI Agents)
+                    Autonomous Workforce Fleet (Sanjaya + 6 Specialists)
                   </h3>
                 </div>
                 <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
-                  Operating continuously with Zero-Key inheritance under workspace guardrails.
+                  Truthful readiness per workspace configuration under strict L1–L5 guardrails.
                 </div>
               </div>
-              <StatusPill status="ACTIVE" label="All 6 Online" variant="emerald" />
+              <StatusPill
+                status={hasStrategy ? 'CONFIGURED_DB' : 'UNCONFIGURED'}
+                label={hasStrategy ? 'Brain Grounded' : 'Needs Calibration'}
+                variant={hasStrategy ? 'emerald' : 'neutral'}
+              />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
               {[
-                { name: 'Sanjaya Co-Founder', role: 'Executive Strategy & HUD', color: '#DAAE62', latency: '45ms' },
-                { name: 'Maya Voice Closer', role: 'Telephony & WebRTC', color: '#10B981', latency: '350ms' },
-                { name: 'Outbound Scout', role: 'Lead Enrichment', color: '#ECC986', latency: '120ms' },
-                { name: 'Omnichannel Inbox', role: 'Email / WhatsApp Concierge', color: '#DAAE62', latency: '80ms' },
-                { name: 'Creative Studio', role: 'Multi-Engine Media', color: '#ECC986', latency: '180ms' },
-                { name: 'Technical SEO Engine', role: 'AEO Crawl & Schemas', color: '#F59E0B', latency: '90ms' },
+                { name: 'Sanjaya Co-Founder', role: 'Executive Strategy & HUD', color: '#DAAE62', ready: hasStrategy },
+                { name: 'Alexander Vance (CEO)', role: 'GTM Coordination & Targets', color: '#ECC986', ready: hasStrategy },
+                { name: 'Ethan Vance (CMO)', role: 'Creative & Paid Growth', color: '#ECC986', ready: hasStrategy },
+                { name: 'Sarah Chen (SDR)', role: 'Waterfall Lead Enrichment', color: '#F59E0B', ready: leads.length > 0 },
+                { name: 'Maya Vance (Voice)', role: 'Conversational Voice Closer', color: '#22C58B', ready: (stats?.callsCompleted || 0) > 0 },
+                { name: 'Marcus Cole (CFO)', role: 'Atomic Ledger & Guardrails', color: '#DAAE62', ready: true },
+                { name: 'Chloe Kim (CS)', role: 'Bookings & Retention', color: '#22C58B', ready: (stats?.meetingsBooked || 0) > 0 },
               ].map((agent, aIdx) => (
                 <div
                   key={aIdx}
@@ -1585,11 +1620,11 @@ export default function ClientDashboardView({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#FFFFFF' }}>{agent.name}</span>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: agent.color }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: agent.ready ? agent.color : '#6E6B64' }} />
                   </div>
                   <div style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.5)' }}>{agent.role}</div>
-                  <div style={{ fontSize: '0.65rem', color: agent.color, marginTop: '6px', fontFamily: 'monospace' }}>
-                    ● Active ({agent.latency})
+                  <div style={{ fontSize: '0.65rem', color: agent.ready ? agent.color : '#9E9B93', marginTop: '6px', fontFamily: 'monospace' }}>
+                    {agent.ready ? '● Ready' : '○ Standby'}
                   </div>
                 </div>
               ))}
@@ -1926,17 +1961,17 @@ export default function ClientDashboardView({
             <AnimatedFlowDiagram activeStep={2} />
           </SurfaceCard>
 
-          {/* Real-Time Automated Activity Feed */}
+          {/* Workspace Configuration Summary Feed */}
           <div className="card" style={{ padding: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Cpu size={16} color="#34D399" />
+                <Cpu size={16} color="#DAAE62" />
                 <h3 style={{ margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
-                  Live Autonomous Execution Stream
+                  Workspace Orchestration Readiness
                 </h3>
               </div>
-              <span style={{ fontSize: '0.675rem', color: '#10B981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 8px', borderRadius: '4px' }}>
-                Streaming Live
+              <span style={{ fontSize: '0.675rem', color: hasStrategy ? '#22C58B' : '#9E9B93', background: 'rgba(244, 241, 234, 0.06)', padding: '2px 8px', borderRadius: '4px' }}>
+                {hasStrategy ? 'Strategy Grounded' : 'Pending Calibration'}
               </span>
             </div>
 
@@ -1951,19 +1986,16 @@ export default function ClientDashboardView({
               color: '#CBD5E1',
             }}>
               <div style={{ color: '#ECC986', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span> <strong>Sanjaya Co-Founder:</strong> Grounded in {activeWorkspace?.name || 'Workspace'} Brand Voice &amp; Proof Library
-              </div>
-              <div style={{ color: '#10B981', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span> <strong>Creative Director Agent:</strong> Connected to Zero-Key Media Gateway (Imagen, Runway, ElevenLabs)
-              </div>
-              <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span> <strong>Deliverability Pre-Flight:</strong> SPF/DKIM/DMARC 100% Valid • Carrier Reputation High
+                <span>•</span> <strong>Sanjaya Co-Founder:</strong> {hasStrategy ? `Grounded in ${activeWorkspace?.name || 'Workspace'} Brand Voice & Proof Library` : 'Waiting for onboarding website crawl or interview'}
               </div>
               <div style={{ color: '#DAAE62', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span> <strong>Maya Voice Telephony:</strong> Sub-second latency active, 0ms idle cost
+                <span>•</span> <strong>Creative Studio Media Engines:</strong> Zero-Key Gateway (Gemini, OpenAI, Anthropic, fal.ai)
               </div>
-              <div style={{ color: '#FBBF24', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>✓</span> <strong>Autonomous Paid Ads:</strong> Fatigue self-healing monitor active on Meta &amp; Google
+              <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>•</span> <strong>Deliverability &amp; DNC Compliance:</strong> Configure verified domains &amp; carrier rules in Settings -&gt; Governance
+              </div>
+              <div style={{ color: '#DAAE62', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>•</span> <strong>CRM Pipeline:</strong> {leads.length} lead record(s) in current workspace scope
               </div>
             </div>
           </div>

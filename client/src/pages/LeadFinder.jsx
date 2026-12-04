@@ -46,6 +46,8 @@ import {
   Copy,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { authStorage } from '../services/authStorage';
+import { notifyToast } from '../utils/safeFormat';
 import SlideOverDrawer from '../components/ui/SlideOverDrawer';
 import StatusPill from '../components/ui/StatusPill';
 
@@ -108,7 +110,7 @@ export default function LeadFinder({
     setCoachError(null);
     setIsCoachLoading(true);
     try {
-      const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+      const wsId = activeWorkspace?._id || authStorage.getActiveWsId('client');
       const res = await api.getLeadAiCoach(lead._id, wsId);
       if (res && res.success && res.coaching) {
         setCoachData(res.coaching);
@@ -138,7 +140,7 @@ export default function LeadFinder({
   const [isExportingCsv, setIsExportingCsv] = useState(false);
 
   const handleExportCsv = async () => {
-    const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+    const wsId = activeWorkspace?._id || authStorage.getActiveWsId('client');
     if (!wsId) return;
     setIsExportingCsv(true);
     try {
@@ -148,7 +150,7 @@ export default function LeadFinder({
       });
     } catch (err) {
       console.error('Failed to export leads CSV:', err);
-      alert(err.message || 'Failed to export leads CSV');
+      notifyToast(err.message || 'Failed to export leads CSV', 'error');
     } finally {
       setIsExportingCsv(false);
     }
@@ -161,7 +163,7 @@ export default function LeadFinder({
   }, [leads]);
 
   const loadLeadsData = async () => {
-    const wsId = activeWorkspace?._id || localStorage.getItem('vyuhox_active_ws_id');
+    const wsId = activeWorkspace?._id || authStorage.getActiveWsId('client');
     if (!wsId) return;
     try {
       const res = await api.getLeads(wsId);
@@ -475,7 +477,7 @@ export default function LeadFinder({
       : [];
 
     if (finalLocations.length === 0) {
-      alert('Please select or enter at least one target location (e.g. Hyderabad, Telangana or San Francisco, CA) where you want to scrape leads.');
+      notifyToast('Please select or enter at least one target location before searching leads.', 'error');
       return;
     }
 
@@ -487,14 +489,9 @@ export default function LeadFinder({
       const currentBalance = wallet?.balanceUSD || 0;
 
       if (currentBalance < requiredUSD) {
-        alert(
-          `Your ${planInfo.name} includes ${monthlyQuota.toLocaleString()} free verified leads per month (${remainingFreeQuota.toLocaleString()} remaining free leads this cycle).\n\n` +
-            `Scraping ${limit} leads exceeds your remaining free quota by ${overageBatch} lead(s). Required overage: $${overageCostUSD} (${
-              currency === 'INR' ? `₹${overageCostINR}` : `$${overageCostUSD}`
-            }).\n\n` +
-            `Current wallet balance: $${currentBalance.toFixed(2)} (${
-              currency === 'INR' && exchangeRate ? `₹${Math.round(currentBalance * exchangeRate)}` : `$${currentBalance.toFixed(2)}`
-            }). Please recharge your wallet to continue.`
+        notifyToast(
+          `Insufficient wallet balance for overage batch (${overageBatch} leads require $${overageCostUSD}). Please add funds.`,
+          'error'
         );
         if (onOpenAddFundsModal) onOpenAddFundsModal();
         return;
@@ -556,7 +553,7 @@ export default function LeadFinder({
               } else if (j.status === 'FAILED') {
                 clearInterval(pollInterval);
                 setIsScraping(false);
-                alert('Scraper encountered an error: ' + (j.error || 'Failed to complete scrape'));
+                notifyToast('Scraper encountered an error: ' + (j.error || 'Failed to complete scrape'), 'error');
               }
             }
           } catch (e) {
@@ -564,13 +561,13 @@ export default function LeadFinder({
           }
         }, 1500);
       } else {
-        alert(res.message || 'Failed to start scraper');
+        notifyToast(res.message || 'Failed to start scraper', 'error');
         setIsScraping(false);
       }
     } catch (err) {
       console.error('Scraper launch failed:', err);
       setIsScraping(false);
-      alert('Failed to launch scraper: ' + err.message);
+      notifyToast('Failed to launch scraper: ' + err.message, 'error');
     }
   };
 
@@ -676,11 +673,11 @@ export default function LeadFinder({
         if (onRefreshLeads) onRefreshLeads();
         setTimeout(() => setActionNotice(''), 4500);
       } else {
-        alert(res.message || 'Failed to dispatch message');
+        notifyToast(res.message || 'Failed to dispatch message', 'error');
       }
     } catch (err) {
       console.error('Approve and send failed:', err);
-      alert('Error sending: ' + err.message);
+      notifyToast('Error sending: ' + err.message, 'error');
     } finally {
       setIsSendingScript(false);
     }
@@ -727,7 +724,7 @@ export default function LeadFinder({
       }
     } catch (e) {
       console.error('Start chat error:', e);
-      alert('Failed to initiate Omnichannel conversation: ' + e.message);
+      notifyToast('Failed to initiate Omnichannel conversation: ' + e.message, 'error');
     }
   };
 
@@ -749,11 +746,11 @@ export default function LeadFinder({
         if (onRefreshLeads) onRefreshLeads();
         setTimeout(() => setActionNotice(''), 5000);
       } else {
-        alert(res.message || 'Batch dispatch failed');
+        notifyToast(res.message || 'Batch dispatch failed', 'error');
       }
     } catch (e) {
       console.error('Batch approve and send failed:', e);
-      alert('Error during batch dispatch: ' + e.message);
+      notifyToast('Error during batch dispatch: ' + e.message, 'error');
     } finally {
       setIsBatchSending(false);
     }

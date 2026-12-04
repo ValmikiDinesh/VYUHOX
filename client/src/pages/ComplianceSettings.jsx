@@ -22,6 +22,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { notifyToast } from '../utils/safeFormat';
 
 export default function ComplianceSettings({ activeWorkspace, socket }) {
   // 1. Deliverability & Warmup State
@@ -152,7 +153,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         }
       }
     } catch (err) {
-      alert('DNS audit error: ' + err.message);
+      notifyToast('DNS audit error: ' + err.message, 'error');
     } finally {
       setWarmupLoading(false);
     }
@@ -175,7 +176,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         setNewDomain({ domain: '', senderEmail: '', provider: 'SMARTLEAD', dailyTargetLimit: 50 });
       }
     } catch (err) {
-      alert('Failed to add domain: ' + err.message);
+      notifyToast('Failed to add domain: ' + err.message, 'error');
     }
   };
 
@@ -190,10 +191,10 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
       });
       if (res.success) {
         setA2p(res.registration);
-        alert('A2P 10DLC Brand & Campaign registered successfully via Twilio Trust Hub!');
+        notifyToast('A2P 10DLC Brand & Campaign registered successfully via Twilio Trust Hub.', 'success');
       }
     } catch (err) {
-      alert('A2P Registration error: ' + err.message);
+      notifyToast('A2P Registration error: ' + err.message, 'error');
     } finally {
       setA2pSaving(false);
     }
@@ -203,7 +204,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
   const handleAddDnc = async (e) => {
     e.preventDefault();
     if (!newDnc.phone && !newDnc.email) {
-      alert('Please specify either a phone number or email address');
+      notifyToast('Please specify either a phone number or email address', 'error');
       return;
     }
 
@@ -218,7 +219,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         setNewDnc({ phone: '', email: '', reason: 'Manual compliance blacklist addition', channel: 'MANUAL' });
       }
     } catch (err) {
-      alert('Failed to add to DNC: ' + err.message);
+      notifyToast('Failed to add to DNC: ' + err.message, 'error');
     }
   };
 
@@ -249,7 +250,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         setScrubResults(res);
       }
     } catch (err) {
-      alert('Scrubbing error: ' + err.message);
+      notifyToast('Scrubbing error: ' + err.message, 'error');
     } finally {
       setScrubbing(false);
     }

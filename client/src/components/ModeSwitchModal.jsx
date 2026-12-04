@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { notifyToast } from '../utils/safeFormat';
 import {
   Sparkles,
   Wrench,
@@ -35,7 +36,7 @@ export default function ModeSwitchModal({
       await onSwitchMode(selectedMode);
       onClose();
     } catch (err) {
-      alert('Failed to switch mode: ' + err.message);
+      notifyToast('Failed to switch mode: ' + err.message, 'error');
     } finally {
       setSwitching(false);
     }
@@ -284,7 +285,7 @@ export default function ModeSwitchModal({
             >
               {switching
                 ? 'Updating Mode...'
-                : `Confirm Switch to ${selectedMode === 'AI_COMPANY' ? 'Autonomous AI Company ($249/mo)' : 'AI Starter ($49/mo)'}`}
+                : `Confirm Switch to ${selectedMode === 'AI_COMPANY' ? 'Autonomous AI Company Mode' : 'AI Starter Tool Mode'}`}
             </button>
           </div>
         </div>

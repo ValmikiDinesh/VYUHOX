@@ -134,7 +134,7 @@ export default function PlatformPage({
         targetROAS: '3.5x Target ROAS',
         activeSpend: '$120 / day (Governed by L3 Cap)',
         adjustment: 'Shifted $45 from Lookalike B to High-Intent Search',
-        blendedCAC: 'Reduced by 28% over 14-day trailing cycle',
+        blendedCAC: 'Tracks trailing campaign efficiency automatically',
       },
     },
     {

@@ -144,14 +144,14 @@ const QUICK_TEMPLATES = [
     text: 'Thanks for reaching out regarding pricing. Our plans start with automated multi-channel outbound and waterfall enrichment. Based on your scale, our partners see a 3.4x pipeline acceleration in under 14 days.',
   },
   {
-    title: 'Objection / Risk-Free Trial',
+    title: 'Pipeline Acceleration & Trial Overview',
     channel: 'SMS',
-    text: 'Completely understand your timing and budget consideration. We offer a zero-risk 14-day performance pilot so you can verify lead quality before committing.',
+    text: 'Happy to walk you through how our isolated workspaces and regional metered pricing support your revenue pipeline.',
   },
   {
     title: 'Security & Compliance Pack',
     channel: 'TELEGRAM',
-    text: 'All our gateways comply with institutional security standards, SOC2 Type II isolation, and encrypted webhook streams. I have attached our compliance dossier for your review.',
+    text: 'All gateways enforce AES-256-GCM encrypted credential vaults, strict 1:1 tenant isolation, and encrypted webhook verification.',
   },
 ];
 

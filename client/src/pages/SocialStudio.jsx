@@ -970,7 +970,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               background: config?.autopilotEnabled ? '#10B981' : '#64748B',
               boxShadow: config?.autopilotEnabled ? '0 0 8px #10B981' : 'none',
             }} />
-            {config?.autopilotEnabled ? 'Autopilot: ON' : 'Review & Approve'}
+            {config?.autopilotEnabled ? 'Autopilot: Enabled' : 'Review & Approve'}
           </button>
 
           {/* Primary CTA: Generate New AI Visual / Reel */}
@@ -1773,10 +1773,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         padding: '2px 8px',
                         borderRadius: '4px',
                         background: isConnected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                        color: isConnected ? '#10B981' : '#F59E0B',
-                        border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
+                        color: isConnected ? '#10B981' : 'var(--vy-text-secondary, #9E9B93)',
+                        border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(244, 241, 234, 0.12)'}`,
                       }}>
-                        {isConnected ? 'CONNECTED' : 'OAUTH READY'}
+                        {isConnected ? 'Connected' : 'Not Connected'}
                       </span>
                     </div>
                   );

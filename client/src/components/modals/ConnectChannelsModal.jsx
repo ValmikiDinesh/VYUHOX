@@ -1,564 +1,553 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   CheckCircle,
   AlertCircle,
-  ExternalLink,
-  Key,
   ShieldCheck,
-  RefreshCw,
-  QrCode,
-  Zap,
   Radio,
+  Plug,
+  RefreshCw,
 } from 'lucide-react';
 import {
   WhatsAppLogo,
-  TelegramLogo,
-  InstagramLogo,
-  MetaLogo,
-  LinkedInLogo,
-  TwitterXLogo,
-  YouTubeLogo,
   GoogleLogo,
-  TikTokLogo,
+  MetaLogo,
 } from '../SocialLogos';
+import { api } from '../../services/api';
+
+const CHANNEL_METADATA = [
+  {
+    serviceName: 'whatsapp_cloud',
+    label: 'WhatsApp Business Cloud API',
+    logo: WhatsAppLogo,
+    color: '#22C58B',
+    inputType: 'whatsapp',
+    description: 'Two-way WhatsApp messaging, template dispatches, and verified webhook delivery.',
+  },
+  {
+    serviceName: 'google_workspace',
+    label: 'Google Workspace / Gmail OAuth',
+    logo: GoogleLogo,
+    color: '#DAAE62',
+    inputType: 'email',
+    description: 'Corporate Gmail OAuth sender & reply tracking for outbound email cadences.',
+  },
+  {
+    serviceName: 'meta_ads',
+    label: 'Meta Marketing & Instagram Lead Gen',
+    logo: MetaLogo,
+    color: '#ECC986',
+    inputType: 'apiKey',
+    description: 'Meta Graph API campaign publishing, Lead Ads webhook, and attribution sync.',
+  },
+  {
+    serviceName: 'google_ads',
+    label: 'Google Ads & Search Conversions',
+    logo: GoogleLogo,
+    color: '#ECC986',
+    inputType: 'apiKey',
+    description: 'Search, Performance Max, and offline conversion synchronization.',
+  },
+];
+
+const hasVerifiedChannelProof = (record) => {
+  if (!record || record.isActive === false) return false;
+  if (record.verificationStatus !== 'CONNECTED') return false;
+  const oauth = record.oauthDetails || {};
+  const creds = record.credentials || {};
+  return Boolean(
+    record.isManuallyVerified ||
+      oauth.accountEmail ||
+      oauth.phoneNumberId ||
+      oauth.callerIdPhone ||
+      oauth.accessToken ||
+      creds.apiKey
+  );
+};
 
 export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace }) {
-  const [activeChannel, setActiveChannel] = useState('whatsapp');
-  const [connectionStates, setConnectionStates] = useState({
-    whatsapp: { connected: true, identifier: '+1 (415) 890-2234', method: 'Cloud API & QR Bridge' },
-    telegram: { connected: true, identifier: '@VyuhoxGtmBot', method: 'BotFather Webhook' },
-    meta: { connected: false, identifier: '', method: 'Meta Graph API' },
-    linkedin: { connected: true, identifier: `${activeWorkspace?.name || 'Workspace'} (Org ID: 88192)`, method: 'LinkedIn OAuth 2.0' },
-    twitter: { connected: false, identifier: '', method: 'X API v2' },
-    google: { connected: true, identifier: 'Google Ads (ID: 942-881-2290)', method: 'Conversions API' },
+  const [activeService, setActiveService] = useState('whatsapp_cloud');
+  const [recordsByService, setRecordsByService] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [statusBanner, setStatusBanner] = useState(null);
+
+  const [inputs, setInputs] = useState({
+    whatsappPhoneId: '',
+    whatsappToken: '',
+    accountEmail: '',
+    apiKey: '',
   });
 
-  const [formInputs, setFormInputs] = useState({
-    whatsappPhoneId: '109283746591029',
-    whatsappToken: 'EAAO...active_token',
-    telegramToken: '682910384:AAHk...telegram_live_token',
-    metaPageId: '',
-    metaToken: '',
-    linkedinOrgId: '88192',
-    twitterApiKey: '',
-  });
+  const loadChannels = async () => {
+    if (!activeWorkspace?._id) return;
+    setLoading(true);
+    try {
+      const res = await api.getWorkspaceIntegrations(activeWorkspace._id);
+      if (res?.success && Array.isArray(res.integrations)) {
+        const nextMap = {};
+        for (const item of res.integrations) {
+          nextMap[item.serviceName] = item;
+        }
+        setRecordsByService(nextMap);
+      } else {
+        setRecordsByService({});
+      }
+    } catch {
+      setRecordsByService({});
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const [testingConnection, setTestingConnection] = useState(false);
-  const [successToast, setSuccessToast] = useState(null);
+  useEffect(() => {
+    if (isOpen) {
+      setStatusBanner(null);
+      loadChannels();
+    }
+  }, [isOpen, activeWorkspace?._id]);
 
   if (!isOpen) return null;
 
-  const handleTestConnection = (channelKey) => {
-    setTestingConnection(true);
-    setTimeout(() => {
-      setTestingConnection(false);
-      setConnectionStates((prev) => ({
-        ...prev,
-        [channelKey]: {
-          ...prev[channelKey],
-          connected: true,
-          identifier: prev[channelKey].identifier || 'Connected & Verified',
-        },
-      }));
-      setSuccessToast(`Successfully verified connection for ${channelKey.toUpperCase()}!`);
-      setTimeout(() => setSuccessToast(null), 3500);
-    }, 900);
+  const selectedMeta = CHANNEL_METADATA.find((c) => c.serviceName === activeService) || CHANNEL_METADATA[0];
+  const currentRecord = recordsByService[selectedMeta.serviceName] || null;
+  const isSelectedConnected = hasVerifiedChannelProof(currentRecord);
+
+  const handleConnect = async () => {
+    if (!activeWorkspace?._id) return;
+    setSubmitting(true);
+    setStatusBanner(null);
+    try {
+      const payload = {
+        workspaceId: activeWorkspace._id,
+        serviceName: selectedMeta.serviceName,
+      };
+
+      if (selectedMeta.inputType === 'email') {
+        if (!inputs.accountEmail.trim()) {
+          setStatusBanner({ type: 'error', message: 'Enter your corporate email address before connecting.' });
+          setSubmitting(false);
+          return;
+        }
+        payload.accountEmail = inputs.accountEmail.trim();
+      } else if (selectedMeta.inputType === 'whatsapp') {
+        if (!inputs.whatsappPhoneId.trim() || !inputs.whatsappToken.trim()) {
+          setStatusBanner({ type: 'error', message: 'Enter both Meta Phone Number ID and System Access Token.' });
+          setSubmitting(false);
+          return;
+        }
+        payload.customCredentials = {
+          phoneNumberId: inputs.whatsappPhoneId.trim(),
+          apiKey: inputs.whatsappToken.trim(),
+        };
+      } else {
+        if (!inputs.apiKey.trim()) {
+          setStatusBanner({ type: 'error', message: 'Enter a valid access token or API credential.' });
+          setSubmitting(false);
+          return;
+        }
+        payload.customCredentials = { apiKey: inputs.apiKey.trim() };
+      }
+
+      const res = await api.connectChannelOAuth(payload);
+      if (res?.success) {
+        setStatusBanner({ type: 'success', message: res.message || `${selectedMeta.label} connected.` });
+        setInputs({ whatsappPhoneId: '', whatsappToken: '', accountEmail: '', apiKey: '' });
+        await loadChannels();
+      } else {
+        setStatusBanner({ type: 'error', message: res?.message || 'Failed to save integration credentials.' });
+      }
+    } catch (err) {
+      setStatusBanner({ type: 'error', message: err?.message || 'Connection failed.' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const channelList = [
-    { id: 'whatsapp', name: 'WhatsApp Business', logo: WhatsAppLogo, color: '#25D366' },
-    { id: 'telegram', name: 'Telegram Bot', logo: TelegramLogo, color: '#29B6F6' },
-    { id: 'meta', name: 'Instagram & Facebook', logo: InstagramLogo, color: '#E1306C' },
-    { id: 'linkedin', name: 'LinkedIn Company', logo: LinkedInLogo, color: '#0A66C2' },
-    { id: 'twitter', name: 'X / Twitter', logo: TwitterXLogo, color: '#F8FAFC' },
-    { id: 'google', name: 'Google Ads & YouTube', logo: GoogleLogo, color: '#4285F4' },
-  ];
+  const handlePing = async () => {
+    if (!activeWorkspace?._id) return;
+    setSubmitting(true);
+    setStatusBanner(null);
+    try {
+      const res = await api.pingChannelIntegration(activeWorkspace._id, selectedMeta.serviceName);
+      if (res?.success) {
+        setStatusBanner({
+          type: 'success',
+          message: res.message || `${selectedMeta.label} health check passed (${res.latencyMs ?? '--'}ms).`,
+        });
+        await loadChannels();
+      } else {
+        setStatusBanner({ type: 'error', message: res?.message || 'Channel health check failed.' });
+      }
+    } catch (err) {
+      setStatusBanner({ type: 'error', message: err?.message || 'Unable to verify channel connection.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    if (!activeWorkspace?._id) return;
+    setSubmitting(true);
+    setStatusBanner(null);
+    try {
+      const res = await api.disconnectChannelIntegration(activeWorkspace._id, selectedMeta.serviceName);
+      if (res?.success) {
+        setStatusBanner({ type: 'info', message: res.message || `${selectedMeta.label} disconnected.` });
+        await loadChannels();
+      } else {
+        setStatusBanner({ type: 'error', message: res?.message || 'Failed to disconnect channel.' });
+      }
+    } catch (err) {
+      setStatusBanner({ type: 'error', message: err?.message || 'Failed to disconnect channel.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const LogoComp = selectedMeta.logo;
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(4, 8, 16, 0.85)',
-      backdropFilter: 'blur(12px)',
-      zIndex: 100,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '20px',
-    }}>
-      <div className="card" style={{
-        maxWidth: '860px',
-        width: '100%',
-        maxHeight: '90vh',
-        overflow: 'hidden',
-        padding: 0,
-        background: '#0B1120',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.7)',
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(9, 9, 11, 0.85)',
+        backdropFilter: 'blur(12px)',
+        zIndex: 100,
         display: 'flex',
-        flexDirection: 'column',
-      }}>
-        {/* Modal Header */}
-        <div style={{
-          padding: '20px 24px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px',
+      }}
+    >
+      <div
+        className="card"
+        style={{
+          maxWidth: '860px',
+          width: '100%',
+          maxHeight: '90vh',
+          overflow: 'hidden',
+          padding: 0,
+          background: 'var(--vy-bg-surface, #111114)',
+          border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.1))',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.7)',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}>
+          flexDirection: 'column',
+        }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            padding: '20px 24px',
+            borderBottom: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
-              Connect Channels & Social Media
+            <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              Connect Channels &amp; Integrations
             </h2>
-            <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '4px 0 0' }}>
-              Link your official communication channels and social platforms to enable automated AI messaging, ads, and video posting.
+            <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #9E9B93)', margin: '4px 0 0' }}>
+              Link verified messaging and advertising credentials scoped strictly to {activeWorkspace?.name || 'your workspace'}.
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer', padding: '6px' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary, #9E9B93)', cursor: 'pointer', padding: '6px' }}
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Toast Alert */}
-        {successToast && (
-          <div style={{
-            background: 'rgba(16, 185, 129, 0.15)',
-            borderBottom: '1px solid rgba(16, 185, 129, 0.3)',
-            padding: '10px 24px',
-            fontSize: '0.85rem',
-            color: '#34D399',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}>
-            <CheckCircle size={16} />
-            <span>{successToast}</span>
+        {/* Status Feedback Banner */}
+        {statusBanner && (
+          <div
+            style={{
+              background:
+                statusBanner.type === 'error'
+                  ? 'rgba(229, 72, 77, 0.15)'
+                  : statusBanner.type === 'success'
+                  ? 'rgba(34, 197, 139, 0.15)'
+                  : 'rgba(218, 174, 98, 0.15)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
+              padding: '10px 24px',
+              fontSize: '0.84rem',
+              color:
+                statusBanner.type === 'error'
+                  ? 'var(--vy-status-danger, #E5484D)'
+                  : statusBanner.type === 'success'
+                  ? 'var(--vy-status-live, #22C58B)'
+                  : 'var(--vy-accent-gold-hi, #ECC986)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            {statusBanner.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle size={16} />}
+            <span>{statusBanner.message}</span>
           </div>
         )}
 
-        {/* Two-Column Body: Left Channel Tabs, Right Configuration */}
-        <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', flex: 1, minHeight: '460px', overflow: 'hidden' }}>
-          {/* Left Channel Tabs */}
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.02)',
-            borderRight: '1px solid rgba(255, 255, 255, 0.08)',
-            padding: '12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '6px',
-            overflowY: 'auto',
-          }}>
-            {channelList.map((ch) => {
+        {/* Body */}
+        <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', flex: 1, minHeight: '420px', overflow: 'hidden' }}>
+          {/* Left Channel List */}
+          <div
+            style={{
+              background: 'rgba(244, 241, 234, 0.02)',
+              borderRight: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+              padding: '12px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              overflowY: 'auto',
+            }}
+          >
+            {CHANNEL_METADATA.map((ch) => {
               const Logo = ch.logo;
-              const isSelected = activeChannel === ch.id;
-              const isConn = connectionStates[ch.id]?.connected;
+              const isSelected = activeService === ch.serviceName;
+              const isConn = hasVerifiedChannelProof(recordsByService[ch.serviceName]);
               return (
                 <button
-                  key={ch.id}
-                  onClick={() => setActiveChannel(ch.id)}
+                  key={ch.serviceName}
+                  type="button"
+                  onClick={() => {
+                    setActiveService(ch.serviceName);
+                    setStatusBanner(null);
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '12px 14px',
                     borderRadius: '10px',
-                    background: isSelected ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                    border: isSelected ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid transparent',
+                    background: isSelected ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
+                    border: isSelected ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid transparent',
                     cursor: 'pointer',
-                    transition: 'all 0.15s',
                     textAlign: 'left',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Logo size={24} />
+                    <Logo size={22} />
                     <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>{ch.name}</div>
-                      <div style={{ fontSize: '0.7rem', color: isConn ? '#34D399' : '#94A3B8' }}>
-                        {isConn ? 'Connected' : 'Not Connected'}
+                      <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                        {ch.label}
+                      </div>
+                      <div style={{ fontSize: '0.7rem', color: isConn ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-secondary, #9E9B93)' }}>
+                        {loading ? 'Checking...' : isConn ? 'Connected' : 'Not Connected'}
                       </div>
                     </div>
                   </div>
-                  <span style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: isConn ? '#10B981' : '#64748B',
-                  }} />
+                  <span
+                    style={{
+                      width: '8px',
+                      height: '8px',
+                      borderRadius: '50%',
+                      background: isConn ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-tertiary, #6E6B64)',
+                    }}
+                  />
                 </button>
               );
             })}
           </div>
 
-          {/* Right Configuration Form */}
+          {/* Right Configuration Panel */}
           <div style={{ padding: '24px', overflowY: 'auto' }}>
-            {/* WhatsApp Configuration */}
-            {activeChannel === 'whatsapp' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <WhatsAppLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>WhatsApp Business Integration</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Powers two-way conversational AI, Marcus Cole's outbound messaging, and booking confirmations.
-                    </p>
-                  </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <LogoComp size={30} />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                    {selectedMeta.label}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+                    {selectedMeta.description}
+                  </p>
                 </div>
+              </div>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: '700',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  background: isSelectedConnected ? 'rgba(34, 197, 139, 0.12)' : 'rgba(244, 241, 234, 0.06)',
+                  color: isSelectedConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-secondary, #9E9B93)',
+                  border: '1px solid var(--vy-border-subtle)',
+                }}
+              >
+                {isSelectedConnected ? 'Connected' : 'Not Connected'}
+              </span>
+            </div>
 
-                <div style={{
+            {isSelectedConnected ? (
+              <div
+                style={{
                   padding: '14px',
                   borderRadius: '10px',
-                  background: 'rgba(37, 211, 102, 0.08)',
-                  border: '1px solid rgba(37, 211, 102, 0.25)',
+                  background: 'rgba(34, 197, 139, 0.08)',
+                  border: '1px solid rgba(34, 197, 139, 0.25)',
                   marginBottom: '20px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Radio size={18} color="#25D366" />
-                    <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#25D366' }}>Active Number: +1 (415) 890-2234</div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Meta Cloud API • 99.9% Inbound Webhook SLA</div>
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Radio size={18} color="#22C58B" />
+                  <div>
+                    <div style={{ fontSize: '0.84rem', fontWeight: '700', color: '#22C58B' }}>
+                      {currentRecord?.oauthDetails?.accountEmail ||
+                        currentRecord?.oauthDetails?.callerIdPhone ||
+                        currentRecord?.oauthDetails?.phoneNumberId ||
+                        'Credentials Saved in Encrypted Vault'}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+                      Workspace-isolated integration active
                     </div>
                   </div>
-                  <span className="badge badge-emerald">Live</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  disabled={submitting}
+                  className="btn btn-secondary"
+                  style={{ padding: '6px 12px', fontSize: '0.75rem' }}
+                >
+                  Disconnect
+                </button>
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '14px',
+                  borderRadius: '10px',
+                  background: 'rgba(244, 241, 234, 0.03)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  marginBottom: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  color: 'var(--vy-text-secondary, #9E9B93)',
+                  fontSize: '0.8rem',
+                }}
+              >
+                <Plug size={16} />
+                <span>Not Connected. Enter verified credentials below to link this channel to your workspace.</span>
+              </div>
+            )}
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
+              {selectedMeta.inputType === 'whatsapp' && (
+                <>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
                       Meta Phone Number ID
                     </label>
                     <input
                       type="text"
-                      value={formInputs.whatsappPhoneId}
-                      onChange={(e) => setFormInputs({ ...formInputs, whatsappPhoneId: e.target.value })}
+                      value={inputs.whatsappPhoneId}
+                      onChange={(e) => setInputs({ ...inputs, whatsappPhoneId: e.target.value })}
+                      placeholder="Enter Meta Phone Number ID"
                       className="input"
                       style={{ width: '100%', padding: '10px 12px' }}
                     />
                   </div>
-
                   <div>
                     <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      System User Permanent Access Token
+                      System User Access Token
                     </label>
                     <input
                       type="password"
-                      value={formInputs.whatsappToken}
-                      onChange={(e) => setFormInputs({ ...formInputs, whatsappToken: e.target.value })}
+                      value={inputs.whatsappToken}
+                      onChange={(e) => setInputs({ ...inputs, whatsappToken: e.target.value })}
+                      placeholder="Paste permanent token"
                       className="input"
                       style={{ width: '100%', padding: '10px 12px', fontFamily: 'monospace' }}
                     />
                   </div>
+                </>
+              )}
 
-                  <div style={{
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    fontSize: '0.75rem',
-                  }}>
-                    <strong style={{ color: '#ECC986' }}>Inbound Webhook URL (Paste in Meta Developer Portal):</strong>
-                    <div style={{ color: '#F8FAFC', fontFamily: 'monospace', marginTop: '4px' }}>
-                      https://api.vyuhox.com/api/webhooks/whatsapp
-                    </div>
-                  </div>
+              {selectedMeta.inputType === 'email' && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
+                    Corporate Sender Email
+                  </label>
+                  <input
+                    type="email"
+                    value={inputs.accountEmail}
+                    onChange={(e) => setInputs({ ...inputs, accountEmail: e.target.value })}
+                    placeholder="founder@yourcompany.com"
+                    className="input"
+                    style={{ width: '100%', padding: '10px 12px' }}
+                  />
                 </div>
+              )}
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button
-                    onClick={() => handleTestConnection('whatsapp')}
-                    disabled={testingConnection}
-                    className="btn btn-primary"
-                    style={{ flex: 1, padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
-                  >
-                    {testingConnection ? 'Testing Webhook...' : 'Verify WhatsApp Connection'}
-                  </button>
+              {selectedMeta.inputType === 'apiKey' && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
+                    Access Token / API Credential
+                  </label>
+                  <input
+                    type="password"
+                    value={inputs.apiKey}
+                    onChange={(e) => setInputs({ ...inputs, apiKey: e.target.value })}
+                    placeholder="Paste encrypted integration credential"
+                    className="input"
+                    style={{ width: '100%', padding: '10px 12px', fontFamily: 'monospace' }}
+                  />
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* Telegram Configuration */}
-            {activeChannel === 'telegram' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <TelegramLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>Telegram Bot Integration</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Direct messaging, group notification triggers, and crypto/Web3 prospect conversations.
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{
-                  padding: '14px',
-                  borderRadius: '10px',
-                  background: 'rgba(41, 182, 246, 0.08)',
-                  border: '1px solid rgba(41, 182, 246, 0.25)',
-                  marginBottom: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <CheckCircle size={18} color="#29B6F6" />
-                    <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#29B6F6' }}>Bot: @VyuhoxGtmBot</div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Telegram Bot API • Webhook Active</div>
-                    </div>
-                  </div>
-                  <span className="badge badge-gold">Active</span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      Bot Token (from @BotFather)
-                    </label>
-                    <input
-                      type="text"
-                      value={formInputs.telegramToken}
-                      onChange={(e) => setFormInputs({ ...formInputs, telegramToken: e.target.value })}
-                      placeholder="e.g. 123456789:ABCDefghIJKlmnoPQRstuvw"
-                      className="input"
-                      style={{ width: '100%', padding: '10px 12px', fontFamily: 'monospace' }}
-                    />
-                  </div>
-
-                  <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: 0 }}>
-                    Create a bot in Telegram by messaging <code>@BotFather</code>, click <code>/newbot</code>, and paste the generated API token above.
-                  </p>
-                </div>
-
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={handleConnect}
+                disabled={submitting}
+                className="btn btn-primary"
+                style={{ flex: 1, padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
+              >
+                {submitting ? 'Saving...' : 'Save & Connect Channel'}
+              </button>
+              {isSelectedConnected && (
                 <button
-                  onClick={() => handleTestConnection('telegram')}
-                  disabled={testingConnection}
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
+                  type="button"
+                  onClick={handlePing}
+                  disabled={submitting}
+                  className="btn btn-secondary"
+                  style={{ padding: '10px 16px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  {testingConnection ? 'Checking Bot...' : 'Test Telegram Webhook'}
+                  <RefreshCw size={14} />
+                  <span>Ping</span>
                 </button>
-              </div>
-            )}
-
-            {/* Meta (Instagram & Facebook) */}
-            {activeChannel === 'meta' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <InstagramLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>Instagram & Facebook Pages</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Automated reels publishing, carousel posts, and Instagram DM sales conversations.
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      Meta Facebook Page ID
-                    </label>
-                    <input
-                      type="text"
-                      value={formInputs.metaPageId}
-                      onChange={(e) => setFormInputs({ ...formInputs, metaPageId: e.target.value })}
-                      placeholder="e.g. 10928374659201"
-                      className="input"
-                      style={{ width: '100%', padding: '10px 12px' }}
-                    />
-                  </div>
-
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      Instagram Graph API Access Token
-                    </label>
-                    <input
-                      type="password"
-                      value={formInputs.metaToken}
-                      onChange={(e) => setFormInputs({ ...formInputs, metaToken: e.target.value })}
-                      placeholder="Paste your long-lived page token"
-                      className="input"
-                      style={{ width: '100%', padding: '10px 12px', fontFamily: 'monospace' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleTestConnection('meta')}
-                  disabled={testingConnection}
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
-                >
-                  {testingConnection ? 'Authorizing Graph API...' : 'Connect Instagram & Meta Page'}
-                </button>
-              </div>
-            )}
-
-            {/* LinkedIn Configuration */}
-            {activeChannel === 'linkedin' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <LinkedInLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>LinkedIn Company Page</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      B2B thought leadership articles, automated company updates, and lead form syncing.
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{
-                  padding: '14px',
-                  borderRadius: '10px',
-                  background: 'rgba(10, 102, 194, 0.08)',
-                  border: '1px solid rgba(10, 102, 194, 0.25)',
-                  marginBottom: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <CheckCircle size={18} color="#0A66C2" />
-                    <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#60A5FA' }}>Connected: {activeWorkspace?.name || 'Workspace'}</div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Organization ID: 88192 • Auto-Publishing Enabled</div>
-                    </div>
-                  </div>
-                  <span className="badge badge-gold">Active</span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      LinkedIn Organization ID
-                    </label>
-                    <input
-                      type="text"
-                      value={formInputs.linkedinOrgId}
-                      onChange={(e) => setFormInputs({ ...formInputs, linkedinOrgId: e.target.value })}
-                      className="input"
-                      style={{ width: '100%', padding: '10px 12px' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleTestConnection('linkedin')}
-                  disabled={testingConnection}
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
-                >
-                  {testingConnection ? 'Checking Token...' : 'Refresh LinkedIn OAuth Token'}
-                </button>
-              </div>
-            )}
-
-            {/* X / Twitter */}
-            {activeChannel === 'twitter' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <TwitterXLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>X (Twitter) Developer API</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Automated viral tweet storm generation, market commentary, and DM notifications.
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', marginBottom: '4px' }}>
-                      X API Key & Secret
-                    </label>
-                    <input
-                      type="text"
-                      value={formInputs.twitterApiKey}
-                      onChange={(e) => setFormInputs({ ...formInputs, twitterApiKey: e.target.value })}
-                      placeholder="Paste your consumer key"
-                      className="input"
-                      style={{ width: '100%', padding: '10px 12px', fontFamily: 'monospace' }}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleTestConnection('twitter')}
-                  disabled={testingConnection}
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
-                >
-                  {testingConnection ? 'Authorizing X...' : 'Connect X Account'}
-                </button>
-              </div>
-            )}
-
-            {/* Google / YouTube */}
-            {activeChannel === 'google' && (
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <GoogleLogo size={32} />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: '800' }}>Google Ads & YouTube Shorts</h3>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Offline conversion tracking (CAPI) and automated YouTube Shorts reel distribution.
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{
-                  padding: '14px',
-                  borderRadius: '10px',
-                  background: 'rgba(66, 133, 244, 0.08)',
-                  border: '1px solid rgba(66, 133, 244, 0.25)',
-                  marginBottom: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <CheckCircle size={18} color="#4285F4" />
-                    <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#60A5FA' }}>Customer ID: 942-881-2290</div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Conversions API Connected • YouTube Ready</div>
-                    </div>
-                  </div>
-                  <span className="badge badge-gold">Active</span>
-                </div>
-
-                <button
-                  onClick={() => handleTestConnection('google')}
-                  disabled={testingConnection}
-                  className="btn btn-primary"
-                  style={{ width: '100%', padding: '10px', fontWeight: '700', fontSize: '0.85rem' }}
-                >
-                  {testingConnection ? 'Pinging Google...' : 'Sync Google Conversions'}
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div style={{
-          padding: '16px 24px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(4, 8, 16, 0.5)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}>
-          <div style={{ fontSize: '0.75rem', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <ShieldCheck size={14} color="#10B981" />
-            <span>End-to-end encrypted token storage with multi-tenant isolation.</span>
+        {/* Footer */}
+        <div
+          style={{
+            padding: '16px 24px',
+            borderTop: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+            background: 'var(--vy-bg-canvas, #09090B)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #9E9B93)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <ShieldCheck size={14} color="#22C58B" />
+            <span>AES-256-GCM Encrypted Vaults • Strict 1:1 Tenant Isolation</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="btn btn-secondary"
             style={{ padding: '8px 18px', fontSize: '0.85rem' }}

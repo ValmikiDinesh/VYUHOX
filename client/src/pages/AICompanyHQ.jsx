@@ -26,6 +26,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { notifyToast } from '../utils/safeFormat';
 
 export default function AICompanyHQ({ activeWorkspace, socket }) {
   const [orgData, setOrgData] = useState(null);
@@ -123,7 +124,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         if (actRes.success) setActivities(actRes.activities || []);
       }
     } catch (err) {
-      alert('Failed to process proposal: ' + err.message);
+      notifyToast('Failed to process proposal: ' + err.message, 'error');
     } finally {
       setActingProposalId(null);
     }
@@ -141,7 +142,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         setBriefings((prev) => [res.briefing, ...prev]);
       }
     } catch (err) {
-      alert('Error generating briefing: ' + err.message);
+      notifyToast('Error generating briefing: ' + err.message, 'error');
     } finally {
       setGeneratingBrief(false);
     }
@@ -172,7 +173,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         setTimeout(() => setFeedbackSuccessBanner(null), 10000);
       }
     } catch (err) {
-      alert('Simulation error: ' + err.message);
+      notifyToast('Simulation error: ' + err.message, 'error');
     } finally {
       setSimulatingFeedback(false);
     }

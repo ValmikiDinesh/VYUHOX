@@ -797,8 +797,8 @@ export default function PublicLayout({
                 gap: '8px',
                 padding: '6px 12px',
                 borderRadius: '9999px',
-                background: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
+                background: 'rgba(218, 174, 98, 0.08)',
+                border: '1px solid rgba(218, 174, 98, 0.25)',
                 width: 'fit-content',
               }}
             >
@@ -807,21 +807,20 @@ export default function PublicLayout({
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: '#10B981',
-                  boxShadow: '0 0 8px #10B981',
+                  background: 'var(--vy-accent-gold, #DAAE62)',
                 }}
               />
-              <span style={{ fontSize: '0.75rem', fontWeight: '600', color: '#6EE7B7' }}>
-                All Systems Operational
+              <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--vy-accent-gold-hi, #ECC986)' }}>
+                Zero-Trust Multi-Tenancy
               </span>
             </div>
 
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
               <Badge variant="neutral" size="sm">
-                SOC2 Type II Ready
+                Strict 1:1 Tenant Isolation
               </Badge>
               <Badge variant="neutral" size="sm">
-                AES-256 Vault
+                AES-256-GCM Encrypted Vaults
               </Badge>
             </div>
           </div>
@@ -928,7 +927,15 @@ export default function PublicLayout({
                   onClick={() => handleNav('/sanjaya')}
                   style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
-                  Sophia Sterling (Chief Revenue Officer)
+                  Marcus Cole (Chief Financial Officer)
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('/sanjaya')}
+                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                >
+                  Chloe Kim (Customer Success)
                 </button>
               </li>
               <li>

@@ -38,6 +38,7 @@ import {
   isLikelyTtsEcho,
   isDuplicateCommand,
 } from '../utils/sanjayaSpeechUtils';
+import { notifyToast } from '../utils/safeFormat';
 
 export {
   normalizeSanjayaTranscript,
@@ -878,7 +879,7 @@ export default function SanjayaVoiceCommander({
 
   const startListening = () => {
     if (!speechSupported || !recognitionRef.current) {
-      alert('Speech recognition is not supported in this browser. You can type commands below.');
+      notifyToast('Speech recognition is not supported in this browser. Type your command below.', 'info');
       return;
     }
     try {
@@ -1813,7 +1814,7 @@ export default function SanjayaVoiceCommander({
                   color: '#94A3B8',
                 }}
               >
-                Autonomous Co-Founder & Multi-Agent Commander
+                Autonomous AI Co-Founder &amp; Strategic Orchestrator
               </p>
               {uiContext?.viewLabel && (
                 <span

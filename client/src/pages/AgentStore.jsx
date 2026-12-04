@@ -24,6 +24,7 @@ import {
   Layers,
   HelpCircle,
 } from 'lucide-react';
+import { notifyToast } from '../utils/safeFormat';
 import { api } from '../services/api';
 
 export default function AgentStore({ activeWorkspace, socket, onOpenModeModal }) {
@@ -107,7 +108,7 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
         loadBillingSummary();
       }
     } catch (err) {
-      alert('Failed to update agent: ' + err.message);
+      notifyToast('Failed to update agent: ' + err.message, 'error');
     } finally {
       setActionLoading(null);
     }
@@ -126,11 +127,11 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
           planTier: 'AI_COMPANY_STARTER',
         });
         if (res.success) {
-          alert('Upgraded to Autonomous AI Company ($249/mo) with full C-Suite active!');
+          notifyToast('Upgraded to Autonomous AI Company plan with full AI workforce active.', 'success');
           loadBillingSummary();
         }
       } catch (e) {
-        alert('Upgrade failed: ' + e.message);
+        notifyToast('Upgrade failed: ' + e.message, 'error');
       }
     } else {
       // Hire the specific recommended agents
@@ -142,10 +143,10 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
             action: 'HIRE',
           });
         }
-        alert('Hired all recommended AI specialists for your volume!');
+        notifyToast('Activated recommended AI specialists for your workspace.', 'success');
         loadBillingSummary();
       } catch (e) {
-        alert('Hiring failed: ' + e.message);
+        notifyToast('Hiring failed: ' + e.message, 'error');
       }
     }
   };
@@ -279,8 +280,8 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
               </h2>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
                 {isAiCompanyMode
-                  ? 'All agents are currently active and included under your Autonomous AI Company plan ($249/mo).'
-                  : 'Hire individual AI employees to automate specific GTM bottlenecks while keeping your base cost low ($49/mo).'}
+                  ? 'All specialized AI employees are included under your Autonomous AI Company plan.'
+                  : 'Hire individual AI employees to scale your GTM workflow dynamically.'}
               </p>
             </div>
           </div>
@@ -516,7 +517,9 @@ export default function AgentStore({ activeWorkspace, socket, onOpenModeModal })
                     Recommended Architecture
                   </span>
                   <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                    {teamRecommendation.recommendBundle ? 'AI Company ($249/mo)' : `Modular ($${teamRecommendation.estimatedMonthlyCost}/mo)`}
+                    {teamRecommendation.recommendBundle
+                      ? 'Autonomous AI Company Plan'
+                      : `Modular (${activeWorkspace?.currency === 'INR' ? '₹' : '$'}${teamRecommendation.estimatedMonthlyCost}/mo)`}
                   </span>
                 </div>
 

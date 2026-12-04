@@ -37,7 +37,7 @@ export default function AboutPage({
     {
       icon: Cpu,
       title: 'Autonomous Alignment Over Isolated Chatbots',
-      desc: 'Point solutions sell text prompt boxes. VYUHOX builds aligned AI organizations where 8 specialized executives share real-time context, coordinate pipeline handoffs, and report to the founder.',
+      desc: 'Point solutions sell text prompt boxes. VYUHOX builds aligned AI organizations where Sanjaya and 6 specialized executives share real-time context, coordinate pipeline handoffs, and report to the founder.',
       color: '#ECC986',
     },
     {

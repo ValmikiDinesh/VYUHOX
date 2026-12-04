@@ -23,6 +23,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { notifyToast } from '../utils/safeFormat';
 
 export default function CalendarSettings({ activeWorkspace, socket }) {
   const [appointments, setAppointments] = useState([]);
@@ -134,7 +135,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
   const handleCreateBooking = async (e) => {
     e.preventDefault();
     if (!newBooking.attendeeName || !newBooking.attendeeEmail || !newBooking.startTime) {
-      alert('Please fill in attendee name, email, and meeting date/time');
+      notifyToast('Please fill in attendee name, email, and meeting date/time', 'error');
       return;
     }
 
@@ -162,7 +163,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
         runSlotCheck();
       }
     } catch (err) {
-      alert('Failed to book appointment: ' + err.message);
+      notifyToast('Failed to book appointment: ' + err.message, 'error');
     } finally {
       setBookingLoading(false);
     }
@@ -173,10 +174,10 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
     setReminderTriggering(true);
     try {
       const res = await api.triggerCalendarReminders();
-      alert(`Reminder scan complete: Processed ${res.result?.processedCount || 0} appointment(s).`);
+      notifyToast(`Reminder scan complete: Processed ${res.result?.processedCount || 0} appointment(s).`, 'success');
       loadCalendarData();
     } catch (err) {
-      alert('Failed to trigger reminders: ' + err.message);
+      notifyToast('Failed to trigger reminders: ' + err.message, 'error');
     } finally {
       setReminderTriggering(false);
     }
