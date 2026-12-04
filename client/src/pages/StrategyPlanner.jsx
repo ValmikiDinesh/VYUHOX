@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveApiUrl } from '../services/runtimeConfig';
 import {
   Target,
   Search,
@@ -871,7 +872,7 @@ ${strat.clientNotes || d.clientEditableNotes || 'No custom notes added yet. Use 
                 📊 <strong>{strategy.microSite.visitorBookingsCount || 0}</strong> Bookings Captured
               </span>
               <a
-                href={`/api/microsite/${strategy.microSite.slug}`}
+                href={resolveApiUrl(`/api/microsite/${strategy.microSite.slug}`)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary"

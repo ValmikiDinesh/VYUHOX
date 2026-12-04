@@ -40,13 +40,24 @@ Last Updated: 2026-12-04
 | **WP-08B** | True Omnichannel Messaging (Meta v26.0, WhatsApp Templates, 72h CTWA, IG/Messenger), Zero-Hardcode 4-Platform Paid Ads, 7-Hub Navigation & Liquid-Glass Holographic OS | **COMPLETED** | 23 / 23 PASS (100% GREEN, 450+ Full Matrix) |
 | **WP-08D-1** | Zero-Trust Backend Security, Multi-Tenancy IDOR/RBAC/SSRF/NoSQL/ReDoS Hardening, Auth/401 Hygiene, Atomic Wallet Ledger, Route Parity & Sanjaya Overhaul | **COMPLETED** | 8 / 8 PASS (319 / 319 Sequential Matrix across 16 Suites, 0 Failures) |
 | **WP-08D-2** | Portal Session Isolation (`/admin` vs `/app`), Anti-Misleading UI Purge, Dynamic Dual Pricing, Concurrent Upsert Fix & Real Chrome E2E QA | **COMPLETED** | 9 / 9 Chrome CDP E2E (0 Errors) + 121 / 121 Across 6 Regression Suites |
+| **WP-09** | Production Go-Live Readiness: Cloudflare R2 ObjectStorageService + Local Fallback, Split-Domain `VITE_API_URL`, Security Headers, Strict CORS, `envValidator`, `/api/health` + `/api/ready`, Graceful Shutdown, Docker & Vercel Packaging | **COMPLETED** | 8 / 8 WP-09 (129 / 129 Sequential Across 7 Suites, Vite 2.94s 0 Errors, oxlint 0 Warnings) |
 
-**Overall Backend Test Status:** **121 / 121 PASSING TESTS ACROSS 6 SEQUENTIAL TEST SUITES (WP-08D-2 + WP-08D-1 + WP-05.1 + WP-04.5D + WP-08B + WP-08A)**  
-**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 3.01s, 0 errors, 2059 modules transformed, 0 oxlint warnings/errors, Real Chrome CDP E2E 0 errors)**
+**Overall Backend Test Status:** **129 / 129 PASSING TESTS ACROSS 7 SEQUENTIAL TEST SUITES (WP-09 + WP-08D-2 + WP-08D-1 + WP-05.1 + WP-04.5D + WP-08B + WP-08A)**  
+**Client Frontend Build:** **CLEAN PRODUCTION BUILD (Vite 2.94s, 0 errors, 2060 modules transformed, 0 oxlint warnings/errors)**
 
 ---
 
 ## 2. Detailed Deliverables Breakdown
+
+### WP-09: Production Go-Live Readiness — COMPLETED
+- [x] **Cloudflare R2 Object Storage & Local Fallback (`ObjectStorageService.js`, `WorkspaceAsset.js`, `assetRoutes.js`, `socialRoutes.js`, `strategyRoutes.js`, `MediaGatewayService.js`, `VoiceoverService.js`, `CanvaConnectService.js`, `AssetDeliveryService.js`)**
+  - Built `ObjectStorageService` using `@aws-sdk/client-s3` for Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`) with automatic local disk fallback under `storage/objects`, strict tenant-scoped keys (`workspaces/<workspaceId>/<category>/<uuid>-<safeFilename>`), traversal/MIME/size checks, authenticated `POST /api/assets/upload`, `GET /api/assets/object/*`, `GET /api/assets/:id`, and `DELETE /api/assets/:id` storage + DB cleanup.
+- [x] **Split-Domain Frontend Runtime Config (`runtimeConfig.js`, `api.js`, `safeMediaResolver.js`, `App.jsx`, `AISoftwareOrganization.jsx`, `StrategyPlanner.jsx`, `AdsManager.jsx`)**
+  - Centralized `API_BASE_URL` and `SOCKET_BASE_URL` from `import.meta.env.VITE_API_URL` (defaulting to `''` in local proxy mode) across all REST `authedFetch` requests, media URLs, microsite/feed links, and `io(...)` sockets with `withCredentials: true` and `0` hardcoded `localhost:5000` occurrences in `client/src/`.
+- [x] **Security Headers, Strict CORS, Fail-Closed `envValidator`, Probes & Graceful Shutdown (`server.js`, `security.js`, `envValidator.js`, `src/cron/*.js`)**
+  - Enabled `app.set('trust proxy', 1)`, HTTP security headers (`nosniff`, `DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Resource-Policy`, production `HSTS`), unified `CORS_ORIGINS` validator for Express & Socket.IO, `validateEnvironment()` failing closed in production on missing/weak secrets without exposing values, `GET /api/health` (`storageProvider`, `dbState`) & `GET /api/ready` (`200`/`503`), and `SIGTERM`/`SIGINT` graceful shutdown stopping all 4 cron timers, Socket.IO, HTTP server, and Mongoose.
+- [x] **Deployment Packaging & Production Runbook (`Dockerfile`, `.dockerignore`, `client/vercel.json`, `.env.example`, `docs/production-deployment-runbook.md`)**
+  - Added multi-stage non-root Node 22 Alpine `Dockerfile` (`npm ci --omit=dev`, `EXPOSE 5000`, `HEALTHCHECK` -> `/api/health`), `.dockerignore`, `client/vercel.json` (SPA fallback + immutable `/assets/(.*)` cache), secret-free `.env.example`, and operator runbook covering Atlas backups, R2 CORS, container rollout, Vercel config, and verified webhook URLs.
 
 ### WP-08D-2: Portal Session Isolation, Anti-Misleading UI & Real Chrome E2E QA — COMPLETED
 - [x] **Strict `/admin` vs `/app` Portal Isolation (`authStorage.js`, `api.js`, `App.jsx`, `AdminAuthPage.jsx`, `ClientAuthPage.jsx`)**

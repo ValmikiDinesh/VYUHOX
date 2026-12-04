@@ -6,6 +6,7 @@ import { WorkspaceAsset } from '../../models/WorkspaceAsset.js';
 import { SocialPost } from '../../models/SocialPost.js';
 import { AdCreative } from '../../models/AdCreative.js';
 import { getStorageAdapter, validateStorageConfiguration } from './storage/index.js';
+import { ObjectStorageService } from '../storage/ObjectStorageService.js';
 
 /**
  * AssetDeliveryService
@@ -400,7 +401,9 @@ export class AssetDeliveryService {
     let publishedUrl = null;
     const safeFilename = path.basename(asset.filename);
 
-    if (this.storageAdapter.isCloudStorage) {
+    if (asset.storageProvider === 'r2' && asset.url && asset.url.startsWith('http')) {
+      publishedUrl = asset.url;
+    } else if (this.storageAdapter.isCloudStorage) {
       const exists = await this.storageAdapter.existsPrivate(wsIdStr, safeFilename);
       if (!exists) {
         return { success: false, message: 'Private file does not exist in storage' };
@@ -408,15 +411,30 @@ export class AssetDeliveryService {
       publishedUrl = await this.storageAdapter.publish(wsIdStr, safeFilename);
     } else {
       const privatePath = this.resolvePrivatePath(wsIdStr, asset.filename);
-      if (!privatePath) {
-        return { success: false, message: 'Private file does not exist on disk' };
-      }
-
       const pubDir = this.getPublishedDir(wsIdStr);
       const publishedPath = path.resolve(pubDir, safeFilename);
 
-      // Copy to published directory
-      fs.copyFileSync(privatePath, publishedPath);
+      if (privatePath) {
+        fs.copyFileSync(privatePath, publishedPath);
+      } else if (asset.storageKey) {
+        const objRes = await ObjectStorageService.getObjectStream({
+          key: asset.storageKey,
+          workspaceId: wsIdStr,
+        });
+        if (!objRes || !objRes.stream) {
+          return { success: false, message: 'Private file does not exist on disk' };
+        }
+        await new Promise((resolve, reject) => {
+          const out = fs.createWriteStream(publishedPath);
+          objRes.stream.pipe(out);
+          out.on('finish', resolve);
+          out.on('error', reject);
+          objRes.stream.on('error', reject);
+        });
+      } else {
+        return { success: false, message: 'Private file does not exist on disk' };
+      }
+
       publishedUrl = `/published/${wsIdStr}/${safeFilename}`;
     }
 

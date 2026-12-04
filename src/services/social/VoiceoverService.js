@@ -10,6 +10,7 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import { AssetDeliveryService } from '../media/AssetDeliveryService.js';
+import { ObjectStorageService } from '../storage/ObjectStorageService.js';
 import { WorkspaceAsset } from '../../models/WorkspaceAsset.js';
 
 const execPromise = util.promisify(exec);
@@ -89,18 +90,27 @@ export class VoiceoverService {
 
       if (workspaceId) {
         const wsIdStr = workspaceId.toString();
-        await AssetDeliveryService.savePrivateAsset(wsIdStr, safeFilename, audioBuffer, mimeType);
+        const stored = await ObjectStorageService.saveObject({
+          workspaceId: wsIdStr,
+          category: 'audio',
+          filename: safeFilename,
+          buffer: audioBuffer,
+          mimeType,
+        });
 
         const assetRecord = await WorkspaceAsset.create({
           workspaceId: wsIdStr,
           userId: userId || null,
-          url: `/api/assets/pending_${Date.now()}`,
-          filename: safeFilename,
+          url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+          filename: path.basename(stored.key),
           originalName: safeFilename,
-          mimeType,
-          size: audioBuffer.length,
+          mimeType: stored.mimeType,
+          size: stored.size,
           assetType: 'GENERAL',
           status: 'PRIVATE',
+          storagePath: stored.key,
+          storageKey: stored.key,
+          storageProvider: stored.provider,
           userAuthorized: true,
           metadata: {
             source: 'VOICEOVER_STUDIO',
@@ -110,7 +120,7 @@ export class VoiceoverService {
           },
         });
 
-        const assetUrl = `/api/assets/${assetRecord._id}`;
+        const assetUrl = stored.provider === 'r2' ? stored.url : `/api/assets/${assetRecord._id}`;
         assetRecord.url = assetUrl;
         await assetRecord.save();
 

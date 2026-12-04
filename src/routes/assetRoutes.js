@@ -1,15 +1,23 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import multer from 'multer';
 import path from 'path';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { escapeRegExp } from '../middleware/security.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
+import { Workspace } from '../models/Workspace.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { AdCreative } from '../models/AdCreative.js';
 import { AdCampaign } from '../models/AdCampaign.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
+import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
 
 const router = express.Router();
+
+const assetUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
 
 /**
  * GET /api/assets/workspace
@@ -68,6 +76,131 @@ router.get('/workspace', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
 });
 
 /**
+ * POST /api/assets/upload
+ * Authenticated multi-category asset upload (logos, product photos, brochures, media)
+ * Persists via ObjectStorageService (Cloudflare R2 when configured, local disk fallback otherwise).
+ */
+router.post('/upload', authMiddleware, verifyWorkspaceAccess(), assetUpload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
+
+    const rawCategory = String(req.body?.category || req.query?.category || 'general').trim().toLowerCase();
+    const allowedCategories = new Set(['logos', 'products', 'brochures', 'images', 'audio', 'videos', 'general']);
+    const category = allowedCategories.has(rawCategory) ? rawCategory : 'general';
+
+    const stored = await ObjectStorageService.saveObject({
+      workspaceId: req.workspaceId,
+      category,
+      filename: req.file.originalname,
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+    });
+
+    const requestedType = String(req.body?.assetType || '').trim().toUpperCase();
+    let assetType = 'GENERAL';
+    if (requestedType) {
+      assetType = requestedType;
+    } else if (category === 'logos') {
+      assetType = 'LOGO';
+    } else if (category === 'brochures' || req.file.mimetype === 'application/pdf') {
+      assetType = 'DOCUMENT';
+    } else if (req.file.mimetype.startsWith('video/')) {
+      assetType = 'VIDEO';
+    } else if (req.file.mimetype.startsWith('audio/')) {
+      assetType = 'AUDIO';
+    } else if (category === 'products') {
+      assetType = 'PRODUCT_IMAGE';
+    } else if (req.file.mimetype.startsWith('image/')) {
+      assetType = 'IMAGE';
+    }
+
+    const assetRecord = await WorkspaceAsset.create({
+      workspaceId: req.workspaceId,
+      userId: req.user?._id || null,
+      url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+      filename: path.basename(stored.key),
+      originalName: req.file.originalname,
+      mimeType: stored.mimeType,
+      size: stored.size,
+      assetType,
+      status: 'PRIVATE',
+      storagePath: stored.key,
+      storageKey: stored.key,
+      storageProvider: stored.provider,
+      userAuthorized: true,
+    });
+
+    if (stored.provider !== 'r2') {
+      assetRecord.url = `/api/assets/${assetRecord._id}`;
+      await assetRecord.save();
+    }
+
+    if (assetType === 'LOGO') {
+      await Workspace.updateOne(
+        { _id: req.workspaceId },
+        { $set: { logo: assetRecord.url } }
+      );
+    }
+
+    return res.status(201).json({
+      success: true,
+      url: assetRecord.url,
+      key: stored.key,
+      provider: stored.provider,
+      size: stored.size,
+      mimeType: stored.mimeType,
+      assetId: assetRecord._id,
+      asset: assetRecord,
+    });
+  } catch (err) {
+    const status = err.message && /Invalid|Unsupported|DISALLOWED|INVALID_|FILE_TOO_LARGE|EMPTY_FILE|exceeds|forbidden/i.test(err.message) ? 400 : 500;
+    return res.status(status).json({ success: false, message: err.message || 'Asset upload failed.' });
+  }
+});
+
+/**
+ * GET /api/assets/object/*
+ * Streams a workspace-owned object directly from ObjectStorageService (local or R2).
+ * Enforces strict tenant prefix verification to block cross-tenant reads.
+ */
+router.get('/object/*', authMiddleware, async (req, res) => {
+  try {
+    const rawKey = decodeURIComponent(req.params[0] || '').replace(/^\/+/, '');
+    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
+    const isSuperAdmin = req.user?.role === 'superadmin';
+
+    if (!rawKey || (!isSuperAdmin && (!userWsId || !rawKey.startsWith(`workspaces/${userWsId}/`)))) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const mediaRes = await ObjectStorageService.getObjectStream({
+      key: rawKey,
+      workspaceId: isSuperAdmin ? null : userWsId,
+    });
+
+    if (!mediaRes) {
+      return res.status(404).json({ success: false, message: 'Media object not found.' });
+    }
+
+    res.setHeader('Content-Type', mediaRes.mimeType || 'application/octet-stream');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    if (mediaRes.size) {
+      res.setHeader('Content-Length', mediaRes.size);
+    }
+
+    return AssetDeliveryService.pipeMediaStream(mediaRes, res, req);
+  } catch (error) {
+    if (!res.headersSent) {
+      return res.status(500).json({ success: false, message: 'Failed to retrieve object.' });
+    }
+    res.destroy();
+  }
+});
+
+/**
  * GET /api/assets/:id
  * Secure authenticated retrieval of private workspace media.
  * Scoped strictly to the caller's workspace (returns uniform 404 on missing or foreign assets to prevent enumeration).
@@ -96,8 +229,17 @@ router.get('/:id', authMiddleware, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Asset not found.' });
     }
 
-    // Resolve private media stream with path traversal & tenant protection
-    const mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
+    // Resolve private media stream from ObjectStorageService first, then legacy AssetDeliveryService
+    let mediaRes = null;
+    if (asset.storageKey) {
+      mediaRes = await ObjectStorageService.getObjectStream({
+        key: asset.storageKey,
+        workspaceId: asset.workspaceId,
+      });
+    }
+    if (!mediaRes) {
+      mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
+    }
     if (!mediaRes) {
       return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
     }
@@ -202,7 +344,16 @@ router.get('/view/:signedToken', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Asset not found.' });
     }
 
-    const mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
+    let mediaRes = null;
+    if (asset.storageKey) {
+      mediaRes = await ObjectStorageService.getObjectStream({
+        key: asset.storageKey,
+        workspaceId: asset.workspaceId,
+      });
+    }
+    if (!mediaRes) {
+      mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
+    }
     if (!mediaRes) {
       return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
     }
@@ -469,6 +620,52 @@ router.get('/raw/:workspaceId/:filename', authMiddleware, async (req, res) => {
     } else {
       res.destroy();
     }
+  }
+});
+
+/**
+ * DELETE /api/assets/:id
+ * Permanently deletes an authenticated workspace-owned asset from storage (R2/local) and MongoDB.
+ */
+router.delete('/:id', authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
+    const isSuperAdmin = req.user?.role === 'superadmin';
+    if (!isSuperAdmin && !userWsId) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const query = isSuperAdmin ? { _id: id } : { _id: id, workspaceId: userWsId };
+    const asset = await WorkspaceAsset.findOne(query);
+    if (!asset) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    let storageResult = { deleted: false, provider: asset.storageProvider || 'local', key: asset.storageKey || null };
+    if (asset.storageKey) {
+      storageResult = await ObjectStorageService.deleteObject({
+        key: asset.storageKey,
+        workspaceId: asset.workspaceId,
+      });
+    }
+
+    await WorkspaceAsset.deleteOne({ _id: asset._id, workspaceId: asset.workspaceId });
+
+    return res.json({
+      success: true,
+      deleted: true,
+      id: asset._id,
+      storageDeleted: storageResult.deleted,
+      provider: storageResult.provider,
+    });
+  } catch (error) {
+    console.error('[AssetRoutes] Delete error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to delete asset.' });
   }
 });
 

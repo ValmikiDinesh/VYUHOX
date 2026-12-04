@@ -145,22 +145,37 @@ export async function checkAndPublishPendingPosts(io = null) {
 /**
  * Initializes the background scheduler (runs every 15 minutes + initial run)
  */
+let startupTimeout = null;
+
+export function stopSocialPublisher() {
+  if (startupTimeout) {
+    clearTimeout(startupTimeout);
+    startupTimeout = null;
+  }
+  if (cronInterval) {
+    clearInterval(cronInterval);
+    cronInterval = null;
+  }
+}
+
 export function initSocialPublisher(app) {
   if (process.env.NODE_ENV === 'test') return;
   const io = app.get('io');
+  stopSocialPublisher();
 
   console.log('[SocialPublisher] Social Media Publishing Cron registered (Interval: 15m)');
 
   // Run on startup after 5 seconds
-  setTimeout(() => {
+  startupTimeout = setTimeout(() => {
     checkAndPublishPendingPosts(io);
   }, 5000);
+  if (typeof startupTimeout.unref === 'function') startupTimeout.unref();
 
   // Recurring 15-minute interval
-  if (cronInterval) clearInterval(cronInterval);
   cronInterval = setInterval(() => {
     checkAndPublishPendingPosts(io);
   }, 15 * 60 * 1000);
+  if (typeof cronInterval.unref === 'function') cronInterval.unref();
 }
 
-export default { checkAndPublishPendingPosts, initSocialPublisher };
+export default { checkAndPublishPendingPosts, initSocialPublisher, stopSocialPublisher };

@@ -1,6 +1,7 @@
 import { authStorage } from './authStorage.js';
+import { API_PREFIX, resolveApiUrl } from './runtimeConfig.js';
 
-const API_BASE = '/api';
+const API_BASE = API_PREFIX;
 
 const EXPLICIT_AUTH_ERROR_CODES = new Set(['TOKEN_EXPIRED', 'TOKEN_INVALID', 'AUTH_REQUIRED']);
 
@@ -40,7 +41,8 @@ export const authedFetch = async (url, options = {}) => {
     headers['x-workspace-id'] = String(wsId);
   }
   const hadAuthHeader = Boolean(headers['Authorization'] || headers['authorization']);
-  const res = await fetch(url, { ...fetchOptions, headers });
+  const targetUrl = resolveApiUrl(url);
+  const res = await fetch(targetUrl, { ...fetchOptions, headers });
 
   // Global 401 Session Expiry Interceptor — ONLY clear portal session on explicit VYUHOX auth errors when a token was sent
   if (res.status === 401 && hadAuthHeader) {

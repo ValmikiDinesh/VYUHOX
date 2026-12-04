@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
+import { getSocketEndpoint, getSocketOptions } from './services/runtimeConfig';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import DashboardView from './views/DashboardView';
@@ -675,10 +676,7 @@ export default function App() {
       return;
     }
 
-    const s = io('/', {
-      transports: ['websocket', 'polling'],
-      auth: { token },
-    });
+    const s = io(getSocketEndpoint(), getSocketOptions(token));
     setSocket(s);
 
     s.on('connect', () => {

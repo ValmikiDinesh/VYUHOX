@@ -14,7 +14,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { MediaConfigService } from '../ai/MediaConfigService.js';
 import { WorkspaceAsset } from '../../models/WorkspaceAsset.js';
-import { getStorageAdapter } from './storage/index.js';
+import { ObjectStorageService } from '../storage/ObjectStorageService.js';
 
 export class CanvaConnectService {
   static testDriver = null;
@@ -252,22 +252,29 @@ export class CanvaConnectService {
       if (!fileRes.ok) throw new Error('Failed to download exported asset bytes from Canva.');
       const buffer = Buffer.from(await fileRes.arrayBuffer());
 
-      const adapter = getStorageAdapter();
       const ext = exportFormat === 'pdf' ? 'pdf' : 'png';
       const mime = exportFormat === 'pdf' ? 'application/pdf' : 'image/png';
       const filename = `canva_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-      const savedPath = await adapter.savePrivate(workspaceId, filename, buffer, mime);
+      const stored = await ObjectStorageService.saveObject({
+        workspaceId,
+        category: ext === 'pdf' ? 'brochures' : 'images',
+        filename,
+        buffer,
+        mimeType: mime,
+      });
 
       const asset = await WorkspaceAsset.create({
         workspaceId,
-        url: `/api/assets/raw/${workspaceId}/${filename}`,
-        filename,
+        url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+        filename: path.basename(stored.key),
         originalName: `${title}.${ext}`,
-        mimeType: mime,
-        size: buffer.length,
+        mimeType: stored.mimeType,
+        size: stored.size,
         assetType: 'AD_CREATIVE',
         status: 'PRIVATE',
-        storagePath: savedPath,
+        storagePath: stored.key,
+        storageKey: stored.key,
+        storageProvider: stored.provider,
         providerUsed: 'canva',
         modelUsed: 'canva-connect-v1',
         mediaTaskType: 'imageAdPoster',
@@ -275,6 +282,10 @@ export class CanvaConnectService {
         durabilityStatus: 'PERSISTED',
         userAuthorized: true,
       });
+      if (stored.provider !== 'r2') {
+        asset.url = `/api/assets/${asset._id}`;
+        await asset.save();
+      }
 
       return {
         success: true,

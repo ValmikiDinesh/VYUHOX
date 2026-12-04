@@ -18,6 +18,7 @@ import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { stripMassAssignmentFields } from '../middleware/security.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
+import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
 
 const router = express.Router();
 
@@ -155,16 +156,18 @@ router.post('/upload', authMiddleware, verifyWorkspaceAccess(), upload.single('f
       });
     }
 
-    // Persist via StorageAdapter abstraction (Local or Cloudflare R2)
-    const storageTarget = await AssetDeliveryService.savePrivateAsset(
-      req.workspaceId || 'shared',
-      req.file.filename,
-      req.file.path,
-      req.file.mimetype
-    );
+    // Persist via ObjectStorageService (Cloudflare R2 when configured, local disk fallback otherwise)
+    const category = isVideo ? 'videos' : 'products';
+    const stored = await ObjectStorageService.saveObject({
+      workspaceId: req.workspaceId || 'shared',
+      category,
+      filename: req.file.filename,
+      filePath: req.file.path,
+      mimeType: req.file.mimetype,
+    });
 
-    // If cloud storage, unlink local staging file
-    if (AssetDeliveryService.storageAdapter.isCloudStorage && fs.existsSync(req.file.path)) {
+    // Always unlink temporary Multer staging file after durable persistence
+    if (fs.existsSync(req.file.path)) {
       try { fs.unlinkSync(req.file.path); } catch (_) {}
     }
 
@@ -175,30 +178,38 @@ router.post('/upload', authMiddleware, verifyWorkspaceAccess(), upload.single('f
       assetRecord = await WorkspaceAsset.create({
         workspaceId: req.workspaceId,
         userId: req.user?._id || null,
-        url: `/api/assets/pending_${Date.now()}`,
-        filename: req.file.filename,
+        url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+        filename: path.basename(stored.key),
         originalName: req.file.originalname,
-        mimeType: req.file.mimetype,
-        size: req.file.size,
+        mimeType: stored.mimeType,
+        size: stored.size,
         assetType: isVideo ? 'B_ROLL_VIDEO' : 'PRODUCT_IMAGE',
         status: 'PRIVATE',
-        storagePath: storageTarget,
+        storagePath: stored.key,
+        storageKey: stored.key,
+        storageProvider: stored.provider,
         userAuthorized: true,
       });
 
-      assetUrl = `/api/assets/${assetRecord._id}`;
-      assetRecord.url = assetUrl;
-      await assetRecord.save();
+      if (stored.provider !== 'r2') {
+        assetUrl = `/api/assets/${assetRecord._id}`;
+        assetRecord.url = assetUrl;
+        await assetRecord.save();
+      } else {
+        assetUrl = stored.url;
+      }
     }
 
     return res.json({
       success: true,
-      url: assetUrl || `/api/assets/${req.file.filename}`,
+      url: assetUrl || stored.url,
+      key: stored.key,
+      provider: stored.provider,
       assetId: assetRecord?._id || null,
-      filename: req.file.filename,
+      filename: assetRecord?.filename || req.file.filename,
       originalName: req.file.originalname,
-      mimeType: req.file.mimetype,
-      size: req.file.size,
+      mimeType: stored.mimeType,
+      size: stored.size,
       isVideo,
       isPrivate: true,
     });

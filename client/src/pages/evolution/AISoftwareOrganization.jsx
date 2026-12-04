@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import { authStorage } from '../../services/authStorage';
 import { api } from '../../services/api';
+import { getSocketEndpoint, getSocketOptions } from '../../services/runtimeConfig';
 import {
   Activity,
   Layers,
@@ -73,10 +74,7 @@ export default function AISoftwareOrganization({ onNavigateHome, activeWorkspace
     const token = authStorage.getToken();
     if (!token) return;
 
-    const s = io('/', {
-      transports: ['websocket', 'polling'],
-      auth: { token },
-    });
+    const s = io(getSocketEndpoint(), getSocketOptions(token));
 
     s.on('connect', () => {
       addLog('Connected to VYUHOX Autonomous Evolution Real-Time Event Bus');

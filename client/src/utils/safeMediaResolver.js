@@ -10,6 +10,8 @@
  * 5. Falls back to a high-end, dynamically branded SVG placeholder tailored to the active workspace name, industry, and aspect ratio.
  */
 
+import { resolveApiUrl } from '../services/runtimeConfig.js';
+
 // Prohibited URL patterns that must NEVER reach image, video, or audio elements
 const PROHIBITED_MEDIA_PATTERNS = [
   /pollinations\.ai/i,
@@ -113,7 +115,11 @@ export const resolveSafeMediaUrl = (url, workspace, options = {}) => {
   if (!isSafeMediaUrl(url)) {
     return getDynamicBrandPlaceholder(workspace, options);
   }
-  return url.trim();
+  const trimmed = url.trim();
+  if (/^\/(api\/|published\/|uploads\/|audio\/|media\/)/i.test(trimmed)) {
+    return resolveApiUrl(trimmed);
+  }
+  return trimmed;
 };
 
 export default resolveSafeMediaUrl;

@@ -2,11 +2,16 @@ import { calendarService } from '../services/calendar/CalendarService.js';
 
 let reminderInterval = null;
 
-export const initCalendarReminderCron = (io) => {
-  if (process.env.NODE_ENV === 'test') return;
+export const stopCalendarReminderCron = () => {
   if (reminderInterval) {
     clearInterval(reminderInterval);
+    reminderInterval = null;
   }
+};
+
+export const initCalendarReminderCron = (io) => {
+  if (process.env.NODE_ENV === 'test') return;
+  stopCalendarReminderCron();
 
   console.log('[Cron] Initializing 1-Hour Pre-Meeting Calendar Reminder Watchdog (runs every 5 mins)...');
 
@@ -26,4 +31,5 @@ export const initCalendarReminderCron = (io) => {
       console.warn('[Cron] Error running calendar reminders cron:', err.message);
     }
   }, 5 * 60 * 1000);
+  if (typeof reminderInterval.unref === 'function') reminderInterval.unref();
 };

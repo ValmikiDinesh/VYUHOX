@@ -169,20 +169,23 @@ export class AdOptimizerEngine {
 /**
  * Initializes the background recurring cron schedule
  */
+let initialTimeout = null;
+
 export const initAdOptimizerCron = (io = null) => {
   if (process.env.NODE_ENV === 'test') return;
-  if (cronInterval) clearInterval(cronInterval);
+  stopAdOptimizerCron();
 
   console.log('[AdOptimizer] 24/7 Autonomous Paid Ads Budget Optimizer online (Interval: 10m)');
 
   // Run initial pass after 15 seconds
-  setTimeout(async () => {
+  initialTimeout = setTimeout(async () => {
     try {
       await AdOptimizerEngine.runOptimizationCycle(null, io);
     } catch (err) {
       console.error('[AdOptimizer] Initial pass error:', err.message);
     }
   }, 15000);
+  if (typeof initialTimeout.unref === 'function') initialTimeout.unref();
 
   // Recurring check every 10 minutes
   cronInterval = setInterval(async () => {
@@ -192,6 +195,18 @@ export const initAdOptimizerCron = (io = null) => {
       console.error('[AdOptimizer] Recurring pass error:', err.message);
     }
   }, 10 * 60 * 1000);
+  if (typeof cronInterval.unref === 'function') cronInterval.unref();
+};
+
+export const stopAdOptimizerCron = () => {
+  if (initialTimeout) {
+    clearTimeout(initialTimeout);
+    initialTimeout = null;
+  }
+  if (cronInterval) {
+    clearInterval(cronInterval);
+    cronInterval = null;
+  }
 };
 
 export default AdOptimizerEngine;

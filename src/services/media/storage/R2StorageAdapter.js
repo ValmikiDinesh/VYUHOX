@@ -30,7 +30,7 @@ export class R2StorageAdapter extends StorageAdapter {
     this.publishedBucket = config.publishedBucket || process.env.R2_PUBLISHED_BUCKET || config.bucketName || process.env.R2_BUCKET_NAME || null;
     this.bucketName = this.privateBucket; // Legacy alias
 
-    this.publicDomain = config.publicDomain || process.env.R2_PUBLIC_DOMAIN || null;
+    this.publicDomain = config.publicDomain || process.env.R2_PUBLIC_URL || process.env.R2_PUBLIC_DOMAIN || null;
     this.endpoint = config.endpoint || (this.accountId ? `https://${this.accountId}.r2.cloudflarestorage.com` : null);
 
     this.s3Client = null;

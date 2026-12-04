@@ -8,12 +8,15 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { validateJwtConfiguration } from './src/config/jwt.js';
+import { buildCorsOptions, validateEnvironment } from './src/config/envValidator.js';
 import {
   configureSocketServer,
   globalErrorHandler,
   noSqlInjectionGuard,
   sanitizeErrorMessage,
+  securityHeadersMiddleware,
 } from './src/middleware/security.js';
+import { ObjectStorageService } from './src/services/storage/ObjectStorageService.js';
 import { connectDB } from './src/config/db.js';
 import { seedDatabase } from './src/seed.js';
 
@@ -51,10 +54,10 @@ import { AssetDeliveryService } from './src/services/media/AssetDeliveryService.
 import { VoiceWebhookOutboxService } from './src/services/voice/VoiceWebhookOutboxService.js';
 import { EvolutionOrchestrator } from './src/services/evolution/EvolutionOrchestrator.js';
 import { agentEventBus } from './src/services/agents/AgentEventBus.js';
-import { initSocialPublisher } from './src/cron/socialPublisher.js';
-import { initAdOptimizerCron } from './src/cron/adOptimizer.js';
-import { initCalendarReminderCron } from './src/cron/calendarReminderCron.js';
-import { initPlaybookSchedulerCron } from './src/cron/playbookSchedulerCron.js';
+import { initSocialPublisher, stopSocialPublisher } from './src/cron/socialPublisher.js';
+import { initAdOptimizerCron, stopAdOptimizerCron } from './src/cron/adOptimizer.js';
+import { initCalendarReminderCron, stopCalendarReminderCron } from './src/cron/calendarReminderCron.js';
+import { initPlaybookSchedulerCron, stopPlaybookSchedulerCron } from './src/cron/playbookSchedulerCron.js';
 
 dotenv.config();
 
@@ -68,14 +71,13 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
-// Socket.io configuration
+// Socket.io configuration with unified strict CORS allowlist
 const io = new SocketIOServer(server, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  },
+  cors: buildCorsOptions(),
+  transports: ['websocket', 'polling'],
 });
 
 app.set('io', io);
@@ -85,8 +87,9 @@ EvolutionOrchestrator.setSocketIO(io);
 // Socket.io connection-level JWT authentication and MongoDB-verified tenant room isolation
 configureSocketServer(io);
 
-// Middlewares
-app.use(cors());
+// Hardened Security Headers & Middlewares
+app.use(securityHeadersMiddleware);
+app.use(cors(buildCorsOptions()));
 app.use(
   express.json({
     limit: '50mb',
@@ -100,7 +103,7 @@ app.use(noSqlInjectionGuard);
 
 // Serve static client public files (uploads, media, audio)
 // Initialize multi-tenant storage directories and local published delivery ONLY when local storage is active
-if (!AssetDeliveryService.storageAdapter.isCloudStorage) {
+if (process.env.STORAGE_PROVIDER !== 'r2' && !ObjectStorageService.isR2Configured()) {
   AssetDeliveryService.initStorageDirs();
   // Serve publicly published social/ad media (intentionally approved for external publishing)
   app.use('/published', express.static(AssetDeliveryService.PUBLISHED_STORAGE_ROOT));
@@ -139,8 +142,16 @@ app.use((req, res, next) => {
   next();
 });
 
-// Health check endpoint
+const DB_STATE_LABELS = {
+  0: 'disconnected',
+  1: 'connected',
+  2: 'connecting',
+  3: 'disconnecting',
+};
+
+// Health check endpoint (liveness probe — reports storage provider & Mongo state)
 app.get('/api/health', (req, res) => {
+  const readyState = mongoose.connection?.readyState ?? 0;
   res.json({
     status: 'healthy',
     platform: 'VYUHOX Autonomous GTM SaaS',
@@ -148,7 +159,23 @@ app.get('/api/health', (req, res) => {
     phase: 1,
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
+    storageProvider: ObjectStorageService.getStorageProvider(),
+    dbState: DB_STATE_LABELS[readyState] || 'unknown',
   });
+});
+
+// Readiness probe endpoint (200 iff MongoDB is connected, else 503)
+app.get('/api/ready', (req, res) => {
+  const readyState = mongoose.connection?.readyState ?? 0;
+  const isReady = readyState === 1;
+  const payload = {
+    status: isReady ? 'ready' : 'not_ready',
+    ready: isReady,
+    dbState: DB_STATE_LABELS[readyState] || 'disconnected',
+    storageProvider: ObjectStorageService.getStorageProvider(),
+    timestamp: new Date().toISOString(),
+  };
+  return res.status(isReady ? 200 : 503).json(payload);
 });
 
 // Test Database Isolation Guard: Verify tests cannot execute against non-test databases
@@ -245,7 +272,8 @@ const PORT = process.env.PORT || 5000;
 // Start Server & Connect Database
 const startServer = async () => {
   try {
-    // Validate JWT configuration before accepting requests
+    // Validate required environment variables (fail-closed in production) and JWT configuration
+    validateEnvironment();
     validateJwtConfiguration();
 
     await connectDB();
@@ -290,8 +318,57 @@ const startServer = async () => {
       initPlaybookSchedulerCron();
     });
   } catch (err) {
-    console.error('Failed to start server:', err);
+    console.error('Failed to start server:', sanitizeErrorMessage(err?.message || err));
+    process.exit(1);
   }
 };
+
+let isShuttingDown = false;
+const gracefulShutdown = async (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`[SHUTDOWN] Received ${signal}. Closing crons, sockets, HTTP server, and database...`);
+
+  const forceTimer = setTimeout(() => {
+    console.error('[SHUTDOWN] Graceful shutdown timed out after 10s. Forcing exit.');
+    process.exit(1);
+  }, 10000);
+  if (typeof forceTimer.unref === 'function') forceTimer.unref();
+
+  try {
+    stopSocialPublisher();
+    stopAdOptimizerCron();
+    stopCalendarReminderCron();
+    stopPlaybookSchedulerCron();
+
+    await new Promise((resolve) => {
+      io.close(() => {
+        if (typeof server.closeAllConnections === 'function') {
+          server.closeAllConnections();
+        }
+        if (server.listening) {
+          server.close(() => resolve());
+        } else {
+          resolve();
+        }
+      });
+    });
+
+    if (mongoose.connection?.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+
+    clearTimeout(forceTimer);
+    console.log('[SHUTDOWN] Clean shutdown completed.');
+    process.exit(0);
+  } catch (err) {
+    clearTimeout(forceTimer);
+    console.error('[SHUTDOWN] Error during shutdown:', sanitizeErrorMessage(err?.message || err));
+    process.exit(1);
+  }
+};
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 startServer();

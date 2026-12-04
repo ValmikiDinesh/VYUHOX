@@ -20,7 +20,7 @@ import { LlmGatewayService } from '../ai/LlmGatewayService.js';
 import { UniversalBusinessContext } from '../ai/UniversalBusinessContext.js';
 import { WorkspaceAsset } from '../../models/WorkspaceAsset.js';
 import { LlmUsageLog } from '../../models/LlmUsageLog.js';
-import { getStorageAdapter } from './storage/index.js';
+import { ObjectStorageService } from '../storage/ObjectStorageService.js';
 
 export class MediaGatewayService {
   static testMediaDriver = null;
@@ -421,21 +421,28 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
         if (imageBytes && imageBytes.length > 0) {
           const latencyMs = Date.now() - startMs;
-          const adapter = getStorageAdapter();
           const ext = mimeType.includes('svg') ? 'svg' : (mimeType.includes('webp') ? 'webp' : (mimeType.includes('jpeg') ? 'jpg' : 'png'));
           const filename = `media_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-          const savedPath = await adapter.savePrivate(workspaceId, filename, imageBytes, mimeType);
+          const stored = await ObjectStorageService.saveObject({
+            workspaceId,
+            category: 'images',
+            filename,
+            buffer: imageBytes,
+            mimeType,
+          });
 
           const asset = await WorkspaceAsset.create({
             workspaceId,
-            url: `/api/assets/raw/${workspaceId}/${filename}`,
-            filename,
+            url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+            filename: path.basename(stored.key),
             originalName: `${finalPrompt.slice(0, 30)}.${ext}`,
-            mimeType,
-            size: imageBytes.length,
+            mimeType: stored.mimeType,
+            size: stored.size,
             assetType: taskType === 'imageAdPoster' ? 'AD_CREATIVE' : (taskType === 'ogShareCard' ? 'OG_IMAGE' : 'IMAGE'),
             status: 'PRIVATE',
-            storagePath: savedPath,
+            storagePath: stored.key,
+            storageKey: stored.key,
+            storageProvider: stored.provider,
             providerUsed: provider,
             modelUsed,
             mediaTaskType: taskType,
@@ -447,6 +454,10 @@ Synthesize the studio art direction specification now in pure JSON:`;
             durabilityStatus: 'PERSISTED',
             userAuthorized: true,
           });
+          if (stored.provider !== 'r2') {
+            asset.url = `/api/assets/${asset._id}`;
+            await asset.save();
+          }
 
           // Log FinOps telemetry
           LlmUsageLog.create({
@@ -591,21 +602,28 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
         if (audioBytes && audioBytes.length > 0) {
           const latencyMs = Date.now() - startMs;
-          const adapter = getStorageAdapter();
           const ext = mimeType.includes('mpeg') || mimeType.includes('mp3') ? 'mp3' : 'wav';
           const filename = `voice_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-          const savedPath = await adapter.savePrivate(workspaceId, filename, audioBytes, mimeType);
+          const stored = await ObjectStorageService.saveObject({
+            workspaceId,
+            category: 'audio',
+            filename,
+            buffer: audioBytes,
+            mimeType,
+          });
 
           const asset = await WorkspaceAsset.create({
             workspaceId,
-            url: `/api/assets/raw/${workspaceId}/${filename}`,
-            filename,
+            url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+            filename: path.basename(stored.key),
             originalName: `${text.slice(0, 30)}.${ext}`,
-            mimeType,
-            size: audioBytes.length,
+            mimeType: stored.mimeType,
+            size: stored.size,
             assetType: 'AUDIO',
             status: 'PRIVATE',
-            storagePath: savedPath,
+            storagePath: stored.key,
+            storageKey: stored.key,
+            storageProvider: stored.provider,
             providerUsed: provider,
             modelUsed,
             mediaTaskType: 'ttsVoiceover',
@@ -616,6 +634,10 @@ Synthesize the studio art direction specification now in pure JSON:`;
             durabilityStatus: 'PERSISTED',
             userAuthorized: true,
           });
+          if (stored.provider !== 'r2') {
+            asset.url = `/api/assets/${asset._id}`;
+            await asset.save();
+          }
 
           return {
             success: true,
@@ -782,20 +804,27 @@ Return pure JSON with format:
           if (videoUrl) {
             const dlRes = await fetch(videoUrl);
             const videoBytes = Buffer.from(await dlRes.arrayBuffer());
-            const adapter = getStorageAdapter();
             const filename = `reel_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.mp4`;
-            const savedPath = await adapter.savePrivate(workspaceId, filename, videoBytes, 'video/mp4');
+            const stored = await ObjectStorageService.saveObject({
+              workspaceId,
+              category: 'videos',
+              filename,
+              buffer: videoBytes,
+              mimeType: 'video/mp4',
+            });
 
             const asset = await WorkspaceAsset.create({
               workspaceId,
-              url: `/api/assets/raw/${workspaceId}/${filename}`,
-              filename,
+              url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+              filename: path.basename(stored.key),
               originalName: `${prompt.slice(0, 30)}.mp4`,
               mimeType: 'video/mp4',
-              size: videoBytes.length,
+              size: stored.size,
               assetType: 'VIDEO',
               status: 'PRIVATE',
-              storagePath: savedPath,
+              storagePath: stored.key,
+              storageKey: stored.key,
+              storageProvider: stored.provider,
               providerUsed: 'runway',
               modelUsed: 'gen3a_turbo',
               mediaTaskType: 'videoCommercial',
@@ -807,6 +836,10 @@ Return pure JSON with format:
               durabilityStatus: 'PERSISTED',
               userAuthorized: true,
             });
+            if (stored.provider !== 'r2') {
+              asset.url = `/api/assets/${asset._id}`;
+              await asset.save();
+            }
 
             return {
               success: true,

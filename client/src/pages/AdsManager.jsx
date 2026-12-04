@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveApiUrl } from '../services/runtimeConfig';
 import {
   TrendingUp,
   Megaphone,
@@ -1764,7 +1765,7 @@ export default function AdsManager({
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#64748B', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '8px' }}>
                 <span>Brand: {activeWorkspace?.name || 'VYUHOX'}</span>
-                <span>Feed URL: /api/ads/google/merchant-feed.xml</span>
+                <span>Feed URL: {resolveApiUrl('/api/ads/google/merchant-feed.xml')}</span>
                 <span style={{ color: '#10B981' }}>● RSS 2.0 Live</span>
               </div>
             </div>

@@ -15,6 +15,8 @@ import { WhatsAppTemplateService } from '../services/messaging/WhatsAppTemplateS
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 import { PdfTextExtractor } from '../utils/PdfTextExtractor.js';
 import { BoardroomFlywheelService } from '../services/ai/BoardroomFlywheelService.js';
+import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
+import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
 
 const router = express.Router();
 
@@ -412,6 +414,41 @@ router.post('/onboard-brochure', authMiddleware, verifyWorkspaceAccess('workspac
 
     workspace.currentStrategyId = gtmStrategy._id;
     await workspace.save();
+
+    // Persist uploaded brochure PDF in permanent ObjectStorageService + WorkspaceAsset
+    let brochureAsset = null;
+    try {
+      const storedPdf = await ObjectStorageService.saveObject({
+        workspaceId,
+        category: 'brochures',
+        filename: req.file.originalname || 'company-brochure.pdf',
+        buffer: req.file.buffer,
+        mimeType: 'application/pdf',
+      });
+      brochureAsset = await WorkspaceAsset.create({
+        workspaceId,
+        userId: req.user?._id || null,
+        url: storedPdf.provider === 'r2' ? storedPdf.url : `/api/assets/pending_${Date.now()}`,
+        filename: storedPdf.key.split('/').pop(),
+        originalName: req.file.originalname || 'company-brochure.pdf',
+        mimeType: 'application/pdf',
+        size: storedPdf.size,
+        assetType: 'DOCUMENT',
+        status: 'PRIVATE',
+        storagePath: storedPdf.key,
+        storageKey: storedPdf.key,
+        storageProvider: storedPdf.provider,
+        linkedModule: 'strategy',
+        linkedEntityId: gtmStrategy._id,
+        userAuthorized: true,
+      });
+      if (storedPdf.provider !== 'r2') {
+        brochureAsset.url = `/api/assets/${brochureAsset._id}`;
+        await brochureAsset.save();
+      }
+    } catch (storageErr) {
+      console.warn('[StrategyRoutes] Brochure object persistence warning:', storageErr.message);
+    }
 
     // Save 4-Pass Strategy into BusinessBrain
     await BusinessBrain.findOneAndUpdate(

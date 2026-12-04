@@ -113,6 +113,16 @@ const workspaceAssetSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    storageKey: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    storageProvider: {
+      type: String,
+      enum: ['r2', 'local'],
+      default: 'local',
+    },
     userAuthorized: {
       type: Boolean,
       default: true,
