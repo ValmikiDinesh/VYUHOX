@@ -89,10 +89,15 @@ router.get('/briefings', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       .limit(Number(limit))
       .lean();
 
-    // If none exist, auto-generate initial morning brief
+    // If none exist, queue initial morning brief in background so view loads instantaneously
     if (briefings.length === 0) {
-      const generated = await aiCEO.generateDailyBriefing({ workspaceId });
-      briefings = [generated.briefing];
+      aiCEO.generateDailyBriefing({ workspaceId }).catch(() => {});
+      return res.json({
+        success: true,
+        count: 0,
+        briefings: [],
+        generating: true,
+      });
     }
 
     return res.json({

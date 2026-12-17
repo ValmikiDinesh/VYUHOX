@@ -22,7 +22,14 @@ router.get('/latest/:workspaceId', authMiddleware, verifyWorkspaceAccess('worksp
 
     if (!briefing) {
       const io = req.app.get('io');
-      briefing = await DailyBriefingJob.generateWorkspaceBriefing(workspaceId, io);
+      // Kick off initial briefing synthesis asynchronously so empty-workspace dashboard load never stalls
+      DailyBriefingJob.generateWorkspaceBriefing(workspaceId, io).catch(() => {});
+      return res.json({
+        success: true,
+        briefing: null,
+        generating: true,
+        message: 'Initial executive briefing synthesis queued.',
+      });
     }
 
     return res.json({

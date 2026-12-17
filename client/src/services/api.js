@@ -195,6 +195,20 @@ export const api = {
     });
     return res.json();
   },
+  updateProfile: async (payload) => {
+    return safeFetchJson(`${API_BASE}/auth/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+  changePassword: async ({ currentPassword, newPassword }) => {
+    return safeFetchJson(`${API_BASE}/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
 
   // Workspaces
   getWorkspaces: async (workspaceId) => {

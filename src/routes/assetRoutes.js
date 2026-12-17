@@ -201,6 +201,159 @@ router.get('/object/*', authMiddleware, async (req, res) => {
 });
 
 /**
+ * GET /api/assets/view/:signedToken
+ * Registered BEFORE parametric GET /:id to prevent route shadowing.
+ * Dedicated endpoint for rendering signed media.
+ * Verifies asset-specific HMAC token; strictly cannot authenticate any other API route.
+ */
+router.get('/view/:signedToken', async (req, res) => {
+  try {
+    const { signedToken } = req.params;
+    const verification = AssetDeliveryService.verifySignedMediaToken(signedToken);
+
+    if (!verification.valid) {
+      if (verification.error === 'EXPIRED') {
+        return res.status(401).json({
+          success: false,
+          code: 'TOKEN_EXPIRED',
+          message: 'Media token has expired. Request a fresh signed URL.',
+        });
+      }
+      return res.status(401).json({
+        success: false,
+        code: 'INVALID_SIGNATURE',
+        message: 'Invalid or tampered media signature.',
+      });
+    }
+
+    const { assetId, wsId } = verification.payload;
+    const asset = await WorkspaceAsset.findOne({ _id: assetId, workspaceId: wsId });
+
+    if (!asset || asset.status === 'ARCHIVED' || asset.status === 'DELETED') {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    let mediaRes = null;
+    if (asset.storageKey) {
+      mediaRes = await ObjectStorageService.getObjectStream({
+        key: asset.storageKey,
+        workspaceId: asset.workspaceId,
+      });
+    }
+    if (!mediaRes) {
+      mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
+    }
+    if (!mediaRes) {
+      return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
+    }
+
+    res.setHeader('Content-Type', asset.mimeType || mediaRes.mimeType || 'application/octet-stream');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    if (mediaRes.size) {
+      res.setHeader('Content-Length', mediaRes.size);
+    }
+
+    return AssetDeliveryService.pipeMediaStream(mediaRes, res, req);
+  } catch (error) {
+    console.error('[AssetRoutes] View signed media error:', error);
+    if (!res.headersSent) {
+      return res.status(500).json({ success: false, message: 'Failed to deliver signed media asset.' });
+    } else {
+      res.destroy();
+    }
+  }
+});
+
+/**
+ * GET /api/assets/meta/:id
+ * Registered BEFORE parametric GET /:id to prevent route shadowing.
+ * Retrieve metadata for a specific private asset (Anti-enumeration: 404 for foreign assets)
+ */
+router.get('/meta/:id', authMiddleware, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
+    const isSuperAdmin = req.user?.role === 'superadmin';
+
+    if (!isSuperAdmin && !userWsId) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const query = isSuperAdmin ? { _id: id } : { _id: id, workspaceId: userWsId };
+    const asset = await WorkspaceAsset.findOne(query);
+
+    if (!asset) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    return res.json({ success: true, asset });
+  } catch (error) {
+    console.error('[AssetRoutes] Metadata error:', error);
+    if (!res.headersSent) {
+      return res.status(500).json({ success: false, message: 'Failed to retrieve asset metadata.' });
+    } else {
+      res.destroy();
+    }
+  }
+});
+
+/**
+ * GET /api/assets/raw/:workspaceId/:filename
+ * Registered BEFORE parametric GET /:id for clear route precedence.
+ */
+router.get('/raw/:workspaceId/:filename', authMiddleware, async (req, res) => {
+  try {
+    const { workspaceId, filename } = req.params;
+    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
+    const isSuperAdmin = req.user?.role === 'superadmin';
+
+    if (!isSuperAdmin && (!userWsId || workspaceId.toString() !== userWsId)) {
+      return res.status(404).json({ success: false, message: 'Asset not found.' });
+    }
+
+    const mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(workspaceId, filename);
+    if (!mediaRes) {
+      return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
+    }
+
+    const ext = path.extname(filename).toLowerCase().replace('.', '');
+    const mimeMap = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      mp4: 'video/mp4',
+      mov: 'video/quicktime',
+      webm: 'video/webm',
+    };
+    const mimeType = mimeMap[ext] || mediaRes.mimeType || 'application/octet-stream';
+
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    if (mediaRes.size) {
+      res.setHeader('Content-Length', mediaRes.size);
+    }
+
+    return AssetDeliveryService.pipeMediaStream(mediaRes, res, req);
+  } catch (error) {
+    console.error('[AssetRoutes] Raw retrieval error:', error);
+    if (!res.headersSent) {
+      return res.status(500).json({ success: false, message: 'Failed to retrieve media asset.' });
+    } else {
+      res.destroy();
+    }
+  }
+});
+
+/**
  * GET /api/assets/:id
  * Secure authenticated retrieval of private workspace media.
  * Scoped strictly to the caller's workspace (returns uniform 404 on missing or foreign assets to prevent enumeration).
@@ -306,107 +459,6 @@ router.get('/:id/sign-url', authMiddleware, async (req, res) => {
     console.error('[AssetRoutes] Sign-url error:', error);
     if (!res.headersSent) {
       return res.status(500).json({ success: false, message: 'Failed to generate signed URL.' });
-    } else {
-      res.destroy();
-    }
-  }
-});
-
-/**
- * GET /api/assets/view/:signedToken
- * Dedicated endpoint for rendering signed media.
- * Verifies asset-specific HMAC token; strictly cannot authenticate any other API route.
- */
-router.get('/view/:signedToken', async (req, res) => {
-  try {
-    const { signedToken } = req.params;
-    const verification = AssetDeliveryService.verifySignedMediaToken(signedToken);
-
-    if (!verification.valid) {
-      if (verification.error === 'EXPIRED') {
-        return res.status(401).json({
-          success: false,
-          code: 'TOKEN_EXPIRED',
-          message: 'Media token has expired. Request a fresh signed URL.',
-        });
-      }
-      return res.status(401).json({
-        success: false,
-        code: 'INVALID_SIGNATURE',
-        message: 'Invalid or tampered media signature.',
-      });
-    }
-
-    const { assetId, wsId } = verification.payload;
-    const asset = await WorkspaceAsset.findOne({ _id: assetId, workspaceId: wsId });
-
-    if (!asset || asset.status === 'ARCHIVED' || asset.status === 'DELETED') {
-      return res.status(404).json({ success: false, message: 'Asset not found.' });
-    }
-
-    let mediaRes = null;
-    if (asset.storageKey) {
-      mediaRes = await ObjectStorageService.getObjectStream({
-        key: asset.storageKey,
-        workspaceId: asset.workspaceId,
-      });
-    }
-    if (!mediaRes) {
-      mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(asset.workspaceId, asset.filename);
-    }
-    if (!mediaRes) {
-      return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
-    }
-
-    res.setHeader('Content-Type', asset.mimeType || mediaRes.mimeType || 'application/octet-stream');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'private, max-age=300');
-    if (mediaRes.size) {
-      res.setHeader('Content-Length', mediaRes.size);
-    }
-
-    return AssetDeliveryService.pipeMediaStream(mediaRes, res, req);
-  } catch (error) {
-    console.error('[AssetRoutes] View signed media error:', error);
-    if (!res.headersSent) {
-      return res.status(500).json({ success: false, message: 'Failed to deliver signed media asset.' });
-    } else {
-      res.destroy();
-    }
-  }
-});
-
-/**
- * GET /api/assets/meta/:id
- * Retrieve metadata for a specific private asset (Anti-enumeration: 404 for foreign assets)
- */
-router.get('/meta/:id', authMiddleware, async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(404).json({ success: false, message: 'Asset not found.' });
-    }
-
-    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
-    const isSuperAdmin = req.user?.role === 'superadmin';
-
-    if (!isSuperAdmin && !userWsId) {
-      return res.status(404).json({ success: false, message: 'Asset not found.' });
-    }
-
-    const query = isSuperAdmin ? { _id: id } : { _id: id, workspaceId: userWsId };
-    const asset = await WorkspaceAsset.findOne(query);
-
-    if (!asset) {
-      return res.status(404).json({ success: false, message: 'Asset not found.' });
-    }
-
-    return res.json({ success: true, asset });
-  } catch (error) {
-    console.error('[AssetRoutes] Metadata error:', error);
-    if (!res.headersSent) {
-      return res.status(500).json({ success: false, message: 'Failed to retrieve asset metadata.' });
     } else {
       res.destroy();
     }
@@ -562,61 +614,6 @@ router.post('/:id/revoke', authMiddleware, async (req, res) => {
     console.error('[AssetRoutes] Revoke error:', error);
     if (!res.headersSent) {
       return res.status(500).json({ success: false, message: 'Failed to revoke asset.' });
-    } else {
-      res.destroy();
-    }
-  }
-});
-
-/**
- * GET /api/assets/raw/:workspaceId/:filename
- * Secure fallback retrieval by workspace ID and filename.
- * Anti-enumeration: returns 404 for foreign workspace requests.
- */
-router.get('/raw/:workspaceId/:filename', authMiddleware, async (req, res) => {
-  try {
-    const { workspaceId, filename } = req.params;
-    const userWsId = req.workspaceId ? req.workspaceId.toString() : null;
-    const isSuperAdmin = req.user?.role === 'superadmin';
-
-    if (!isSuperAdmin && (!userWsId || workspaceId.toString() !== userWsId)) {
-      // Uniform 404 to prevent workspace enumeration
-      return res.status(404).json({
-        success: false,
-        message: 'Asset not found.',
-      });
-    }
-
-    const mediaRes = await AssetDeliveryService.resolvePrivateMediaStream(workspaceId, filename);
-    if (!mediaRes) {
-      return res.status(404).json({ success: false, message: 'Media file not found on disk.' });
-    }
-
-    const ext = path.extname(filename).toLowerCase().replace('.', '');
-    const mimeMap = {
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      png: 'image/png',
-      webp: 'image/webp',
-      gif: 'image/gif',
-      mp4: 'video/mp4',
-      mov: 'video/quicktime',
-      webm: 'video/webm',
-    };
-    const mimeType = mimeMap[ext] || mediaRes.mimeType || 'application/octet-stream';
-
-    res.setHeader('Content-Type', mimeType);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'private, max-age=86400');
-    if (mediaRes.size) {
-      res.setHeader('Content-Length', mediaRes.size);
-    }
-
-    return AssetDeliveryService.pipeMediaStream(mediaRes, res, req);
-  } catch (error) {
-    console.error('[AssetRoutes] Raw retrieval error:', error);
-    if (!res.headersSent) {
-      return res.status(500).json({ success: false, message: 'Failed to retrieve media asset.' });
     } else {
       res.destroy();
     }

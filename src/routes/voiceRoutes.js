@@ -409,9 +409,6 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       lead = await Lead.findOne({ workspaceId, phone: targetPhone });
     }
     if (!lead) {
-      lead = await Lead.findOne({ workspaceId });
-    }
-    if (!lead) {
       lead = await Lead.create({
         workspaceId,
         name: 'Inbound / Direct Contact',
@@ -427,10 +424,18 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
     // Dispatch via Universal Telecom Router (Exotel for India Click-to-Call, Bland/Telnyx for Voice AI)
     let dispatchResult = null;
     if (callType === 'CLICK_TO_CALL' || repPhone) {
+      const resolvedRepPhone = repPhone || config?.repPhone || process.env.DEFAULT_REP_PHONE || '';
+      if (!resolvedRepPhone) {
+        return res.status(400).json({
+          success: false,
+          code: 'REP_PHONE_REQUIRED',
+          message: 'A sales rep phone number is required for Click-to-Call routing.',
+        });
+      }
       dispatchResult = await telecomRouter.routeCall({
         lead: lead || { phone: targetPhone, name: 'Executive Prospect', _id: null },
         workspaceId,
-        repPhone: repPhone || '+919513886363',
+        repPhone: resolvedRepPhone,
         callType: 'CLICK_TO_CALL',
         customScript: taskPrompt || config?.systemPrompt,
       });
@@ -448,6 +453,7 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
     if (!dispatchResult.success) {
       return res.status(400).json({
         success: false,
+        code: dispatchResult.error === 'NO_API_KEY' ? 'VOICE_PROVIDER_NOT_CONNECTED' : 'VOICE_DISPATCH_FAILED',
         message: `Voice Dispatch Failed: ${dispatchResult.message || dispatchResult.error}`,
         error: dispatchResult.error,
         provider: dispatchResult.provider,
@@ -459,7 +465,7 @@ router.post('/dispatch', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
       leadId: lead?._id,
       callId: dispatchResult.callId,
       direction: 'OUTBOUND',
-      fromNumber: '+1 (800) 555-0199',
+      fromNumber: dispatchResult.callerId || config?.dedicatedCallerId || '',
       toNumber: targetPhone,
       status: 'in-progress',
       durationSeconds: 0,

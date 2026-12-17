@@ -35,6 +35,13 @@ import { SOVEREIGN_TOKENS } from '../client/src/theme/sovereignTokens.js';
 import { signToken } from '../src/config/jwt.js';
 import { requireAuth } from '../src/middleware/auth.js';
 import workspaceRoutes from '../src/routes/workspaceRoutes.js';
+import authRoutes from '../src/routes/authRoutes.js';
+import strategyRoutes from '../src/routes/strategyRoutes.js';
+import assetRoutes from '../src/routes/assetRoutes.js';
+import { WhatsAppTemplateService } from '../src/services/messaging/WhatsAppTemplateService.js';
+import { SpeedToLeadEngine } from '../src/services/voice/SpeedToLeadEngine.js';
+import { WhatsAppTemplate } from '../src/models/WhatsAppTemplate.js';
+import { VoiceAgentConfig } from '../src/models/VoiceAgentConfig.js';
 import { Workspace } from '../src/models/Workspace.js';
 import { User } from '../src/models/User.js';
 import { Lead } from '../src/models/Lead.js';
@@ -71,7 +78,10 @@ describe('WP-10: 360-Degree Multi-Theme System, Workflow Rail & Telemetry API', 
 
     const app = express();
     app.use(express.json({ limit: '2mb' }));
+    app.use('/api/auth', authRoutes);
     app.use('/api/workspaces', requireAuth, workspaceRoutes);
+    app.use('/api/strategy', strategyRoutes);
+    app.use('/api/assets', assetRoutes);
 
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', () => {
@@ -158,6 +168,10 @@ describe('WP-10: 360-Degree Multi-Theme System, Workflow Rail & Telemetry API', 
   });
 
   after(async () => {
+    if (createdIds.wsIds.length) {
+      await WhatsAppTemplate.deleteMany({ workspaceId: { $in: createdIds.wsIds } });
+      await VoiceAgentConfig.deleteMany({ workspaceId: { $in: createdIds.wsIds } });
+    }
     if (createdIds.quoteIds.length) await Quote.deleteMany({ _id: { $in: createdIds.quoteIds } });
     if (createdIds.leadIds.length) await Lead.deleteMany({ _id: { $in: createdIds.leadIds } });
     if (createdIds.userIds.length) await User.deleteMany({ _id: { $in: createdIds.userIds } });
@@ -341,5 +355,88 @@ describe('WP-10: 360-Degree Multi-Theme System, Workflow Rail & Telemetry API', 
       body: JSON.stringify({ theme: 'jade-titanium' }),
     });
     assert.equal(crossPut.status, 403);
+  });
+
+  it('provisions 7 WhatsApp templates concurrently without E11000 collision even on long workspace slugs', async () => {
+    const [pack1, pack2] = await Promise.all([
+      WhatsAppTemplateService.provisionWorkspaceStarterPack(wsA._id),
+      WhatsAppTemplateService.provisionWorkspaceStarterPack(wsA._id),
+    ]);
+    assert.equal(pack1.length, 7);
+    assert.equal(pack2.length, 7);
+    assert.equal(new Set(pack1.map((t) => t.templateName)).size, 7);
+  });
+
+  it('serves unshadowed strategy static endpoints (/market-radar, /employee-roles) and asset /view route cleanly', async () => {
+    const [radarRes, rolesRes, signedRes] = await Promise.all([
+      fetch(`${baseUrl}/api/strategy/market-radar`, { headers: { Authorization: `Bearer ${tokenA}` } }),
+      fetch(`${baseUrl}/api/strategy/employee-roles`, { headers: { Authorization: `Bearer ${tokenA}` } }),
+      fetch(`${baseUrl}/api/assets/view/invalid_signed_token`),
+    ]);
+
+    assert.equal(radarRes.status, 200);
+    assert.equal(rolesRes.status, 200);
+    const rolesJson = await rolesRes.json();
+    assert.equal(rolesJson.success, true);
+    assert.ok(Array.isArray(rolesJson.roles) && rolesJson.roles.length >= 5);
+
+    // Must reach /view/:signedToken (INVALID_SIGNATURE 401), never shadowed by GET /:id (401/404)
+    assert.equal(signedRes.status, 401);
+    const signedJson = await signedRes.json();
+    assert.equal(signedJson.code, 'INVALID_SIGNATURE');
+  });
+
+  it('enforces tenant isolation in SpeedToLeadEngine and handles unlinked voice providers without ReferenceError', async () => {
+    await assert.rejects(
+      () => SpeedToLeadEngine.executeSpeedToLead({ leadId: createdIds.leadIds[1], workspaceId: wsA._id }),
+      /Lead not found in workspace/
+    );
+
+    await Lead.updateOne({ _id: createdIds.leadIds[0] }, { $set: { phone: '+919876543210' } });
+    const voiceRes = await SpeedToLeadEngine.executeSpeedToLead({
+      leadId: createdIds.leadIds[0],
+      workspaceId: wsA._id,
+    });
+    assert.equal(voiceRes.success, false);
+    assert.equal(voiceRes.code, 'VOICE_PROVIDER_NOT_CONNECTED');
+  });
+
+  it('supports authenticated operator profile update (PUT /api/auth/profile) and password rotation (POST /api/auth/change-password)', async () => {
+    const profRes = await fetch(`${baseUrl}/api/auth/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenA}`,
+      },
+      body: JSON.stringify({ name: 'Tenant A Updated', mobileNumber: '+919000011111', role: 'superadmin' }),
+    });
+    assert.equal(profRes.status, 200);
+    const profJson = await profRes.json();
+    assert.equal(profJson.success, true);
+    assert.equal(profJson.user.name, 'Tenant A Updated');
+    assert.equal(profJson.user.role, 'workspace_owner'); // mass-assignment protected
+
+    const badPwRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenA}`,
+      },
+      body: JSON.stringify({ currentPassword: 'WrongPassword!', newPassword: 'NewStrongPass!999' }),
+    });
+    assert.equal(badPwRes.status, 403);
+
+    const goodPwRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tokenA}`,
+      },
+      body: JSON.stringify({ currentPassword: 'Wp10TestPass!123', newPassword: 'NewStrongPass!999' }),
+    });
+    assert.equal(goodPwRes.status, 200);
+    const pwJson = await goodPwRes.json();
+    assert.equal(pwJson.success, true);
+    assert.ok(pwJson.token);
   });
 });

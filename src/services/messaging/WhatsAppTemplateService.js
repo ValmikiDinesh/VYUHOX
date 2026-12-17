@@ -68,10 +68,17 @@ Return strictly a JSON object:
       console.warn('[WhatsAppTemplateService] LLM synthesis fallback:', err.message);
     }
 
-    // Universal 7-Pack Matrix
+    // Universal 7-Pack Matrix (slice ONLY slugPrefix <= 14 chars so distinctive suffix never truncates)
+    const slugPrefix = (workspace.slug || 'ws')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 14) || 'ws';
+
     const templatesToCreate = [
       {
-        templateName: `${workspace.slug || 'ws'}_cold_intro_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_cold_v1`.slice(0, 32),
         scenarioType: 'COLD_PROSPECTING',
         category: 'MARKETING',
         language: 'en_US',
@@ -84,7 +91,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', 'Sarah', 'We help leaders cut overhead by 30%'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_discussion_resume_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_resume_v1`.slice(0, 32),
         scenarioType: 'DISCUSSION_RESUME',
         category: 'MARKETING',
         language: 'en_US',
@@ -97,7 +104,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', customHooks.followupTopic, 'Our operations team confirmed availability for Thursday delivery.'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_weekend_nudge_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_nudge_v1`.slice(0, 32),
         scenarioType: 'SPEED_TO_LEAD',
         category: 'MARKETING',
         language: 'en_US',
@@ -110,7 +117,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', industry, 'I have reviewed your inquiry and have the details ready.'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_meeting_reminder_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_meet_v1`.slice(0, 32),
         scenarioType: 'MEETING_REMINDER',
         category: 'UTILITY',
         language: 'en_US',
@@ -123,7 +130,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', bizName, 'Tomorrow at 3:00 PM IST'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_quote_ready_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_quote_v1`.slice(0, 32),
         scenarioType: 'QUOTE_READY',
         category: 'UTILITY',
         language: 'en_US',
@@ -136,7 +143,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', bizName, '500 units scheduled for dispatch with approved rate'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_festive_promo_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_promo_v1`.slice(0, 32),
         scenarioType: 'SEASONAL_PROMO',
         category: 'MARKETING',
         language: 'en_US',
@@ -149,7 +156,7 @@ Return strictly a JSON object:
         sampleVariables: ['Rajesh', 'We are offering a 20% partnership credit on all Q4 bookings.', 'Valid through the end of the month.'],
       },
       {
-        templateName: `${workspace.slug || 'ws'}_feedback_v1`.replace(/[^a-z0-9_]/g, '_').slice(0, 30),
+        templateName: `${slugPrefix}_fb_v1`.slice(0, 32),
         scenarioType: 'FEEDBACK_REVIEW',
         category: 'UTILITY',
         language: 'en_US',
@@ -163,19 +170,17 @@ Return strictly a JSON object:
       },
     ];
 
-    const createdTemplates = [];
     for (const t of templatesToCreate) {
       if (!existingNames.has(t.templateName)) {
-        const doc = await WhatsAppTemplate.create({
-          workspaceId,
-          ...t,
-          status: 'APPROVED', // Ready for live dynamic variable dispatch
-        });
-        createdTemplates.push(doc);
+        await WhatsAppTemplate.findOneAndUpdate(
+          { workspaceId, templateName: t.templateName },
+          { $setOnInsert: { workspaceId, ...t, status: 'APPROVED' } },
+          { upsert: true, new: true }
+        );
       }
     }
 
-    return [...existing, ...createdTemplates];
+    return WhatsAppTemplate.find({ workspaceId }).sort({ createdAt: -1 }).lean();
   }
 
   /**

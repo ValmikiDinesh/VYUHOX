@@ -650,4 +650,105 @@ router.post('/resend-setup-link', async (req, res) => {
   }
 });
 
+/**
+ * PUT /api/auth/profile
+ * Authenticated operator updates their own display name, mobileNumber, or companyName cleanly.
+ */
+router.put('/profile', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user || user.isActive === false) {
+      return res.status(404).json({ success: false, message: 'Account not found or disabled.' });
+    }
+
+    const { name, mobileNumber, companyName } = req.body || {};
+    if (typeof name === 'string') {
+      const cleanName = name.trim().slice(0, 80);
+      if (!cleanName) {
+        return res.status(400).json({ success: false, message: 'Name cannot be empty.' });
+      }
+      user.name = cleanName;
+    }
+    if (typeof mobileNumber === 'string') {
+      user.mobileNumber = mobileNumber.trim().slice(0, 24);
+    }
+    if (typeof companyName === 'string') {
+      user.companyName = companyName.trim().slice(0, 120);
+    }
+
+    await user.save();
+
+    return res.json({
+      success: true,
+      message: 'Profile updated cleanly.',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        mobileNumber: user.mobileNumber || '',
+        companyName: user.companyName || '',
+        role: user.role,
+        isSuperAdmin: user.role === 'superadmin',
+        isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
+        workspaceId: user.workspaceId || null,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to update profile.' });
+  }
+});
+
+/**
+ * POST /api/auth/change-password
+ * Self-service password rotation for any authenticated operator (verifies currentPassword, increments tokenVersion,
+ * and returns a fresh portal-scoped JWT so the active session stays unbroken).
+ */
+router.post('/change-password', authMiddleware, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== 'string' || !currentPassword) {
+      return res.status(400).json({ success: false, message: 'Current password is required.' });
+    }
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 8 characters long.' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({ success: false, message: 'New password must differ from current password.' });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user || user.isActive === false) {
+      return res.status(404).json({ success: false, message: 'Account not found or disabled.' });
+    }
+
+    const matches = await user.comparePassword(currentPassword);
+    if (!matches) {
+      return res.status(403).json({
+        success: false,
+        code: 'INVALID_CURRENT_PASSWORD',
+        message: 'Current password is incorrect.',
+      });
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 12);
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    const freshToken = signToken({
+      userId: user._id,
+      workspaceId: user.workspaceId || null,
+      role: user.role,
+      tokenVersion: user.tokenVersion,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Password updated cleanly. Older sessions have been revoked.',
+      token: freshToken,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to change password.' });
+  }
+});
+
 export default router;

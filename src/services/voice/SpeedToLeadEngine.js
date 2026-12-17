@@ -10,6 +10,8 @@ import { BlandAIGateway } from './BlandAIGateway.js';
 import { CallLog } from '../../models/CallLog.js';
 import { Lead } from '../../models/Lead.js';
 import { VoiceAgentConfig } from '../../models/VoiceAgentConfig.js';
+import { CalendarConfig } from '../../models/CalendarConfig.js';
+import { Workspace } from '../../models/Workspace.js';
 import { CumulativeContextService } from '../ai/CumulativeContextService.js';
 
 export class SpeedToLeadEngine {
@@ -34,8 +36,14 @@ export class SpeedToLeadEngine {
    * Execute Speed-to-Lead call for a lead using Cumulative Context Flywheel (Level 1 + 2 + 3 + 4)
    */
   static async executeSpeedToLead({ leadId, workspaceId, io, delaySeconds = 0 }) {
-    const lead = await Lead.findById(leadId);
-    if (!lead) throw new Error('Lead not found for Speed-to-Lead trigger');
+    if (!workspaceId) throw new Error('workspaceId is required for Speed-to-Lead execution');
+    const lead = await Lead.findOne({ _id: leadId, workspaceId });
+    if (!lead) throw new Error('Lead not found in workspace for Speed-to-Lead trigger');
+
+    const [workspace, calendarCfg] = await Promise.all([
+      Workspace.findById(workspaceId).select('name slug websiteUrl dedicatedCallerId').lean(),
+      CalendarConfig.findOne({ workspaceId }).select('calcomLink googleBookingLink').lean(),
+    ]);
 
     let ctx = null;
     try {
@@ -44,32 +52,39 @@ export class SpeedToLeadEngine {
       console.warn('[SpeedToLeadEngine] Cumulative context retrieval fallback:', e.message);
     }
 
-    const businessName = ctx?.businessName || 'Our Business';
+    const businessName = ctx?.businessName || workspace?.name || 'Our Business';
     const coreValueProp = ctx?.coreValueProp || 'Accelerating autonomous pipeline velocity';
     const primaryPainPoint = ctx?.painPoints?.[0] || 'growth and operational bottlenecks';
+    const resolvedBookingUrl =
+      calendarCfg?.calcomLink ||
+      calendarCfg?.googleBookingLink ||
+      (workspace?.websiteUrl ? `${workspace.websiteUrl.replace(/\/$/, '')}/contact` : '');
 
-    let agentConfig = await VoiceAgentConfig.findOne({ workspaceId });
-    if (!agentConfig) {
-      agentConfig = await VoiceAgentConfig.create({
-        workspaceId,
-        agentName: 'Maya - Autonomous Closer',
-        voicePersona: {
-          tone: 'Consultative',
-          accent: 'US Professional',
-          voiceId: 'bland_nat_maya_01',
-          speed: 1.0,
+    const agentConfig = await VoiceAgentConfig.findOneAndUpdate(
+      { workspaceId },
+      {
+        $setOnInsert: {
+          workspaceId,
+          agentName: 'Maya - Autonomous Closer',
+          voicePersona: {
+            tone: 'Consultative',
+            accent: 'US Professional',
+            voiceId: 'bland_nat_maya_01',
+            speed: 1.0,
+          },
+          qualificationQuestions: [
+            `What is your primary bottleneck regarding ${primaryPainPoint}?`,
+            'What is your target timeline for solving this?',
+            'Who besides yourself evaluates technical architecture or commercial approvals?',
+          ],
+          calendarBookingUrl: resolvedBookingUrl,
+          speedToLeadEnabled: true,
+          speedToLeadDelaySeconds: 45,
+          minLeadScoreForCall: 70,
         },
-        qualificationQuestions: [
-          `What is your primary bottleneck regarding ${primaryPainPoint}?`,
-          'What is your target timeline for solving this?',
-          'Who besides yourself evaluates technical architecture or commercial approvals?',
-        ],
-        calendarBookingUrl: 'https://cal.com/vyuhox/discovery-sync',
-        speedToLeadEnabled: true,
-        speedToLeadDelaySeconds: 45,
-        minLeadScoreForCall: 70,
-      });
-    }
+      },
+      { upsert: true, new: true }
+    );
 
     const taskPrompt = `You are Maya, the expert enterprise Voice AI closer representing ${businessName}.
 You are calling ${lead.name} (${lead.title || 'Decision Maker'}) at ${lead.company || 'their firm'}.
@@ -83,33 +98,47 @@ YOUR MISSION:
 2. Ask these qualification questions:
    - "What is your current bottleneck regarding ${primaryPainPoint}?"
    - "What is your target timeline for scaling?"
-3. If qualified, secure an immediate discovery booking using calendar: ${agentConfig.calendarBookingUrl}.
+3. ${agentConfig.calendarBookingUrl ? `If qualified, secure an immediate discovery booking using calendar: ${agentConfig.calendarBookingUrl}.` : 'If qualified, offer to send a calendar booking link immediately after the call.'}
 Be conversational, confident, concise (under 25 words per turn), and speak with sub-second responsiveness.`;
 
-    // 1. Dispatch Voice Call via Gateway
+    // 1. Dispatch Voice Call via Gateway (honest check before creating CallLog)
     const callResult = await BlandAIGateway.initiateCall({
       phoneNumber: lead.phone,
       leadName: lead.name,
       companyName: lead.company,
       taskPrompt,
-      voiceId: agentConfig.voicePersona.voiceId,
+      voiceId: agentConfig.voicePersona?.voiceId || 'bland_nat_maya_01',
+      workspaceId,
     });
 
-    const leadFirstName = lead.name ? lead.name.split(' ')[0] : 'there';
-    const leadTitle = lead.title || 'initiatives';
-    const leadCompany = lead.company || 'your team';
+    if (!callResult?.success) {
+      return {
+        success: false,
+        code: callResult?.error === 'NO_API_KEY' ? 'VOICE_PROVIDER_NOT_CONNECTED' : 'VOICE_DISPATCH_FAILED',
+        message: callResult?.message || 'Voice AI provider is not connected.',
+        lead,
+      };
+    }
 
-    // 2. Create Initial Call Log with clean initial state (honest pending status, zero fake transcripts)
+    const initialTranscript = [
+      {
+        role: 'system',
+        content: `Speed-to-lead outbound call initiated by Maya (${callResult.provider || 'Voice AI'}).`,
+        timestamp: new Date(),
+      },
+    ];
+
+    // 2. Create Initial Call Log cleanly with provider callerId (zero fabricated numbers)
     const callLog = await CallLog.create({
       workspaceId,
       leadId: lead._id,
       callId: callResult.callId,
       direction: 'OUTBOUND',
-      fromNumber: '+1 (800) 555-0199',
+      fromNumber: callResult.callerId || workspace?.dedicatedCallerId || '',
       toNumber: lead.phone,
       status: 'in-progress',
       durationSeconds: 0,
-      transcript: [],
+      transcript: initialTranscript,
       aiSummary: 'Speed-to-lead outbound call initiated. Awaiting call completion and provider transcript webhook.',
       actionItems: [],
       sentiment: 'NEUTRAL',

@@ -481,15 +481,17 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
    * Compiles the Living Business Dossier + Self-Upgrading Memory + Recommended Playbooks + Telemetry
    * into a bounded, dense context block for Sanjaya LLM prompts.
    */
-  static async buildCoFounderContextPrompt(workspaceId) {
+  static async buildCoFounderContextPrompt(workspaceId, { skipBlockingTrain = false } = {}) {
     if (!workspaceId) return '';
 
     let brain = await BusinessBrain.findOne({ workspaceId });
-    if (!brain?.cofounderDossier?.trainedAt) {
+    if (!brain?.cofounderDossier?.trainedAt && !skipBlockingTrain) {
       try {
         await this.ensureBusinessDossier(workspaceId);
         brain = await BusinessBrain.findOne({ workspaceId });
       } catch (e) {}
+    } else if (!brain?.cofounderDossier?.trainedAt && skipBlockingTrain) {
+      this.ensureBusinessDossier(workspaceId).catch(() => {});
     }
 
     const intel = await UniversalBusinessContext.getCompleteIntelligence(workspaceId);

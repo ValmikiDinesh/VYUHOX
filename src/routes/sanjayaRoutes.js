@@ -304,10 +304,12 @@ router.get('/welcome', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
     const workspaceId = req.workspaceId;
     const userName = req.user?.name || 'Founder';
 
-    // Ensure Living Business Dossier is trained
-    await CoFounderIntelligenceService.ensureBusinessDossier(workspaceId).catch(() => null);
+    // Ensure Living Business Dossier warms in background so welcome never stalls panel load
+    CoFounderIntelligenceService.ensureBusinessDossier(workspaceId).catch(() => null);
 
-    const contextBlock = await CoFounderIntelligenceService.buildCoFounderContextPrompt(workspaceId);
+    const contextBlock = await CoFounderIntelligenceService.buildCoFounderContextPrompt(workspaceId, {
+      skipBlockingTrain: true,
+    });
 
     const welcomePrompt = `You are an elite AI Co-Founder greeting the founder (${userName}) opening a new strategy session.
 Using the business dossier and live telemetry below, formulate a warm, razor-sharp, peer-to-peer opening greeting (max 2 concise sentences) and 3-4 context-specific high-ROI starter commands tailored specifically to what this business needs right now.
@@ -327,17 +329,21 @@ Output STRICTLY valid JSON:
 }`;
 
     try {
-      const llmRes = await LlmGatewayService.execute({
-        workspaceId,
-        module: 'sanjaya',
-        tier: 'fast',
-        prompt: welcomePrompt,
-        systemInstruction: 'You are an elite AI Co-Founder and Corporate Strategist. Output strictly valid JSON.',
-        jsonResponse: true,
-        maxOutputTokens: 600,
-        temperature: 0.3,
-        timeoutMs: 10000,
-      });
+      const llmRes = await Promise.race([
+        LlmGatewayService.execute({
+          workspaceId,
+          module: 'sanjaya',
+          tier: 'fast',
+          prompt: welcomePrompt,
+          systemInstruction: 'You are an elite AI Co-Founder and Corporate Strategist. Output strictly valid JSON.',
+          jsonResponse: true,
+          maxOutputTokens: 450,
+          temperature: 0.3,
+          timeoutMs: 2500,
+          maxCascadeAttempts: 1,
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('WELCOME_SLA_TIMEOUT')), 2800)),
+      ]);
 
       const parsed = llmRes?.parsedJson;
       if (parsed && (parsed.spokenText || parsed.detailedMessage)) {

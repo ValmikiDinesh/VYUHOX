@@ -959,6 +959,83 @@ router.put('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAcce
   }
 });
 
+// Static / Fixed GET endpoints must be registered BEFORE parametric /:workspaceId route
+// GET /api/strategy/market-radar - Universal Business Taxonomy & Market Intelligence Radar from MongoDB
+router.get('/market-radar', authMiddleware, async (req, res) => {
+  try {
+    const marketIntelligence = await MarketIntelligence.find().sort({ lastStudiedAt: -1 }).lean();
+    return res.json({
+      success: true,
+      count: marketIntelligence.length,
+      categories: marketIntelligence,
+      lastSwept: new Date(),
+    });
+  } catch (error) {
+    console.error('[StrategyRoutes] Market radar error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/strategy/master-brain/status - Global VYUHOX Master Multi-Intelligence Brain Telemetry
+router.get('/master-brain/status', authMiddleware, async (req, res) => {
+  try {
+    const overview = await vyuhoxMasterBrain.getMasterBrainOverview();
+    return res.json(overview);
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/strategy/employee-roles - Universal Corporate Roles Framework
+router.get('/employee-roles', authMiddleware, (req, res) => {
+  try {
+    const roles = [
+      {
+        id: 'FOUNDER_CEO',
+        title: 'Founder & Chief Executive Officer (CEO)',
+        echelon: 'EXECUTIVE_LEADERSHIP',
+        coreResponsibilities: ['Company vision', 'Capital allocation', 'Go-to-market direction'],
+        aiAgentMapping: { name: 'Alexander', role: 'Autonomous Chief Revenue & Strategy Executive' },
+      },
+      {
+        id: 'CHIEF_FINANCIAL_OFFICER',
+        title: 'Chief Financial Officer (CFO)',
+        echelon: 'EXECUTIVE_LEADERSHIP',
+        coreResponsibilities: ['Pipeline orchestration', 'Margin guardrails', 'Monetization structures'],
+        aiAgentMapping: { name: 'Marcus', role: 'Autonomous Chief Financial Officer & Margin Guardian' },
+      },
+      {
+        id: 'INBOUND_PHONE_CLOSER',
+        title: 'Inbound Speed-to-Lead Phone Closer',
+        echelon: 'SALES_REVENUE',
+        coreResponsibilities: ['Sub-45 second call speed-to-lead', 'Budget and timeline qualification', 'Securing consultations'],
+        aiAgentMapping: { name: 'Maya', role: 'Sub-800ms Conversational AI Voice Closer' },
+      },
+      {
+        id: 'OUTBOUND_ENTERPRISE_SDR',
+        title: 'Outbound Sales Development Representative (SDR)',
+        echelon: 'SALES_REVENUE',
+        coreResponsibilities: ['Target buyer account verification', 'Multi-touch outbound email/social sequences', 'Delivering qualified executive meetings'],
+        aiAgentMapping: { name: 'Sarah', role: 'Autonomous Outbound Prospecting SDR' },
+      },
+      {
+        id: 'CHIEF_MARKETING_OFFICER',
+        title: 'Chief Marketing & Content Officer (CMO)',
+        echelon: 'MARKETING_CREATIVE',
+        coreResponsibilities: ['Multi-platform ad creative', 'High-converting landing page copy', 'Omnichannel nurturing'],
+        aiAgentMapping: { name: 'Ethan', role: 'Autonomous Chief Marketing & Growth Architect' },
+      },
+    ];
+    return res.json({
+      success: true,
+      count: roles.length,
+      roles,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/strategy/:workspaceId - Retrieve active GTM strategy & business plan document
 router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
@@ -1189,21 +1266,7 @@ router.post('/onboard-no-website', authMiddleware, verifyWorkspaceAccess('worksp
   }
 });
 
-// GET /api/strategy/market-radar - Universal Business Taxonomy & Market Intelligence Radar from MongoDB
-router.get('/market-radar', authMiddleware, async (req, res) => {
-  try {
-    const marketIntelligence = await MarketIntelligence.find().sort({ lastStudiedAt: -1 }).lean();
-    return res.json({
-      success: true,
-      count: marketIntelligence.length,
-      categories: marketIntelligence,
-      lastSwept: new Date(),
-    });
-  } catch (error) {
-    console.error('[StrategyRoutes] Market radar error:', error);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-});
+// Note: GET /market-radar registered cleanly above /:workspaceId to avoid parametric route shadowing.
 
 // POST /api/strategy/market-radar/sweep - Query live Market Intelligence state
 router.post('/market-radar/sweep', authMiddleware, async (req, res) => {
@@ -1482,66 +1545,6 @@ router.post('/train-brain', authMiddleware, verifyWorkspaceAccess('workspaceId')
       success: true,
       message: 'Business Brain successfully trained and tuned. Telemetry synced with VYUHOX Master Brain.',
       brain,
-    });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// GET /api/strategy/master-brain/status - Global VYUHOX Master Multi-Intelligence Brain Telemetry
-router.get('/master-brain/status', authMiddleware, async (req, res) => {
-  try {
-    const overview = await vyuhoxMasterBrain.getMasterBrainOverview();
-    return res.json(overview);
-  } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
-  }
-});
-
-// GET /api/strategy/employee-roles - Universal Corporate Roles Framework
-router.get('/employee-roles', authMiddleware, (req, res) => {
-  try {
-    const roles = [
-      {
-        id: 'FOUNDER_CEO',
-        title: 'Founder & Chief Executive Officer (CEO)',
-        echelon: 'EXECUTIVE_LEADERSHIP',
-        coreResponsibilities: ['Company vision', 'Capital allocation', 'Go-to-market direction'],
-        aiAgentMapping: { name: 'Horizon', role: 'Autonomous Executive AI Strategist' },
-      },
-      {
-        id: 'CHIEF_REVENUE_OFFICER',
-        title: 'Chief Revenue Officer (CRO)',
-        echelon: 'EXECUTIVE_LEADERSHIP',
-        coreResponsibilities: ['Pipeline orchestration', 'Margin guardrails', 'Monetization structures'],
-        aiAgentMapping: { name: 'Marcus', role: 'Autonomous Chief Financial Officer & Margin Guardian' },
-      },
-      {
-        id: 'INBOUND_PHONE_CLOSER',
-        title: 'Inbound Speed-to-Lead Phone Closer',
-        echelon: 'SALES_REVENUE',
-        coreResponsibilities: ['Sub-45 second call speed-to-lead', 'Budget and timeline qualification', 'Securing consultations'],
-        aiAgentMapping: { name: 'Maya Vance', role: 'Sub-800ms Conversational AI Voice Closer' },
-      },
-      {
-        id: 'OUTBOUND_ENTERPRISE_SDR',
-        title: 'Outbound Sales Development Representative (SDR)',
-        echelon: 'SALES_REVENUE',
-        coreResponsibilities: ['Target buyer account verification', 'Multi-touch outbound email/social sequences', 'Delivering qualified executive meetings'],
-        aiAgentMapping: { name: 'Sarah Cole', role: 'Autonomous Outbound Prospecting SDR' },
-      },
-      {
-        id: 'DIRECT_RESPONSE_COPYWRITER',
-        title: 'Direct-Response Advertising Copywriter',
-        echelon: 'MARKETING_CREATIVE',
-        coreResponsibilities: ['Psychological ad headlines', 'High-converting landing page copy', 'Email nurturing sequences'],
-        aiAgentMapping: { name: 'CopyPulse', role: 'Psychological Copy & Conversion Hook Specialist' },
-      },
-    ];
-    return res.json({
-      success: true,
-      count: roles.length,
-      roles,
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

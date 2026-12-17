@@ -23,11 +23,14 @@ import {
   Upload,
   Plus,
   Trash2,
+  Lock,
+  UserCheck,
 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import SurfaceCard from '../components/ui/SurfaceCard';
 import StatusPill from '../components/ui/StatusPill';
 import { api } from '../services/api';
+import { authStorage } from '../services/authStorage';
 
 export default function SettingsWalletView({
   activeWorkspace,
@@ -194,6 +197,77 @@ export default function SettingsWalletView({
     fetchBrandKit();
     return () => { isMounted = false; };
   }, [activeWorkspace?._id]);
+
+  // Operator Account Profile & Password Rotation State
+  const portal = authStorage.getPortalFromPath();
+  const initialAccountUser = authStorage.getUser(portal) || {};
+  const [accountName, setAccountName] = useState(initialAccountUser.name || '');
+  const [accountPhone, setAccountPhone] = useState(initialAccountUser.mobileNumber || '');
+  const [accountCompany, setAccountCompany] = useState(initialAccountUser.companyName || activeWorkspace?.name || '');
+  const [accountSaveMsg, setAccountSaveMsg] = useState('');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwChangeMsg, setPwChangeMsg] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const handleSaveAccountProfile = async (e) => {
+    e.preventDefault();
+    setIsSavingProfile(true);
+    setAccountSaveMsg('');
+    try {
+      const res = await api.updateProfile({
+        name: accountName,
+        mobileNumber: accountPhone,
+        companyName: accountCompany,
+      });
+      if (res?.success && res.user) {
+        authStorage.setUser(res.user, portal);
+        setAccountSaveMsg('Operator profile updated cleanly.');
+      } else {
+        setAccountSaveMsg(`Error: ${res?.message || 'Unable to save profile.'}`);
+      }
+    } catch (err) {
+      setAccountSaveMsg(`Error: ${err.message}`);
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handleChangeAccountPassword = async (e) => {
+    e.preventDefault();
+    setPwChangeMsg('');
+    if (!newPassword || newPassword.length < 8) {
+      setPwChangeMsg('Error: New password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwChangeMsg('Error: New password and confirmation do not match.');
+      return;
+    }
+    setIsChangingPassword(true);
+    try {
+      const res = await api.changePassword({ currentPassword, newPassword });
+      if (res?.success) {
+        if (res.token) {
+          const curUser = authStorage.getUser(portal);
+          authStorage.setSession(res.token, curUser, activeWorkspace, portal);
+        }
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        setPwChangeMsg('Password rotated cleanly. Older sessions revoked.');
+      } else {
+        setPwChangeMsg(`Error: ${res?.message || 'Unable to change password.'}`);
+      }
+    } catch (err) {
+      setPwChangeMsg(`Error: ${err.message}`);
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   const handleSaveBrandKit = async (e) => {
     if (e) e.preventDefault();
@@ -364,6 +438,7 @@ export default function SettingsWalletView({
           { id: 'strategy', label: 'Strategy & Onboarding', icon: Globe },
           { id: 'brand_voice', label: 'Brand Voice & Proof Library', icon: Sparkles },
           { id: 'brand_kit', label: 'Visual Brand Kit', icon: Palette },
+          { id: 'account', label: 'Account & Security', icon: Lock },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeSubTab === tab.id;
@@ -377,9 +452,9 @@ export default function SettingsWalletView({
                 gap: '8px',
                 padding: '8px 16px',
                 borderRadius: '8px',
-                border: 'none',
+                border: isActive ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
                 background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
-                color: isActive ? '#FFFFFF' : 'var(--vy-text-secondary)',
+                color: isActive ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.8125rem',
                 fontWeight: isActive ? '700' : '500',
                 cursor: 'pointer',
@@ -1867,6 +1942,197 @@ export default function SettingsWalletView({
             </form>
           )}
         </SurfaceCard>
+      )}
+
+      {/* SUBTAB 7: OPERATOR ACCOUNT PROFILE & PASSWORD ROTATION */}
+      {activeSubTab === 'account' && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
+          <SurfaceCard style={{ padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <UserCheck size={17} style={{ color: 'var(--vy-accent-primary)' }} />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--vy-text-primary)' }}>
+                  Operator Profile
+                </h3>
+                <div style={{ fontSize: '0.76rem', color: 'var(--vy-text-secondary)' }}>
+                  {initialAccountUser.email || 'Authenticated Account'}
+                </div>
+              </div>
+            </div>
+
+            {accountSaveMsg && (
+              <div
+                style={{
+                  marginBottom: '14px',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  background: accountSaveMsg.startsWith('Error') ? 'rgba(229,72,77,0.12)' : 'var(--vy-accent-soft)',
+                  color: accountSaveMsg.startsWith('Error') ? 'var(--vy-status-danger)' : 'var(--vy-status-live)',
+                  border: accountSaveMsg.startsWith('Error') ? '1px solid rgba(229,72,77,0.35)' : '1px solid var(--vy-border-accent)',
+                }}
+              >
+                {accountSaveMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveAccountProfile} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={accountName}
+                  onChange={(e) => setAccountName(e.target.value)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  Mobile Number
+                </label>
+                <input
+                  type="text"
+                  value={accountPhone}
+                  onChange={(e) => setAccountPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  Organization / Company
+                </label>
+                <input
+                  type="text"
+                  value={accountCompany}
+                  onChange={(e) => setAccountCompany(e.target.value)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isSavingProfile}
+                className="btn-primary"
+                style={{ padding: '10px 18px', borderRadius: '8px', alignSelf: 'flex-start' }}
+              >
+                <Save size={15} />
+                <span>{isSavingProfile ? 'Saving Profile...' : 'Save Operator Profile'}</span>
+              </button>
+            </form>
+          </SurfaceCard>
+
+          <SurfaceCard style={{ padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+              <div
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '9px',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Lock size={17} style={{ color: 'var(--vy-accent-primary)' }} />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--vy-text-primary)' }}>
+                  Rotate Account Password
+                </h3>
+                <div style={{ fontSize: '0.76rem', color: 'var(--vy-text-secondary)' }}>
+                  Bcrypt verification • Automatic older session revocation
+                </div>
+              </div>
+            </div>
+
+            {pwChangeMsg && (
+              <div
+                style={{
+                  marginBottom: '14px',
+                  padding: '9px 12px',
+                  borderRadius: '8px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  background: pwChangeMsg.startsWith('Error') ? 'rgba(229,72,77,0.12)' : 'var(--vy-accent-soft)',
+                  color: pwChangeMsg.startsWith('Error') ? 'var(--vy-status-danger)' : 'var(--vy-status-live)',
+                  border: pwChangeMsg.startsWith('Error') ? '1px solid rgba(229,72,77,0.35)' : '1px solid var(--vy-border-accent)',
+                }}
+              >
+                {pwChangeMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleChangeAccountPassword} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="••••••••"
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  New Password (minimum 8 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
+                  Confirm New Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  style={{ width: '100%' }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isChangingPassword}
+                className="btn-primary"
+                style={{ padding: '10px 18px', borderRadius: '8px', alignSelf: 'flex-start' }}
+              >
+                <Shield size={15} />
+                <span>{isChangingPassword ? 'Rotating Password...' : 'Update Password'}</span>
+              </button>
+            </form>
+          </SurfaceCard>
+        </div>
       )}
     </div>
   );

@@ -10,6 +10,8 @@ import {
   Server,
   Cpu,
   Terminal,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
@@ -30,6 +32,8 @@ export default function AdminAuthPage({
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showAdminKey, setShowAdminKey] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -332,19 +336,41 @@ export default function AdminAuthPage({
                 {renderSafeIcon(Lock, { size: 15, color: 'var(--vy-text-tertiary)' })}
               </div>
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="current-password"
                 placeholder="••••••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 style={{
                   width: '100%',
                   paddingLeft: '38px',
+                  paddingRight: '38px',
                   height: '42px',
                   fontSize: '0.875rem',
                   boxSizing: 'border-box',
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--vy-text-tertiary)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {renderSafeIcon(showPassword ? EyeOff : Eye, { size: 15 })}
+              </button>
             </div>
           </div>
 
@@ -365,7 +391,9 @@ export default function AdminAuthPage({
                 {renderSafeIcon(Key, { size: 15, color: 'var(--vy-accent-hi)' })}
               </div>
               <input
-                type="password"
+                type={showAdminKey ? 'text' : 'password'}
+                name="admin-master-key"
+                autoComplete="one-time-code"
                 required
                 placeholder="Enter master security key"
                 value={formData.adminKey}
@@ -373,12 +401,33 @@ export default function AdminAuthPage({
                 style={{
                   width: '100%',
                   paddingLeft: '38px',
+                  paddingRight: '38px',
                   height: '42px',
                   fontSize: '0.875rem',
                   boxSizing: 'border-box',
                   borderColor: 'var(--vy-border-accent)',
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setShowAdminKey((prev) => !prev)}
+                aria-label={showAdminKey ? 'Hide security key' : 'Show security key'}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--vy-text-tertiary)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {renderSafeIcon(showAdminKey ? EyeOff : Eye, { size: 15 })}
+              </button>
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted)', marginTop: '6px' }}>
               Protected by multi-tenant RBAC and server-verified JWT authentication.
