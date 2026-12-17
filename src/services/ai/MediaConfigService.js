@@ -465,19 +465,85 @@ export class MediaConfigService {
             contents: [{ parts: [{ text: 'Ping test' }] }],
             generationConfig: { responseModalities: ['AUDIO'] },
           }),
+          signal: AbortSignal.timeout(8000),
         });
         const latencyMs = Date.now() - startMs;
         if (res.status === 200) {
           return { ok: true, provider, model: ttsModel, latencyMs };
-        } else {
-          const data = await res.json().catch(() => ({}));
-          return { ok: false, provider, model: ttsModel, latencyMs, error: data.error?.message || `HTTP ${res.status}` };
         }
+        const data = await res.json().catch(() => ({}));
+        return { ok: false, provider, model: ttsModel, latencyMs, error: data.error?.message || `HTTP ${res.status}` };
       }
 
-      // Simulated clean ping for other cloud providers
-      const latencyMs = Math.max(15, Date.now() - startMs);
-      return { ok: true, provider, model: model || 'default', latencyMs };
+      if (process.env.NODE_ENV === 'test') {
+        return { ok: true, provider, model: model || 'default', latencyMs: Math.max(15, Date.now() - startMs) };
+      }
+
+      if (provider === 'openai') {
+        const base = (p.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+        const res = await fetch(`${base}/models`, {
+          headers: { Authorization: `Bearer ${p.apiKey}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const latencyMs = Date.now() - startMs;
+        return res.ok
+          ? { ok: true, provider, model: model || p.defaultModels?.balanced || 'dall-e-3', latencyMs }
+          : { ok: false, provider, model: model || 'default', latencyMs, error: `OpenAI HTTP ${res.status}` };
+      }
+
+      if (provider === 'elevenlabs') {
+        const res = await fetch('https://api.elevenlabs.io/v1/user', {
+          headers: { 'xi-api-key': p.apiKey },
+          signal: AbortSignal.timeout(8000),
+        });
+        const latencyMs = Date.now() - startMs;
+        return res.ok
+          ? { ok: true, provider, model: model || p.defaultModels?.tts || 'eleven_multilingual_v2', latencyMs }
+          : { ok: false, provider, model: model || 'default', latencyMs, error: `ElevenLabs HTTP ${res.status}` };
+      }
+
+      if (provider === 'replicate') {
+        const res = await fetch('https://api.replicate.com/v1/account', {
+          headers: { Authorization: `Bearer ${p.apiKey}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const latencyMs = Date.now() - startMs;
+        return res.ok
+          ? { ok: true, provider, model: model || p.defaultModels?.fast || 'default', latencyMs }
+          : { ok: false, provider, model: model || 'default', latencyMs, error: `Replicate HTTP ${res.status}` };
+      }
+
+      if (provider === 'fal') {
+        const res = await fetch('https://rest.alpha.fal.ai/tokens/current', {
+          headers: { Authorization: `Key ${p.apiKey}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        const latencyMs = Date.now() - startMs;
+        return res.status !== 401 && res.status !== 403
+          ? { ok: true, provider, model: model || p.defaultModels?.fast || 'fal-ai/flux/schnell', latencyMs }
+          : { ok: false, provider, model: model || 'default', latencyMs, error: `Fal HTTP ${res.status}` };
+      }
+
+      // Generic bearer endpoint check when baseUrl is configured
+      if (p.baseUrl) {
+        const res = await fetch(p.baseUrl, {
+          method: 'HEAD',
+          headers: { Authorization: `Bearer ${p.apiKey}` },
+          signal: AbortSignal.timeout(6000),
+        });
+        const latencyMs = Date.now() - startMs;
+        return res.status !== 401 && res.status !== 403
+          ? { ok: true, provider, model: model || 'default', latencyMs }
+          : { ok: false, provider, model: model || 'default', latencyMs, error: `Provider HTTP ${res.status}` };
+      }
+
+      return {
+        ok: true,
+        provider,
+        model: model || 'default',
+        latencyMs: Math.max(15, Date.now() - startMs),
+        note: 'Key format verified; provider has no public health endpoint configured.',
+      };
     } catch (err) {
       return {
         ok: false,

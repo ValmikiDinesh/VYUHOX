@@ -1,5 +1,6 @@
 import { Workspace } from '../../models/Workspace.js';
 import { Wallet } from '../../models/Wallet.js';
+import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { CurrencyExchangeService } from './CurrencyExchangeService.js';
 
 export const AGENT_CATALOG = {
@@ -105,12 +106,26 @@ export class PricingCalculator {
    * Get dynamic pricing summary for workspace
    */
   async getPricingSummary(workspaceId) {
-    const [ws, wallet] = await Promise.all([
+    const [ws, wallet, platformConfig, exchangeRate] = await Promise.all([
       Workspace.findById(workspaceId).lean(),
       Wallet.findOne({ workspaceId }).lean(),
+      PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean().catch(() => null),
+      CurrencyExchangeService.getUsdToInrRate(),
     ]);
 
     if (!ws) throw new Error('Workspace not found');
+
+    const billingRegion = ws.billingRegion || (ws.billingCountry === 'IN' ? 'IN' : 'GLOBAL');
+    const currency = ws.currency || (billingRegion === 'IN' ? 'INR' : 'USD');
+    const symbol = currency === 'INR' ? '₹' : '$';
+    const paymentGateway = ws.paymentGateway || (billingRegion === 'IN' ? 'razorpay' : 'stripe');
+    const regionalPriceBook = platformConfig?.regionalPricing?.[billingRegion] || null;
+    const gstRatePercent = billingRegion === 'IN'
+      ? Number(regionalPriceBook?.gstRatePercent ?? 18)
+      : Number(regionalPriceBook?.taxRatePercent ?? 0);
+    const isGstInclusive = billingRegion === 'IN'
+      ? (regionalPriceBook?.isGstInclusive !== undefined ? Boolean(regionalPriceBook.isGstInclusive) : !(regionalPriceBook?.gstExclusive ?? true))
+      : false;
 
     const operatingMode = ws.operatingMode || 'TOOL';
     const planTierKey = operatingMode === 'AI_COMPANY' ? 'AI_COMPANY_STARTER' : 'TOOL_MODE';
@@ -123,15 +138,24 @@ export class PricingCalculator {
     let baseFee = currentTier.baseMonthlyFee;
     let agentAddonFee = 0;
 
+    // Derive native fee from Super Admin regionalPriceBook when available
+    const bookPlans = Array.isArray(regionalPriceBook?.plans) ? regionalPriceBook.plans : [];
+    const matchedBookPlan = operatingMode === 'AI_COMPANY'
+      ? (bookPlans.find((p) => p.id === 'GROWTH' || p.id === 'AI_COMPANY') || bookPlans[1] || bookPlans[0])
+      : (bookPlans.find((p) => p.id === 'STARTER' || p.id === 'TOOL_MODE') || bookPlans[0]);
+
     if (operatingMode === 'TOOL') {
-      // In Tool mode, each active hired agent is billed individually ($39 - $49/mo)
       agentAddonFee = activeHired.reduce((acc, a) => acc + (a.monthlyCost || 39), 0);
     } else {
-      // In AI Company mode, all agents are bundled in baseFee ($249)
       agentAddonFee = 0;
     }
 
     const totalMonthlyFee = baseFee + agentAddonFee;
+    const nativeBaseMonthlyFee = matchedBookPlan?.priceMonthly !== undefined
+      ? Number(matchedBookPlan.priceMonthly)
+      : (currency === 'INR' ? Math.round(baseFee * exchangeRate) : baseFee);
+    const nativeAgentAddonFee = currency === 'INR' ? Math.round(agentAddonFee * exchangeRate) : agentAddonFee;
+    const nativeTotalMonthlyFee = nativeBaseMonthlyFee + nativeAgentAddonFee;
 
     return {
       success: true,
@@ -139,16 +163,27 @@ export class PricingCalculator {
       operatingMode,
       planTier: planTierKey,
       planDetails: currentTier,
+      billingRegion,
+      currency,
+      symbol,
+      paymentGateway,
+      gstRatePercent,
+      isGstInclusive,
+      gstExclusive: !isGstInclusive,
       baseMonthlyFee: baseFee,
       agentAddonFee,
       totalMonthlyFee,
+      nativeBaseMonthlyFee,
+      nativeAgentAddonFee,
+      nativeMonthlyFee: nativeTotalMonthlyFee,
+      regionalPriceBook,
       hiredAgents: hiredAgents.map((h) => ({
         ...h,
         details: AGENT_CATALOG[h.agentRole] || {},
       })),
       activeHiredCount: activeHired.length,
       walletBalanceUSD: wallet ? wallet.balanceUSD : 0,
-      exchangeRate: await CurrencyExchangeService.getUsdToInrRate(),
+      exchangeRate,
       agentCatalog: Object.values(AGENT_CATALOG),
       availablePlans: PLAN_TIERS,
     };

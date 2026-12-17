@@ -8,6 +8,11 @@ import * as cheerio from 'cheerio';
 import { resolveGeoIntent } from '../middleware/geoPersonalization.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { PricingPlan } from '../models/PricingPlan.js';
+import { PublicInquiry } from '../models/PublicInquiry.js';
+import { Quote } from '../models/Quote.js';
+import { Workspace } from '../models/Workspace.js';
+import { SeoAuditReport } from '../models/SeoAuditReport.js';
+import { VerifiedReview } from '../models/VerifiedReview.js';
 import { LiveSeoCrawlerService } from '../services/seo/LiveSeoCrawlerService.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 
@@ -337,6 +342,7 @@ router.get('/pricing', async (req, res) => {
           paymentGateway: 'razorpay',
           gstRatePercent: 18,
           gstExclusive: true,
+          isGstInclusive: false,
           plans: [
             { id: 'STARTER', name: 'AI Starter', priceMonthly: 3999, priceAnnualMonthly: 3199, badge: 'Solo Founder', description: 'Autonomous SDR & Lead Discovery for Indian growth businesses.', features: ['500 Verified Leads / mo', 'Sanjaya AI Co-Founder', 'Social Studio Canvas & Reels', 'WhatsApp & Email Outreach'] },
             { id: 'GROWTH', name: 'Autonomous Growth', priceMonthly: 9999, priceAnnualMonthly: 7999, badge: 'Most Popular', description: 'Full 6-Agent AI Company C-Suite with Voice Closer.', features: ['2,500 Verified Leads / mo', 'Maya Vance AI Voice Closer', 'Meta & Google Ads Optimizer', 'AEO & SEO Studio Integration', 'Brand Voice & Proof Library'] },
@@ -360,6 +366,28 @@ router.get('/pricing', async (req, res) => {
           carrierRates: { verifiedLead: 0.20, voiceMinute: 0.15, whatsappMsg: 0.02, aiImage: 0.10, aiVideo: 0.60, aiVoiceover: 0.08 }
         });
 
+    const isGstInclusive = isIndia
+      ? (regionalBook.isGstInclusive !== undefined ? Boolean(regionalBook.isGstInclusive) : !(regionalBook.gstExclusive ?? true))
+      : false;
+    const gstExclusive = !isGstInclusive;
+    const taxRatePercent = isIndia ? Number(regionalBook.gstRatePercent ?? 18) : Number(regionalBook.taxRatePercent ?? 0);
+
+    const enrichedPlans = (regionalBook.plans || []).map((p) => {
+      const monthly = Number(p.priceMonthly ?? p.monthlyPrice ?? p.price ?? 0);
+      const annual = Number(p.priceAnnualMonthly ?? p.annualMonthly ?? monthly);
+      const calcTotal = (base) => {
+        if (!taxRatePercent || isGstInclusive) return Math.round(base * 100) / 100;
+        return Math.round(base * (1 + taxRatePercent / 100) * 100) / 100;
+      };
+      return {
+        ...p,
+        priceMonthly: monthly,
+        priceAnnualMonthly: annual,
+        monthlyWithTax: calcTotal(monthly),
+        annualMonthlyWithTax: calcTotal(annual),
+      };
+    });
+
     return res.json({
       success: true,
       country,
@@ -368,16 +396,182 @@ router.get('/pricing', async (req, res) => {
       currency: regionalBook.currency,
       symbol: regionalBook.symbol,
       paymentGateway: regionalBook.paymentGateway,
-      gstExclusive: regionalBook.gstExclusive ?? true,
-      gstRatePercent: regionalBook.gstRatePercent ?? (isIndia ? 18 : 0),
-      plans: regionalBook.plans || [],
+      isGstInclusive,
+      gstExclusive,
+      gstRatePercent: taxRatePercent,
+      taxRatePercent,
+      plans: enrichedPlans,
       topUpPacks: regionalBook.topUpPacks || [],
       carrierRates: regionalBook.carrierRates || {},
-      priceBook: regionalBook,
+      priceBook: { ...regionalBook, isGstInclusive, gstExclusive, plans: enrichedPlans },
     });
   } catch (error) {
     console.error('[PublicRoutes] Pricing error:', error);
     return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/public/contact
+ * Persists enterprise demo & sales inquiries from the public Contact page
+ */
+router.post('/contact', rateLimitIp, async (req, res) => {
+  try {
+    const {
+      fullName = '',
+      email = '',
+      company = '',
+      teamSize = '',
+      primaryInterest = '',
+      message = '',
+      country = 'IN',
+    } = req.body || {};
+
+    const cleanName = String(fullName).trim();
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanCompany = String(company).trim();
+
+    if (!cleanName || !cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !cleanCompany) {
+      return res.status(400).json({
+        success: false,
+        code: 'VALIDATION_ERROR',
+        message: 'Full name, valid business email, and company name are required.',
+      });
+    }
+
+    const inquiry = await PublicInquiry.create({
+      inquiryType: 'CONTACT',
+      fullName: cleanName,
+      email: cleanEmail,
+      company: cleanCompany,
+      teamSize: String(teamSize || '').trim(),
+      primaryInterest: String(primaryInterest || '').trim(),
+      message: String(message || '').trim().slice(0, 4000),
+      country: String(country || 'IN').toUpperCase(),
+      sourcePath: '/contact',
+      ipAddress: req.ip || '',
+    });
+
+    return res.status(201).json({
+      success: true,
+      inquiryId: inquiry._id,
+      message: 'Executive inquiry received and logged. Our enterprise architecture team will respond shortly.',
+    });
+  } catch (error) {
+    console.error('[PublicRoutes] Contact inquiry error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/public/newsletter
+ * Persists newsletter subscriptions from public site visitors
+ */
+router.post('/newsletter', rateLimitIp, async (req, res) => {
+  try {
+    const cleanEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_EMAIL',
+        message: 'Please provide a valid email address.',
+      });
+    }
+
+    const doc = await PublicInquiry.findOneAndUpdate(
+      { inquiryType: 'NEWSLETTER', email: cleanEmail },
+      {
+        $set: {
+          status: 'NEW',
+          country: String(req.body?.country || 'IN').toUpperCase(),
+          sourcePath: String(req.body?.sourcePath || '/').slice(0, 120),
+          ipAddress: req.ip || '',
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    return res.status(201).json({
+      success: true,
+      subscriptionId: doc._id,
+      message: 'Subscribed to VYUHOX Autonomous GTM intelligence updates.',
+    });
+  } catch (error) {
+    console.error('[PublicRoutes] Newsletter subscribe error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/public/quote/:quoteNumber
+ * Publicly resolves a regional quote summary & payment bridge status (zero internal PII leak)
+ */
+router.get('/quote/:quoteNumber', async (req, res) => {
+  try {
+    const quoteNumber = String(req.params.quoteNumber || '').trim();
+    if (!quoteNumber) {
+      return res.status(400).json({ success: false, message: 'quoteNumber is required' });
+    }
+    const quote = await Quote.findOne({ quoteNumber })
+      .populate('workspaceId', 'name domain branding billingRegion currency paymentGateway')
+      .lean();
+    if (!quote) {
+      return res.status(404).json({ success: false, message: 'Quote not found' });
+    }
+    if (quote.status === 'SENT') {
+      await Quote.updateOne({ _id: quote._id, status: 'SENT' }, { $set: { status: 'VIEWED', viewedAt: new Date() } }).catch(() => {});
+    }
+    return res.json({
+      success: true,
+      quote: {
+        quoteNumber: quote.quoteNumber,
+        title: quote.title,
+        lineItems: quote.lineItems,
+        subtotal: quote.subtotal,
+        taxRatePercent: quote.taxRatePercent,
+        taxAmount: quote.taxAmount,
+        totalAmount: quote.totalAmount,
+        currency: quote.currency,
+        paymentGateway: quote.paymentGateway,
+        status: quote.status === 'SENT' ? 'VIEWED' : quote.status,
+        paymentLinkUrl: quote.paymentLinkUrl,
+        linkStatus: quote.metadata?.linkStatus || 'LINK_READY',
+        businessName: quote.workspaceId?.name || 'VYUHOX Partner',
+        validUntil: quote.validUntil,
+        paidAt: quote.paidAt,
+      },
+    });
+  } catch (error) {
+    console.error('[PublicRoutes] Quote lookup error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/public/llms/:slug
+ * Public /llms.txt manifest for a workspace, enriching AI crawler discoverability with VerifiedReviews
+ */
+router.get('/llms/:slug', async (req, res) => {
+  try {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    const ws = await Workspace.findOne({ slug }).lean();
+    if (!ws) {
+      return res.status(404).type('text/plain').send('# Not Found\nWorkspace llms.txt not found.');
+    }
+    const [latestAudit, reviewStats] = await Promise.all([
+      SeoAuditReport.findOne({ workspaceId: ws._id }).sort({ createdAt: -1 }).lean(),
+      VerifiedReview.aggregate([
+        { $match: { workspaceId: ws._id, verified: true } },
+        { $group: { _id: '$workspaceId', reviewCount: { $sum: 1 }, averageRating: { $avg: '$rating' } } },
+      ]),
+    ]);
+    let content = latestAudit?.llmsTxt?.content || `# ${ws.name}\n\n> ${ws.businessModelDescription || ws.industry || 'Official AI Knowledge Manifest'}\n\n- Website: ${ws.businessUrl || (ws.domain ? `https://${ws.domain}` : '')}\n- Region: ${ws.billingRegion} (${ws.currency})`;
+    if (reviewStats?.[0]?.reviewCount > 0) {
+      content += `\n\n## Verified Customer Authority\n- Average Rating: ${reviewStats[0].averageRating.toFixed(2)} / 5.0\n- Verified Reviews: ${reviewStats[0].reviewCount}`;
+    }
+    return res.status(200).type('text/markdown; charset=utf-8').send(content);
+  } catch (error) {
+    return res.status(500).type('text/plain').send(`# Error\n${error.message}`);
   }
 });
 

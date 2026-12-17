@@ -68,11 +68,18 @@ export default function PhoneInputWithCountry({
   required = true,
   placeholder = '98765 43210',
   id = 'phone-input',
+  defaultCountry = null,
 }) {
   const [selectedCountry, setSelectedCountry] = useState(() => {
-    const defaultIso = detectDefaultCountry();
+    const defaultIso = defaultCountry || detectDefaultCountry();
     return POPULAR_COUNTRIES.find((c) => c.iso === defaultIso) || POPULAR_COUNTRIES[0];
   });
+
+  useEffect(() => {
+    if (!defaultCountry || value) return;
+    const matched = POPULAR_COUNTRIES.find((c) => c.iso === defaultCountry);
+    if (matched) setSelectedCountry(matched);
+  }, [defaultCountry]);
 
   const [rawNumber, setRawNumber] = useState('');
   const [isOpen, setIsOpen] = useState(false);

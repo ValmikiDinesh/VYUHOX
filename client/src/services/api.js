@@ -534,29 +534,6 @@ export const api = {
   },
 
   // Scraper & Waterfall Enrichment (Phase 3)
-  startScraper: async (workspaceId, params) => {
-    const res = await authedFetch(`${API_BASE}/scraper/start`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
-      body: JSON.stringify({ ...params, workspaceId }),
-    });
-    return res.json();
-  },
-  getScraperStatus: async (workspaceIdOrJobId, maybeJobId) => {
-    const jobId = maybeJobId || workspaceIdOrJobId;
-    const wsId = maybeJobId ? workspaceIdOrJobId : authStorage.getActiveWsId();
-    const headers = wsId ? getAuthHeaders({ 'x-workspace-id': wsId }) : getAuthHeaders();
-    const res = await authedFetch(`${API_BASE}/scraper/status/${jobId}`, { headers });
-    return res.json();
-  },
-  executeBulkAction: async (workspaceId, leadIds, action, targetStage) => {
-    const res = await authedFetch(`${API_BASE}/leads/bulk-action`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-workspace-id': workspaceId },
-      body: JSON.stringify({ leadIds, action, targetStage }),
-    });
-    return res.json();
-  },
   approveAndSendLead: async (workspaceId, leadId, data = {}) => {
     const res = await authedFetch(`${API_BASE}/leads/${leadId}/approve-and-send`, {
       method: 'POST',
@@ -1240,51 +1217,11 @@ export const api = {
     const res = await authedFetch(`${API_BASE}/billing/summary?workspaceId=${workspaceId}`);
     return res.json();
   },
-  switchOperatingMode: async (data) => {
-    const res = await authedFetch(`${API_BASE}/billing/switch-mode`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
-  hireAgent: async (data) => {
-    const res = await authedFetch(`${API_BASE}/billing/hire-agent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    return res.json();
-  },
   estimateTeamSizing: async (data) => {
     const res = await authedFetch(`${API_BASE}/billing/estimate-team`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
-    });
-    return res.json();
-  },
-
-  // Auth
-  login: async (credentials) => {
-    const res = await authedFetch(`${API_BASE}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credentials),
-    });
-    return res.json();
-  },
-  register: async (userData) => {
-    const res = await authedFetch(`${API_BASE}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(userData),
-    });
-    return res.json();
-  },
-  getMe: async (token) => {
-    const res = await authedFetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
     });
     return res.json();
   },
@@ -1730,31 +1667,6 @@ export const api = {
   getSanjayaProactiveBrief: async (workspaceId = null) => {
     const query = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
     return safeFetchJson(`${API_BASE}/sanjaya/proactive-brief${query}`);
-  },
-  getPublicPricing: async (country = 'IN') => {
-    return safeFetchJson(`${API_BASE}/public/pricing?country=${encodeURIComponent(country)}`);
-  },
-
-  // Generic HTTP helpers (Axios-compatible)
-  get: async (url) => {
-    const data = await safeFetchJson(url);
-    return { data };
-  },
-  post: async (url, body) => {
-    const data = await safeFetchJson(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {}),
-    });
-    return { data };
-  },
-  put: async (url, body) => {
-    const data = await safeFetchJson(url, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body || {}),
-    });
-    return { data };
   },
 
   // Super Admin GTM Governance APIs (4 Pillars)
@@ -2301,6 +2213,48 @@ export const api = {
   getWeeklyBrief: async (wsId) => {
     return safeFetchJson(`${API_BASE}/strategy/weekly-brief`, {
       headers: getAuthHeaders(wsId ? { 'x-workspace-id': wsId } : {}),
+    });
+  },
+  submitPublicContact: async (payload) => {
+    return safeFetchJson(`${API_BASE}/public/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  subscribeNewsletter: async (payload) => {
+    return safeFetchJson(`${API_BASE}/public/newsletter`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getPublicQuote: async (quoteNumber) => {
+    return safeFetchJson(`${API_BASE}/public/quote/${encodeURIComponent(quoteNumber)}`);
+  },
+  getAdminStorageHealth: async () => {
+    return safeFetchJson(`${API_BASE}/admin/storage-health`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminLedger: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/billing/ledger${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  updateAdminUserStatus: async (userId, isActive) => {
+    return safeFetchJson(`${API_BASE}/auth/admin/users/${userId}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ isActive }),
+    });
+  },
+  superadminManageWorkspace: async (workspaceId, payload) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${workspaceId}/superadmin-manage`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
     });
   },
 };

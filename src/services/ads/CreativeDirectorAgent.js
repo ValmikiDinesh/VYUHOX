@@ -207,14 +207,16 @@ Return STRICTLY a JSON object with this exact structure:
       // Pre-Flight Schema Validator & Self-Repair on Generated Variations
       if (strategyResult && Array.isArray(strategyResult.variations)) {
         for (const variation of strategyResult.variations) {
+          const resolvedHeadlines = variation.googleHeadlines || variation.headlines || [variation.headline, 'Schedule Consultation'];
+          const resolvedDescriptions = variation.googleDescriptions || variation.descriptions || [variation.primaryText || variation.description, 'Direct founder advisory support.'];
           const check = AdPayloadSchemaValidator.validate(platform, {
             campaignName: strategyResult.campaignName || 'Campaign',
             objective,
             headline: variation.headline,
-            headlines: variation.headlines || [variation.headline, 'Premium Quality Solutions', 'Schedule Consultation'],
-            descriptions: variation.descriptions || [variation.primaryText || variation.description, 'Direct founder advisory support.'],
+            headlines: resolvedHeadlines,
+            descriptions: resolvedDescriptions,
             callToAction: variation.callToAction,
-          });
+          }, { currency: businessContext?.currency || 'USD' });
           if (!check.valid) {
             if (platform.includes('GOOGLE') && variation.headline && variation.headline.length > 30) {
               variation.headline = variation.headline.substring(0, 30);

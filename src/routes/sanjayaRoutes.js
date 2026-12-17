@@ -20,6 +20,7 @@ import { Appointment } from '../models/Appointment.js';
 import { AutonomyGovernanceService } from '../services/governance/AutonomyGovernanceService.js';
 import { CoFounderIntelligenceService } from '../services/ai/CoFounderIntelligenceService.js';
 import { CampaignOrchestratorService } from '../services/ai/CampaignOrchestratorService.js';
+import { CurrencyExchangeService } from '../services/billing/CurrencyExchangeService.js';
 
 const router = express.Router();
 
@@ -152,7 +153,8 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
     const currencySymbol = currency === 'INR' ? '₹' : '$';
     const balance = wallet ? (wallet.balanceUSD || 0) : 0;
     const isIndia = currency === 'INR' || workspace?.billingRegion === 'IN';
-    const nativeBalance = isIndia ? Math.round(balance * 83) : Number(balance.toFixed(2));
+    const fxRate = isIndia ? await CurrencyExchangeService.getUsdToInrRate().catch(() => 83.5) : 1;
+    const nativeBalance = isIndia ? Math.round(balance * fxRate) : Number(balance.toFixed(2));
     const formattedBalance = isIndia ? `₹${nativeBalance.toLocaleString('en-IN')}` : `$${nativeBalance.toFixed(2)}`;
     const pendingTotal = pendingCampaigns + pendingSocial;
 
@@ -196,7 +198,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
           ? `Technical health and schema readiness is at ${score}%. Optimize metadata and verify /llms.txt for ChatGPT and Perplexity visibility.`
           : 'Website has not been audited for AI search readiness (ChatGPT, Perplexity, Gemini).',
         oneClickPrompt: 'Run full technical website crawl and generate AEO schema pack',
-        targetTab: 'seo',
+        targetTab: 'seo-aeo',
       });
     }
 
@@ -276,7 +278,7 @@ router.get('/proactive-brief', authMiddleware, verifyWorkspaceAccess('workspaceI
         metricLabel: '100% Nominal',
         insight: `CRM pipeline active, campaigns running smoothly, and workspace health is optimal for ${workspace?.name || 'your enterprise'}.`,
         oneClickPrompt: 'Analyze this week\'s pipeline velocity and conversion bottlenecks',
-        targetTab: 'overview',
+        targetTab: 'dashboard',
       });
     }
 

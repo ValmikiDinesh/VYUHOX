@@ -402,7 +402,7 @@ export default function SanjayaVoiceCommander({
                   id: 'welcome',
                   role: 'sanjaya',
                   title: 'Sanjaya • AI Co-Founder',
-                  message: w.welcomeMessage || w.greeting || 'Welcome back. Let us review pipeline velocity and growth moves.',
+                  message: w.welcomeMessage || w.greeting || w.spokenText || w.detailedMessage || 'Welcome back. Let us review pipeline velocity and growth moves.',
                   action: null,
                   llmTelemetry: w.llmTelemetry,
                   timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -932,8 +932,8 @@ export default function SanjayaVoiceCommander({
         let llmTel = null;
         try {
           const wRes = await api.getSanjayaWelcome(activeWorkspace._id);
-          if (wRes?.success && wRes.welcomeMessage) {
-            welcomeMsg = wRes.welcomeMessage;
+          if (wRes?.success && (wRes.welcomeMessage || wRes.spokenText || wRes.detailedMessage)) {
+            welcomeMsg = wRes.welcomeMessage || wRes.spokenText || wRes.detailedMessage;
             llmTel = wRes.llmTelemetry;
           }
         } catch (e) {}
@@ -1242,7 +1242,7 @@ export default function SanjayaVoiceCommander({
       if (onNavigateTab) onNavigateTab('voice');
       if (onRefreshData) onRefreshData();
     } else if (action === 'SEND_MESSAGES') {
-      if (onNavigateTab) onNavigateTab('messaging');
+      if (onNavigateTab) onNavigateTab('inbox');
       if (onRefreshData) onRefreshData();
     } else if (action === 'SWITCH_MODE' && onToggleOperatingMode) {
       const mode = data?.targetMode || (action === 'SWITCH_MODE' ? 'AI_COMPANY' : null);
@@ -1267,7 +1267,7 @@ export default function SanjayaVoiceCommander({
       if (onNavigateTab) onNavigateTab('leads');
       if (onRefreshData) onRefreshData();
     } else if (action === 'EXECUTE_GROWTH_PLAN') {
-      if (onNavigateTab) onNavigateTab('evolution');
+      if (onNavigateTab) onNavigateTab('ai-software-org');
       if (onRefreshData) onRefreshData();
     } else if (action === 'GOVERNANCE_CONTROL') {
       if (onNavigateTab) onNavigateTab('ai-company');

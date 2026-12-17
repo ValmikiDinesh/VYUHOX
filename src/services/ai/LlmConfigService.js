@@ -403,6 +403,9 @@ export class LlmConfigService {
           target.defaultModels = target.defaultModels || {};
           target.defaultModels.fast = incoming.defaultModel;
           target.defaultModels.balanced = incoming.defaultModel;
+          if (!incoming.defaultModels?.deep) {
+            target.defaultModels.deep = incoming.defaultModel;
+          }
         }
         if (incoming.defaultModels && typeof incoming.defaultModels === 'object') {
           target.defaultModels = {
@@ -432,21 +435,23 @@ export class LlmConfigService {
 
     const tierDefs = payload.tierDefaults || payload.routing?.tierDefaults;
     if (tierDefs && typeof tierDefs === 'object') {
-      const normalizeTier = (val, fallbackProvider, fallbackModel) => {
-        if (!val) return { provider: fallbackProvider, model: fallbackModel };
+      const existingTiers = doc.llmConfig.routing.tierDefaults || {};
+      const normalizeTier = (val, existingTier, fallbackProvider, fallbackModel) => {
+        const baseProvider = existingTier?.provider || fallbackProvider;
+        if (!val) return { provider: baseProvider, model: existingTier?.model || fallbackModel };
         if (typeof val === 'string') {
-          return { provider: fallbackProvider, model: val };
+          return { provider: baseProvider, model: val.trim() || fallbackModel };
         }
         return {
-          provider: val.provider || fallbackProvider,
-          model: val.model || fallbackModel,
+          provider: val.provider || baseProvider,
+          model: val.model || existingTier?.model || fallbackModel,
         };
       };
 
       doc.llmConfig.routing.tierDefaults = {
-        fast: normalizeTier(tierDefs.fast, 'gemini', 'gemini-3.5-flash-lite'),
-        balanced: normalizeTier(tierDefs.balanced, 'gemini', 'gemini-4-hydrogen'),
-        deep: normalizeTier(tierDefs.deep, 'gemini', 'gemini-4-carbon'),
+        fast: normalizeTier(tierDefs.fast, existingTiers.fast, 'gemini', 'gemini-3.1-flash-lite'),
+        balanced: normalizeTier(tierDefs.balanced, existingTiers.balanced, 'gemini', 'gemini-3.5-flash-lite'),
+        deep: normalizeTier(tierDefs.deep, existingTiers.deep, 'gemini', 'gemini-3.5-flash-lite'),
       };
     }
 

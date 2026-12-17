@@ -104,7 +104,7 @@ export default function HomePage({
       .then((res) => {
         if (!active || !res?.success || !Array.isArray(res.plans) || res.plans.length === 0) return;
         const lowest = res.plans.reduce((min, p) => {
-          const m = Number(p.monthlyPrice ?? p.price ?? Infinity);
+          const m = Number(p.priceMonthly ?? p.monthlyPrice ?? p.price ?? Infinity);
           return Number.isFinite(m) && m > 0 && m < min ? m : min;
         }, Infinity);
         if (Number.isFinite(lowest)) {

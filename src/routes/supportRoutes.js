@@ -178,7 +178,7 @@ router.get('/attachment/:filename', authMiddleware, async (req, res) => {
         'attachments.fileUrl': new RegExp(escapeRegExp(safeFilename)),
       });
 
-      if (!authorizedTicket && req.user?.role !== 'workspace_owner') {
+      if (!authorizedTicket) {
         return res.status(403).json({ success: false, message: 'Forbidden: You do not have authorization to view this support attachment.' });
       }
     }
@@ -381,7 +381,7 @@ router.put('/tickets/:id', authMiddleware, requireSuperAdmin, async (req, res) =
         amountUSD: credited,
         description: `Support Resolution Credit (Ticket #${ticket.ticketNumber}): ${adminNotes || 'Platform Compensation'}`,
         referenceId: refId,
-        gateway: 'SUPERADMIN_DIRECT',
+        gateway: 'MANUAL_SUPERADMIN',
         actorType: 'SUPERADMIN',
         actorId: req.user._id,
         metadata: { ticketNumber: ticket.ticketNumber, actorEmail: adminEmail },

@@ -20,6 +20,7 @@ import { Lead } from '../../models/Lead.js';
 import { CallLog } from '../../models/CallLog.js';
 import { UniversalBusinessContext } from '../ai/UniversalBusinessContext.js';
 import { LlmGatewayService } from '../ai/LlmGatewayService.js';
+import { calendarService } from '../calendar/CalendarService.js';
 
 export class InboundVoiceReceptionistService {
   /**
@@ -30,10 +31,12 @@ export class InboundVoiceReceptionistService {
     callerPhone,
     callerName,
     transcript,
+    userTranscript,
     requestedSlotIso,
     history = [],
   }) {
     if (!workspaceId) throw new Error('workspaceId is required');
+    const effectiveTranscript = transcript || userTranscript || '';
 
     const config = await RevenuePlaybookConfig.findOne({ workspaceId }).lean();
     const receptionistConfig = config?.inboundVoiceReceptionist || {};
@@ -72,7 +75,7 @@ Your primary mission:
 }`;
 
     const prompt = `Caller: ${callerName || 'Prospective Client'} (${callerPhone || 'Unknown'})
-Recent Transcript: ${transcript}
+Recent Transcript: ${effectiveTranscript}
 Prior Conversation Turns: ${JSON.stringify(history.slice(-4))}
 Generate the receptionist response now in JSON.`;
 
@@ -129,10 +132,10 @@ Generate the receptionist response now in JSON.`;
         const durationMinutes = receptionistConfig.slotDurationMinutes || 30;
         const slotEnd = new Date(slotStart.getTime() + durationMinutes * 60 * 1000);
 
-        // Check for any conflicting appointments in this workspace
+        // Check for any conflicting appointments in this workspace (including RESCHEDULED)
         const existingConflict = await Appointment.findOne({
           workspaceId,
-          status: { $ne: 'CANCELLED' },
+          status: { $in: ['SCHEDULED', 'CONFIRMED', 'RESCHEDULED'] },
           startTime: { $lt: slotEnd },
           endTime: { $gt: slotStart },
         });
@@ -146,7 +149,6 @@ Generate the receptionist response now in JSON.`;
           ];
           parsed.replyText += ` That specific slot is currently occupied. Would ${new Date(suggestedSlots[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} or ${new Date(suggestedSlots[1]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} work for you instead?`;
         } else {
-          bookingStatus = 'CONFIRMED';
           // Upsert CRM Lead
           let lead = null;
           if (callerPhone) {
@@ -164,26 +166,37 @@ Generate the receptionist response now in JSON.`;
             );
           }
 
-          // Create real Appointment
-          appointment = await Appointment.create({
-            workspaceId,
-            leadId: lead?._id || null,
-            title: `Executive Discovery with ${callerName || callerPhone || 'Inbound Prospect'}`,
-            description: `Booked by 24/7 Inbound Voice Receptionist (${voiceName}). Intent: ${parsed.intent}`,
-            startTime: slotStart,
-            endTime: slotEnd,
-            durationMinutes,
-            status: 'CONFIRMED',
-            provider: 'INTERNAL',
-            attendeeName: callerName || 'Inbound Caller',
-            attendeeEmail: callerPhone
-              ? `caller-${callerPhone.replace(/[^\d]/g, '')}@inbound.vyuhox.com`
-              : 'caller@inbound.vyuhox.com',
-            attendeePhone: callerPhone || '',
-            hostName: `${context.businessName} Founding Team`,
-          });
-
-          parsed.replyText += ` Your discovery consultation has been confirmed for ${slotStart.toLocaleDateString()} at ${slotStart.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+          // Delegate to CalendarService.bookAppointment for atomic lock & slotLockKey safety
+          try {
+            const booked = await calendarService.bookAppointment({
+              workspaceId,
+              leadId: lead?._id || null,
+              title: `Executive Discovery with ${callerName || callerPhone || 'Inbound Prospect'}`,
+              description: `Booked by 24/7 Inbound Voice Receptionist (${voiceName}). Intent: ${parsed.intent}`,
+              startTime: slotStart.toISOString(),
+              endTime: slotEnd.toISOString(),
+              attendeeName: callerName || 'Inbound Caller',
+              attendeeEmail: callerPhone
+                ? `caller-${callerPhone.replace(/[^\d]/g, '')}@inbound.vyuhox.com`
+                : 'caller@inbound.vyuhox.com',
+              attendeePhone: callerPhone || '',
+              bookedBy: 'AI_VOICE_RECEPTIONIST',
+            });
+            appointment = booked.appointment;
+            bookingStatus = 'CONFIRMED';
+            parsed.replyText += ` Your discovery consultation has been confirmed for ${slotStart.toLocaleDateString()} at ${slotStart.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+          } catch (bookErr) {
+            if (bookErr?.statusCode === 409) {
+              bookingStatus = 'CONFLICT_ALTERNATIVES_OFFERED';
+              suggestedSlots = [
+                new Date(slotEnd.getTime() + 15 * 60 * 1000).toISOString(),
+                new Date(slotEnd.getTime() + 60 * 60 * 1000).toISOString(),
+              ];
+              parsed.replyText += ` That specific slot was just reserved. Would ${new Date(suggestedSlots[0]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} or ${new Date(suggestedSlots[1]).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} work for you instead?`;
+            } else {
+              throw bookErr;
+            }
+          }
         }
       }
     }
@@ -204,7 +217,7 @@ Generate the receptionist response now in JSON.`;
           $push: {
             transcript: {
               $each: [
-                { role: 'user', content: transcript || '', timestamp: new Date() },
+                { role: 'user', content: effectiveTranscript, timestamp: new Date() },
                 { role: 'assistant', content: parsed.replyText, timestamp: new Date() },
               ],
             },

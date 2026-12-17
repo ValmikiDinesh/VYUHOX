@@ -17,6 +17,7 @@
 import { Quote } from '../../models/Quote.js';
 import { Workspace } from '../../models/Workspace.js';
 import { Lead } from '../../models/Lead.js';
+import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { PlaybookExecutionLog } from '../../models/PlaybookExecutionLog.js';
 import { RevenuePlaybookConfig } from '../../models/RevenuePlaybookConfig.js';
 import { AutonomousPlaybookEngine } from './AutonomousPlaybookEngine.js';
@@ -36,21 +37,44 @@ export class QuotePaymentBridgeService {
    */
   static async createQuote(workspaceId, quoteData) {
     if (!workspaceId) throw new Error('workspaceId is required');
-    if (!quoteData.leadId) throw new Error('leadId is required');
 
-    const workspace = await Workspace.findById(workspaceId).lean();
+    const [workspace, platformCfg] = await Promise.all([
+      Workspace.findById(workspaceId).lean(),
+      PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean().catch(() => null),
+    ]);
     if (!workspace) throw new Error('Workspace not found');
 
-    const lead = await Lead.findOne({ _id: quoteData.leadId, workspaceId }).lean();
-    if (!lead) throw new Error('Lead not found in this workspace');
+    let lead = null;
+    if (quoteData.leadId) {
+      lead = await Lead.findOne({ _id: quoteData.leadId, workspaceId }).lean();
+      if (!lead) throw new Error('Lead not found in this workspace');
+    } else if (quoteData.clientName || quoteData.clientEmail || quoteData.clientPhone) {
+      const normEmail = quoteData.clientEmail ? String(quoteData.clientEmail).trim().toLowerCase() : '';
+      const normPhone = quoteData.clientPhone ? String(quoteData.clientPhone).trim() : '';
+      if (normEmail) lead = await Lead.findOne({ workspaceId, email: normEmail }).lean();
+      if (!lead && normPhone) lead = await Lead.findOne({ workspaceId, phone: normPhone }).lean();
+      if (!lead) {
+        lead = (await Lead.create({
+          workspaceId,
+          name: String(quoteData.clientName || 'Quote Client').trim(),
+          email: normEmail,
+          phone: normPhone,
+          source: 'Manual',
+          stage: 'Qualified',
+        })).toObject();
+      }
+    } else {
+      throw new Error('leadId is required');
+    }
 
     // Strict Regional Currency & Gateway Inheritance
     const billingRegion = workspace.billingRegion || (workspace.billingCountry === 'IN' ? 'IN' : 'GLOBAL');
     const currency = workspace.currency || (billingRegion === 'IN' ? 'INR' : 'USD');
     const paymentGateway = workspace.paymentGateway || (currency === 'INR' ? 'razorpay' : 'stripe');
 
-    // Calculate line items, subtotal, and tax
-    const lineItems = (quoteData.lineItems || []).map((item) => {
+    // Calculate line items, subtotal, and tax (accept both lineItems and items)
+    const rawItems = Array.isArray(quoteData.lineItems) ? quoteData.lineItems : (Array.isArray(quoteData.items) ? quoteData.items : []);
+    const lineItems = rawItems.map((item) => {
       const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
       const unit = Number(item.unitPrice) >= 0 ? Number(item.unitPrice) : 0;
       return {
@@ -71,9 +95,11 @@ export class QuotePaymentBridgeService {
     }
 
     const subtotal = parseFloat(lineItems.reduce((acc, item) => acc + item.amount, 0).toFixed(2));
-    
-    // In India region, GST is strictly 18% standard
-    const taxRatePercent = currency === 'INR' ? 18 : 0;
+
+    // Read tax rate dynamically from Super Admin Regional Price Book
+    const taxRatePercent = currency === 'INR'
+      ? Number(platformCfg?.regionalPricing?.IN?.gstRatePercent ?? 18)
+      : Number(platformCfg?.regionalPricing?.GLOBAL?.taxRatePercent ?? 0);
     const taxAmount = parseFloat(((subtotal * taxRatePercent) / 100).toFixed(2));
     const totalAmount = parseFloat((subtotal + taxAmount).toFixed(2));
 

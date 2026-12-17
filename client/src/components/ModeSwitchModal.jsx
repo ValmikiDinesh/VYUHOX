@@ -20,11 +20,17 @@ export default function ModeSwitchModal({
   currentMode,
   onSwitchMode,
   onOpenAgentStore,
+  currency = 'USD',
+  exchangeRate = null,
 }) {
   const [selectedMode, setSelectedMode] = useState(currentMode || 'TOOL');
   const [switching, setSwitching] = useState(false);
 
   if (!isOpen) return null;
+
+  const isINR = currency === 'INR';
+  const rate = Number(exchangeRate) > 1 ? Number(exchangeRate) : 83.5;
+  const fmtFee = (usd) => isINR ? `₹${Math.round(usd * rate).toLocaleString('en-IN')}` : `$${usd}`;
 
   const handleConfirmSwitch = async () => {
     if (selectedMode === currentMode) {
@@ -124,7 +130,7 @@ export default function ModeSwitchModal({
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
-                    $49<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
+                    {fmtFee(49)}<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
                   </div>
                   <div style={{ fontSize: '0.675rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>+ Usage Wallet</div>
                 </div>
@@ -143,7 +149,7 @@ export default function ModeSwitchModal({
                   'In-browser WebRTC Phone Dialer',
                   'Omnichannel WhatsApp, Telegram & Email AI Hub',
                   'Meta & Google Ads Campaign Manager',
-                  'Modular "Hire As You Grow" Agent option ($39/mo)',
+                  'Modular "Hire As You Grow" Agent option',
                 ].map((feat, idx) => (
                   <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: 'var(--vy-text-secondary)' }}>
                     <CheckCircle2 size={13} color='var(--vy-accent-primary)' style={{ flexShrink: 0 }} />
@@ -198,9 +204,9 @@ export default function ModeSwitchModal({
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: '#10B981' }}>
-                    $249<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
+                    {fmtFee(249)}<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
                   </div>
-                  <div style={{ fontSize: '0.675rem', color: '#10B981', fontWeight: '700' }}>Save $66/mo vs individual</div>
+                  <div style={{ fontSize: '0.675rem', color: '#10B981', fontWeight: '700' }}>Save {fmtFee(66)}/mo vs individual</div>
                 </div>
               </div>
 

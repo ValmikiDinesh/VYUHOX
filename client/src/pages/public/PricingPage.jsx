@@ -61,10 +61,15 @@ export default function PricingPage({
   const locale = isINR ? 'en-IN' : 'en-US';
   const plans = Array.isArray(pricingData?.plans) ? pricingData.plans : [];
   const carrierRates = pricingData?.carrierRates || null;
-  const gstNote =
-    isINR && pricingData?.gstExclusive
-      ? `+ ${pricingData?.gstRatePercent ?? 18}% GST • Razorpay (UPI / Cards)`
-      : 'Billed via Stripe in USD';
+  const gstRate = pricingData?.gstRatePercent ?? 18;
+  const isGstInclusive = pricingData?.isGstInclusive ?? !(pricingData?.gstExclusive ?? true);
+  const gstNote = isINR
+    ? (isGstInclusive
+        ? `Incl. ${gstRate}% GST • Razorpay (UPI / Cards)`
+        : `+ ${gstRate}% GST • Razorpay (UPI / Cards)`)
+    : ((pricingData?.taxRatePercent || 0) > 0
+        ? `+ ${pricingData.taxRatePercent}% Tax • Stripe (USD)`
+        : 'Billed via Stripe in USD');
 
   const formatNativePrice = (amount) => {
     const num = Number(amount);

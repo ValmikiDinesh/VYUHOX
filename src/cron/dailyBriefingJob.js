@@ -16,6 +16,10 @@ import { Workspace } from '../models/Workspace.js';
 import { Lead } from '../models/Lead.js';
 import { AdCampaign } from '../models/AdCampaign.js';
 import { Appointment } from '../models/Appointment.js';
+import { Quote } from '../models/Quote.js';
+import { Message } from '../models/Message.js';
+import { CallLog } from '../models/CallLog.js';
+import { LlmUsageLog } from '../models/LlmUsageLog.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { LeadScraperService } from '../services/LeadScraperService.js';
 import { MetaMarketingService } from '../services/ads/MetaMarketingService.js';
@@ -31,19 +35,22 @@ export class DailyBriefingJob {
     const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
     // Fetch real metrics
-    const [leads24h, totalLeads, demos24h, campaigns] = await Promise.all([
+    const [leads24h, totalLeads, demos24h, campaigns, openQuotes] = await Promise.all([
       Lead.countDocuments({ workspaceId, createdAt: { $gte: oneDayAgo } }),
       Lead.countDocuments({ workspaceId }),
       Appointment.countDocuments({ workspaceId, createdAt: { $gte: oneDayAgo } }),
       AdCampaign.find({ workspaceId, status: 'ACTIVE' }).lean(),
+      Quote.find({ workspaceId, status: { $in: ['DRAFT', 'SENT', 'VIEWED'] } }).select('totalAmount').lean(),
     ]);
 
     const activeCampaignCount = campaigns.length;
     const blendedRoas = campaigns.length > 0
-      ? (campaigns.reduce((sum, c) => sum + (c.metrics?.roas || 3.5), 0) / campaigns.length).toFixed(2)
-      : '3.80';
+      ? (campaigns.reduce((sum, c) => sum + (c.metrics?.roas || 0), 0) / campaigns.length).toFixed(2)
+      : '0.00';
 
-    const pipelineValue = (totalLeads * 1250) + (demos24h * 5000);
+    const pipelineValue = openQuotes.reduce((sum, q) => sum + (Number(q.totalAmount) || 0), 0);
+    const currencyCode = ws.currency || (ws.billingRegion === 'IN' ? 'INR' : 'USD');
+    const currencySymbol = currencyCode === 'INR' ? '₹' : '$';
 
     const hasStrategy = !!ws.currentStrategyId;
     const isColdStart = (totalLeads === 0 && !hasStrategy);
@@ -61,7 +68,7 @@ METRICS (Last 24 Hours):
 - Demos Booked on Calendar: ${demos24h}
 - Active Paid Ad Campaigns: ${activeCampaignCount}
 - Blended Ad ROAS: ${activeCampaignCount > 0 ? blendedRoas + 'x' : '0.00x (No campaigns active)'}
-- Estimated Active Pipeline Value: $${pipelineValue.toLocaleString()}
+- Estimated Active Pipeline Value (${currencyCode}): ${currencySymbol}${pipelineValue.toLocaleString()}
 
 TASK:
 1. Write a 2-sentence executive summary highlighting current status, top opportunities and growth bottlenecks.
@@ -158,12 +165,42 @@ OUTPUT JSON:
    * Generates global intelligence briefing for Super Admin
    */
   static async generateSuperAdminGlobalBriefing(io = null) {
-    const workspaces = await Workspace.find().lean();
-    const totalTenants = workspaces.length;
-    const totalLeads = await Lead.countDocuments();
-    const totalAppointments = await Appointment.countDocuments();
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const [
+      workspaces,
+      totalLeads,
+      leads24h,
+      emailsSent24h,
+      callsCompleted24h,
+      demosBooked24h,
+      totalAppointments,
+      activeCampaigns,
+      llmStats24h,
+      openQuotes,
+    ] = await Promise.all([
+      Workspace.find().select('_id onboardingCompleted').lean(),
+      Lead.countDocuments(),
+      Lead.countDocuments({ createdAt: { $gte: oneDayAgo } }),
+      Message.countDocuments({ direction: 'OUTBOUND', createdAt: { $gte: oneDayAgo } }),
+      CallLog.countDocuments({ createdAt: { $gte: oneDayAgo } }),
+      Appointment.countDocuments({ createdAt: { $gte: oneDayAgo } }),
+      Appointment.countDocuments(),
+      AdCampaign.find({ status: 'ACTIVE' }).select('metrics').lean(),
+      LlmUsageLog.aggregate([
+        { $match: { createdAt: { $gte: oneDayAgo } } },
+        { $group: { _id: null, costUSD: { $sum: '$estimatedCostUSD' } } },
+      ]),
+      Quote.find({ status: { $in: ['SENT', 'VIEWED'] } }).select('totalAmount').lean(),
+    ]);
 
-    const summary = `Platform-wide health synthesis across ${totalTenants} tenant workspaces. Outbound acquisition velocity holds at ${totalLeads.toLocaleString()} cumulative leads prospect with ${totalAppointments} demos converted. Zero tenant churn flags identified in the last 24-hour cycle.`;
+    const totalTenants = workspaces.length;
+    const pipelineValueUSD = openQuotes.reduce((acc, q) => acc + (Number(q.totalAmount) || 0), 0);
+    const blendedRoas = activeCampaigns.length > 0
+      ? Number((activeCampaigns.reduce((acc, c) => acc + (c.metrics?.roas || 0), 0) / activeCampaigns.length).toFixed(2))
+      : 0;
+    const platformWholesaleCostUSD = Number((llmStats24h?.[0]?.costUSD || 0).toFixed(4));
+
+    const summary = `Platform-wide live telemetry across ${totalTenants} tenant workspaces: ${totalLeads.toLocaleString()} cumulative leads (${leads24h} in last 24h), ${emailsSent24h} outbound messages, ${callsCompleted24h} voice calls, and ${totalAppointments} appointments (${demosBooked24h} in last 24h).`;
 
     const globalBriefing = await AiBriefing.create({
       workspaceId: workspaces[0]?._id,
@@ -171,14 +208,14 @@ OUTPUT JSON:
       title: 'Global Platform Intelligence & Multi-Tenant Revenue Briefing',
       executiveSummary: summary,
       kpiSnapshot: {
-        leadsScraped24h: 340,
-        emailsSent24h: 1840,
-        callsCompleted24h: 96,
-        demosBooked24h: 18,
-        pipelineValueUSD: 184500,
-        blendedRoas: 4.12,
+        leadsScraped24h: leads24h,
+        emailsSent24h,
+        callsCompleted24h,
+        demosBooked24h,
+        pipelineValueUSD,
+        blendedRoas,
         churnRiskTenantsCount: 0,
-        platformWholesaleCostUSD: 42.60,
+        platformWholesaleCostUSD,
       },
       actionCards: [
         {

@@ -1273,9 +1273,9 @@ export default function RevenuePlaybooksStudio({
                             </span>
                           </td>
                           <td style={{ padding: '14px 16px', fontSize: '0.78rem' }}>
-                            {q.paymentLink ? (
+                            {(q.paymentLinkUrl || q.paymentLink) ? (
                               <a
-                                href={q.paymentLink}
+                                href={q.paymentLinkUrl || q.paymentLink}
                                 target="_blank"
                                 rel="noreferrer"
                                 style={{
@@ -1444,7 +1444,7 @@ export default function RevenuePlaybooksStudio({
                               {log.playbookKey}
                             </div>
                             <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-gold)' }}>
-                              {log.autonomyLevel} • {log.channel}
+                              {log.metadata?.autonomy || log.autonomyLevel || 'L3'} • {log.channel}
                             </div>
                           </td>
                           <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
@@ -1474,7 +1474,7 @@ export default function RevenuePlaybooksStudio({
                             </span>
                           </td>
                           <td style={{ padding: '14px 16px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {log.generatedContent?.body || log.blockReason || '—'}
+                            {log.generatedMessage || log.generatedContent?.body || log.metadata?.dncReason || log.blockReason || '—'}
                           </td>
                           <td style={{ padding: '14px 16px', textAlign: 'right' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
@@ -2103,7 +2103,7 @@ export default function RevenuePlaybooksStudio({
                     lineHeight: 1.5,
                   }}
                 >
-                  {selectedLogForModal.generatedContent?.body || selectedLogForModal.blockReason || 'No body content'}
+                  {selectedLogForModal.generatedMessage || selectedLogForModal.generatedContent?.body || selectedLogForModal.metadata?.dncReason || selectedLogForModal.blockReason || 'No body content'}
                 </div>
               </div>
 

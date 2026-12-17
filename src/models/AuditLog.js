@@ -32,6 +32,8 @@ const auditLogSchema = new mongoose.Schema(
         'LLM_CONFIG_UPDATED',
         'SUPPORT_TICKET_RESOLVED',
         'GOVERNANCE_UPDATED',
+        'BILLING_REGION_OVERRIDE',
+        'REGIONAL_PRICING_UPDATED',
       ],
     },
     targetWorkspaceId: {

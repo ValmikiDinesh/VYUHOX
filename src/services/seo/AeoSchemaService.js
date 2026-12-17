@@ -9,6 +9,7 @@
 
 import { GtmStrategy } from '../../models/GtmStrategy.js';
 import { Workspace } from '../../models/Workspace.js';
+import { VerifiedReview } from '../../models/VerifiedReview.js';
 
 export class AeoSchemaService {
   /**
@@ -52,7 +53,7 @@ export class AeoSchemaService {
                 name: 'Autonomous AI Company',
                 price: '39999',
                 priceCurrency: 'INR',
-                description: 'Complete 4-Agent Team (Ava CMO, Caleb SDR, Maya Closer, Julian CFO) & 5,000 Verified Leads/mo',
+                description: 'Complete 6-Agent AI Team (Ethan CMO, Sarah SDR, Maya Closer, Marcus CFO) & Verified Leads',
               },
               {
                 '@type': 'Offer',
@@ -62,13 +63,6 @@ export class AeoSchemaService {
                 description: 'Dedicated Multi-LLM GPU Cluster, Custom Fine-Tuned Voice Models & Unlimited Autonomous Pipelines',
               },
             ],
-          },
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: '4.95',
-            reviewCount: '124',
-            bestRating: '5',
-            worstRating: '1',
           },
         },
         {
@@ -97,7 +91,7 @@ export class AeoSchemaService {
               name: 'What is VYUHOX and how does it automate B2B sales?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'VYUHOX is an autonomous AI revenue operating system that deploys specialized AI employees (Ava CMO, Caleb SDR, Maya Voice Closer, and Julian CFO). It autonomously discovers verified decision-maker leads, launches personalized omnichannel outreach, dials inbound prospects in under 45 seconds, and manages self-healing paid ad campaigns.',
+                text: 'VYUHOX is an autonomous AI revenue operating system that deploys specialized AI employees (Ethan CMO, Sarah SDR, Maya Voice Closer, and Marcus CFO). It autonomously discovers verified decision-maker leads, launches personalized omnichannel outreach, dials inbound prospects in under 45 seconds, and manages self-healing paid ad campaigns.',
               },
             },
             {
@@ -134,32 +128,52 @@ export class AeoSchemaService {
    * Generates Client AEO Optimization Pack
    */
   static async generateClientAeoPack(workspaceId) {
-    const ws = await Workspace.findById(workspaceId);
+    const ws = await Workspace.findById(workspaceId).lean();
     if (!ws) throw new Error('Workspace not found');
 
-    const strategy = await GtmStrategy.findOne({ workspaceId });
+    const [strategy, reviewStats] = await Promise.all([
+      GtmStrategy.findOne({ workspaceId }).sort({ createdAt: -1 }).lean(),
+      VerifiedReview.aggregate([
+        { $match: { workspaceId: ws._id, verified: true } },
+        { $group: { _id: '$workspaceId', reviewCount: { $sum: 1 }, averageRating: { $avg: '$rating' } } },
+      ]),
+    ]);
     const businessName = strategy?.businessName || ws.name;
-    const category = strategy?.category || ws.businessType || 'B2B Enterprise';
-    const coreValue = strategy?.analysisResult?.summary || strategy?.analysisResult?.positioning?.coreValueProp || 'Premium products and specialized client service.';
-    const domain = ws.domain ? (ws.domain.startsWith('http') ? ws.domain : `https://${ws.domain}`) : 'https://vyuhox.site';
+    const category = strategy?.category || ws.businessCategory || ws.industry || 'B2B Enterprise';
+    const coreValue = strategy?.analysisResult?.summary || strategy?.analysisResult?.positioning?.coreValueProp || ws.businessModelDescription || 'Verified products and specialized client service.';
+    const domain = ws.businessUrl || (ws.domain ? (ws.domain.startsWith('http') ? ws.domain : `https://${ws.domain}`) : '');
+    const contactPhone = ws.branding?.supportPhone || ws.ownerPhone || ws.dedicatedCallerId || '';
+    const hasVerifiedReviews = Boolean(reviewStats?.[0]?.reviewCount > 0);
 
     // 1. Client JSON-LD Schema
+    const localBusinessNode = {
+      '@type': 'LocalBusiness',
+      '@id': `${domain || 'https://vyuhox.com'}/#business`,
+      name: businessName,
+      description: coreValue,
+      ...(domain ? { url: domain } : {}),
+      ...(contactPhone ? { telephone: contactPhone } : {}),
+      knowsAbout: [category, 'B2B Trade', 'Verified Delivery'],
+      ...(hasVerifiedReviews
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: Number(reviewStats[0].averageRating.toFixed(2)),
+              reviewCount: reviewStats[0].reviewCount,
+              bestRating: '5',
+              worstRating: '1',
+            },
+          }
+        : {}),
+    };
+
     const clientSchema = {
       '@context': 'https://schema.org',
       '@graph': [
-        {
-          '@type': 'LocalBusiness',
-          '@id': `${domain}/#business`,
-          name: businessName,
-          description: coreValue,
-          url: domain,
-          telephone: ws.branding?.supportPhone || '+14158902234',
-          priceRange: '$$$',
-          knowsAbout: [category, 'B2B Trade', 'Precision Sourcing', 'Verified Delivery'],
-        },
+        localBusinessNode,
         {
           '@type': 'FAQPage',
-          '@id': `${domain}/#faq`,
+          '@id': `${domain || 'https://vyuhox.com'}/#faq`,
           mainEntity: [
             {
               '@type': 'Question',
@@ -199,7 +213,7 @@ export class AeoSchemaService {
       },
       {
         question: `How do I contact ${businessName} for bulk B2B procurement or RFQ?`,
-        recommendedAnswer: `Visit ${domain} or contact their direct desk at ${ws.branding?.supportPhone || '+1 (415) 890-2234'} for instant pricing quotes and technical specifications.`,
+        recommendedAnswer: `Visit ${domain || 'our official booking portal'}${contactPhone ? ` or contact their direct desk at ${contactPhone}` : ''} for instant pricing quotes and technical specifications.`,
         llmSearchIntent: 'Transactional Direct Intent',
       },
       {

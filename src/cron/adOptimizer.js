@@ -10,6 +10,8 @@
 import { AdCampaign } from '../models/AdCampaign.js';
 import { AdCreative } from '../models/AdCreative.js';
 import { AdOptimizationLog } from '../models/AdOptimizationLog.js';
+import { Workspace } from '../models/Workspace.js';
+import { AdSelfHealingService } from '../services/ads/AdSelfHealingService.js';
 
 let cronInterval = null;
 
@@ -26,6 +28,8 @@ export class AdOptimizerEngine {
     for (const campaign of campaigns) {
       try {
       const { _id, campaignName, dailyBudget, status, targetCpa = 35, metrics = {} } = campaign;
+      const ws = await Workspace.findById(campaign.workspaceId).select('currency billingRegion').lean().catch(() => null);
+      const currSym = (ws?.currency === 'INR' || ws?.billingRegion === 'IN') ? '₹' : '$';
       const spend = metrics.spend || campaign.totalSpend || 0;
       const conversions = metrics.conversions || 0;
       const roas = metrics.roas || 0;
@@ -47,7 +51,7 @@ export class AdOptimizerEngine {
           actionTaken: `Automatically paused campaign "${campaignName}"`,
           previousValue: 'ACTIVE',
           newValue: 'PAUSED',
-          rationale: `Ad spend ($${spend}) exceeded 2x target CPA ($${targetCpa * 2}) with zero verified conversions. Capital preserved.`,
+          rationale: `Ad spend (${currSym}${spend}) exceeded 2x target CPA (${currSym}${targetCpa * 2}) with zero verified conversions. Capital preserved.`,
           timestamp: new Date(),
         });
 
@@ -58,7 +62,7 @@ export class AdOptimizerEngine {
             rule: 'KILL_UNDERPERFORMER',
             campaignId: _id,
             log: logEntry,
-            message: `🛑 AI Optimizer killed underperformer: "${campaignName}" (Spend $${spend} > 2x Target CPA).`,
+            message: `🛑 AI Optimizer killed underperformer: "${campaignName}" (Spend ${currSym}${spend} > 2x Target CPA).`,
           });
           io.to(campaign.workspaceId.toString()).emit('ad:campaign_updated', { campaign });
         }
@@ -67,11 +71,11 @@ export class AdOptimizerEngine {
 
       // -------------------------------------------------------------
       // 2. 🚀 SCALE RULE
-      // If ROAS > 3.0x with > 5 conversions -> Increase daily budget by 15% (max $2,500 cap)
+      // If ROAS > 3.0x with > 5 conversions -> Increase daily budget by 15%
       // -------------------------------------------------------------
       if (status === 'ACTIVE' && roas >= 3.0 && conversions >= 5) {
         const oldBudget = dailyBudget;
-        const maxBudgetCap = 2500;
+        const maxBudgetCap = currSym === '₹' ? 200000 : 2500;
         const scaledBudget = Math.min(Math.round(oldBudget * 1.15), maxBudgetCap);
 
         if (scaledBudget > oldBudget) {
@@ -83,9 +87,9 @@ export class AdOptimizerEngine {
             workspaceId: campaign.workspaceId,
             campaignId: _id,
             ruleTriggered: 'SCALE_WINNER',
-            actionTaken: `Scaled daily budget from $${oldBudget} to $${scaledBudget} (+15%)`,
-            previousValue: `$${oldBudget}/day`,
-            newValue: `$${scaledBudget}/day`,
+            actionTaken: `Scaled daily budget from ${currSym}${oldBudget} to ${currSym}${scaledBudget} (+15%)`,
+            previousValue: `${currSym}${oldBudget}/day`,
+            newValue: `${currSym}${scaledBudget}/day`,
             rationale: `High-conviction performance detected: ROAS at ${roas}x with ${conversions} conversions. Capital aggressively scaled.`,
             timestamp: new Date(),
           });
@@ -97,7 +101,7 @@ export class AdOptimizerEngine {
               rule: 'SCALE_WINNER',
               campaignId: _id,
               log: logEntry,
-              message: `🚀 Scaled winner: "${campaignName}" daily budget +15% ($${oldBudget} ➔ $${scaledBudget}) with ${roas}x ROAS.`,
+              message: `🚀 Scaled winner: "${campaignName}" daily budget +15% (${currSym}${oldBudget} ➔ ${currSym}${scaledBudget}) with ${roas}x ROAS.`,
             });
             io.to(campaign.workspaceId.toString()).emit('ad:campaign_updated', { campaign });
           }
@@ -106,26 +110,23 @@ export class AdOptimizerEngine {
 
       // -------------------------------------------------------------
       // 3. 🔄 FATIGUE RULE
-      // If CTR < 1.0% -> Flag creative fatigued and generate/swap AI copy variant
+      // If CTR < 1.0% -> Flag creative fatigued and regenerate via AdSelfHealingService
       // -------------------------------------------------------------
       if (status === 'ACTIVE' && ctr < 1.0 && metrics.impressions > 500) {
         const creatives = await AdCreative.find({ campaignId: _id });
-        let updatedCreative = null;
+        const targetCr = creatives.find((cr) => !cr.isFatigued);
+        let healedResult = null;
 
-        for (const cr of creatives) {
-          if (!cr.isFatigued) {
-            cr.isFatigued = true;
-            const originalHeadline = cr.headline;
-            cr.headline = `⚡ [AI Refreshed] ${originalHeadline.replace(/\[.*?\]/g, '').trim()} — Zero Slippage Guaranteed`;
-            cr.ctrScore = 2.85; // Simulated post-refresh recovery score
-            await cr.save();
-            updatedCreative = cr;
-            break;
-          }
+        if (targetCr) {
+          targetCr.isFatigued = true;
+          await targetCr.save();
+          healedResult = await AdSelfHealingService.regenerateFatiguedCreative({
+            creativeId: targetCr._id,
+            workspaceId: campaign.workspaceId,
+            io,
+          }).catch(() => null);
         }
 
-        // Update campaign CTR score to reflect refreshed creative
-        campaign.metrics.ctr = 2.85;
         campaign.lastOptimizedAt = new Date();
         await campaign.save();
 
@@ -133,10 +134,12 @@ export class AdOptimizerEngine {
           workspaceId: campaign.workspaceId,
           campaignId: _id,
           ruleTriggered: 'SWAP_FATIGUED_CREATIVE',
-          actionTaken: `Swapped fatigued ad creative variant for "${campaignName}"`,
+          actionTaken: healedResult?.healedHeadline
+            ? `AI regenerated fatigued ad creative for "${campaignName}": "${healedResult.healedHeadline}"`
+            : `Flagged fatigued creative on "${campaignName}" for refresh`,
           previousValue: `CTR: ${ctr}% (Fatigued)`,
-          newValue: 'CTR: 2.85% (AI Refreshed Copy Variant)',
-          rationale: `Creative fatigue detected (CTR dropped to ${ctr}% < 1.0%). AI copy engine injected fresh pattern-interrupt hook.`,
+          newValue: healedResult?.healedHeadline ? `Fresh AI Copy (${healedResult.healedHeadline})` : 'Fatigue Flagged',
+          rationale: `Creative fatigue detected (CTR ${ctr}% < 1.0% over ${metrics.impressions} impressions). Invoked AdSelfHealingService.`,
           timestamp: new Date(),
         });
 
@@ -147,7 +150,7 @@ export class AdOptimizerEngine {
             rule: 'SWAP_FATIGUED_CREATIVE',
             campaignId: _id,
             log: logEntry,
-            message: `🔄 Swapped fatigued creative for "${campaignName}". AI refreshed copy injected.`,
+            message: `🔄 Refreshed fatigued creative for "${campaignName}".`,
           });
           io.to(campaign.workspaceId.toString()).emit('ad:campaign_updated', { campaign });
         }

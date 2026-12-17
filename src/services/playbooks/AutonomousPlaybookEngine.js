@@ -22,9 +22,14 @@ import { Quote } from '../../models/Quote.js';
 import { Lead } from '../../models/Lead.js';
 import { VerifiedReview } from '../../models/VerifiedReview.js';
 import { SeoAuditReport } from '../../models/SeoAuditReport.js';
+import { Conversation } from '../../models/Conversation.js';
+import { Message } from '../../models/Message.js';
 import { UniversalBusinessContext } from '../ai/UniversalBusinessContext.js';
 import { LlmGatewayService } from '../ai/LlmGatewayService.js';
 import { dncComplianceService } from '../compliance/DNCComplianceService.js';
+import { SMSService } from '../messaging/SMSService.js';
+import { WhatsAppService } from '../messaging/WhatsAppService.js';
+import { EmailSequenceService } from '../messaging/EmailSequenceService.js';
 
 export class AutonomousPlaybookEngine {
   /**
@@ -57,6 +62,134 @@ export class AutonomousPlaybookEngine {
       phone: lead.phone,
       email: lead.email,
     });
+  }
+
+  /**
+   * Helper: verify dailyMessageCap hasn't been reached for workspace
+   */
+  static async isDailyCapReached(workspaceId, config) {
+    const cap = Number(config?.dailyMessageCap || 100);
+    if (cap <= 0) return false;
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const todayCount = await PlaybookExecutionLog.countDocuments({
+      workspaceId,
+      status: 'EXECUTED',
+      executedAt: { $gte: startOfDay },
+    });
+    return todayCount >= cap;
+  }
+
+  /**
+   * Shared Playbook Outbound Dispatcher: sends via SMS/WhatsApp/Email & logs in Omnichannel Inbox
+   */
+  static async dispatchPlaybookDelivery(workspaceId, { lead, channel = 'SMS', message = '', subject = '' }) {
+    if (!message || !message.trim()) return { dispatched: false, status: 'EMPTY_MESSAGE' };
+
+    const targetChannel = String(channel || 'SMS').toUpperCase();
+    let dispatchResult = { success: false, status: 'SKIPPED_NO_RECIPIENT', provider: 'NONE' };
+
+    if (process.env.NODE_ENV === 'test' || process.env.DISABLE_EXTERNAL_NOTIFICATIONS === 'true') {
+      dispatchResult = { success: true, status: 'QUEUED_TEST_MODE', provider: 'TEST_SANDBOX' };
+    } else if (targetChannel === 'WHATSAPP' && lead?.phone) {
+      dispatchResult = await WhatsAppService.sendMessage({ to: lead.phone, content: message }).catch((e) => ({
+        success: false,
+        status: 'FAILED',
+        error: e.message,
+      }));
+    } else if (targetChannel === 'SMS' && lead?.phone) {
+      dispatchResult = await SMSService.sendMessage({ to: lead.phone, content: message }).catch((e) => ({
+        success: false,
+        status: 'FAILED',
+        error: e.message,
+      }));
+    } else if (targetChannel === 'EMAIL' && lead?.email) {
+      dispatchResult = await EmailSequenceService.sendEmail({
+        to: lead.email,
+        subject: subject || 'Follow-up from our team',
+        bodyHtml: `<p>${message.replace(/\n/g, '<br/>')}</p>`,
+      }).catch((e) => ({
+        success: false,
+        status: 'FAILED',
+        error: e.message,
+      }));
+    }
+
+    // Record in Omnichannel Conversation + Message when lead is present
+    if (lead?._id) {
+      try {
+        let conv = await Conversation.findOne({ workspaceId, leadId: lead._id });
+        if (!conv) {
+          conv = await Conversation.create({
+            workspaceId,
+            leadId: lead._id,
+            activeChannel: targetChannel,
+            lastMessageSnippet: message.slice(0, 100),
+            lastMessageAt: new Date(),
+            unreadCount: 0,
+            sentiment: 'NEUTRAL',
+            aiSummary: `Autonomous Playbook outreach (${targetChannel})`,
+          });
+        } else {
+          conv.activeChannel = targetChannel;
+          conv.lastMessageSnippet = message.slice(0, 100);
+          conv.lastMessageAt = new Date();
+          await conv.save();
+        }
+        await Message.create({
+          conversationId: conv._id,
+          workspaceId,
+          leadId: lead._id,
+          direction: 'OUTBOUND',
+          channel: targetChannel,
+          senderName: 'Autonomous Playbook Engine',
+          content: message,
+          status: dispatchResult.success ? 'SENT' : 'PENDING',
+          metadata: { provider: dispatchResult.provider || 'PLAYBOOK_ENGINE', dispatchStatus: dispatchResult.status },
+        });
+      } catch (convErr) {
+        console.warn('[AutonomousPlaybookEngine] Conversation log notice:', convErr.message);
+      }
+    }
+
+    return {
+      dispatched: Boolean(dispatchResult.success),
+      ...dispatchResult,
+    };
+  }
+
+  /**
+   * Approve a PENDING_APPROVAL log and actually dispatch it through the target channel
+   */
+  static async approveAndDispatchLog(workspaceId, logId, approvedByUserId) {
+    const log = await PlaybookExecutionLog.findOne({ _id: logId, workspaceId });
+    if (!log) {
+      const err = new Error('Execution log not found');
+      err.statusCode = 404;
+      throw err;
+    }
+    if (log.status !== 'PENDING_APPROVAL') {
+      const err = new Error(`Log status is '${log.status}', cannot approve.`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const lead = log.leadId ? await Lead.findOne({ _id: log.leadId, workspaceId }) : null;
+    const delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+      lead,
+      channel: log.channel,
+      message: log.generatedMessage,
+    });
+
+    log.status = 'EXECUTED';
+    log.executedAt = new Date();
+    log.approvedBy = approvedByUserId;
+    log.metadata = {
+      ...(log.metadata || {}),
+      delivery,
+    };
+    await log.save();
+    return log;
   }
 
   // =========================================================================
@@ -173,6 +306,29 @@ Craft the immediate speed-to-lead outreach now.`;
     const autonomy = playbook.autonomyLevel || config.autonomyDefault || 'L3';
     const isApprovalRequired = autonomy === 'L1' || autonomy === 'L2';
     const finalStatus = isApprovalRequired ? 'PENDING_APPROVAL' : 'EXECUTED';
+    const chosenChannel = playbook.channels?.[0] || 'SMS';
+
+    let delivery = null;
+    if (!isApprovalRequired) {
+      if (await this.isDailyCapReached(workspaceId, config)) {
+        const capLog = await PlaybookExecutionLog.create({
+          workspaceId,
+          playbookKey: 'speedToLead',
+          leadId,
+          stepKey: 'INITIAL_SPEED_TO_LEAD',
+          idempotencyKey,
+          channel: chosenChannel,
+          status: 'BLOCKED_DAILY_CAP',
+          generatedMessage,
+        });
+        return { status: 'BLOCKED_DAILY_CAP', log: capLog };
+      }
+      delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+        lead,
+        channel: chosenChannel,
+        message: generatedMessage,
+      });
+    }
 
     const log = await PlaybookExecutionLog.create({
       workspaceId,
@@ -180,7 +336,7 @@ Craft the immediate speed-to-lead outreach now.`;
       leadId,
       stepKey: 'INITIAL_SPEED_TO_LEAD',
       idempotencyKey,
-      channel: playbook.channels?.[0] || 'SMS',
+      channel: chosenChannel,
       status: finalStatus,
       generatedMessage,
       executedAt: isApprovalRequired ? null : new Date(),
@@ -195,6 +351,7 @@ Craft the immediate speed-to-lead outreach now.`;
         autonomy,
         currency,
         leadName: lead.name,
+        delivery,
       },
     });
 
@@ -313,16 +470,30 @@ Draft the missed-call text-back now.`;
       return { status: 'FAILED_LLM_UNAVAILABLE', log, liveLlm: false };
     }
 
+    const chosenChannel = playbook.channels?.[0] || 'SMS';
+    const autonomy = playbook.autonomyLevel || config.autonomyDefault || 'L3';
+    const isApprovalRequired = autonomy === 'L1' || autonomy === 'L2';
+    const finalStatus = isApprovalRequired ? 'PENDING_APPROVAL' : 'EXECUTED';
+
+    let delivery = null;
+    if (!isApprovalRequired) {
+      delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+        lead,
+        channel: chosenChannel,
+        message: generatedMessage,
+      });
+    }
+
     const log = await PlaybookExecutionLog.create({
       workspaceId,
       playbookKey: 'missedCallTextBack',
       leadId: lead?._id,
       stepKey: 'MISSED_CALL_REPLY',
       idempotencyKey,
-      channel: playbook.channels?.[0] || 'SMS',
-      status: 'EXECUTED',
+      channel: chosenChannel,
+      status: finalStatus,
       generatedMessage,
-      executedAt: new Date(),
+      executedAt: isApprovalRequired ? null : new Date(),
       llmTelemetry: {
         provider: llmRes.provider || 'gemini',
         model: llmRes.model || 'fast',
@@ -331,12 +502,14 @@ Draft the missed-call text-back now.`;
         liveLlm: true,
       },
       metadata: {
+        autonomy,
         callerPhone,
         externalCallId,
+        delivery,
       },
     });
 
-    return { status: 'EXECUTED', log, liveLlm: true };
+    return { status: finalStatus, log, liveLlm: true };
   }
 
   // =========================================================================
@@ -415,6 +588,14 @@ Draft Day ${day} follow-up now.`;
               systemInstruction,
             });
 
+            const generatedMsg = llmRes.text?.trim() || '';
+            const delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+              lead,
+              channel: 'EMAIL',
+              message: generatedMsg,
+              subject: `Follow-up: Quote #${quote.quoteNumber} (${quote.title})`,
+            });
+
             const log = await PlaybookExecutionLog.create({
               workspaceId,
               playbookKey: 'quoteFollowUp',
@@ -424,7 +605,7 @@ Draft Day ${day} follow-up now.`;
               idempotencyKey,
               channel: 'EMAIL',
               status: 'EXECUTED',
-              generatedMessage: llmRes.text?.trim() || '',
+              generatedMessage: generatedMsg,
               executedAt: new Date(),
               llmTelemetry: {
                 provider: llmRes.provider,
@@ -438,6 +619,7 @@ Draft Day ${day} follow-up now.`;
                 quoteNumber: quote.quoteNumber,
                 totalAmount: quote.totalAmount,
                 currency: quote.currency,
+                delivery,
               },
             });
 
@@ -527,6 +709,14 @@ Draft the ${matchedInterval}-day re-engagement message now.`;
             systemInstruction,
           });
 
+          const reengageMsg = llmRes.text?.trim() || '';
+          const delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+            lead,
+            channel: 'EMAIL',
+            message: reengageMsg,
+            subject: `Checking in from ${context.businessName}`,
+          });
+
           const log = await PlaybookExecutionLog.create({
             workspaceId,
             playbookKey: 'customerReEngagement',
@@ -535,7 +725,7 @@ Draft the ${matchedInterval}-day re-engagement message now.`;
             idempotencyKey,
             channel: 'EMAIL',
             status: 'EXECUTED',
-            generatedMessage: llmRes.text?.trim() || '',
+            generatedMessage: reengageMsg,
             executedAt: new Date(),
             llmTelemetry: {
               provider: llmRes.provider,
@@ -544,7 +734,7 @@ Draft the ${matchedInterval}-day re-engagement message now.`;
               estimatedTokens: llmRes.tokensUsed,
               liveLlm: true,
             },
-            metadata: { intervalDays: matchedInterval },
+            metadata: { intervalDays: matchedInterval, delivery },
           });
           results.push(log);
         } catch (err) {
@@ -618,6 +808,14 @@ Draft the review request now.`;
         systemInstruction,
       });
 
+      const reviewMsg = llmRes.text?.trim() || '';
+      const delivery = await this.dispatchPlaybookDelivery(workspaceId, {
+        lead,
+        channel: 'EMAIL',
+        message: reviewMsg,
+        subject: `Thank you from ${context.businessName}`,
+      });
+
       const log = await PlaybookExecutionLog.create({
         workspaceId,
         playbookKey: 'reviewAutomation',
@@ -627,7 +825,7 @@ Draft the review request now.`;
         idempotencyKey,
         channel: 'EMAIL',
         status: 'EXECUTED',
-        generatedMessage: llmRes.text?.trim() || '',
+        generatedMessage: reviewMsg,
         executedAt: new Date(),
         llmTelemetry: {
           provider: llmRes.provider,
@@ -636,6 +834,7 @@ Draft the review request now.`;
           estimatedTokens: llmRes.tokensUsed,
           liveLlm: true,
         },
+        metadata: { delivery },
       });
 
       return { status: 'EXECUTED', log, liveLlm: true };

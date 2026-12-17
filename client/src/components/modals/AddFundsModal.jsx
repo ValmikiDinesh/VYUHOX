@@ -20,11 +20,11 @@ export default function AddFundsModal({
   currency = 'USD', // 'USD' | 'INR'
   exchangeRate = null,
 }) {
-  const [selectedCurrency, setSelectedCurrency] = useState(currency);
+  const selectedCurrency = currency === 'INR' ? 'INR' : 'USD';
   const [amount, setAmount] = useState(selectedCurrency === 'INR' ? '2500' : '100');
   const [paymentTab, setPaymentTab] = useState(selectedCurrency === 'INR' ? 'upi' : 'card');
-  const [copiedUpi, setCopiedUpi] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
   const [successTx, setSuccessTx] = useState(null);
 
   if (!isOpen) return null;
@@ -35,53 +35,37 @@ export default function AddFundsModal({
   const usdOptions = ['50', '100', '250', '500'];
   const inrOptions = ['2500', '5000', '10000', '25000'];
 
-  const handleCurrencyChange = (curr) => {
-    setSelectedCurrency(curr);
-    if (curr === 'INR') {
-      setAmount('2500');
-      setPaymentTab('upi');
-    } else {
-      setAmount('100');
-      setPaymentTab('card');
-    }
-  };
-
-  const handleCopyUpi = () => {
-    navigator.clipboard.writeText('vyuhox.gtm@icici');
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2500);
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg(null);
     const parsed = parseFloat(amount);
     if (!isNaN(parsed) && parsed > 0) {
       setLoading(true);
-      // If INR, calculate equivalent USD for wallet storage or pass method with currency tag
       const usdValue = isINR && exchangeRate ? parsed / exchangeRate : parsed;
       const methodLabel =
         paymentTab === 'upi'
-          ? `UPI Instant (${currencySymbol}${amount})`
+          ? 'RAZORPAY'
           : paymentTab === 'netbanking'
-          ? `Indian Netbanking (${currencySymbol}${amount})`
-          : paymentTab === 'crypto'
-          ? 'USDC / Crypto Web3'
-          : `Stripe Card (${currencySymbol}${amount})`;
+          ? 'RAZORPAY'
+          : 'STRIPE';
 
       try {
-        await onSubmit(usdValue, methodLabel);
+        const orderRes = await onSubmit(usdValue, methodLabel);
         setSuccessTx({
           amount,
           currency: selectedCurrency,
-          method: methodLabel,
+          method: `${methodLabel} (${currencySymbol}${amount})`,
+          orderId: orderRes?.order?.orderId || orderRes?.orderId || null,
+          status: orderRes?.order?.status || 'CREATED',
           time: new Date().toLocaleTimeString(),
         });
         setTimeout(() => {
           setLoading(false);
           setSuccessTx(null);
           onClose();
-        }, 1200);
+        }, 1600);
       } catch (err) {
+        setErrorMsg(err?.message || 'Unable to process wallet recharge.');
         setLoading(false);
       }
     }
@@ -138,52 +122,39 @@ export default function AddFundsModal({
           </button>
         </div>
 
-        {/* Currency Switcher Tabs */}
+        {/* Locked Regional Currency Banner (Immutable IN/INR vs GLOBAL/USD) */}
         <div style={{
           display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
           background: 'var(--vy-bg-subtle)',
           borderRadius: '10px',
-          padding: '4px',
+          padding: '10px 14px',
           marginBottom: '16px',
           border: '1px solid var(--vy-border-subtle)',
+          fontSize: '0.78rem',
+          fontWeight: '700',
+          color: 'var(--vy-text-primary)',
         }}>
-          <button
-            type="button"
-            onClick={() => handleCurrencyChange('USD')}
-            style={{
-              flex: 1,
-              padding: '8px',
-              borderRadius: '8px',
-              border: 'none',
-              background: selectedCurrency === 'USD' ? 'linear-gradient(135deg, var(--vy-accent-primary), #10B981)' : 'transparent',
-              color: selectedCurrency === 'USD' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
-              fontWeight: '700',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-          >
-            USD ($) Global / International
-          </button>
-          <button
-            type="button"
-            onClick={() => handleCurrencyChange('INR')}
-            style={{
-              flex: 1,
-              padding: '8px',
-              borderRadius: '8px',
-              border: 'none',
-              background: selectedCurrency === 'INR' ? 'linear-gradient(135deg, #F59E0B, #10B981)' : 'transparent',
-              color: selectedCurrency === 'INR' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
-              fontWeight: '700',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-          >
-            INR (₹) India (UPI / Netbanking)
-          </button>
+          <span>{isINR ? 'India Region Locked • INR (₹) via Razorpay' : 'Global Region Locked • USD ($) via Stripe'}</span>
+          <span style={{ color: 'var(--vy-accent-hi)', fontSize: '0.72rem' }}>
+            {isINR ? 'UPI / Netbanking / Cards' : 'International Cards'}
+          </span>
         </div>
+
+        {errorMsg && (
+          <div style={{
+            padding: '10px 14px',
+            borderRadius: '8px',
+            background: 'rgba(239, 68, 68, 0.12)',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            color: '#FCA5A5',
+            fontSize: '0.8rem',
+            marginBottom: '14px',
+          }}>
+            {errorMsg}
+          </div>
+        )}
 
         {/* Balance Overview Banner */}
         <div style={{
@@ -384,59 +355,28 @@ export default function AddFundsModal({
               border: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
-              gap: '16px',
+              gap: '14px',
             }}>
-              {/* Fake QR Mock */}
               <div style={{
-                width: '80px',
-                height: '80px',
-                borderRadius: '8px',
-                background: '#FFFFFF',
-                padding: '6px',
+                width: '48px',
+                height: '48px',
+                borderRadius: '10px',
+                background: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.3)',
                 display: 'flex',
-                flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}>
-                <QrCode size={54} color='var(--vy-bg-canvas)' />
-                <span style={{ fontSize: '0.55rem', color: 'var(--vy-bg-canvas)', fontWeight: '800' }}>BHIM UPI</span>
+                <Smartphone size={22} color="#10B981" />
               </div>
 
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '4px' }}>
-                  Scan with Google Pay, PhonePe, Paytm or CRED
+                <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '4px' }}>
+                  Razorpay Instant UPI Checkout
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
-                  <code style={{
-                    fontSize: '0.75rem',
-                    color: '#34D399',
-                    background: 'rgba(16, 185, 129, 0.15)',
-                    padding: '3px 6px',
-                    borderRadius: '4px',
-                  }}>
-                    vyuhox.gtm@icici
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyUpi}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: copiedUpi ? '#10B981' : 'var(--vy-text-secondary)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '0.7rem',
-                    }}
-                  >
-                    {copiedUpi ? <CheckCircle size={12} /> : <Copy size={12} />}
-                    <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
-                  </button>
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
-                  Auto-verified within 5 seconds of transfer via Razorpay UPI Webhook.
+                <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
+                  Supports Google Pay, PhonePe, Paytm, and BHIM UPI via live Razorpay order &amp; webhook verification.
                 </div>
               </div>
             </div>

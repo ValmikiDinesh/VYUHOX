@@ -251,13 +251,21 @@ router.post('/lead-auto-followup', authMiddleware, verifyWorkspaceAccess('worksp
       const leadCompany = lead.company || 'your company';
 
       if (action === 'SEND_CATALOG') {
-        const catalogList = (intelligence.productsCatalog || [])
-          .map((p) => `• *${p.name}*: ${p.description} (Starting at ${p.price || 'custom quote'})`)
+        const offerings = Array.isArray(intelligence.products) && intelligence.products.length > 0
+          ? intelligence.products
+          : (intelligence.services || []);
+        const catalogList = offerings
+          .slice(0, 5)
+          .map((p) => {
+            if (typeof p === 'string') return `• *${p}*`;
+            return `• *${p.name || p.title || 'Offering'}*: ${p.description || intelligence.valueProp || ''}`;
+          })
           .join('\n');
 
-        outreachContent = `Hi ${leadName}! Following up on your interest from our recent ad for ${companyName}.\n\nHere is our executive solution catalog tailored for ${leadCompany}:\n\n${catalogList || '• Autonomous Growth Suite: Complete outbound acquisition pipeline\n• AI Voice Closer Maya: 24/7 calendar booking\n• Omnichannel Orchestrator: Unified multi-channel inbound pipeline'}\n\nWould you like me to reserve a 10-minute implementation walkthrough this week?`;
+        outreachContent = `Hi ${leadName}! Following up on your interest from our recent ad for ${companyName}.\n\nHere is our executive solution catalog tailored for ${leadCompany}:\n\n${catalogList || `• ${intelligence.valueProp || 'Tailored growth solution'}`}\n\nWould you like me to reserve a 10-minute implementation walkthrough this week?`;
       } else if (action === 'SEND_CALENDAR_LINK') {
-        outreachContent = `Hello ${leadName}! We noticed you engaged with our recent campaign for ${companyName}. Would love to share our live interactive demo with you:\n\n📅 Direct Calendar Booking: https://${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.vyuhox.ai/demo\n\nLooking forward to speaking with you!`;
+        const bookingTarget = intelligence.bookingLink || (intelligence.domain ? `${intelligence.domain.replace(/\/$/, '')}/contact` : '');
+        outreachContent = `Hello ${leadName}! We noticed you engaged with our recent campaign for ${companyName}. Would love to schedule a live walkthrough with you${bookingTarget ? `:\n\n📅 Direct Booking: ${bookingTarget}` : '.'}\n\nLooking forward to speaking with you!`;
       } else {
         outreachContent = `Hi ${leadName}, thank you for checking out ${companyName}! Here is the executive overview briefing you requested. Let us know if you have any questions or want a customized ROI audit for ${leadCompany}.`;
       }
@@ -295,7 +303,9 @@ router.post('/lead-auto-followup', authMiddleware, verifyWorkspaceAccess('worksp
     await message.save();
 
     // Update lead acquisition tracking
-    lead.status = 'IN_CONVERSATION';
+    lead.stage = 'Contacted';
+    lead.status = 'CONTACTED';
+    lead.lastContactedAt = new Date();
     lead.source = lead.source || 'PAID_AD_ACQUISITION';
     await lead.save();
 

@@ -735,8 +735,8 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               <button
                 type="button"
                 onClick={() => {
-                  const ratingVal = currentAudit?.localAuthoritySignals?.averageRating || 5.0;
-                  const reviewCt = currentAudit?.localAuthoritySignals?.totalVerifiedReviews || 1;
+                  const ratingVal = currentAudit?.localAuthoritySignals?.averageRating || 0;
+                  const reviewCt = currentAudit?.localAuthoritySignals?.reviewCount ?? currentAudit?.localAuthoritySignals?.totalVerifiedReviews ?? 0;
                   const schemaSnippet = `<script type="application/ld+json">\n${JSON.stringify({
                     '@context': 'https://schema.org',
                     '@type': 'LocalBusiness',
@@ -775,14 +775,14 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input)', border: '1px solid var(--vy-border-subtle)' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Average Rating</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>
-                  {currentAudit?.localAuthoritySignals?.averageRating ? Number(currentAudit.localAuthoritySignals.averageRating).toFixed(1) : '5.0'} ★
+                  {currentAudit?.localAuthoritySignals?.averageRating ? Number(currentAudit.localAuthoritySignals.averageRating).toFixed(1) : '—'} ★
                 </div>
               </div>
 
               <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input)', border: '1px solid var(--vy-border-subtle)' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Verified Reviews</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
-                  {currentAudit?.localAuthoritySignals?.totalVerifiedReviews || 0} Authenticated
+                  {currentAudit?.localAuthoritySignals?.reviewCount ?? currentAudit?.localAuthoritySignals?.totalVerifiedReviews ?? 0} Authenticated
                 </div>
               </div>
 

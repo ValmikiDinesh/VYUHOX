@@ -9,6 +9,8 @@ import express from 'express';
 import { GtmStrategy } from '../models/GtmStrategy.js';
 import { Lead } from '../models/Lead.js';
 import { Appointment } from '../models/Appointment.js';
+import { SpeedToLeadEngine } from '../services/voice/SpeedToLeadEngine.js';
+import { calendarService } from '../services/calendar/CalendarService.js';
 
 const router = express.Router();
 
@@ -232,41 +234,84 @@ router.get('/:slug', async (req, res) => {
 router.post('/:slug/book', async (req, res) => {
   try {
     const { slug } = req.params;
-    const { name, phone } = req.body;
+    const { name, phone, email, requestedSlotIso } = req.body;
+
+    if (!phone || !String(phone).trim()) {
+      return res.status(400).json({ success: false, message: 'Phone number is required.' });
+    }
 
     const strategy = await GtmStrategy.findOne({ 'microSite.slug': slug });
     if (!strategy) return res.status(404).json({ success: false, message: 'Micro-site not found' });
 
+    const cleanPhone = String(phone).trim();
     // 1. Create Lead in Workspace CRM
     const lead = await Lead.create({
       workspaceId: strategy.workspaceId,
       name: name || 'Website Visitor',
-      phone: phone,
-      email: `${phone.replace(/\D/g, '') || 'visitor'}@inbound-microsite.com`,
+      phone: cleanPhone,
+      email: email ? String(email).trim().toLowerCase() : `${cleanPhone.replace(/\D/g, '') || 'visitor'}@inbound-microsite.com`,
       company: strategy.businessName,
       source: 'INSTANT_AI_MICROSITE',
       stage: 'Qualified',
       score: 95,
-      metadata: { speedToLeadActive: true, bookingPhone: phone },
+      metadata: { speedToLeadActive: true, bookingPhone: cleanPhone },
     });
 
     // 2. Increment Micro-site stats
     strategy.microSite.visitorBookingsCount = (strategy.microSite.visitorBookingsCount || 0) + 1;
     await strategy.save();
 
-    // 3. Emit real-time lead alert to Workspace Dashboard
     const io = req.app.get('io');
+
+    // 3. Optional Appointment booking if a slot was selected
+    let appointment = null;
+    if (requestedSlotIso) {
+      try {
+        const booked = await calendarService.bookAppointment({
+          workspaceId: strategy.workspaceId,
+          leadId: lead._id,
+          title: `Micro-Site Discovery Call - ${lead.name}`,
+          startTime: requestedSlotIso,
+          attendeeName: lead.name,
+          attendeeEmail: lead.email,
+          attendeePhone: cleanPhone,
+          bookedBy: 'MICROSITE_VISITOR',
+          io,
+        });
+        appointment = booked.appointment;
+      } catch (bookErr) {
+        console.warn('[MicroSiteRoutes] Optional slot booking notice:', bookErr.message);
+      }
+    }
+
+    // 4. Trigger Speed-to-Lead Voice AI dispatch asynchronously (non-blocking)
+    let voiceDispatch = { queued: false };
+    if (process.env.NODE_ENV !== 'test') {
+      voiceDispatch = { queued: true };
+      SpeedToLeadEngine.executeSpeedToLead({
+        leadId: lead._id,
+        workspaceId: strategy.workspaceId,
+        io,
+      }).catch((vErr) => console.warn('[MicroSiteRoutes] SpeedToLead dispatch notice:', vErr.message));
+    }
+
+    // 5. Emit real-time lead alert to Workspace Dashboard (canonical + legacy event names)
     if (io) {
-      io.to(strategy.workspaceId.toString()).emit('lead:created', {
+      const alertPayload = {
         lead,
-        message: `🔥 New Instant Inbound Booking from "${name}" via Micro-Site! Maya Vance dialing in <45s...`,
-      });
+        appointment,
+        message: `🔥 New Instant Inbound Booking from "${lead.name}" via Micro-Site! Maya dialing in <45s...`,
+      };
+      io.to(strategy.workspaceId.toString()).emit('leadCreated', alertPayload);
+      io.to(strategy.workspaceId.toString()).emit('lead:created', alertPayload);
     }
 
     return res.json({
       success: true,
       message: 'Instant booking confirmed. Voice closer dispatched.',
       leadId: lead._id,
+      appointmentId: appointment?._id || null,
+      voiceDispatch,
     });
   } catch (error) {
     console.error('[MicroSiteRoutes] Book error:', error);

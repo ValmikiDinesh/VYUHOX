@@ -50,10 +50,15 @@ const emitStage = (req, workspaceId, stageNumber, stageName, percent, details = 
   const io = req.app.get('io');
   if (io && workspaceId) {
     io.to(workspaceId.toString()).emit('onboarding:stage', {
+      workspaceId: workspaceId.toString(),
+      stage: stageNumber,
+      label: stageName,
+      progress: percent,
       stageNumber,
       stageName,
       percent,
       details,
+      ...details,
       timestamp: new Date().toISOString(),
     });
   }
@@ -198,8 +203,9 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
     await workspace.save();
 
     // 3.5 VYUHOX Master Brain supplies bespoke, noise-free Client Brain to this Workspace
+    let provisionedBrain = null;
     try {
-      await vyuhoxMasterBrain.provisionClientBrain(workspaceId, {
+      const brainRes = await vyuhoxMasterBrain.provisionClientBrain(workspaceId, {
         businessName: finalBusinessName,
         category: synthesizedCategory,
         categoryKey: strategyData.categoryKey,
@@ -208,6 +214,7 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
         extractedData,
         strategyData,
       });
+      provisionedBrain = brainRes?.clientBrain || null;
     } catch (brainErr) {
       console.warn('[StrategyRoutes] Brain master provisioning notice:', brainErr.message);
     }
@@ -244,6 +251,7 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
       success: true,
       strategy: gtmStrategy,
       workspace,
+      brain: provisionedBrain,
       message: 'GTM Strategy & Business Plan Document created successfully',
     });
   } catch (error) {
@@ -321,10 +329,14 @@ router.post('/scan', authMiddleware, verifyWorkspaceAccess('workspaceId'), async
  * Server-side PDF text extraction, 4-Pass Strategy Brain, strictly updates single workspace in place.
  */
 router.post('/onboard-brochure', authMiddleware, verifyWorkspaceAccess('workspaceId'), (req, res, next) => {
-  pdfUpload.single('file')(req, res, (err) => {
+  pdfUpload.fields([
+    { name: 'brochure', maxCount: 1 },
+    { name: 'file', maxCount: 1 },
+  ])(req, res, (err) => {
     if (err) {
       return res.status(400).json({ success: false, message: err.message });
     }
+    req.file = req.files?.brochure?.[0] || req.files?.file?.[0] || null;
     next();
   });
 }, async (req, res) => {
@@ -450,25 +462,37 @@ router.post('/onboard-brochure', authMiddleware, verifyWorkspaceAccess('workspac
       console.warn('[StrategyRoutes] Brochure object persistence warning:', storageErr.message);
     }
 
-    // Save 4-Pass Strategy into BusinessBrain
-    await BusinessBrain.findOneAndUpdate(
+    // Provision full BusinessBrain + save 4-Pass Strategy (upsert safe)
+    await vyuhoxMasterBrain.provisionClientBrain(workspaceId, {
+      businessName,
+      category: clientIndustry,
+      categoryKey: strategyData.categoryKey,
+      businessModel: strategyData.businessModel,
+      operatingModelType: strategyData.businessModelType,
+      extractedData: syntheticExtractedData,
+      strategyData,
+    }).catch(() => {});
+
+    const brain = await BusinessBrain.findOneAndUpdate(
       { workspaceId },
       {
         $set: {
           strategyPasses: strategyData.strategyPasses,
+          visualBrandKit: strategyData.visualBrandKit || syntheticExtractedData.visualBrandKit,
           crawlEngineUsed: 'BROCHURE_PDF_EXTRACTION',
           pagesCrawledCount: 1,
         },
       },
-      { upsert: false }
+      { upsert: true, new: true }
     );
 
-    emitStage(req, workspaceId, 5, 'Ready', 100);
+    emitStage(req, workspaceId, 5, 'Ready', 100, { visualBrandKit: brain?.visualBrandKit });
 
     return res.status(201).json({
       success: true,
       workspace,
       strategy: gtmStrategy,
+      brain,
       message: 'Brochure onboarding completed successfully. Business Brain calibrated.',
     });
   } catch (err) {
@@ -574,12 +598,23 @@ router.post('/onboard-interview', authMiddleware, verifyWorkspaceAccess('workspa
     workspace.currentStrategyId = gtmStrategy._id;
     await workspace.save();
 
-    // Save 4-Pass Strategy into BusinessBrain
+    // Provision full BusinessBrain + save 4-Pass Strategy
+    await vyuhoxMasterBrain.provisionClientBrain(workspaceId, {
+      businessName,
+      category: workspace.industry || 'Commercial Services',
+      categoryKey: strategyData.categoryKey,
+      businessModel: strategyData.businessModel,
+      operatingModelType: strategyData.businessModelType,
+      extractedData: syntheticExtractedData,
+      strategyData,
+    }).catch(() => {});
+
     const brain = await BusinessBrain.findOneAndUpdate(
       { workspaceId },
       {
         $set: {
           strategyPasses: strategyData.strategyPasses,
+          visualBrandKit: strategyData.visualBrandKit || syntheticExtractedData.visualBrandKit,
           crawlEngineUsed: 'SANJAYA_4Q_INTERVIEW',
           pagesCrawledCount: 1,
         },
@@ -587,7 +622,7 @@ router.post('/onboard-interview', authMiddleware, verifyWorkspaceAccess('workspa
       { upsert: true, new: true }
     );
 
-    emitStage(req, workspaceId, 5, 'Ready', 100);
+    emitStage(req, workspaceId, 5, 'Ready', 100, { visualBrandKit: brain?.visualBrandKit });
 
     return res.status(200).json({
       success: true,
@@ -929,16 +964,34 @@ router.put('/visual-brand-kit/:workspaceId', authMiddleware, verifyWorkspaceAcce
 
     const updates = req.body || {};
     const current = brain.visualBrandKit || {};
+    const nestedColors = updates.colors && typeof updates.colors === 'object' ? updates.colors : {};
+    const nestedTypo = updates.typography && typeof updates.typography === 'object' ? updates.typography : {};
+
+    const resolvedPrimary = typeof updates.primaryColor === 'string'
+      ? updates.primaryColor.trim()
+      : (typeof nestedColors.primary === 'string' ? nestedColors.primary.trim() : (current.primaryColor || '#06080D'));
+    const resolvedSecondary = typeof updates.secondaryColor === 'string'
+      ? updates.secondaryColor.trim()
+      : (typeof nestedColors.secondary === 'string' ? nestedColors.secondary.trim() : (current.secondaryColor || '#3B82F6'));
+    const resolvedAccent = typeof updates.accentColor === 'string'
+      ? updates.accentColor.trim()
+      : (typeof nestedColors.accent === 'string' ? nestedColors.accent.trim() : (current.accentColor || '#10B981'));
+    const resolvedTypography = typeof updates.typographyStyle === 'string'
+      ? updates.typographyStyle.trim()
+      : (typeof nestedTypo.headings === 'string' ? nestedTypo.headings.trim() : (current.typographyStyle || 'modern_geometric'));
+    const resolvedMood = typeof updates.visualMood === 'string'
+      ? updates.visualMood.trim()
+      : (typeof updates.imageryMood === 'string' ? updates.imageryMood.trim() : (current.visualMood || 'premium_executive'));
 
     brain.visualBrandKit = {
       logoAssetId: updates.logoAssetId !== undefined ? updates.logoAssetId : current.logoAssetId,
       logoUrl: typeof updates.logoUrl === 'string' ? updates.logoUrl.trim() : (current.logoUrl || ''),
-      primaryColor: typeof updates.primaryColor === 'string' ? updates.primaryColor.trim() : (current.primaryColor || '#06080D'),
-      secondaryColor: typeof updates.secondaryColor === 'string' ? updates.secondaryColor.trim() : (current.secondaryColor || '#3B82F6'),
-      accentColor: typeof updates.accentColor === 'string' ? updates.accentColor.trim() : (current.accentColor || '#10B981'),
+      primaryColor: resolvedPrimary,
+      secondaryColor: resolvedSecondary,
+      accentColor: resolvedAccent,
       backgroundStyle: typeof updates.backgroundStyle === 'string' ? updates.backgroundStyle.trim() : (current.backgroundStyle || 'dark_obsidian'),
-      typographyStyle: typeof updates.typographyStyle === 'string' ? updates.typographyStyle.trim() : (current.typographyStyle || 'modern_geometric'),
-      visualMood: typeof updates.visualMood === 'string' ? updates.visualMood.trim() : (current.visualMood || 'premium_executive'),
+      typographyStyle: resolvedTypography,
+      visualMood: resolvedMood,
       photographyStyle: typeof updates.photographyStyle === 'string' ? updates.photographyStyle.trim() : (current.photographyStyle || 'editorial_studio'),
       referenceAssetIds: Array.isArray(updates.referenceAssetIds) ? updates.referenceAssetIds : (current.referenceAssetIds || []),
       doNotShow: Array.isArray(updates.doNotShow) ? updates.doNotShow.map(s => String(s).trim()) : (current.doNotShow || []),

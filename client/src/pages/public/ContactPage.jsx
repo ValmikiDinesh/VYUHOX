@@ -16,6 +16,7 @@ import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
 import SectionHeader from '../../components/ui/SectionHeader';
 import SeoHead from '../../components/ui/SeoHead';
+import { api } from '../../services/api';
 
 export default function ContactPage({
   onNavigate,
@@ -36,6 +37,7 @@ export default function ContactPage({
   });
 
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -49,7 +51,7 @@ export default function ContactPage({
     return errs;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length > 0) {
@@ -57,13 +59,21 @@ export default function ContactPage({
       return;
     }
     setErrors({});
+    setSubmitError(null);
     setSubmitting(true);
 
-    // Simulate submission
-    setTimeout(() => {
+    try {
+      const res = await api.submitPublicContact(formData);
+      if (res?.success) {
+        setSubmitted(true);
+      } else {
+        setSubmitError(res?.message || 'Unable to submit inquiry right now. Please retry.');
+      }
+    } catch (err) {
+      setSubmitError(err?.message || 'Network error while submitting inquiry.');
+    } finally {
       setSubmitting(false);
-      setSubmitted(true);
-    }, 800);
+    }
   };
 
   return (
@@ -156,6 +166,11 @@ export default function ContactPage({
                 <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0 }}>
                   Tell us about your organization
                 </h3>
+                {submitError && (
+                  <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', color: '#FCA5A5', fontSize: '0.82rem' }}>
+                    {submitError}
+                  </div>
+                )}
 
                 {/* Full Name */}
                 <div>

@@ -68,7 +68,7 @@ export class UniversalBusinessContext {
       isValidWs ? AdCampaign.find({ workspaceId }).sort({ createdAt: -1 }).limit(10).lean().catch(() => []) : [],
       isValidWs ? SocialPost.find({ workspaceId }).sort({ createdAt: -1 }).limit(10).lean().catch(() => []) : [],
       isValidWs ? Appointment.find({ workspaceId }).sort({ createdAt: -1 }).limit(10).lean().catch(() => []) : [],
-      PlatformConfig.findOne({ isGlobal: true }).lean().catch(() => null),
+      PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean().catch(() => null),
     ]);
 
     // 1. Business DNA
@@ -127,7 +127,9 @@ export class UniversalBusinessContext {
     const targetLocations =
       Array.isArray(workspace?.targetLocations) && workspace.targetLocations.length > 0
         ? workspace.targetLocations
-        : ['Target Metros & Markets'];
+        : (Array.isArray(workspace?.targetCountries) && workspace.targetCountries.length > 0
+            ? workspace.targetCountries
+            : ['Target Metros & Markets']);
 
     // 5. Omnichannel Signals
     const topObjections = brain?.roundsHistory?.[0]?.resolvedObjections || (Array.isArray(strategy?.objections) && strategy.objections.length > 0
@@ -144,7 +146,7 @@ export class UniversalBusinessContext {
       totalAdSpend += camp.metrics?.spend || camp.totalSpend || 0;
       totalAdConversions += camp.metrics?.conversions || 0;
       totalAdRevenue += camp.metrics?.attributedRevenue || 0;
-      if (camp.name) activeCampaignAngles.push(camp.name);
+      if (camp.campaignName || camp.name) activeCampaignAngles.push(camp.campaignName || camp.name);
     });
 
     const blendedRoas = totalAdSpend > 0 ? (totalAdRevenue > 0 ? parseFloat((totalAdRevenue / totalAdSpend).toFixed(2)) : 0) : 0;

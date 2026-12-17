@@ -91,7 +91,10 @@ export default function TopBar({
   const activeModuleLabel = tabLabels[activeTab] || 'Workspace';
 
   // Autonomy level calculation (L1 through L5)
-  const autonomyLevel = activeWorkspace?.autonomyLevel || (operatingMode === 'AI_COMPANY' ? 'L4' : 'L2');
+  const rawAutonomy = activeWorkspace?.autonomyLevel;
+  const autonomyLevel = rawAutonomy
+    ? (String(rawAutonomy).toUpperCase().startsWith('L') ? String(rawAutonomy).toUpperCase() : `L${rawAutonomy}`)
+    : (operatingMode === 'AI_COMPANY' ? 'L4' : 'L2');
 
   return (
     <header
@@ -584,7 +587,7 @@ export default function TopBar({
                     borderRadius: '4px',
                   }}
                 >
-                  {rolePersona === 'superadmin' ? 'Super Admin' : 'Workspace Member'}
+                  {rolePersona === 'superadmin' ? 'Super Admin' : (currentUser?.role === 'workspace_owner' ? 'Workspace Owner' : 'Workspace Member')}
                 </div>
               </div>
 

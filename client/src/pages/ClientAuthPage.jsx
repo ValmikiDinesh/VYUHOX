@@ -124,16 +124,24 @@ export default function ClientAuthPage({
           return;
         }
 
+        const selectedPlan = typeof sessionStorage !== 'undefined'
+          ? (sessionStorage.getItem('vyuhox_selected_plan') || '')
+          : '';
         const res = await api.register({
           name: formData.name.trim(),
           email: formData.email.trim(),
           companyName: formData.companyName.trim(),
+          businessUrl: formData.businessUrl.trim(),
+          selectedPlan,
           mobileNumber: formData.mobileNumber.trim(),
           baseCountry: formData.baseCountry,
           password: formData.password,
         });
 
         if (res.success && res.token) {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.removeItem('vyuhox_selected_plan');
+          }
           authStorage.setSession(res.token, res.user, res.workspace, 'client');
           const isAiCompanyPaid =
             res.workspace?.operatingMode === 'AI_COMPANY' &&

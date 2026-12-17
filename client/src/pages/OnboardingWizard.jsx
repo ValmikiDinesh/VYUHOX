@@ -177,7 +177,10 @@ export default function OnboardingWizard({
       setCalibrating(true);
       const res = await api.calibrateStrategy(calibrationData, workspaceId);
       if (res?.success) {
-        onComplete();
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('vyuhox_prefill_url');
+        }
+        onComplete(res.workspace || activeWorkspace);
       } else {
         setAssemblyError(res?.message || 'Calibration save failed.');
       }

@@ -871,7 +871,7 @@ export default function ClientDashboardView({
                     Verified Business Mobile (Profile):
                   </span>
                   <strong style={{ fontSize: '0.82rem', color: '#34D399' }}>
-                    {currentUser?.mobileNumber || activeWorkspace?.ownerPhone || '+91 98765 43210'}
+                    {currentUser?.mobileNumber || activeWorkspace?.ownerPhone || 'Not set in profile'}
                   </strong>
                 </div>
                 <span style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: '700' }}>
@@ -1668,6 +1668,8 @@ export default function ClientDashboardView({
             <ExecutiveBriefingCard
               briefing={briefing}
               workspaceId={activeWorkspace?._id}
+              currency={currency}
+              exchangeRate={exchangeRate}
               onRefresh={loadBriefing}
             />
           )}
@@ -2066,7 +2068,7 @@ export default function ClientDashboardView({
               <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', margin: '0 0 12px' }}>
                 Live technical crawls, llms.txt index, and Schema.org JSON-LD structured data.
               </p>
-              <Button size="sm" variant="outline" onClick={() => onNavigateTab('seo')}>
+              <Button size="sm" variant="outline" onClick={() => onNavigateTab('seo-aeo')}>
                 Open SEO / AEO Studio &rarr;
               </Button>
             </SurfaceCard>

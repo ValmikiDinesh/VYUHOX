@@ -86,10 +86,15 @@ export class DigitalPrAgent {
       },
     ];
 
+    const workspaceId = workspace?._id || null;
     const results = [];
     for (const opp of defaultOpportunities) {
-      const existing = await JournalistPitch.findOne({ publication: opp.publication, topic: opp.topic });
+      const queryFilter = workspaceId
+        ? { workspaceId, publication: opp.publication, topic: opp.topic }
+        : { workspaceId: null, publication: opp.publication, topic: opp.topic };
+      const existing = await JournalistPitch.findOne(queryFilter);
       if (!existing) {
+        opp.workspaceId = workspaceId;
         opp.attributedFounder = { name: founderName, title: founderTitle, websiteUrl: siteUrl };
         const created = await JournalistPitch.create(opp);
         results.push(created);
@@ -112,7 +117,8 @@ export class DigitalPrAgent {
    * Generates an intelligent, publication-specific 3-sentence expert quote using LLM or smart contextual synthesis
    */
   static async generatePitchQuote(pitchId, founderInfo = null, workspace = null) {
-    const pitch = await JournalistPitch.findById(pitchId);
+    const pitchFilter = workspace?._id ? { _id: pitchId, workspaceId: workspace._id } : { _id: pitchId };
+    const pitch = await JournalistPitch.findOne(pitchFilter);
     if (!pitch) throw new Error('Journalist opportunity not found');
 
     const founderName = founderInfo?.name || workspace?.ownerName || pitch.attributedFounder?.name || 'Valmiki Dinesh';
@@ -186,8 +192,8 @@ Return ONLY the quote text without quotes or preamble.
   /**
    * Submit Pitch to journalist
    */
-  static async submitPitch(pitchId) {
-    const pitch = await JournalistPitch.findById(pitchId);
+  static async submitPitch(pitchId, workspaceId = null) {
+    const pitch = await JournalistPitch.findOne(workspaceId ? { _id: pitchId, workspaceId } : { _id: pitchId });
     if (!pitch) throw new Error('Pitch not found');
 
     pitch.status = 'SUBMITTED';
@@ -200,8 +206,8 @@ Return ONLY the quote text without quotes or preamble.
   /**
    * Mark as Accepted & Backlink Won
    */
-  static async markAccepted(pitchId, backlinkUrl = '') {
-    const pitch = await JournalistPitch.findById(pitchId);
+  static async markAccepted(pitchId, backlinkUrl = '', workspaceId = null) {
+    const pitch = await JournalistPitch.findOne(workspaceId ? { _id: pitchId, workspaceId } : { _id: pitchId });
     if (!pitch) throw new Error('Pitch not found');
 
     pitch.status = 'ACCEPTED_BACKLINK_WON';

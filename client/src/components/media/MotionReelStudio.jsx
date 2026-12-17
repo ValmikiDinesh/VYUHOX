@@ -299,18 +299,27 @@ export default function MotionReelStudio({
     renderSceneToCanvas(scenes[foundIndex], sceneProgress);
   }, [currentTime, scenes, renderSceneToCanvas, cloudVideoUrl]);
 
-  // Audio Playback Sync
+  const currentTimeRef = useRef(currentTime);
+  useEffect(() => {
+    currentTimeRef.current = currentTime;
+  }, [currentTime]);
+
+  // Audio Playback Sync (only trigger play/pause on state transitions, seek on drift > 0.35s)
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlaying) {
-      audio.currentTime = currentTime;
-      audio.play().catch(() => {});
+      if (Math.abs((audio.currentTime || 0) - currentTimeRef.current) > 0.35) {
+        audio.currentTime = currentTimeRef.current;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      }
     } else {
       audio.pause();
     }
-  }, [isPlaying, currentTime]);
+  }, [isPlaying]);
 
   // Client-Side Video Export (.webm via Canvas captureStream)
   const handleExportWebM = async () => {
@@ -368,13 +377,15 @@ export default function MotionReelStudio({
       setIsPlaying(true);
 
       const checkInterval = setInterval(() => {
-        setExportProgress((p) => Math.min(98, p + 5));
-        if (currentTime >= totalDuration - 0.2) {
+        const liveT = currentTimeRef.current;
+        const pct = totalDuration > 0 ? Math.min(98, Math.round((liveT / totalDuration) * 100)) : 98;
+        setExportProgress(pct);
+        if (liveT >= totalDuration - 0.2) {
           clearInterval(checkInterval);
-          recorder.stop();
+          if (recorder.state !== 'inactive') recorder.stop();
           setIsPlaying(false);
         }
-      }, 500);
+      }, 250);
     } catch (err) {
       console.error('[WebM Export Error]:', err);
       setIsExporting(false);

@@ -267,6 +267,48 @@ export class LlmGatewayService {
   }
 
   /**
+   * Compatibility wrapper for callers using messages[] format
+   */
+  static async generateCompletion({
+    workspaceId = null,
+    module = 'general',
+    tier = 'fast',
+    messages = [],
+    prompt = '',
+    systemInstruction = '',
+    jsonResponse = false,
+    temperature = 0.2,
+    maxTokens = 1000,
+  } = {}) {
+    const systemParts = [];
+    if (systemInstruction) systemParts.push(systemInstruction);
+    const nonSystem = [];
+    for (const m of messages || []) {
+      if (!m || !m.content) continue;
+      if (m.role === 'system') systemParts.push(m.content);
+      else nonSystem.push({ role: m.role === 'assistant' ? 'model' : m.role, content: m.content });
+    }
+    const finalPrompt = prompt || (nonSystem.length > 0 ? nonSystem[nonSystem.length - 1].content : '');
+    const history = nonSystem.length > 1 ? nonSystem.slice(0, -1) : [];
+
+    const result = await this.execute({
+      workspaceId,
+      module,
+      tier,
+      prompt: finalPrompt,
+      systemInstruction: systemParts.join('\n\n'),
+      history,
+      jsonResponse,
+      temperature,
+    });
+    return {
+      ...result,
+      content: result.text,
+      maxTokens,
+    };
+  }
+
+  /**
    * Builds ordered execution cascade dynamically based on Super Admin config
    */
   static async resolveExecutionCascade({
@@ -805,7 +847,8 @@ export class LlmGatewayService {
     let lastError = null;
 
     // --- Path A: Gemini Multimodal Audio (Primary) ---
-    const geminiKey = providers.gemini?.apiKey || process.env.GEMINI_API_KEY;
+    const geminiDbKey = await LlmConfigService.getDecryptedKey('gemini').catch(() => null);
+    const geminiKey = geminiDbKey || process.env.GEMINI_API_KEY;
     if (geminiKey) {
       try {
         const activeModel = providers.gemini?.defaultModels?.fast || 'gemini-3.5-flash-lite';
@@ -916,7 +959,8 @@ Return strictly valid JSON with no markdown code fences:
     }
 
     // --- Path B: OpenAI Whisper API (Fallback) ---
-    const openaiKey = providers.openai?.apiKey || process.env.OPENAI_API_KEY;
+    const openaiDbKey = await LlmConfigService.getDecryptedKey('openai').catch(() => null);
+    const openaiKey = openaiDbKey || process.env.OPENAI_API_KEY;
     if (openaiKey) {
       try {
         const formData = new FormData();

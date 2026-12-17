@@ -74,6 +74,15 @@ router.post('/generate', authMiddleware, async (req, res) => {
       briefing = await DailyBriefingJob.generateWorkspaceBriefing(workspaceId, io);
     }
 
+    if (briefing && briefing.success === false && briefing.code === 'LLM_UNAVAILABLE') {
+      return res.status(503).json({
+        success: false,
+        liveLlm: false,
+        code: 'LLM_UNAVAILABLE',
+        message: briefing.error || 'Central AI LLM synthesis unavailable for daily executive briefing.',
+      });
+    }
+
     return res.json({
       success: true,
       message: 'Autonomous briefing synthesized successfully!',

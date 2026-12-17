@@ -47,16 +47,19 @@ import OnboardingWizard from './pages/OnboardingWizard';
 export const LEGACY_TAB_TO_HUB = {
   // Command HQ
   dashboard: { hub: 'command', subTab: 'dashboard', label: 'Executive Dashboard' },
+  overview: { hub: 'command', subTab: 'dashboard', label: 'Executive Dashboard' },
   command: { hub: 'command', subTab: 'dashboard', label: 'Command HQ' },
-  sanjaya: { hub: 'command', subTab: 'sanjaya', label: 'Sanjaya Co-Founder' },
+  sanjaya: { hub: 'command', subTab: 'ai-company', label: 'Sanjaya Co-Founder' },
   'ai-company': { hub: 'command', subTab: 'ai-company', label: 'AI Company HQ' },
   'ai-software-org': { hub: 'command', subTab: 'ai-software-org', label: 'AI Software Org' },
+  evolution: { hub: 'command', subTab: 'ai-software-org', label: 'AI Software Org' },
   'agent-store': { hub: 'command', subTab: 'agent-store', label: 'Agent Store' },
 
   // Pipeline & CRM
   pipeline: { hub: 'pipeline', subTab: 'leads', label: 'Pipeline & CRM' },
   leads: { hub: 'pipeline', subTab: 'leads', label: 'Lead Finder & CRM' },
   inbox: { hub: 'pipeline', subTab: 'inbox', label: 'Omnichannel Inbox' },
+  messaging: { hub: 'pipeline', subTab: 'inbox', label: 'Omnichannel Inbox' },
   voice: { hub: 'pipeline', subTab: 'voice', label: 'Voice Studio (Maya)' },
 
   // Revenue Playbooks
@@ -151,7 +154,7 @@ export default function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState(() => getActiveTheme());
   const [operatingMode, setOperatingMode] = useState('AI_COMPANY');
-  const [activeTab, setActiveTab] = useState(() => {
+  const [activeTab, setActiveTabRaw] = useState(() => {
     try {
       const path = (window.location.pathname || '').toLowerCase();
       if (path.includes('playbooks')) return 'playbooks';
@@ -161,6 +164,10 @@ export default function App() {
     } catch (e) {}
     return 'dashboard';
   });
+  const setActiveTab = (rawTab) => {
+    const mapped = LEGACY_TAB_TO_HUB[rawTab]?.subTab || rawTab || 'dashboard';
+    setActiveTabRaw(mapped);
+  };
   const [uiContext, setUiContext] = useState({
     activeTab: 'dashboard',
     selectedLeadId: null,
@@ -208,8 +215,9 @@ export default function App() {
     let path = (window.location.pathname || '/').toLowerCase();
     const hash = (window.location.hash || '').toLowerCase();
 
-    // Seamlessly migrate any legacy hash in bookmarks/links to clean HTML5 paths
+    // Seamlessly migrate legacy hash routes (preserve section anchors like /platform#scraper)
     if (hash) {
+      let migratedLegacy = true;
       if (hash.startsWith('#admin')) path = '/admin';
       else if (hash.startsWith('#login') || hash.startsWith('#signin')) path = '/login';
       else if (hash.startsWith('#signup') || hash.startsWith('#register')) path = '/signup';
@@ -228,8 +236,9 @@ export default function App() {
       else if (hash.includes('icp-calculator')) path = '/tools/icp-calculator';
       else if (hash.includes('dns')) path = '/tools/dns-lookup';
       else if (hash === '#landing' || hash === '#') path = '/';
+      else migratedLegacy = false;
 
-      if (typeof window !== 'undefined' && window.history?.replaceState) {
+      if (migratedLegacy && typeof window !== 'undefined' && window.history?.replaceState) {
         window.history.replaceState(null, '', path + window.location.search);
       }
     }
@@ -271,13 +280,13 @@ export default function App() {
     if (path === '/setup-password' || path === '/auth/setup-password') {
       return 'setup_password';
     }
-    if (path === '/tools/spam-checker') {
+    if (path === '/tools/spam-checker' || path === '/free-tools/spam-checker') {
       return 'tool_spam_checker';
     }
-    if (path === '/tools/icp-calculator') {
+    if (path === '/tools/icp-calculator' || path === '/free-tools/icp-calculator') {
       return 'tool_icp_calculator';
     }
-    if (path === '/tools/dns-tester' || path === '/tools/dns-lookup') {
+    if (path === '/tools/dns-tester' || path === '/tools/dns-lookup' || path === '/free-tools/dns-tester' || path === '/free-tools/dns-lookup') {
       return 'tool_dns_tester';
     }
     if (path === '/aisoftwareorganization' || path.startsWith('/aisoftwareorganization')) {
@@ -891,17 +900,29 @@ export default function App() {
     }
   };
 
-  // Add Funds
+  // Add Funds (Client creates real recharge order; Superadmin can directly inject)
   const handleAddFunds = async (amountUSD, paymentMethod) => {
     if (!activeWorkspace) return;
-    try {
-      const res = await api.addFunds(activeWorkspace._id, amountUSD, paymentMethod);
-      if (res.success) {
-        setWallet(res.wallet);
+    if (rolePersona === 'superadmin') {
+      const res = await api.injectWalletCredit({
+        workspaceId: activeWorkspace._id,
+        amountUSD,
+        reason: paymentMethod || 'Super Admin Manual Recharge',
+      });
+      if (!res?.success) {
+        throw new Error(res?.message || 'Unable to credit wallet.');
       }
-    } catch (err) {
-      console.error('Failed to add funds:', err);
+      const wRes = await api.getWallet(activeWorkspace._id);
+      if (wRes?.success && wRes.wallet) setWallet(wRes.wallet);
+      return res;
     }
+
+    const res = await api.createRechargeOrder(activeWorkspace._id, amountUSD, currency, paymentMethod);
+    if (!res?.success) {
+      throw new Error(res?.message || 'Payment gateway order creation failed. Please check Razorpay/Stripe keys.');
+    }
+    if (res.wallet) setWallet(res.wallet);
+    return res;
   };
 
   // Create Workspace
@@ -1731,7 +1752,7 @@ export default function App() {
             onComplete={(updatedWs) => {
               if (updatedWs) {
                 setActiveWorkspace(updatedWs);
-                authStorage.setActiveWorkspace(updatedWs);
+                authStorage.setActiveWorkspace(updatedWs, activePortal === 'admin' ? 'admin' : 'client');
                 if (updatedWs.operatingMode) {
                   setOperatingMode(updatedWs.operatingMode);
                 }
@@ -1880,6 +1901,8 @@ export default function App() {
         isOpen={isModeModalOpen}
         onClose={() => setIsModeModalOpen(false)}
         currentMode={operatingMode}
+        currency={currency}
+        exchangeRate={exchangeRate}
         onSwitchMode={handleSwitchOperatingMode}
         onOpenAgentStore={() => {
           setActiveTab('agent-store');

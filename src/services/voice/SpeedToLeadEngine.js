@@ -13,6 +13,8 @@ import { VoiceAgentConfig } from '../../models/VoiceAgentConfig.js';
 import { CalendarConfig } from '../../models/CalendarConfig.js';
 import { Workspace } from '../../models/Workspace.js';
 import { CumulativeContextService } from '../ai/CumulativeContextService.js';
+import { dncComplianceService } from '../compliance/DNCComplianceService.js';
+import { callingWindowGuard } from '../compliance/CallingWindowGuard.js';
 
 export class SpeedToLeadEngine {
   /**
@@ -26,8 +28,8 @@ export class SpeedToLeadEngine {
     const minScore = config.minLeadScoreForCall || 70;
     const scoreMatches = (lead.score || 50) >= minScore;
 
-    // Check portfolio/balance criteria if lead has portfolio or stage
-    const highStageMatches = ['Qualified', 'Demo_Booked', 'Prospect', 'Contacted'].includes(lead.stage);
+    // Only explicitly qualified / booked stages bypass score threshold
+    const highStageMatches = ['Qualified', 'Demo_Booked'].includes(lead.stage);
 
     return scoreMatches || highStageMatches;
   }
@@ -35,13 +37,38 @@ export class SpeedToLeadEngine {
   /**
    * Execute Speed-to-Lead call for a lead using Cumulative Context Flywheel (Level 1 + 2 + 3 + 4)
    */
-  static async executeSpeedToLead({ leadId, workspaceId, io, delaySeconds = 0 }) {
+  static async executeSpeedToLead({ leadId, workspaceId, io, delaySeconds = 0, bypassCallingHours = process.env.NODE_ENV === 'test' }) {
     if (!workspaceId) throw new Error('workspaceId is required for Speed-to-Lead execution');
     const lead = await Lead.findOne({ _id: leadId, workspaceId });
     if (!lead) throw new Error('Lead not found in workspace for Speed-to-Lead trigger');
 
+    // Enforce DNC & Calling Window compliance before initiating outbound voice dial
+    const dncCheck = await dncComplianceService.isBlacklisted({
+      workspaceId,
+      phone: lead.phone,
+      email: lead.email,
+    });
+    if (dncCheck.blacklisted) {
+      return {
+        success: false,
+        code: 'BLOCKED_DNC',
+        message: `Outbound voice dial blocked: Lead is on DNC Registry (${dncCheck.reason})`,
+        lead,
+      };
+    }
+
+    const windowCheck = callingWindowGuard.evaluate(lead.phone, null, bypassCallingHours);
+    if (windowCheck && windowCheck.allowed === false) {
+      return {
+        success: false,
+        code: 'BLOCKED_CALLING_WINDOW',
+        message: windowCheck.reason || 'Outside legal calling window for recipient timezone.',
+        lead,
+      };
+    }
+
     const [workspace, calendarCfg] = await Promise.all([
-      Workspace.findById(workspaceId).select('name slug websiteUrl dedicatedCallerId').lean(),
+      Workspace.findById(workspaceId).select('name slug businessUrl domain dedicatedCallerId').lean(),
       CalendarConfig.findOne({ workspaceId }).select('calcomLink googleBookingLink').lean(),
     ]);
 
@@ -55,10 +82,11 @@ export class SpeedToLeadEngine {
     const businessName = ctx?.businessName || workspace?.name || 'Our Business';
     const coreValueProp = ctx?.coreValueProp || 'Accelerating autonomous pipeline velocity';
     const primaryPainPoint = ctx?.painPoints?.[0] || 'growth and operational bottlenecks';
+    const baseSiteUrl = workspace?.businessUrl || (workspace?.domain ? `https://${workspace.domain}` : '');
     const resolvedBookingUrl =
       calendarCfg?.calcomLink ||
       calendarCfg?.googleBookingLink ||
-      (workspace?.websiteUrl ? `${workspace.websiteUrl.replace(/\/$/, '')}/contact` : '');
+      (baseSiteUrl ? `${baseSiteUrl.replace(/\/$/, '')}/contact` : '');
 
     const agentConfig = await VoiceAgentConfig.findOneAndUpdate(
       { workspaceId },

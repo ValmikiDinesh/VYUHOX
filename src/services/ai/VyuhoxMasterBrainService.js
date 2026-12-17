@@ -152,57 +152,72 @@ class VyuhoxMasterBrainService {
       const finalModelType = operatingModelType || this.detectOperatingModel(category, businessModel, extractedData.url, extractedData.metaDescription);
       const tailored = this.filterAndTailorBrainForClient(strategyData, finalModelType);
 
+      const brainUpdate = {
+        workspaceId,
+        businessName,
+        operatingModelType: finalModelType,
+        brainTrainingStatus: 'TRAINED_BESPOKE',
+        masterBrainSyncStatus: 'CONNECTED_TO_VYUHOX_MASTER',
+        filteredNoiseList: tailored.filteredNoiseList || [],
+        swotAnalysis: tailored.swotAnalysis || {},
+        companyCreationStrategy: tailored.companyCreationStrategy || {},
+        companyManagementStrategy: tailored.companyManagementStrategy || {},
+        offlinePlaybook: tailored.offlineStrategy || {},
+        onlinePlaybook: tailored.onlineStrategy || {},
+        businessWorkflows: tailored.businessWorkflow || {},
+        businessTargets: tailored.businessTargets || {},
+        googleAdsPlan: tailored.googleAdsCampaigns || {},
+        metaAdsPlan: tailored.metaAdsCampaigns || {},
+        seoAeoPlan: {
+          seo: tailored.seoStrategy || {},
+          aeo: tailored.aeoStrategy || {},
+        },
+        socialPostingPlan: tailored.socialPostingPerPlatform || {},
+        identifiedServices: tailored.identifiedServices || (tailored.coreOfferings || []).map((s) => ({
+          name: typeof s === 'string' ? s : s.name,
+          description: s.description || `Verified ${typeof s === 'string' ? s : s.name} offering.`,
+          category: s.category || 'Core Offering',
+          deliverable: s.deliverable || 'Full commercial execution',
+        })),
+        buyerTargeting: tailored.buyerTargeting || {
+          whoWillBuy: tailored.targetAudience?.primaryPersona || 'Key business decision makers',
+          whoCanBuy: `${category} organizations with active budget`,
+          toWhomToSell: tailored.targetAudience?.decisionMakers || ['Managing Director', 'Operations Head'],
+          whoWillBeInterested: 'Technical evaluators & operations leaders',
+          buyingTriggers: tailored.targetAudience?.buyingTriggers || ['Immediate operational efficiency mandate'],
+        },
+        trainedProfile: {
+          category,
+          categoryKey,
+          summary: tailored.summary || tailored.whatTheySell,
+          whatTheySell: tailored.whatTheySell,
+          coreOfferings: tailored.coreOfferings || [],
+          positioning: tailored.positioning || {},
+          targetAudience: tailored.targetAudience || {},
+          suppliedByMasterBrain: 'VYUHOX_MULTI_INTELLIGENCE_V2',
+          lastTrainedAt: new Date(),
+        },
+        cumulativeMemoryText: `[VYUHOX MASTER BRAIN PROVISIONED]: ${businessName} | ${category} | Model: ${finalModelType}\nSupplied bespoke intelligence. Purged unwanted noise: ${(tailored.filteredNoiseList || []).join(', ')}.`,
+        lastEvolvedAt: new Date(),
+        $inc: { totalLearnedFacts: 18 },
+      };
+
+      if (strategyData?.strategyPasses) {
+        brainUpdate.strategyPasses = strategyData.strategyPasses;
+      }
+      if (strategyData?.visualBrandKit || extractedData?.visualBrandKit) {
+        brainUpdate.visualBrandKit = strategyData.visualBrandKit || extractedData.visualBrandKit;
+      }
+      if (extractedData?.crawlEngineUsed) {
+        brainUpdate.crawlEngineUsed = extractedData.crawlEngineUsed;
+      }
+      if (extractedData?.pagesCrawledCount !== undefined) {
+        brainUpdate.pagesCrawledCount = extractedData.pagesCrawledCount;
+      }
+
       const clientBrain = await BusinessBrain.findOneAndUpdate(
         { workspaceId },
-        {
-          workspaceId,
-          businessName,
-          operatingModelType: finalModelType,
-          brainTrainingStatus: 'TRAINED_BESPOKE',
-          masterBrainSyncStatus: 'CONNECTED_TO_VYUHOX_MASTER',
-          filteredNoiseList: tailored.filteredNoiseList || [],
-          swotAnalysis: tailored.swotAnalysis || {},
-          companyCreationStrategy: tailored.companyCreationStrategy || {},
-          companyManagementStrategy: tailored.companyManagementStrategy || {},
-          offlinePlaybook: tailored.offlineStrategy || {},
-          onlinePlaybook: tailored.onlineStrategy || {},
-          businessWorkflows: tailored.businessWorkflow || {},
-          businessTargets: tailored.businessTargets || {},
-          googleAdsPlan: tailored.googleAdsCampaigns || {},
-          metaAdsPlan: tailored.metaAdsCampaigns || {},
-          seoAeoPlan: {
-            seo: tailored.seoStrategy || {},
-            aeo: tailored.aeoStrategy || {},
-          },
-          socialPostingPlan: tailored.socialPostingPerPlatform || {},
-          identifiedServices: tailored.identifiedServices || (tailored.coreOfferings || []).map((s) => ({
-            name: typeof s === 'string' ? s : s.name,
-            description: s.description || `Verified ${typeof s === 'string' ? s : s.name} offering.`,
-            category: s.category || 'Core Offering',
-            deliverable: s.deliverable || 'Full commercial execution',
-          })),
-          buyerTargeting: tailored.buyerTargeting || {
-            whoWillBuy: tailored.targetAudience?.primaryPersona || 'Key business decision makers',
-            whoCanBuy: `${category} organizations with active budget`,
-            toWhomToSell: tailored.targetAudience?.decisionMakers || ['Managing Director', 'Operations Head'],
-            whoWillBeInterested: 'Technical evaluators & operations leaders',
-            buyingTriggers: tailored.targetAudience?.buyingTriggers || ['Immediate operational efficiency mandate'],
-          },
-          trainedProfile: {
-            category,
-            categoryKey,
-            summary: tailored.summary || tailored.whatTheySell,
-            whatTheySell: tailored.whatTheySell,
-            coreOfferings: tailored.coreOfferings || [],
-            positioning: tailored.positioning || {},
-            targetAudience: tailored.targetAudience || {},
-            suppliedByMasterBrain: 'VYUHOX_MULTI_INTELLIGENCE_V2',
-            lastTrainedAt: new Date(),
-          },
-          cumulativeMemoryText: `[VYUHOX MASTER BRAIN PROVISIONED]: ${businessName} | ${category} | Model: ${finalModelType}\nSupplied bespoke intelligence. Purged unwanted noise: ${(tailored.filteredNoiseList || []).join(', ')}.`,
-          lastEvolvedAt: new Date(),
-          $inc: { totalLearnedFacts: 18 },
-        },
+        brainUpdate,
         { upsert: true, new: true }
       );
 

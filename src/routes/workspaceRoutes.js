@@ -31,6 +31,9 @@ import { Quote } from '../models/Quote.js';
 import { VerifiedReview } from '../models/VerifiedReview.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
 import { SeoAuditReport } from '../models/SeoAuditReport.js';
+import { PlaybookExecutionLog } from '../models/PlaybookExecutionLog.js';
+import { RevenuePlaybookConfig } from '../models/RevenuePlaybookConfig.js';
+import { PaymentOrder } from '../models/PaymentOrder.js';
 import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
 import { escapeRegExp } from '../middleware/security.js';
 import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
@@ -262,6 +265,14 @@ router.put('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
     if (req.body.byocEnabled !== undefined) updateData.byocEnabled = Boolean(req.body.byocEnabled);
     if (req.body.ownerPhone !== undefined && typeof req.body.ownerPhone === 'string') updateData.ownerPhone = req.body.ownerPhone;
     if (req.body.dedicatedCallerId !== undefined && typeof req.body.dedicatedCallerId === 'string') updateData.dedicatedCallerId = req.body.dedicatedCallerId;
+    if (req.body.autonomyLevel !== undefined) {
+      const parsedLevel = typeof req.body.autonomyLevel === 'string'
+        ? parseInt(req.body.autonomyLevel.replace(/^L/i, ''), 10)
+        : Number(req.body.autonomyLevel);
+      if (Number.isInteger(parsedLevel) && parsedLevel >= 1 && parsedLevel <= 5) {
+        updateData.autonomyLevel = parsedLevel;
+      }
+    }
 
     if (isSuperAdmin) {
       if (req.body.baseCountry !== undefined) updateData.baseCountry = req.body.baseCountry;
@@ -395,7 +406,7 @@ router.patch('/:id/superadmin-manage', authMiddleware, requireSuperAdmin, async 
         amountUSD: Number(addCreditsUSD),
         description: 'Super Admin Courtesy Credit Grant',
         referenceId: refId,
-        gateway: 'SUPERADMIN_DIRECT',
+        gateway: 'MANUAL_SUPERADMIN',
         actorType: 'SUPERADMIN',
         actorId: req.user._id,
         metadata: { actorEmail: req.user.email },
@@ -508,6 +519,13 @@ router.delete('/:id/purge-account', authMiddleware, verifyWorkspaceAccess('id'),
       delVoiceConfigs,
       delA2P,
       delWallet,
+      delQuotes,
+      delReviews,
+      delAssets,
+      delSeoAudits,
+      delPlaybookLogs,
+      delPlaybookConfigs,
+      delPaymentOrders,
       delWorkspace,
     ] = await Promise.all([
       GtmStrategy.deleteMany({ workspaceId }),
@@ -534,6 +552,13 @@ router.delete('/:id/purge-account', authMiddleware, verifyWorkspaceAccess('id'),
       VoiceAgentConfig.deleteMany({ workspaceId }),
       A2PRegistration.deleteMany({ workspaceId }),
       Wallet.deleteMany({ workspaceId }),
+      Quote.deleteMany({ workspaceId }),
+      VerifiedReview.deleteMany({ workspaceId }),
+      WorkspaceAsset.deleteMany({ workspaceId }),
+      SeoAuditReport.deleteMany({ workspaceId }),
+      PlaybookExecutionLog.deleteMany({ workspaceId }),
+      RevenuePlaybookConfig.deleteMany({ workspaceId }),
+      PaymentOrder.deleteMany({ workspaceId }),
       Workspace.deleteOne({ _id: workspaceId }),
     ]);
 
@@ -675,7 +700,7 @@ router.get('/:id/pulse', authMiddleware, verifyWorkspaceAccess('id'), async (req
       IntegrationConfig.findOne({ workspaceId: wsObjectId }).lean(),
       Quote.countDocuments({ workspaceId: wsObjectId }),
       Quote.countDocuments({ workspaceId: wsObjectId, status: 'PAID' }),
-      Appointment.countDocuments({ workspaceId: wsObjectId, scheduledAt: { $gte: now }, status: { $ne: 'CANCELLED' } }),
+      Appointment.countDocuments({ workspaceId: wsObjectId, startTime: { $gte: now }, status: { $ne: 'CANCELLED' } }),
       VerifiedReview.countDocuments({ workspaceId: wsObjectId }),
       WorkspaceAsset.countDocuments({ workspaceId: wsObjectId, status: { $ne: 'DELETED' } }),
       SocialPost.countDocuments({ workspaceId: wsObjectId }),
@@ -772,7 +797,7 @@ router.get('/:id/pulse', authMiddleware, verifyWorkspaceAccess('id'), async (req
       title: 'Ask Sanjaya for Weekly Growth Optimization',
       description: 'All 6 GTM pillars have active telemetry. Review conversion velocity or launch a fresh multi-channel sprint.',
       ctaLabel: 'Open Sanjaya Co-Founder',
-      targetTab: 'sanjaya',
+      targetTab: 'ai-company',
     };
 
     if (!brainReady) {

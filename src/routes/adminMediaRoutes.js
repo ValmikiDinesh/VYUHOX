@@ -4,6 +4,10 @@ import { MediaConfigService } from '../services/ai/MediaConfigService.js';
 import { CrawlerEnrichmentVaultService } from '../services/ai/CrawlerEnrichmentVaultService.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { Workspace } from '../models/Workspace.js';
+import { AuditLog } from '../models/AuditLog.js';
+import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
+import fs from 'fs';
+import path from 'path';
 
 const router = express.Router();
 
@@ -165,6 +169,54 @@ router.put('/regional-pricing', authMiddleware, requireSuperAdmin, async (req, r
       return res.status(400).json({ success: false, message: 'regionalPricing payload is required' });
     }
 
+    const validatePriceBook = (book, regionLabel) => {
+      if (!book || typeof book !== 'object') return;
+      if (book.gstRatePercent !== undefined) {
+        const g = Number(book.gstRatePercent);
+        if (!Number.isFinite(g) || g < 0 || g > 50) {
+          throw new Error(`${regionLabel} gstRatePercent must be between 0 and 50.`);
+        }
+      }
+      if (book.taxRatePercent !== undefined) {
+        const t = Number(book.taxRatePercent);
+        if (!Number.isFinite(t) || t < 0 || t > 50) {
+          throw new Error(`${regionLabel} taxRatePercent must be between 0 and 50.`);
+        }
+      }
+      if (Array.isArray(book.plans)) {
+        for (const p of book.plans) {
+          const pm = Number(p?.priceMonthly ?? 0);
+          const pa = Number(p?.priceAnnualMonthly ?? 0);
+          if (!Number.isFinite(pm) || pm < 0 || !Number.isFinite(pa) || pa < 0) {
+            throw new Error(`${regionLabel} plan prices must be valid non-negative numbers.`);
+          }
+        }
+      }
+      if (Array.isArray(book.topUpPacks)) {
+        for (const pack of book.topUpPacks) {
+          const n = Number(pack);
+          if (!Number.isFinite(n) || n <= 0) {
+            throw new Error(`${regionLabel} topUpPacks entries must be positive numbers.`);
+          }
+        }
+      }
+      if (book.carrierRates && typeof book.carrierRates === 'object') {
+        for (const [k, v] of Object.entries(book.carrierRates)) {
+          const num = Number(v);
+          if (!Number.isFinite(num) || num < 0) {
+            throw new Error(`${regionLabel} carrierRates.${k} must be a non-negative number.`);
+          }
+        }
+      }
+    };
+
+    try {
+      validatePriceBook(regionalPricing.IN, 'IN');
+      validatePriceBook(regionalPricing.GLOBAL, 'GLOBAL');
+    } catch (valErr) {
+      return res.status(400).json({ success: false, message: valErr.message });
+    }
+
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
       config = new PlatformConfig({ configKey: 'GLOBAL_CONFIG' });
@@ -172,21 +224,50 @@ router.put('/regional-pricing', authMiddleware, requireSuperAdmin, async (req, r
 
     if (regionalPricing.IN) {
       config.regionalPricing = config.regionalPricing || {};
-      config.regionalPricing.IN = {
+      const mergedIn = {
         ...(config.regionalPricing.IN?.toObject?.() || config.regionalPricing.IN || {}),
         ...regionalPricing.IN,
+        currency: 'INR',
+        symbol: '₹',
+        paymentGateway: 'razorpay',
       };
+      // Synchronize isGstInclusive and gstExclusive symmetrically
+      if (regionalPricing.IN.isGstInclusive !== undefined) {
+        mergedIn.isGstInclusive = Boolean(regionalPricing.IN.isGstInclusive);
+        mergedIn.gstExclusive = !mergedIn.isGstInclusive;
+      } else if (regionalPricing.IN.gstExclusive !== undefined) {
+        mergedIn.gstExclusive = Boolean(regionalPricing.IN.gstExclusive);
+        mergedIn.isGstInclusive = !mergedIn.gstExclusive;
+      }
+      config.regionalPricing.IN = mergedIn;
     }
     if (regionalPricing.GLOBAL) {
       config.regionalPricing = config.regionalPricing || {};
       config.regionalPricing.GLOBAL = {
         ...(config.regionalPricing.GLOBAL?.toObject?.() || config.regionalPricing.GLOBAL || {}),
         ...regionalPricing.GLOBAL,
+        currency: 'USD',
+        symbol: '$',
+        paymentGateway: 'stripe',
       };
     }
 
     config.markModified('regionalPricing');
     await config.save();
+
+    await AuditLog.create({
+      adminId: req.user?._id || null,
+      adminEmail: req.user?.email || 'superadmin@vyuhox.ai',
+      adminName: req.user?.name || 'Super Admin',
+      actionType: 'REGIONAL_PRICING_UPDATED',
+      details: `Updated Dual Regional Price Books (${[regionalPricing.IN && 'IN/INR', regionalPricing.GLOBAL && 'GLOBAL/USD'].filter(Boolean).join(', ')})`,
+      metadata: {
+        inGstRate: config.regionalPricing?.IN?.gstRatePercent,
+        inGstExclusive: config.regionalPricing?.IN?.gstExclusive,
+        globalTaxRate: config.regionalPricing?.GLOBAL?.taxRatePercent,
+      },
+      ipAddress: req.ip || '127.0.0.1',
+    }).catch(() => {});
 
     return res.json({
       success: true,
@@ -229,6 +310,18 @@ router.put('/workspaces/:id/billing-region', authMiddleware, requireSuperAdmin, 
       return res.status(404).json({ success: false, message: 'Workspace not found' });
     }
 
+    await AuditLog.create({
+      adminId: req.user?._id || null,
+      adminEmail: req.user?.email || 'superadmin@vyuhox.ai',
+      adminName: req.user?.name || 'Super Admin',
+      actionType: 'BILLING_REGION_OVERRIDE',
+      targetWorkspaceId: workspace._id,
+      targetWorkspaceName: workspace.name,
+      details: `Super Admin overrode billing region to ${targetRegion} (${targetCountry}, ${targetCurrency}, ${targetGateway})`,
+      metadata: { targetCountry, targetRegion, targetCurrency, targetGateway },
+      ipAddress: req.ip || '127.0.0.1',
+    }).catch(() => {});
+
     return res.json({
       success: true,
       workspace,
@@ -236,6 +329,43 @@ router.put('/workspaces/:id/billing-region', authMiddleware, requireSuperAdmin, 
     });
   } catch (error) {
     console.error('[AdminMediaRoutes] override billing-region error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/admin/storage-health
+ * Super Admin: Live Object Storage diagnostics (Cloudflare R2 vs Local Disk)
+ */
+router.get('/storage-health', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const provider = ObjectStorageService.getStorageProvider();
+    const r2Configured = ObjectStorageService.isR2Configured();
+    const localRoot = path.resolve(process.cwd(), 'storage', 'uploads');
+    const localExists = fs.existsSync(localRoot);
+    let localWritable = false;
+    if (localExists) {
+      try {
+        fs.accessSync(localRoot, fs.constants.W_OK);
+        localWritable = true;
+      } catch {
+        localWritable = false;
+      }
+    }
+
+    return res.json({
+      success: true,
+      storage: {
+        activeProvider: provider,
+        r2Configured,
+        r2AccountIdConfigured: Boolean(process.env.R2_ACCOUNT_ID),
+        r2BucketConfigured: Boolean(process.env.R2_BUCKET_NAME || process.env.R2_PRIVATE_BUCKET),
+        r2PublicUrlConfigured: Boolean(process.env.R2_PUBLIC_URL),
+        localRootExists: localExists,
+        localWritable,
+      },
+    });
+  } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
 });

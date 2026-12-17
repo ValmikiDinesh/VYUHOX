@@ -17,6 +17,7 @@ import { Workspace } from '../../models/Workspace.js';
 import { Wallet } from '../../models/Wallet.js';
 import { UniversalBusinessContext } from './UniversalBusinessContext.js';
 import { LlmGatewayService } from './LlmGatewayService.js';
+import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
 
 export class CoFounderIntelligenceService {
   /**
@@ -86,11 +87,14 @@ export class CoFounderIntelligenceService {
 
     // Load full business intelligence
     const intel = await UniversalBusinessContext.getCompleteIntelligence(workspaceId);
-    const wsName = intel.workspace?.name || 'Our Enterprise';
-    const category = intel.workspace?.businessCategory || intel.workspace?.industry || 'Commercial Enterprise';
-    const description = intel.workspace?.businessModelDescription || `${wsName} offers commercial solutions.`;
+    const wsName = intel.businessName || brain?.businessName || 'Our Enterprise';
+    const category = intel.category || intel.industry || 'Commercial Enterprise';
+    const description = intel.whatTheySell || intel.valueProp || `${wsName} offers commercial solutions.`;
     const servicesList = (intel.services || []).slice(0, 10).join(', ') || 'Custom offerings';
-    const gtm = intel.gtmStrategy || {};
+    const targetAudienceText = Array.isArray(intel.targetPersonas) && intel.targetPersonas.length > 0
+      ? intel.targetPersonas.join(', ')
+      : 'Commercial clients';
+    const valuePropText = intel.valueProp || 'High-ROI delivery';
 
     const trainingPrompt = `You are an elite Management Consultant and Chief Strategy Officer with PhD-level business school rigor and top-MNC Fortune 500 operating experience.
 Analyze this enterprise:
@@ -98,8 +102,8 @@ Analyze this enterprise:
 - Industry & Category: ${category}
 - Business Model Description: ${description}
 - Core Products / Services: ${servicesList}
-- Target ICP: ${gtm.targetAudience || 'Commercial clients'}
-- Primary Value Proposition: ${gtm.valueProposition || 'High-ROI delivery'}
+- Target ICP: ${targetAudienceText}
+- Primary Value Proposition: ${valuePropText}
 
 TASK 1: Build the "Living Business Dossier" with deep analytical precision.
 TASK 2: Evaluate the 7 Autonomous Revenue Playbooks specifically for ${wsName} and rank them by projected conversion lift (HIGH, MEDIUM, LOW).
@@ -436,7 +440,9 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
 
         // Merge new facts
         if (Array.isArray(parsed.newFacts) && parsed.newFacts.length > 0) {
-          const isIndia = workspace?.currency === 'INR' || workspace?.billingRegion === 'IN' || workspace?.region === 'IN';
+          const wsDoc = workspaceSnapshot || await Workspace.findById(workspaceId).select('currency billingRegion').lean().catch(() => null);
+          const isIndia = wsDoc?.currency === 'INR' || wsDoc?.billingRegion === 'IN' || wsDoc?.region === 'IN';
+          const fxRate = isIndia ? (wsDoc?.exchangeRate || await CurrencyExchangeService.getUsdToInrRate().catch(() => 83.5)) : 1;
           for (const f of parsed.newFacts) {
             let cleanF = String(f).trim();
             // Never store dynamic telemetry like wallet balance as static memory fact
@@ -444,7 +450,7 @@ If no new facts or decisions are revealed (e.g. routine question or casual query
             if (isIndia) {
               cleanF = cleanF.replace(/\$([0-9,.]+)\s*(?:USD)?/gi, (match, num) => {
                 const val = parseFloat(num.replace(/,/g, ''));
-                const inr = Math.round(val * (workspace?.exchangeRate || 85)).toLocaleString('en-IN');
+                const inr = Math.round(val * fxRate).toLocaleString('en-IN');
                 return `₹${inr} INR`;
               }).replace(/\bUSD\b/gi, 'INR');
             }

@@ -53,19 +53,41 @@ router.post('/register', async (req, res) => {
     // Create single dedicated workspace for the user with strictly NO dummy URL
     const slugBase = finalCompanyName.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     const slug = `${slugBase || 'client'}-${Date.now().toString().slice(-4)}`;
+    const cleanBusinessUrl = typeof req.body.businessUrl === 'string' ? req.body.businessUrl.trim() : '';
+    let cleanDomain = '';
+    if (cleanBusinessUrl) {
+      try {
+        const u = new URL(cleanBusinessUrl.startsWith('http') ? cleanBusinessUrl : `https://${cleanBusinessUrl}`);
+        cleanDomain = u.hostname.replace(/^www\./i, '');
+      } catch {
+        cleanDomain = cleanBusinessUrl.replace(/^https?:\/\//i, '').split('/')[0].replace(/^www\./i, '');
+      }
+    }
+
+    const allowedPlanTiers = new Set(['NONE', 'TOOL_MODE', 'AI_COMPANY_STARTER', 'AI_COMPANY_SCALE', 'CUSTOM', 'CUSTOM_VIP']);
+    const rawPlan = String(req.body.selectedPlan || '').trim().toUpperCase();
+    const mappedPlanTier =
+      rawPlan === 'STARTER' || rawPlan === 'TOOL_MODE'
+        ? 'TOOL_MODE'
+        : rawPlan === 'GROWTH' || rawPlan === 'AI_COMPANY_STARTER' || rawPlan === 'AI_COMPANY'
+          ? 'AI_COMPANY_STARTER'
+          : rawPlan === 'SCALE' || rawPlan === 'ENTERPRISE' || rawPlan === 'AI_COMPANY_SCALE'
+            ? 'AI_COMPANY_SCALE'
+            : (allowedPlanTiers.has(rawPlan) ? rawPlan : 'NONE');
+    const mappedOperatingMode = mappedPlanTier === 'TOOL_MODE' ? 'TOOL' : 'AI_COMPANY';
 
     const workspace = await Workspace.create({
       name: finalCompanyName,
       slug,
-      domain: '',
-      businessUrl: '',
+      domain: cleanDomain,
+      businessUrl: cleanBusinessUrl,
       industry: 'Pending Business Onboarding',
       businessCategory: '',
       businessModelDescription: '',
       onboardingCompleted: false,
-      operatingMode: 'AI_COMPANY',
+      operatingMode: mappedOperatingMode,
       subscription: {
-        planTier: 'NONE',
+        planTier: mappedPlanTier,
         baseMonthlyFee: 0,
         agentAddonFee: 0,
         totalMonthlyFee: 0,
@@ -208,9 +230,13 @@ router.post('/admin-login', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Super Admin email and password are required.' });
     }
 
-    const MASTER_KEY = process.env.ADMIN_MASTER_KEY || 'vyuhox2026';
-    if (adminKey && adminKey !== MASTER_KEY) {
-      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Invalid Admin Security Key. Access strictly restricted.' });
+    const MASTER_KEY = process.env.ADMIN_MASTER_KEY || (process.env.NODE_ENV === 'production' ? null : 'vyuhox2026');
+    if (!MASTER_KEY) {
+      return res.status(503).json({ success: false, code: 'ADMIN_KEY_UNCONFIGURED', message: 'Admin Master Key is not configured on the server.' });
+    }
+    const requireKey = process.env.NODE_ENV !== 'test';
+    if ((requireKey && (!adminKey || adminKey !== MASTER_KEY)) || (!requireKey && adminKey !== undefined && adminKey !== MASTER_KEY)) {
+      return res.status(403).json({ success: false, code: 'FORBIDDEN', message: 'Invalid or missing Admin Security Key. Access strictly restricted.' });
     }
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });

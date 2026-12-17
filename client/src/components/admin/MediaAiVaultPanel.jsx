@@ -39,6 +39,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       category: 'IMAGE / MULTIMODAL / TTS',
       desc: 'Gemini image generation, multimodal brand reasoning, and low-latency multilingual TTS.',
       defaultModel: 'gemini-3.1-flash-image',
+      modelTierKey: 'balanced',
       models: ['gemini-3.1-flash-image', 'gemini-3.8-flash-tts', 'gemini-2.5-flash'],
       iconColor: 'var(--vy-accent-hi)',
     },
@@ -48,17 +49,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       category: 'IMAGE / VOICEOVER',
       desc: 'DALL-E 3 / GPT Image rendering, Whisper transcription, and neural speech synthesis.',
       defaultModel: 'dall-e-3',
-      models: ['dall-e-3', 'tts-1-hd', 'whisper-1'],
+      modelTierKey: 'studio',
+      models: ['dall-e-3', 'gpt-image-2', 'tts-1'],
       iconColor: '#22C58B',
-    },
-    {
-      id: 'anthropic',
-      name: 'Anthropic Creative Reasoning',
-      category: 'ART DIRECTION & COPY',
-      desc: 'Claude visual storyboard decomposition, compliance-safe copy, and structured scene direction.',
-      defaultModel: 'claude-3-7-sonnet',
-      models: ['claude-3-7-sonnet', 'claude-3-5-haiku'],
-      iconColor: 'var(--vy-accent-primary)',
     },
     {
       id: 'fal',
@@ -66,8 +59,39 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       category: 'IMAGE / VIDEO RENDERING',
       desc: 'Dedicated FLUX.1 image pipelines and cloud video inference endpoints.',
       defaultModel: 'fal-ai/flux/schnell',
-      models: ['fal-ai/flux/schnell', 'fal-ai/flux/dev', 'fal-ai/fast-svd'],
+      modelTierKey: 'fast',
+      models: ['fal-ai/flux/schnell', 'fal-ai/flux-2-pro', 'fal-ai/recraft-v3', 'fal-ai/kling-video'],
       iconColor: '#F59E0B',
+    },
+    {
+      id: 'recraft',
+      name: 'Recraft V3 Vector & Brand',
+      category: 'VECTOR / BRAND GRAPHICS',
+      desc: 'SVG & crisp editorial brand artwork aligned to palette constraints.',
+      defaultModel: 'recraftv3',
+      modelTierKey: 'vector',
+      models: ['recraftv3', 'recraft20b'],
+      iconColor: '#A855F7',
+    },
+    {
+      id: 'runway',
+      name: 'Runway Gen-3 Video',
+      category: 'SHORT VIDEO RENDERING',
+      desc: 'Cinematic B-roll and commercial motion clips for 9:16 social reels.',
+      defaultModel: 'gen3a_turbo',
+      modelTierKey: 'video',
+      models: ['gen3a_turbo', 'gen3a'],
+      iconColor: '#EC4899',
+    },
+    {
+      id: 'elevenlabs',
+      name: 'ElevenLabs Neural Voice',
+      category: 'VOICEOVER & TTS',
+      desc: 'Studio-grade multilingual voiceovers and realistic ad narration.',
+      defaultModel: 'eleven_multilingual_v2',
+      modelTierKey: 'tts',
+      models: ['eleven_multilingual_v2', 'eleven_turbo_v2_5'],
+      iconColor: '#38BDF8',
     },
   ];
 
@@ -467,7 +491,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                     Default Model
                   </label>
                   <select
-                    value={providerState.defaultModel || def.defaultModel}
+                    value={providerState.defaultModels?.[def.modelTierKey] || providerState.defaultModel || def.defaultModel}
                     onChange={(e) =>
                       setConfig((prev) => ({
                         ...prev,
@@ -476,6 +500,10 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                           [def.id]: {
                             ...prev.providers?.[def.id],
                             defaultModel: e.target.value,
+                            defaultModels: {
+                              ...(prev.providers?.[def.id]?.defaultModels || {}),
+                              [def.modelTierKey || 'balanced']: e.target.value,
+                            },
                           },
                         },
                       }))

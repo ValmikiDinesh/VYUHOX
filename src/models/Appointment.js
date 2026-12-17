@@ -84,7 +84,7 @@ const appointmentSchema = new mongoose.Schema(
     },
     bookedBy: {
       type: String,
-      enum: ['AI_VOICE_AGENT', 'WHATSAPP_BOT', 'MANUAL_DASHBOARD', 'PUBLIC_LINK'],
+      enum: ['AI_VOICE_AGENT', 'AI_VOICE_RECEPTIONIST', 'WHATSAPP_BOT', 'MANUAL_DASHBOARD', 'PUBLIC_LINK'],
       default: 'AI_VOICE_AGENT',
     },
     reminderSent: {

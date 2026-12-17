@@ -81,6 +81,7 @@ export default function SuperAdminDashboard({
   // Pillar 1: Vitals & Watchdog
   const [metrics, setMetrics] = useState(null);
   const [infraHealth, setInfraHealth] = useState(null);
+  const [storageHealth, setStorageHealth] = useState(null);
   const [dropoffs, setDropoffs] = useState([]);
   const [loadingVitals, setLoadingVitals] = useState(false);
 
@@ -406,14 +407,16 @@ export default function SuperAdminDashboard({
   const loadVitalsData = async () => {
     setLoadingVitals(true);
     try {
-      const [metricsRes, healthRes, dropoffsRes] = await Promise.all([
+      const [metricsRes, healthRes, dropoffsRes, storageRes] = await Promise.all([
         api.getAdminMetrics(),
         api.getInfrastructureHealth(),
         api.getOnboardingDropoffs(),
+        api.getAdminStorageHealth().catch(() => null),
       ]);
       if (metricsRes?.success) setMetrics(metricsRes.metrics);
       if (healthRes?.success) setInfraHealth(healthRes.health);
       if (dropoffsRes?.success) setDropoffs(dropoffsRes.dropoffs || []);
+      if (storageRes?.success) setStorageHealth(storageRes.storage);
     } catch (err) {
       console.warn('Error loading vitals:', err);
     } finally {
@@ -1219,27 +1222,27 @@ export default function SuperAdminDashboard({
                   {infraHealth?.aiGateway?.status || 'ONLINE'}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
-                  Provider: Google Gemini 1.5 Pro • 92ms
+                  Provider: {infraHealth?.aiGateway?.primaryProvider || 'gemini'} • {infraHealth?.aiGateway?.lastObservedLatencyMs !== null && infraHealth?.aiGateway?.lastObservedLatencyMs !== undefined ? `${infraHealth.aiGateway.lastObservedLatencyMs}ms` : 'Standby'}
                 </div>
               </div>
 
               <div style={{ background: 'var(--vy-bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '700' }}>VOICE TELEPHONY TRUNK</div>
-                <div style={{ fontSize: '0.92rem', fontWeight: '800', color: '#10B981', margin: '4px 0' }}>
-                  {infraHealth?.telephony?.status || 'ONLINE'}
+                <div style={{ fontSize: '0.92rem', fontWeight: '800', color: infraHealth?.telephony?.status === 'ONLINE' ? '#10B981' : '#F59E0B', margin: '4px 0' }}>
+                  {infraHealth?.telephony?.status || 'UNCONFIGURED'}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
-                  Trunk: {infraHealth?.telephony?.trunk || '+1 (800) 555-GTM1'}
+                  Trunk: {infraHealth?.telephony?.trunk || 'Not configured'}
                 </div>
               </div>
 
               <div style={{ background: 'var(--vy-bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
-                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '700' }}>EMAIL SMTP DISPATCHER</div>
-                <div style={{ fontSize: '0.92rem', fontWeight: '800', color: '#10B981', margin: '4px 0' }}>
-                  {infraHealth?.emailOutbound?.status || 'ONLINE'}
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '700' }}>OBJECT STORAGE</div>
+                <div style={{ fontSize: '0.92rem', fontWeight: '800', color: storageHealth?.r2Configured ? '#10B981' : 'var(--vy-accent-hi)', margin: '4px 0' }}>
+                  {(storageHealth?.activeProvider || infraHealth?.storage?.provider || 'local').toUpperCase()}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
-                  Sender: {infraHealth?.emailOutbound?.sender || 'noreply@vyuhox.ai'}
+                  {storageHealth?.r2Configured ? 'Cloudflare R2 Ready' : `Local Disk (${storageHealth?.localWritable ? 'Writable' : 'Check Dir'})`}
                 </div>
               </div>
             </div>
@@ -3708,26 +3711,26 @@ export default function SuperAdminDashboard({
                     Wholesale Carrier Margin Waterfall &amp; Escrow Liquidity
                   </h3>
                   <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>
-                    78.4% Gross Margin Locked
+                    {(metrics?.blendedMarginPercent ?? 80).toFixed(1)}% Gross Margin Observed
                   </span>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
-                  Deterministic financial safety model: client deposits minus wholesale carrier expenses equals guaranteed gross margin.
+                  Live multi-tenant ledger telemetry: client credits minus observed wholesale AI &amp; carrier usage.
                 </div>
               </div>
 
               <div className="tabular-nums" style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>Multi-Tenant Wallet Liquidity</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#10B981' }}>$34,850.00</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#10B981' }}>${Number(metrics?.totalWalletUSD || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               </div>
             </div>
 
             {/* Visual Waterfall Bar */}
             <div style={{ marginBottom: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px', color: 'var(--vy-text-secondary)' }}>
-                <span>Gross Deposits: <strong>$100,000 (100%)</strong></span>
-                <span>Wholesale Costs: <strong style={{ color: '#F87171' }}>$21,600 (21.6%)</strong></span>
-                <span>Net SaaS Margin: <strong style={{ color: '#10B981' }}>$78,400 (78.4%)</strong></span>
+                <span>Ledger Credits: <strong>${Number(metrics?.ledgerCreditsUSD || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></span>
+                <span>Wholesale LLM Spend: <strong style={{ color: '#F87171' }}>${Number(metrics?.totalLlmWholesaleCostUSD || 0).toFixed(4)}</strong></span>
+                <span>Ledger Debits: <strong style={{ color: '#10B981' }}>${Number(metrics?.ledgerDebitsUSD || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></span>
               </div>
               <div style={{
                 height: '14px',
@@ -4139,10 +4142,15 @@ export default function SuperAdminDashboard({
                 <option value="WALLET_CREDITED">WALLET_CREDITED</option>
                 <option value="CIRCUIT_BREAKER_TRIGGERED">CIRCUIT_BREAKER_TRIGGERED</option>
                 <option value="RATE_UPDATED">RATE_UPDATED</option>
+                <option value="REGIONAL_PRICING_UPDATED">REGIONAL_PRICING_UPDATED</option>
+                <option value="BILLING_REGION_OVERRIDE">BILLING_REGION_OVERRIDE</option>
                 <option value="INTEGRATION_KEY_UPDATED">INTEGRATION_KEY_UPDATED</option>
+                <option value="LLM_CONFIG_UPDATED">LLM_CONFIG_UPDATED</option>
                 <option value="GLOBAL_DNC_ADDED">GLOBAL_DNC_ADDED</option>
                 <option value="ANNOUNCEMENT_BROADCAST">ANNOUNCEMENT_BROADCAST</option>
                 <option value="SUPPORT_TICKET_RESOLVED">SUPPORT_TICKET_RESOLVED</option>
+                <option value="GOVERNANCE_UPDATED">GOVERNANCE_UPDATED</option>
+                <option value="CLIENT_PURGED">CLIENT_PURGED</option>
               </select>
             </div>
 
@@ -4742,15 +4750,21 @@ export default function SuperAdminDashboard({
                 </div>
                 <input
                   type="text"
-                  value={llmConfig?.tierDefaults?.fast || ''}
+                  value={typeof llmConfig?.tierDefaults?.fast === 'object' ? (llmConfig.tierDefaults.fast?.model || '') : (llmConfig?.tierDefaults?.fast || '')}
                   onChange={(e) => {
                     const val = e.target.value;
                     setLlmConfig((prev) => ({
                       ...prev,
-                      tierDefaults: { ...(prev?.tierDefaults || {}), fast: val },
+                      tierDefaults: {
+                        ...(prev?.tierDefaults || {}),
+                        fast: {
+                          provider: prev?.tierDefaults?.fast?.provider || 'gemini',
+                          model: val,
+                        },
+                      },
                     }));
                   }}
-                  placeholder="gemini-2.5-flash"
+                  placeholder="gemini-3.1-flash-lite"
                   style={{
                     width: '100%',
                     padding: '8px 12px',
@@ -4776,15 +4790,21 @@ export default function SuperAdminDashboard({
                 </div>
                 <input
                   type="text"
-                  value={llmConfig?.tierDefaults?.balanced || ''}
+                  value={typeof llmConfig?.tierDefaults?.balanced === 'object' ? (llmConfig.tierDefaults.balanced?.model || '') : (llmConfig?.tierDefaults?.balanced || '')}
                   onChange={(e) => {
                     const val = e.target.value;
                     setLlmConfig((prev) => ({
                       ...prev,
-                      tierDefaults: { ...(prev?.tierDefaults || {}), balanced: val },
+                      tierDefaults: {
+                        ...(prev?.tierDefaults || {}),
+                        balanced: {
+                          provider: prev?.tierDefaults?.balanced?.provider || 'gemini',
+                          model: val,
+                        },
+                      },
                     }));
                   }}
-                  placeholder="gemini-2.5-pro"
+                  placeholder="gemini-3.5-flash-lite"
                   style={{
                     width: '100%',
                     padding: '8px 12px',
@@ -4810,15 +4830,21 @@ export default function SuperAdminDashboard({
                 </div>
                 <input
                   type="text"
-                  value={llmConfig?.tierDefaults?.deep || ''}
+                  value={typeof llmConfig?.tierDefaults?.deep === 'object' ? (llmConfig.tierDefaults.deep?.model || '') : (llmConfig?.tierDefaults?.deep || '')}
                   onChange={(e) => {
                     const val = e.target.value;
                     setLlmConfig((prev) => ({
                       ...prev,
-                      tierDefaults: { ...(prev?.tierDefaults || {}), deep: val },
+                      tierDefaults: {
+                        ...(prev?.tierDefaults || {}),
+                        deep: {
+                          provider: prev?.tierDefaults?.deep?.provider || 'gemini',
+                          model: val,
+                        },
+                      },
                     }));
                   }}
-                  placeholder="gemini-2.5-pro"
+                  placeholder="gemini-3.5-flash-lite"
                   style={{
                     width: '100%',
                     padding: '8px 12px',
@@ -5387,58 +5413,6 @@ export default function SuperAdminDashboard({
               </div>
 
               
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
-                  Attach Verification / Proof Screenshot (Super Admin)
-                </label>
-                <input
-                  type="file"
-                  accept="image/*,.pdf,.txt"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    setIsUploadingAdminFile(true);
-                    try {
-                      const fd = new FormData();
-                      fd.append('file', f);
-                      const upRes = await api.uploadSupportAttachment(fd);
-                      if (upRes?.success && upRes.file) {
-                        setAdminAttachments(prev => [...prev, {
-                          uploaderRole: 'SUPER_ADMIN',
-                          uploaderEmail: 'founder@vyuhox.ai',
-                          fileUrl: upRes.file.fileUrl,
-                          fileName: upRes.file.fileName,
-                          fileType: upRes.file.fileType,
-                          fileSizeKb: upRes.file.fileSizeKb,
-                        }]);
-                      }
-                    } catch(err) {
-                      console.error('Admin upload error:', err);
-                    } finally {
-                      setIsUploadingAdminFile(false);
-                    }
-                  }}
-                  style={{
-                    width: '100%',
-                    padding: '6px',
-                    borderRadius: '6px',
-                    background: 'var(--vy-bg-elevated)',
-                    border: '1px solid var(--vy-border-subtle)',
-                    color: 'var(--vy-text-secondary)',
-                    fontSize: '0.72rem',
-                  }}
-                />
-                {adminAttachments.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
-                    {adminAttachments.map((at, idx) => (
-                      <span key={idx} style={{ background: 'var(--vy-accent-primary)', color: 'var(--vy-text-primary)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem' }}>
-                        📎 {at.fileName}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
                 <button
                   type="button"
@@ -5573,6 +5547,63 @@ export default function SuperAdminDashboard({
                     boxSizing: 'border-box',
                   }}
                 />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
+                  Attach Resolution Proof / Screenshot
+                </label>
+                <input
+                  type="file"
+                  accept="image/*,.pdf,.txt"
+                  disabled={isUploadingAdminFile}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    setIsUploadingAdminFile(true);
+                    try {
+                      const fd = new FormData();
+                      fd.append('file', f);
+                      const upRes = await api.uploadSupportAttachment(fd);
+                      if (upRes?.success && upRes.file) {
+                        setAdminAttachments((prev) => [
+                          ...prev,
+                          {
+                            uploaderRole: 'SUPER_ADMIN',
+                            fileUrl: upRes.file.fileUrl,
+                            fileName: upRes.file.fileName,
+                            fileType: upRes.file.fileType,
+                            fileSizeKb: upRes.file.fileSizeKb,
+                          },
+                        ]);
+                      } else {
+                        showToast(upRes?.message || 'Attachment upload failed', true);
+                      }
+                    } catch (err) {
+                      showToast(`Upload failed: ${err.message}`, true);
+                    } finally {
+                      setIsUploadingAdminFile(false);
+                    }
+                  }}
+                  style={{
+                    width: '100%',
+                    padding: '6px',
+                    borderRadius: '6px',
+                    background: 'var(--vy-bg-elevated)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
+                    fontSize: '0.72rem',
+                  }}
+                />
+                {adminAttachments.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                    {adminAttachments.map((at, idx) => (
+                      <span key={idx} style={{ background: 'var(--vy-accent-soft)', color: 'var(--vy-accent-hi)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.7rem' }}>
+                        📎 {at.fileName}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
@@ -5739,7 +5770,39 @@ export default function SuperAdminDashboard({
               </div>
             </SurfaceCard>
 
-            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+              {inspectDrawerWs.ownerId && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextActive = inspectDrawerWs.ownerIsActive === false;
+                    try {
+                      const res = await api.updateAdminUserStatus(inspectDrawerWs.ownerId, nextActive);
+                      if (res?.success) {
+                        showToast(nextActive ? 'Tenant account reactivated.' : 'Tenant account suspended.');
+                        setInspectDrawerWs({ ...inspectDrawerWs, ownerIsActive: nextActive });
+                        loadTenantsAndTickets();
+                      } else {
+                        showToast(res?.message || 'Status update failed', true);
+                      }
+                    } catch (err) {
+                      showToast(`Status update error: ${err.message}`, true);
+                    }
+                  }}
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    background: inspectDrawerWs.ownerIsActive === false ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                    border: inspectDrawerWs.ownerIsActive === false ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)',
+                    color: inspectDrawerWs.ownerIsActive === false ? '#34D399' : '#FCA5A5',
+                    fontWeight: '700',
+                    fontSize: '0.78rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {inspectDrawerWs.ownerIsActive === false ? 'Reactivate Owner' : 'Suspend Owner'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {

@@ -18,6 +18,7 @@ import { JournalistPitch } from '../models/JournalistPitch.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { Workspace } from '../models/Workspace.js';
 import { SeoAuditReport } from '../models/SeoAuditReport.js';
+import { VerifiedReview } from '../models/VerifiedReview.js';
 import { SocialPost } from '../models/SocialPost.js';
 import { AdCampaign } from '../models/AdCampaign.js';
 import { AdCreative } from '../models/AdCreative.js';
@@ -286,7 +287,7 @@ router.get('/digital-pr/pitches', authMiddleware, verifyWorkspaceAccess('workspa
     const workspaceId = req.workspaceId;
     const ws = workspaceId ? await Workspace.findById(workspaceId).lean() : null;
     await DigitalPrAgent.syncOpportunities(ws);
-    const pitches = await JournalistPitch.find().sort({ createdAt: -1 });
+    const pitches = await JournalistPitch.find({ workspaceId }).sort({ createdAt: -1 });
     return res.json({ success: true, pitches });
   } catch (error) {
     console.error('[SeoTools] Digital PR fetch error:', error);
@@ -304,7 +305,8 @@ router.post('/digital-pr/generate-pitch', authMiddleware, verifyWorkspaceAccess(
     return res.json({ success: true, pitch });
   } catch (error) {
     console.error('[SeoTools] Generate pitch error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    const status = error.message?.includes('not found') ? 404 : 500;
+    return res.status(status).json({ success: false, message: error.message });
   }
 });
 
@@ -312,11 +314,12 @@ router.post('/digital-pr/submit', authMiddleware, verifyWorkspaceAccess('workspa
   try {
     const { pitchId } = req.body;
     if (!pitchId) return res.status(400).json({ success: false, message: 'pitchId required' });
-    const pitch = await DigitalPrAgent.submitPitch(pitchId);
+    const pitch = await DigitalPrAgent.submitPitch(pitchId, req.workspaceId);
     return res.json({ success: true, pitch });
   } catch (error) {
     console.error('[SeoTools] Submit pitch error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    const status = error.message?.includes('not found') ? 404 : 500;
+    return res.status(status).json({ success: false, message: error.message });
   }
 });
 
@@ -324,11 +327,12 @@ router.post('/digital-pr/mark-accepted', authMiddleware, verifyWorkspaceAccess('
   try {
     const { pitchId, backlinkUrl } = req.body;
     if (!pitchId) return res.status(400).json({ success: false, message: 'pitchId required' });
-    const pitch = await DigitalPrAgent.markAccepted(pitchId, backlinkUrl);
+    const pitch = await DigitalPrAgent.markAccepted(pitchId, backlinkUrl, req.workspaceId);
     return res.json({ success: true, pitch });
   } catch (error) {
     console.error('[SeoTools] Mark accepted error:', error);
-    return res.status(500).json({ success: false, message: error.message });
+    const status = error.message?.includes('not found') ? 404 : 500;
+    return res.status(status).json({ success: false, message: error.message });
   }
 });
 
@@ -400,7 +404,7 @@ router.post('/audit', authMiddleware, verifyWorkspaceAccess('workspaceId'), asyn
 
     if (!url || typeof url !== 'string' || !url.trim()) {
       const ws = await Workspace.findById(workspaceId).lean();
-      url = ws?.domain || ws?.website || null;
+      url = ws?.businessUrl || ws?.domain || ws?.website || null;
       if (!url) {
         return res.status(400).json({
           success: false,
@@ -450,9 +454,28 @@ router.post('/audit', authMiddleware, verifyWorkspaceAccess('workspaceId'), asyn
       };
     }
 
-    // 3. Persist SeoAuditReport
+    // 3. Persist SeoAuditReport (compute real WP-07 VerifiedReview authority signals)
     const isDbConnected = mongoose.connection.readyState === 1;
     let savedReport = null;
+    let localAuthoritySignals = {
+      reviewCount: 0,
+      averageRating: null,
+      source: 'AWAITING_WP07_REVIEWS',
+    };
+
+    if (isDbConnected) {
+      const reviewStats = await VerifiedReview.aggregate([
+        { $match: { workspaceId: new mongoose.Types.ObjectId(String(workspaceId)), verified: true } },
+        { $group: { _id: '$workspaceId', reviewCount: { $sum: 1 }, averageRating: { $avg: '$rating' } } },
+      ]);
+      if (reviewStats?.[0]?.reviewCount > 0) {
+        localAuthoritySignals = {
+          reviewCount: reviewStats[0].reviewCount,
+          averageRating: parseFloat(reviewStats[0].averageRating.toFixed(2)),
+          source: 'WP07_VERIFIED_REVIEWS',
+        };
+      }
+    }
 
     const reportData = {
       workspaceId,
@@ -465,11 +488,7 @@ router.post('/audit', authMiddleware, verifyWorkspaceAccess('workspaceId'), asyn
       jsonLdSchemas: aeoResult?.success ? aeoResult.jsonLdSchemas : [],
       llmsTxt: aeoResult?.success ? aeoResult.llmsTxt : { content: '', characterCount: 0 },
       contentClusters: aeoResult?.success ? aeoResult.contentClusters : [],
-      localAuthoritySignals: {
-        reviewCount: 0,
-        averageRating: null,
-        source: 'AWAITING_WP07_REVIEWS',
-      },
+      localAuthoritySignals,
       llmTelemetry: aeoResult?.llmTelemetry || {
         provider: 'none',
         model: 'none',

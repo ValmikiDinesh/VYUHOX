@@ -3,6 +3,7 @@ import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { RevenuePlaybookConfig } from '../models/RevenuePlaybookConfig.js';
 import { PlaybookExecutionLog } from '../models/PlaybookExecutionLog.js';
 import { Quote } from '../models/Quote.js';
+import { Lead } from '../models/Lead.js';
 import { VerifiedReview } from '../models/VerifiedReview.js';
 import { AutonomousPlaybookEngine } from '../services/playbooks/AutonomousPlaybookEngine.js';
 import { QuotePaymentBridgeService } from '../services/playbooks/QuotePaymentBridgeService.js';
@@ -97,30 +98,14 @@ router.get('/logs', async (req, res) => {
 // POST /api/playbooks/logs/:logId/approve
 router.post('/logs/:logId/approve', async (req, res) => {
   try {
-    const log = await PlaybookExecutionLog.findOne({
-      _id: req.params.logId,
-      workspaceId: req.workspaceId,
-    });
-
-    if (!log) {
-      return res.status(404).json({ success: false, message: 'Execution log not found' });
-    }
-
-    if (log.status !== 'PENDING_APPROVAL') {
-      return res.status(400).json({
-        success: false,
-        message: `Log status is '${log.status}', cannot approve.`,
-      });
-    }
-
-    log.status = 'EXECUTED';
-    log.executedAt = new Date();
-    log.approvedBy = req.user._id;
-    await log.save();
-
+    const log = await AutonomousPlaybookEngine.approveAndDispatchLog(
+      req.workspaceId,
+      req.params.logId,
+      req.user._id
+    );
     return res.json({ success: true, log });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    return res.status(err.statusCode || 500).json({ success: false, message: err.message });
   }
 });
 
@@ -235,7 +220,19 @@ router.post('/quotes/:quoteId/send', async (req, res) => {
     quote.sentAt = new Date();
     await quote.save();
 
-    return res.json({ success: true, quote });
+    const lead = quote.leadId ? await Lead.findOne({ _id: quote.leadId, workspaceId: req.workspaceId }) : null;
+    const currencySymbol = quote.currency === 'INR' ? '₹' : '$';
+    const sendChannel = lead?.phone ? 'WHATSAPP' : 'EMAIL';
+    const quoteMsg = `Proposal #${quote.quoteNumber} (${quote.title}) for ${currencySymbol}${quote.totalAmount} ${quote.currency} is ready. Complete payment securely here: ${quote.paymentLinkUrl}`;
+
+    const delivery = await AutonomousPlaybookEngine.dispatchPlaybookDelivery(req.workspaceId, {
+      lead,
+      channel: sendChannel,
+      message: quoteMsg,
+      subject: `Proposal #${quote.quoteNumber}: ${quote.title}`,
+    }).catch(() => ({ dispatched: false }));
+
+    return res.json({ success: true, quote, delivery });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

@@ -34,7 +34,7 @@ class CalendarService {
     // 2. Fetch all existing booked appointments in this window for this workspace
     const existingAppointments = await Appointment.find({
       workspaceId,
-      status: { $in: ['SCHEDULED', 'CONFIRMED'] },
+      status: { $in: ['SCHEDULED', 'CONFIRMED', 'RESCHEDULED'] },
       startTime: { $gte: targetDate, $lte: endDate },
     })
       .select('startTime endTime')
@@ -164,8 +164,10 @@ class CalendarService {
 
     const releaseLock = await acquireDistributedLock(`calendar_ws_${workspaceId.toString()}`);
     try {
-      const meetId = `${Math.random().toString(36).substring(2, 5)}-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;
-      const meetLink = `https://meet.google.com/${meetId}`;
+      const calCfg = await CalendarConfig.findOne({ workspaceId }).select('googleCalendar').lean();
+      const meetLink = calCfg?.googleCalendar?.connected
+        ? `https://meet.google.com/lookup/${workspaceId.toString().slice(-6)}-${Date.now().toString(36)}`
+        : '';
       const reminderScheduledFor = new Date(parsedStart.getTime() - 60 * 60 * 1000);
       const slotLockKey = `${workspaceId.toString()}_${parsedStart.toISOString()}`;
 
@@ -589,17 +591,16 @@ class CalendarService {
       config = await CalendarConfig.create({
         workspaceId,
         googleCalendar: {
-          connected: true,
-          email: 'gtm-team@vyuhox.com',
+          connected: false,
+          email: '',
           calendarId: 'primary',
-          syncActive: true,
-          lastSyncedAt: new Date(),
+          syncActive: false,
         },
         calCom: {
-          connected: true,
-          username: 'vyuhox-team',
-          eventTypeId: '30min-demo',
-          webhookActive: true,
+          connected: false,
+          username: '',
+          eventTypeId: '',
+          webhookActive: false,
         },
       });
     }
@@ -615,7 +616,7 @@ class CalendarService {
     const lookahead = new Date(now.getTime() + 75 * 60 * 1000); // Look ahead 75 minutes
 
     const upcomingAppointments = await Appointment.find({
-      status: 'CONFIRMED',
+      status: { $in: ['CONFIRMED', 'RESCHEDULED', 'SCHEDULED'] },
       reminderSent: false,
       startTime: { $gte: now, $lte: lookahead },
     });
@@ -626,15 +627,28 @@ class CalendarService {
       try {
       const minutesUntil = Math.max(1, Math.round((new Date(app.startTime).getTime() - now.getTime()) / (60 * 1000)));
 
-      // Send SMS Reminder
-      if (app.attendeePhone) {
-        try {
-          await SMSService.sendMessage({
-            to: app.attendeePhone,
-            content: `Reminder: Your demo with VYUHOX starts in ${minutesUntil} minutes! Join Google Meet: ${app.meetLink}. See you shortly.`,
-          });
-        } catch (e) {
-          console.warn('[CalendarService] SMS reminder error:', e.message);
+      if (process.env.NODE_ENV !== 'test' && process.env.DISABLE_EXTERNAL_NOTIFICATIONS !== 'true') {
+        const meetPart = app.meetLink ? ` Join link: ${app.meetLink}.` : '';
+        if (app.attendeePhone) {
+          try {
+            await SMSService.sendMessage({
+              to: app.attendeePhone,
+              content: `Reminder: Your meeting (${app.title || 'Consultation'}) starts in ${minutesUntil} minutes!${meetPart} See you shortly.`,
+            });
+          } catch (e) {
+            console.warn('[CalendarService] SMS reminder error:', e.message);
+          }
+        }
+        if (app.attendeeEmail && !app.attendeeEmail.endsWith('@inbound.vyuhox.com')) {
+          try {
+            await EmailSequenceService.sendEmail({
+              to: app.attendeeEmail,
+              subject: `Reminder: ${app.title || 'Meeting'} starts in ${minutesUntil} minutes`,
+              bodyHtml: `<p>Hi ${app.attendeeName || 'there'},</p><p>Your scheduled meeting starts in <strong>${minutesUntil} minutes</strong>.${meetPart}</p>`,
+            });
+          } catch (e) {
+            console.warn('[CalendarService] Email reminder error:', e.message);
+          }
         }
       }
 

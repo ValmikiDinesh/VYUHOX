@@ -119,7 +119,10 @@ export default function VisualCreativeStudio({
 
     try {
       const res = await api.generateVisualImage({
+        workspaceId: strategy?.workspaceId?._id || strategy?.workspaceId || undefined,
         prompt,
+        taskType: 'imageSocial',
+        aspectRatio,
         width,
         height,
         model: selectedModel,

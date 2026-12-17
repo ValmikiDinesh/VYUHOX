@@ -16,6 +16,8 @@ import { api } from '../services/api';
 export default function ExecutiveBriefingCard({
   briefing,
   workspaceId,
+  currency = 'USD',
+  exchangeRate = null,
   onActionCompleted,
   onRefresh,
 }) {
@@ -173,7 +175,9 @@ export default function ExecutiveBriefingCard({
         <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
           <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Active Pipeline</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#10B981', marginTop: '2px' }}>
-            ${(kpis.pipelineValueUSD ?? 0).toLocaleString()}
+            {currency === 'INR'
+              ? `₹${Math.round((kpis.pipelineValueUSD ?? 0) * (exchangeRate || 83.5)).toLocaleString('en-IN')}`
+              : `$${(kpis.pipelineValueUSD ?? 0).toLocaleString()}`}
           </div>
         </div>
         <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>

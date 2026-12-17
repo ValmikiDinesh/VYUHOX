@@ -294,8 +294,13 @@ export default function SettingsWalletView({
   const [businessCategory, setBusinessCategory] = useState(activeWorkspace?.businessCategory || '');
   const [businessModelDescription, setBusinessModelDescription] = useState(activeWorkspace?.businessModelDescription || '');
   const [domain, setDomain] = useState(activeWorkspace?.domain || '');
-  const [autonomyLevel, setAutonomyLevel] = useState(activeWorkspace?.autonomyLevel || 'L2');
-  const [depositAmount, setDepositAmount] = useState('100');
+  const formatRawAutonomy = (val) => {
+    if (!val) return 'L2';
+    const str = String(val).toUpperCase();
+    return str.startsWith('L') ? str : `L${str}`;
+  };
+  const [autonomyLevel, setAutonomyLevel] = useState(formatRawAutonomy(activeWorkspace?.autonomyLevel));
+  const [depositAmount, setDepositAmount] = useState(isINR ? '5000' : '100');
   const [isSavingWs, setIsSavingWs] = useState(false);
   const [wsSaveMessage, setWsSaveMessage] = useState('');
 
@@ -306,7 +311,7 @@ export default function SettingsWalletView({
       setDomain(activeWorkspace.domain || '');
       setBusinessCategory(activeWorkspace.businessCategory || '');
       setBusinessModelDescription(activeWorkspace.businessModelDescription || '');
-      setAutonomyLevel(activeWorkspace.autonomyLevel || 'L2');
+      setAutonomyLevel(formatRawAutonomy(activeWorkspace.autonomyLevel));
       setGstin(activeWorkspace.gstin || '');
     }
   }, [activeWorkspace]);
@@ -336,10 +341,17 @@ export default function SettingsWalletView({
     setTimeout(() => setWsSaveMessage(''), 3500);
   };
 
+  const [depositError, setDepositError] = useState('');
   const handleDeposit = async () => {
+    setDepositError('');
     const val = parseFloat(depositAmount);
     if (!isNaN(val) && val > 0) {
-      await onAddFunds(val);
+      const usdVal = isINR && exchangeRate ? (val / exchangeRate) : val;
+      try {
+        await onAddFunds(usdVal, isINR ? 'RAZORPAY' : 'STRIPE');
+      } catch (err) {
+        setDepositError(err?.message || 'Unable to initiate payment order.');
+      }
     }
   };
 
@@ -558,13 +570,12 @@ export default function SettingsWalletView({
               </label>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
                 {(isINR ? ['2000', '5000', '10000', '25000'] : ['50', '100', '250', '500']).map((amt) => {
-                  const usdTarget = isINR && exchangeRate ? (parseInt(amt) / exchangeRate).toFixed(0) : amt;
-                  const isSelected = depositAmount === usdTarget;
+                  const isSelected = depositAmount === amt;
                   return (
                     <button
                       key={amt}
                       type="button"
-                      onClick={() => setDepositAmount(usdTarget)}
+                      onClick={() => setDepositAmount(amt)}
                       style={{
                         flex: 1,
                         padding: '8px 0',
@@ -589,7 +600,7 @@ export default function SettingsWalletView({
                   type="number"
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  placeholder="Custom Amount"
+                  placeholder={isINR ? 'Amount in INR (₹)' : 'Amount in USD ($)'}
                   className="input-glass"
                   style={{
                     flex: 1,
@@ -618,9 +629,14 @@ export default function SettingsWalletView({
                     cursor: 'pointer',
                   }}
                 >
-                  + Add Funds via Stripe
+                  {isINR ? '+ Add Funds via Razorpay' : '+ Add Funds via Stripe'}
                 </button>
               </div>
+              {depositError && (
+                <div style={{ marginTop: '8px', fontSize: '0.75rem', color: '#FCA5A5' }}>
+                  {depositError}
+                </div>
+              )}
             </div>
 
             {/* Wholesale Rates */}
@@ -639,25 +655,25 @@ export default function SettingsWalletView({
               <div style={{ textAlign: 'center' }}>
                 <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>AI VOICE</div>
                 <div className="tabular-nums" style={{ color: '#10B981', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
-                  $0.012/min
+                  {isINR && exchangeRate ? `₹${(0.012 * exchangeRate).toFixed(2)}/min` : '$0.012/min'}
                 </div>
               </div>
               <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
                 <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>WHATSAPP</div>
                 <div className="tabular-nums" style={{ color: 'var(--vy-accent-hi)', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
-                  $0.005/msg
+                  {isINR && exchangeRate ? `₹${(0.005 * exchangeRate).toFixed(2)}/msg` : '$0.005/msg'}
                 </div>
               </div>
               <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
                 <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>SCRAPER</div>
                 <div className="tabular-nums" style={{ color: '#F59E0B', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
-                  $0.020/lead
+                  {isINR && exchangeRate ? `₹${(0.02 * exchangeRate).toFixed(2)}/lead` : '$0.020/lead'}
                 </div>
               </div>
               <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
                 <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>EMAIL MX</div>
                 <div className="tabular-nums" style={{ color: 'var(--vy-accent-hi)', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
-                  $0.0008/msg
+                  {isINR && exchangeRate ? `₹${(0.0008 * exchangeRate).toFixed(2)}/msg` : '$0.0008/msg'}
                 </div>
               </div>
             </div>

@@ -10,6 +10,8 @@ import { escapeRegExp, stripMassAssignmentFields } from '../middleware/security.
 import { AiOutreachDrafter } from '../services/messaging/AiOutreachDrafter.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { AutonomousPlaybookEngine } from '../services/playbooks/AutonomousPlaybookEngine.js';
+import { SpeedToLeadEngine } from '../services/voice/SpeedToLeadEngine.js';
+import { dncComplianceService } from '../services/compliance/DNCComplianceService.js';
 
 const router = express.Router();
 
@@ -462,6 +464,9 @@ router.post('/bulk-action', authMiddleware, verifyWorkspaceAccess('workspaceId')
     }
 
     let modifiedCount = 0;
+    let dispatchedCount = 0;
+    let skippedCount = 0;
+    const io = req.app.get('io');
 
     if (action === 'UPDATE_STAGE' && targetStage) {
       const result = await Lead.updateMany(
@@ -472,35 +477,66 @@ router.post('/bulk-action', authMiddleware, verifyWorkspaceAccess('workspaceId')
     } else if (action === 'DELETE') {
       const result = await Lead.deleteMany({ _id: { $in: leadIds }, workspaceId });
       modifiedCount = result.deletedCount;
-    } else if (action === 'TRIGGER_VOICE_CALL') {
-      const result = await Lead.updateMany(
-        { _id: { $in: leadIds }, workspaceId },
-        { stage: 'Contacted', lastContactedAt: new Date() }
-      );
-      modifiedCount = result.modifiedCount;
-    } else if (action === 'PUSH_EMAIL_CAMPAIGN') {
-      const result = await Lead.updateMany(
-        { _id: { $in: leadIds }, workspaceId },
-        { stage: 'Contacted', lastContactedAt: new Date() }
-      );
-      modifiedCount = result.modifiedCount;
-    } else if (action === 'SEND_WHATSAPP') {
-      const result = await Lead.updateMany(
-        { _id: { $in: leadIds }, workspaceId },
-        { stage: 'Contacted', lastContactedAt: new Date() }
-      );
-      modifiedCount = result.modifiedCount;
+    } else if (action === 'TRIGGER_VOICE_CALL' || action === 'PUSH_EMAIL_CAMPAIGN' || action === 'SEND_WHATSAPP') {
+      const targetLeads = await Lead.find({ _id: { $in: leadIds }, workspaceId });
+      for (const lead of targetLeads) {
+        const dncCheck = await dncComplianceService.isBlacklisted({
+          workspaceId,
+          phone: lead.phone,
+          email: lead.email,
+        });
+        if (dncCheck.blacklisted) {
+          skippedCount++;
+          continue;
+        }
+        try {
+          if (action === 'TRIGGER_VOICE_CALL') {
+            if (!lead.phone) {
+              skippedCount++;
+              continue;
+            }
+            const callRes = await SpeedToLeadEngine.executeSpeedToLead({
+              leadId: lead._id,
+              workspaceId,
+              io,
+            });
+            if (callRes?.success) {
+              lead.stage = 'Contacted';
+              lead.lastContactedAt = new Date();
+              await lead.save();
+              dispatchedCount++;
+              modifiedCount++;
+            } else {
+              skippedCount++;
+            }
+          } else {
+            const targetCh = action === 'PUSH_EMAIL_CAMPAIGN' ? 'EMAIL' : 'WHATSAPP';
+            await AiOutreachDrafter.approveAndSendLead({
+              workspaceId,
+              leadId: lead._id,
+              channel: targetCh,
+              io,
+            });
+            dispatchedCount++;
+            modifiedCount++;
+          }
+        } catch {
+          skippedCount++;
+        }
+      }
     }
 
-    if (req.app.get('io')) {
-      req.app.get('io').to(workspaceId.toString()).emit('leadsBulkUpdated', {
+    if (io) {
+      io.to(workspaceId.toString()).emit('leadsBulkUpdated', {
         action,
         count: modifiedCount,
+        dispatchedCount,
+        skippedCount,
         leadIds,
       });
     }
 
-    return res.json({ success: true, action, modifiedCount });
+    return res.json({ success: true, action, modifiedCount, dispatchedCount, skippedCount });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }

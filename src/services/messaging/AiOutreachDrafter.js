@@ -442,7 +442,8 @@ Output STRICT JSON only:
       await conv.save();
     }
 
-    // 3. Save Outbound Message
+    // 3. Save Outbound Message (honest status reflecting actual gateway dispatch result)
+    const dispatchOk = Boolean(dispatchResult?.success);
     const sentMsg = await Message.create({
       conversationId: conv._id,
       workspaceId,
@@ -451,21 +452,24 @@ Output STRICT JSON only:
       channel: targetChannel,
       senderName: senderName || `${catalog.businessName} Representative`,
       content: targetChannel === 'EMAIL' ? `Subject: ${emailSubject}\n\n${textToSend}` : textToSend,
-      status: dispatchResult?.status || 'DELIVERED',
+      status: dispatchOk ? (dispatchResult?.status || 'SENT') : 'FAILED',
       metadata: {
         clientApproved: true,
         matchedServices: catalog.services.slice(0, 3),
         provider: dispatchResult?.provider || 'GATEWAY',
+        dispatchError: dispatchOk ? null : (dispatchResult?.error || dispatchResult?.message || 'Gateway delivery failed'),
       },
     });
 
-    // 4. Update Lead Pipeline Stage
-    lead.stage = 'Contacted';
-    lead.status = 'CONTACTED';
-    lead.lastContactedAt = new Date();
+    // 4. Update Lead Pipeline Stage only when dispatch succeeded
+    if (dispatchOk) {
+      lead.stage = 'Contacted';
+      lead.status = 'CONTACTED';
+      lead.lastContactedAt = new Date();
+    }
     lead.metadata = {
       ...(lead.metadata || {}),
-      outreachStatus: 'SENT',
+      outreachStatus: dispatchOk ? 'SENT' : 'FAILED',
       lastSentChannel: targetChannel,
       lastSentAt: new Date(),
     };

@@ -58,6 +58,7 @@ import { initSocialPublisher, stopSocialPublisher } from './src/cron/socialPubli
 import { initAdOptimizerCron, stopAdOptimizerCron } from './src/cron/adOptimizer.js';
 import { initCalendarReminderCron, stopCalendarReminderCron } from './src/cron/calendarReminderCron.js';
 import { initPlaybookSchedulerCron, stopPlaybookSchedulerCron } from './src/cron/playbookSchedulerCron.js';
+import { initDripSequenceCron, stopDripSequenceCron } from './src/cron/dripSequenceCron.js';
 
 dotenv.config();
 
@@ -316,6 +317,7 @@ const startServer = async () => {
       initAdOptimizerCron(io);
       initCalendarReminderCron(io);
       initPlaybookSchedulerCron();
+      initDripSequenceCron(io);
     });
   } catch (err) {
     console.error('Failed to start server:', sanitizeErrorMessage(err?.message || err));
@@ -340,6 +342,7 @@ const gracefulShutdown = async (signal) => {
     stopAdOptimizerCron();
     stopCalendarReminderCron();
     stopPlaybookSchedulerCron();
+    stopDripSequenceCron();
 
     await new Promise((resolve) => {
       io.close(() => {

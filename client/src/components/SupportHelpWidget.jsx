@@ -14,6 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { authStorage } from '../services/authStorage';
 
 export default function SupportHelpWidget({
   activeWorkspace,
@@ -38,10 +39,12 @@ export default function SupportHelpWidget({
   // Screenshot & File Attachments State
   const [attachments, setAttachments] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
   const fileInputRef = useRef(null);
 
-  const userEmail = activeWorkspace?.ownerEmail || localStorage.getItem('vyuhox_user_email') || 'client@vyuhox.ai';
-  const userName = activeWorkspace?.ownerName || localStorage.getItem('vyuhox_user_name') || 'Client Operator';
+  const clientUser = authStorage.getUser('client');
+  const userEmail = activeWorkspace?.ownerEmail || clientUser?.email || 'client@vyuhox.ai';
+  const userName = activeWorkspace?.ownerName || clientUser?.name || 'Client Operator';
 
   // Fetch recent tickets for this workspace when widget opens
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function SupportHelpWidget({
 
   const uploadFile = async (file) => {
     setIsUploading(true);
+    setUploadError(null);
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -89,9 +93,12 @@ export default function SupportHelpWidget({
             fileSizeKb: res.file.fileSizeKb,
           },
         ]);
+      } else {
+        setUploadError(res?.message || 'Attachment upload failed. Supported: PNG, JPG, PDF, TXT under 5MB.');
       }
     } catch (err) {
       console.error('[SupportWidget] Upload error:', err);
+      setUploadError(err?.message || 'Attachment upload error.');
     } finally {
       setIsUploading(false);
     }
@@ -457,6 +464,12 @@ export default function SupportHelpWidget({
                     onChange={handleFileSelect}
                   />
                 </div>
+
+                {uploadError && (
+                  <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.35)', color: '#FCA5A5', fontSize: '0.72rem', marginBottom: '6px' }}>
+                    {uploadError}
+                  </div>
+                )}
 
                 {/* Uploaded File Thumbnails */}
                 {attachments.length > 0 ? (

@@ -220,7 +220,7 @@ export default function SpamChecker({ onNavigateHome }) {
             }}>
               <div>
                 <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
-                  Never Land in Spam Again: Deploy VYUHOX Caleb SDR
+                  Never Land in Spam Again: Deploy VYUHOX Sarah Chen (AI SDR)
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Autonomous 1-to-1 personalized copywriting with pre-flight anti-spam audit and sub-45s Maya Voice callbacks.

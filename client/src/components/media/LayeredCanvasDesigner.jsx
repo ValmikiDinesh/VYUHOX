@@ -568,7 +568,7 @@ export const LayeredCanvasDesigner = ({
     setIsMediaModalOpen(true);
     setLoadingMediaAssets(true);
     try {
-      const res = await api.getWorkspaceAssets({ workspaceId, type: 'IMAGE' });
+      const res = await api.getWorkspaceAssets({ workspaceId, assetType: 'IMAGE' });
       if (res?.success && Array.isArray(res.assets)) {
         setMediaLibraryAssets(res.assets);
       }

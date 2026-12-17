@@ -6,6 +6,10 @@ import { PlatformConfig } from '../models/PlatformConfig.js';
 import { LlmGatewayService } from '../services/ai/LlmGatewayService.js';
 import { LlmConfigService } from '../services/ai/LlmConfigService.js';
 import { LlmUsageLog } from '../models/LlmUsageLog.js';
+import { WalletLedger } from '../models/WalletLedger.js';
+import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
+import { MediaConfigService } from '../services/ai/MediaConfigService.js';
+import { CrawlerEnrichmentVaultService } from '../services/ai/CrawlerEnrichmentVaultService.js';
 import { AiCfoService } from '../services/finops/AiCfoService.js';
 import { Workspace } from '../models/Workspace.js';
 import { Wallet } from '../models/Wallet.js';
@@ -304,9 +308,9 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
       circuitBreakers,
       globalAnnouncement,
       wholesaleSafetyAlerts,
-      adminEmail = 'founder@vyuhox.ai',
-      adminName = 'Super Admin',
     } = req.body;
+    const actualAdminEmail = req.user?.email || 'superadmin@vyuhox.ai';
+    const actualAdminName = req.user?.name || 'Super Admin';
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
       config = new PlatformConfig({ configKey: 'GLOBAL_CONFIG' });
@@ -324,7 +328,7 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
         usdToInr: Math.round(rate * 100) / 100,
         source: exchangeRates.source || 'MANUAL_CONFIG',
         updatedAt: new Date(),
-        updatedBy: req.user?.email || adminEmail,
+        updatedBy: actualAdminEmail,
       };
       CurrencyExchangeService.invalidateCache();
     }
@@ -383,14 +387,15 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
     await config.save();
 
     await AuditLog.create({
-      adminEmail,
-      adminName,
+      adminId: req.user?._id || null,
+      adminEmail: actualAdminEmail,
+      adminName: actualAdminName,
       actionType: integrations ? 'INTEGRATION_KEY_UPDATED' : 'RATE_UPDATED',
       details: 'Platform configuration, carrier integrations or utility rates updated by Super Admin.',
       metadata: { hasUsageRates: !!usageRates, hasIntegrations: !!integrations },
+      ipAddress: req.ip || '127.0.0.1',
     });
 
-    await config.save();
     return res.json({ success: true, config, message: 'Platform config, multi-LLM cascade & FinOps saved successfully' });
   } catch (error) {
     console.error('[BillingRoutes] Error saving platform config:', error);
@@ -1468,36 +1473,66 @@ router.get('/admin-metrics', authMiddleware, requireSuperAdmin, async (req, res)
     });
     const totalLeads = await Lead.countDocuments();
 
-    // Aggregate wallet total
-    const wallets = await Wallet.find().select('balanceUSD').lean();
+    // Aggregate real wallet totals, ledger cashflows, and LLM wholesale costs
+    const [wallets, workspaces, llmAgg, ledgerAgg, config, exchangeRate] = await Promise.all([
+      Wallet.find().select('balanceUSD').lean(),
+      Workspace.find().select('subscription hiredAgents operatingMode billingRegion currency').lean(),
+      LlmUsageLog.aggregate([
+        { $group: { _id: null, totalCostUSD: { $sum: '$estimatedCostUSD' }, totalCalls: { $sum: 1 }, avgLatencyMs: { $avg: '$latencyMs' } } },
+      ]),
+      WalletLedger.aggregate([
+        { $group: { _id: '$entryType', totalUSD: { $sum: '$amountUSD' }, count: { $sum: 1 } } },
+      ]),
+      PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean(),
+      CurrencyExchangeService.getUsdToInrRate().catch(() => 83.5),
+    ]);
+
     const totalWalletUSD = wallets.reduce((acc, w) => acc + (w.balanceUSD || 0), 0);
 
-    // Aggregate MRR
-    const workspaces = await Workspace.find().select('subscription hiredAgents operatingMode').lean();
-    let totalMRR = 0;
+    let totalMrrUSD = 0;
+    let totalMrrINR = 0;
+    let paidWorkspacesCount = 0;
     workspaces.forEach((w) => {
-      if (w.subscription?.totalMonthlyFee) {
-        totalMRR += w.subscription.totalMonthlyFee;
-      } else if (w.operatingMode === 'AI_COMPANY') {
-        totalMRR += 499;
-      } else {
-        totalMRR += 49;
+      const fee = Number(w.subscription?.totalMonthlyFee || 0);
+      const isPaidStatus = ['ACTIVE', 'PAID'].includes(w.subscription?.status);
+      if (fee > 0 && isPaidStatus) {
+        paidWorkspacesCount++;
+        if (w.billingRegion === 'IN' || w.currency === 'INR') {
+          totalMrrINR += fee;
+        } else {
+          totalMrrUSD += fee;
+        }
       }
     });
 
-    const config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
+    const totalMRR = Math.round((totalMrrUSD + (totalMrrINR / (exchangeRate || 83.5))) * 100) / 100;
+    const totalLlmWholesaleCostUSD = Number((llmAgg?.[0]?.totalCostUSD || 0).toFixed(4));
+    const creditsUSD = ledgerAgg.find((l) => l._id === 'CREDIT')?.totalUSD || 0;
+    const debitsUSD = ledgerAgg.find((l) => l._id === 'DEBIT')?.totalUSD || 0;
+    const observedMarginPercent = debitsUSD > 0
+      ? Math.max(0, Math.min(100, Math.round(((debitsUSD - totalLlmWholesaleCostUSD) / debitsUSD) * 1000) / 10))
+      : (config?.finOpsConfig?.targetGrossMarginPercent || 80);
 
     return res.json({
       success: true,
       metrics: {
         totalWorkspaces,
         activeWorkspaces,
+        paidWorkspacesCount,
         onboardingDropoffsCount,
         openTicketsCount,
         totalLeads,
         totalWalletUSD: Math.round(totalWalletUSD * 100) / 100,
-        totalMRR: Math.round(totalMRR),
-        blendedMarginPercent: config?.finOpsConfig?.targetGrossMarginPercent || 80,
+        totalMRR,
+        totalMrrUSD: Math.round(totalMrrUSD * 100) / 100,
+        totalMrrINR: Math.round(totalMrrINR),
+        ledgerCreditsUSD: Math.round(creditsUSD * 100) / 100,
+        ledgerDebitsUSD: Math.round(debitsUSD * 100) / 100,
+        totalLlmWholesaleCostUSD,
+        totalLlmCalls: llmAgg?.[0]?.totalCalls || 0,
+        avgLlmLatencyMs: Math.round(llmAgg?.[0]?.avgLatencyMs || 0),
+        blendedMarginPercent: observedMarginPercent,
+        exchangeRate,
         circuitBreakers: config?.circuitBreakers || { pauseAllVoice: false, pauseAllScraping: false, pauseAllEmail: false },
         globalAnnouncement: config?.globalAnnouncement || { active: false, message: '', severity: 'INFO' },
       },
@@ -1519,22 +1554,50 @@ router.get('/tenants', authMiddleware, requireSuperAdmin, async (req, res) => {
       .lean();
 
     const workspaceIds = workspaces.map((w) => w._id);
-    const wallets = await Wallet.find({ workspaceId: { $in: workspaceIds } }).lean();
+    const ownerIds = workspaces.map((w) => w.ownerId).filter(Boolean);
+    const [wallets, users] = await Promise.all([
+      Wallet.find({ workspaceId: { $in: workspaceIds } }).lean(),
+      User.find({ $or: [{ _id: { $in: ownerIds } }, { workspaceId: { $in: workspaceIds } }] })
+        .select('_id workspaceId email isActive role')
+        .lean(),
+    ]);
     const walletMap = new Map();
     wallets.forEach((w) => walletMap.set(w.workspaceId.toString(), w));
+    const userByWsMap = new Map();
+    const userByIdMap = new Map();
+    users.forEach((u) => {
+      userByIdMap.set(String(u._id), u);
+      if (u.workspaceId) userByWsMap.set(String(u.workspaceId), u);
+    });
 
     const enrichedTenants = workspaces.map((w) => {
       const wallet = walletMap.get(w._id.toString());
+      const ownerUser = (w.ownerId && userByIdMap.get(String(w.ownerId))) || userByWsMap.get(String(w._id)) || null;
+      const billingRegion = w.billingRegion || (w.billingCountry === 'IN' ? 'IN' : 'GLOBAL');
+      const currency = w.currency || (billingRegion === 'IN' ? 'INR' : 'USD');
+      const paymentGateway = w.paymentGateway || (billingRegion === 'IN' ? 'razorpay' : 'stripe');
       return {
         _id: w._id,
         name: w.name,
         slug: w.slug,
         domain: w.domain,
-        ownerEmail: w.ownerEmail,
-        ownerName: w.ownerName,
+        businessUrl: w.businessUrl || '',
+        ownerId: w.ownerId || ownerUser?._id || null,
+        ownerEmail: w.ownerEmail || ownerUser?.email || '',
+        ownerName: w.ownerName || '',
+        ownerIsActive: ownerUser ? ownerUser.isActive !== false : true,
         industry: w.industry,
         operatingMode: w.operatingMode,
         onboardingCompleted: w.onboardingCompleted,
+        billingCountry: w.billingCountry || 'IN',
+        baseCountry: w.baseCountry || w.billingCountry || 'IN',
+        billingRegion,
+        currency,
+        paymentGateway,
+        byocEnabled: Boolean(w.byocEnabled),
+        dedicatedCallerId: w.dedicatedCallerId || '',
+        autonomyLevel: w.autonomyLevel ?? 2,
+        governance: w.governance || { emergencyStop: false, maxSingleActionUSD: 25, maxDailySpendUSD: 100 },
         subscription: w.subscription,
         hiredAgentsCount: (w.hiredAgents || []).filter((a) => a.active).length,
         walletBalanceUSD: wallet ? wallet.balanceUSD : 0,
@@ -1578,7 +1641,7 @@ router.post('/inject-wallet-credit', authMiddleware, requireSuperAdmin, async (r
       amountUSD: numericAmount,
       description: `Manual Injection by ${actualAdminName}: ${reason}`,
       referenceId: refId,
-      gateway: 'SUPERADMIN_DIRECT',
+      gateway: 'MANUAL_SUPERADMIN',
       actorType: 'SUPERADMIN',
       actorId: req.user?._id || null,
       metadata: { reason, adminEmail: actualAdminEmail },
@@ -1641,23 +1704,85 @@ router.get('/onboarding-dropoffs', authMiddleware, requireSuperAdmin, async (req
 router.get('/infrastructure-health', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const startTime = Date.now();
-    const config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
+    const [config, llmSanitized, mediaSanitized, crawlerSanitized, lastLlmSuccess] = await Promise.all([
+      PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean(),
+      LlmConfigService.getSanitizedConfig().catch(() => null),
+      MediaConfigService.getSanitizedConfig().catch(() => null),
+      CrawlerEnrichmentVaultService.getSanitizedConfig().catch(() => null),
+      LlmUsageLog.findOne({ status: 'SUCCESS' }).sort({ createdAt: -1 }).select('provider model latencyMs createdAt').lean().catch(() => null),
+    ]);
     const dbLatencyMs = Date.now() - startTime;
-
+    const dbConnected = mongoose.connection?.readyState === 1;
     const memoryUsage = process.memoryUsage();
+
+    const activeLlmProviders = Object.entries(llmSanitized?.providers || {})
+      .filter(([, p]) => p?.enabled && p?.hasApiKey)
+      .map(([id]) => id);
+    const activeMediaProviders = Object.entries(mediaSanitized?.providers || {})
+      .filter(([, p]) => p?.enabled && p?.isConfigured)
+      .map(([id]) => id);
+    const activeCrawlerProviders = Object.entries(crawlerSanitized?.providers || {})
+      .filter(([, p]) => p?.enabled && (p?.hasApiKey || p?.id === 'jinaReader'))
+      .map(([id]) => id);
 
     const health = {
       gateway: { status: 'ONLINE', uptimeSeconds: Math.floor(process.uptime()), memoryMb: Math.round(memoryUsage.heapUsed / 1024 / 1024) },
-      database: { status: 'CONNECTED', latencyMs: dbLatencyMs, cluster: 'MongoDB Atlas / Local Primary' },
-      aiGateway: { status: config?.integrations?.geminiMaster?.isActive ? 'ONLINE' : 'DEGRADED', provider: 'Google Gemini 1.5 Pro', latencyMs: 92 },
-      telephony: { status: config?.integrations?.twilio?.isActive ? 'ONLINE' : 'DISABLED', trunk: config?.integrations?.twilio?.phoneNumber || '+1 800-555-GTM1', latencyMs: 140 },
-      emailOutbound: { status: config?.integrations?.sendgridSmtp?.isActive ? 'ONLINE' : 'DISABLED', sender: config?.integrations?.sendgridSmtp?.fromEmail || 'noreply@vyuhox.ai', latencyMs: 160 },
+      database: { status: dbConnected ? 'CONNECTED' : 'DISCONNECTED', latencyMs: dbLatencyMs, dbName: mongoose.connection?.name || 'unknown' },
+      storage: { status: 'ONLINE', provider: ObjectStorageService.getStorageProvider(), r2Configured: ObjectStorageService.isR2Configured() },
+      aiGateway: {
+        status: activeLlmProviders.length > 0 ? 'ONLINE' : 'UNCONFIGURED',
+        activeProviders: activeLlmProviders,
+        primaryProvider: llmSanitized?.tierDefaults?.balanced?.provider || 'gemini',
+        primaryModel: llmSanitized?.tierDefaults?.balanced?.model || '',
+        lastObservedLatencyMs: lastLlmSuccess?.latencyMs ?? null,
+      },
+      mediaVault: {
+        status: activeMediaProviders.length > 0 ? 'ONLINE' : 'UNCONFIGURED',
+        activeProviders: activeMediaProviders,
+      },
+      crawlerVault: {
+        status: activeCrawlerProviders.length > 0 ? 'ONLINE' : 'UNCONFIGURED',
+        activeProviders: activeCrawlerProviders,
+      },
+      telephony: {
+        status: (config?.integrations?.twilio?.isActive || config?.integrations?.exotel?.isActive || config?.integrations?.telnyx?.isActive) ? 'ONLINE' : 'UNCONFIGURED',
+        trunk: config?.integrations?.twilio?.phoneNumber || config?.integrations?.exotel?.callerId || config?.integrations?.telnyx?.callerId || 'Not configured',
+      },
+      emailOutbound: {
+        status: (config?.integrations?.sendgridSmtp?.isActive || config?.integrations?.instantlyEmail?.isActive) ? 'ONLINE' : 'UNCONFIGURED',
+        sender: config?.integrations?.sendgridSmtp?.fromEmail || 'Not configured',
+      },
       circuitBreakers: config?.circuitBreakers || { pauseAllVoice: false, pauseAllScraping: false, pauseAllEmail: false },
     };
 
     return res.json({ success: true, health });
   } catch (error) {
     console.error('[BillingRoutes] Error fetching health:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/billing/ledger
+ * Super Admin: Inspect WalletLedger entries across workspaces or filtered by workspaceId
+ */
+router.get('/ledger', authMiddleware, requireSuperAdmin, async (req, res) => {
+  try {
+    const { workspaceId, entryType, limit = 50 } = req.query;
+    const filter = {};
+    if (workspaceId && mongoose.Types.ObjectId.isValid(workspaceId)) {
+      filter.workspaceId = workspaceId;
+    }
+    if (entryType && entryType !== 'ALL') {
+      filter.entryType = String(entryType).toUpperCase();
+    }
+    const entries = await WalletLedger.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(Math.min(200, Math.max(1, Number(limit) || 50)))
+      .populate('workspaceId', 'name currency billingRegion')
+      .lean();
+    return res.json({ success: true, count: entries.length, entries });
+  } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -1691,7 +1816,9 @@ router.get('/audit-logs', authMiddleware, requireSuperAdmin, async (req, res) =>
 router.post('/circuit-breakers', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
-    const { pauseAllVoice, pauseAllScraping, pauseAllEmail, hourlyRateLimitPerWorkspace, reason, adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;
+    const { pauseAllVoice, pauseAllScraping, pauseAllEmail, hourlyRateLimitPerWorkspace, reason } = req.body;
+    const actualAdminEmail = req.user?.email || 'superadmin@vyuhox.ai';
+    const actualAdminName = req.user?.name || 'Super Admin';
 
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
@@ -1704,18 +1831,20 @@ router.post('/circuit-breakers', authMiddleware, requireSuperAdmin, async (req, 
       pauseAllEmail: pauseAllEmail !== undefined ? !!pauseAllEmail : (config.circuitBreakers?.pauseAllEmail || false),
       hourlyRateLimitPerWorkspace: Number(hourlyRateLimitPerWorkspace) || config.circuitBreakers?.hourlyRateLimitPerWorkspace || 250,
       reason: reason || 'Super Admin Manual Trigger',
-      triggeredBy: adminEmail,
+      triggeredBy: actualAdminEmail,
       triggeredAt: new Date(),
     };
 
     await config.save();
 
     await AuditLog.create({
-      adminEmail,
-      adminName,
+      adminId: req.user?._id || null,
+      adminEmail: actualAdminEmail,
+      adminName: actualAdminName,
       actionType: 'CIRCUIT_BREAKER_TRIGGERED',
       details: `Circuit Breakers: Voice=${config.circuitBreakers.pauseAllVoice}, Scraping=${config.circuitBreakers.pauseAllScraping}, Email=${config.circuitBreakers.pauseAllEmail}. Reason: ${reason || 'Manual override'}`,
       metadata: config.circuitBreakers,
+      ipAddress: req.ip || '127.0.0.1',
     });
 
     if (io) {
@@ -1735,7 +1864,9 @@ router.post('/circuit-breakers', authMiddleware, requireSuperAdmin, async (req, 
  */
 router.post('/global-dnc', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
-    const { action, identifier, type = 'DOMAIN', reason = 'Regulatory Compliance', adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;
+    const { action, identifier, type = 'DOMAIN', reason = 'Regulatory Compliance' } = req.body;
+    const actualAdminEmail = req.user?.email || 'superadmin@vyuhox.ai';
+    const actualAdminName = req.user?.name || 'Super Admin';
 
     if (!identifier) {
       return res.status(400).json({ success: false, message: 'identifier is required' });
@@ -1759,7 +1890,7 @@ router.post('/global-dnc', authMiddleware, requireSuperAdmin, async (req, res) =
           identifier: cleanIdentifier,
           type: type.toUpperCase(),
           reason,
-          addedBy: adminEmail,
+          addedBy: actualAdminEmail,
           addedAt: new Date(),
         });
       }
@@ -1768,11 +1899,13 @@ router.post('/global-dnc', authMiddleware, requireSuperAdmin, async (req, res) =
     await config.save();
 
     await AuditLog.create({
-      adminEmail,
-      adminName,
+      adminId: req.user?._id || null,
+      adminEmail: actualAdminEmail,
+      adminName: actualAdminName,
       actionType: 'GLOBAL_DNC_ADDED',
       details: `${action === 'REMOVE' ? 'Removed from' : 'Added to'} Global Tier-2 DNC: ${cleanIdentifier}`,
       metadata: { identifier: cleanIdentifier, action: action || 'ADD', reason },
+      ipAddress: req.ip || '127.0.0.1',
     });
 
     return res.json({ success: true, globalDncList: config.globalDncList, message: `Global DNC updated (${cleanIdentifier})` });
@@ -1789,7 +1922,9 @@ router.post('/global-dnc', authMiddleware, requireSuperAdmin, async (req, res) =
 router.post('/announcement', authMiddleware, requireSuperAdmin, async (req, res) => {
   try {
     const io = req.app.get('io');
-    const { active, message, severity = 'INFO', adminEmail = 'founder@vyuhox.ai', adminName = 'Super Admin' } = req.body;
+    const { active, message, severity = 'INFO' } = req.body;
+    const actualAdminEmail = req.user?.email || 'superadmin@vyuhox.ai';
+    const actualAdminName = req.user?.name || 'Super Admin';
 
     let config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     if (!config) {
@@ -1801,17 +1936,19 @@ router.post('/announcement', authMiddleware, requireSuperAdmin, async (req, res)
       message: message || '',
       severity: severity || 'INFO',
       updatedAt: new Date(),
-      updatedBy: adminEmail,
+      updatedBy: actualAdminEmail,
     };
 
     await config.save();
 
     await AuditLog.create({
-      adminEmail,
-      adminName,
+      adminId: req.user?._id || null,
+      adminEmail: actualAdminEmail,
+      adminName: actualAdminName,
       actionType: 'ANNOUNCEMENT_BROADCAST',
       details: `Global announcement ${active ? 'broadcasted' : 'cleared'}: "${message || 'Cleared'}" [${severity}]`,
       metadata: config.globalAnnouncement,
+      ipAddress: req.ip || '127.0.0.1',
     });
 
     if (io) {

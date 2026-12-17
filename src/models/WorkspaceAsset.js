@@ -76,8 +76,8 @@ const workspaceAssetSchema = new mongoose.Schema(
     linkedModule: {
       type: String,
       enum: [
-        'social', 'paidAds', 'seoAeo', 'sanjaya', 'brandKit', 'crm', 'general',
-        'SOCIAL_STUDIO', 'PAID_ADS', 'SEO_AEO', 'SANJAYA', 'BRAND_KIT', 'CRM', 'GENERAL', 'SMOKE_TEST',
+        'social', 'paidAds', 'seoAeo', 'sanjaya', 'brandKit', 'crm', 'strategy', 'general',
+        'SOCIAL_STUDIO', 'PAID_ADS', 'SEO_AEO', 'SANJAYA', 'BRAND_KIT', 'CRM', 'STRATEGY', 'GENERAL', 'SMOKE_TEST',
         null
       ],
       default: 'general',

@@ -122,7 +122,7 @@ An ad creative on ${platform} was REJECTED / DISAPPROVED by platform automated r
 
 BUSINESS CONTEXT:
 - Business Name: ${intelligence?.businessName || 'VYUHOX Growth Platform'}
-- Value Proposition: ${intelligence?.coreValueProp || 'Enterprise autonomous execution'}
+- Value Proposition: ${intelligence?.valueProp || intelligence?.coreValueProp || 'Enterprise autonomous execution'}
 - Target ICP: ${intelligence?.targetPersonas?.join(', ') || 'Decision Makers'}
 
 REJECTION DETAILS:
@@ -341,9 +341,9 @@ An active ad creative has experienced CREATIVE AUDIENCE FATIGUE (dropping CTR, r
 
 BUSINESS CONTEXT:
 - Business: ${intelligence?.businessName || 'VYUHOX Platform'}
-- Value Proposition: ${intelligence?.coreValueProp || 'Enterprise autonomous execution'}
+- Value Proposition: ${intelligence?.valueProp || intelligence?.coreValueProp || 'Enterprise autonomous execution'}
 - Target Personas: ${intelligence?.targetPersonas?.join(', ') || 'Decision Makers'}
-- Top Offerings: ${intelligence?.catalogOfferings?.slice(0, 3).map(o => o.title || o.name).join(', ') || 'Enterprise Growth Automation'}
+- Top Offerings: ${(intelligence?.services || intelligence?.catalogOfferings || []).slice(0, 3).map(o => (typeof o === 'string' ? o : (o.title || o.name))).filter(Boolean).join(', ') || 'Enterprise Growth Automation'}
 
 CURRENT FATIGUED COPY:
 - Headline: "${creative.headline}"
@@ -474,12 +474,12 @@ YOUR MISSION:
    * Simulates an ad rejection to demonstrate self-healing in real-time
    */
   static async simulateRejectionAndHeal(workspaceId, io = null, explicitCode = 'MISLEADING_CONTENT') {
-    let creative = await AdCreative.findOne({ workspaceId }).populate('campaignId');
-    if (!creative) {
-      creative = await AdCreative.findOne().populate('campaignId');
+    if (!workspaceId) {
+      throw new Error('workspaceId is required to simulate rejection.');
     }
+    const creative = await AdCreative.findOne({ workspaceId }).populate('campaignId');
     if (!creative) {
-      throw new Error('No ad creative found to simulate rejection.');
+      throw new Error('No ad creative found for this workspace to simulate rejection.');
     }
 
     const selectedCode = explicitCode || 'MISLEADING_CONTENT';

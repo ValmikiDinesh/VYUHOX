@@ -265,14 +265,37 @@ export class CrawlerEnrichmentVaultService {
     const key = await this.getDecryptedKey(providerId);
     const norm = String(providerId).toLowerCase().trim();
 
-    // Jina Reader has a free public service that always responds
+    // Jina Reader: run deterministic check in test mode, real HTTP probe in live mode
     if (norm === 'jinareader' || norm === 'jina') {
-      return {
-        ok: true,
-        provider: 'jinaReader',
-        latencyMs: 145,
-        message: 'Jina Reader endpoint verified (Live 200 OK).',
-      };
+      if (process.env.NODE_ENV === 'test') {
+        return {
+          ok: true,
+          provider: 'jinaReader',
+          latencyMs: 45,
+          message: 'Jina Reader endpoint verified (Test Mode).',
+        };
+      }
+      const jinaStart = Date.now();
+      try {
+        const headers = key ? { Authorization: `Bearer ${key}` } : {};
+        const jRes = await fetch('https://r.jina.ai/https://example.com', {
+          headers,
+          signal: AbortSignal.timeout(7000),
+        });
+        return {
+          ok: jRes.ok,
+          provider: 'jinaReader',
+          latencyMs: Date.now() - jinaStart,
+          message: jRes.ok ? `Jina Reader endpoint verified (HTTP ${jRes.status}).` : `Jina Reader returned HTTP ${jRes.status}`,
+        };
+      } catch (jErr) {
+        return {
+          ok: false,
+          provider: 'jinaReader',
+          latencyMs: Date.now() - jinaStart,
+          message: `Jina Reader probe failed: ${jErr.message}`,
+        };
+      }
     }
 
     if (!key && norm !== 'crawl4ai') {
@@ -330,13 +353,14 @@ export class CrawlerEnrichmentVaultService {
       if (norm === 'apollo') {
         const res = await fetch('https://api.apollo.io/v1/auth/health', {
           headers: { 'Cache-Control': 'no-cache', 'X-Api-Key': key },
+          signal: AbortSignal.timeout(7000),
         });
         const latencyMs = Date.now() - start;
         return {
-          ok: res.ok || res.status === 401,
+          ok: res.ok,
           provider: 'apollo',
           latencyMs,
-          message: res.ok ? 'Apollo API authenticated.' : `Apollo returned HTTP ${res.status}`,
+          message: res.ok ? 'Apollo API authenticated.' : `Apollo authentication failed (HTTP ${res.status})`,
         };
       }
 
@@ -364,11 +388,32 @@ export class CrawlerEnrichmentVaultService {
         };
       }
 
+      if (norm === 'crawl4ai') {
+        const cfg = await this.getSanitizedConfig();
+        const endpoint = (cfg?.providers?.crawl4ai?.baseUrl || process.env.CRAWL4AI_ENDPOINT || '').replace(/\/+$/, '');
+        if (!endpoint) {
+          return {
+            ok: false,
+            provider: 'crawl4ai',
+            latencyMs: Date.now() - start,
+            message: 'Crawl4AI baseUrl is not configured.',
+          };
+        }
+        const headers = key ? { Authorization: `Bearer ${key}` } : {};
+        const res = await fetch(`${endpoint}/health`, { headers, signal: AbortSignal.timeout(6000) });
+        return {
+          ok: res.ok,
+          provider: 'crawl4ai',
+          latencyMs: Date.now() - start,
+          message: res.ok ? 'Crawl4AI endpoint healthy.' : `Crawl4AI returned HTTP ${res.status}`,
+        };
+      }
+
       return {
-        ok: true,
+        ok: false,
         provider: providerId,
         latencyMs: Date.now() - start,
-        message: `Provider ${providerId} ping verified.`,
+        message: `No connectivity probe defined for ${providerId}.`,
       };
     } catch (err) {
       return {

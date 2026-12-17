@@ -118,9 +118,49 @@ router.post('/start-chat-with-lead', authMiddleware, verifyWorkspaceAccess('work
       });
     }
 
-    // 2. If initial message was supplied, send it through outbound flow
+    // 2. If initial message was supplied, verify DNC & dispatch through outbound gateway
     let messageRecord = null;
     if (initialMessage && initialMessage.trim()) {
+      const dncCheck = await dncComplianceService.isBlacklisted({
+        workspaceId,
+        phone: lead.phone,
+        email: lead.email,
+      });
+      if (dncCheck.blacklisted) {
+        return res.status(403).json({
+          success: false,
+          dncBlocked: true,
+          message: `Outbound message blocked: Contact is on the Universal DNC Registry (${dncCheck.reason})`,
+        });
+      }
+
+      const cleanMsg = initialMessage.trim();
+      let dispatchResult = { success: false, status: 'PENDING', provider: 'GATEWAY' };
+      try {
+        if (process.env.NODE_ENV === 'test') {
+          dispatchResult = { success: true, status: 'SENT', provider: 'TEST_SANDBOX' };
+        } else if (targetChannel === 'WHATSAPP' && lead.phone) {
+          dispatchResult = await aiSensyGateway.sendWhatsAppMessage({
+            toPhone: lead.phone,
+            leadName: lead.name || 'Prospect',
+            messageText: cleanMsg,
+            workspaceId,
+          });
+        } else if (targetChannel === 'SMS' && lead.phone) {
+          dispatchResult = await SMSService.sendMessage({ to: lead.phone, content: cleanMsg });
+        } else if (targetChannel === 'EMAIL' && lead.email) {
+          dispatchResult = await EmailSequenceService.sendEmail({
+            to: lead.email,
+            subject: `Hello from ${senderName || 'our team'}`,
+            bodyHtml: `<p>${cleanMsg.replace(/\n/g, '<br/>')}</p>`,
+          });
+        } else if (targetChannel === 'TELEGRAM' && lead.channels?.telegram) {
+          dispatchResult = await TelegramService.sendMessage({ chatId: lead.channels.telegram, content: cleanMsg });
+        }
+      } catch (dispErr) {
+        dispatchResult = { success: false, status: 'FAILED', error: dispErr.message };
+      }
+
       messageRecord = await Message.create({
         conversationId: conv._id,
         workspaceId,
@@ -128,19 +168,22 @@ router.post('/start-chat-with-lead', authMiddleware, verifyWorkspaceAccess('work
         direction: 'OUTBOUND',
         channel: targetChannel,
         senderName: senderName || 'Dashboard Owner (You)',
-        content: initialMessage.trim(),
-        status: 'DELIVERED',
+        content: cleanMsg,
+        status: dispatchResult.success ? (dispatchResult.status || 'SENT') : 'FAILED',
+        metadata: { provider: dispatchResult.provider || 'GATEWAY', error: dispatchResult.error || null },
       });
 
-      conv.lastMessageSnippet = initialMessage.trim().substring(0, 100);
+      conv.lastMessageSnippet = cleanMsg.substring(0, 100);
       conv.lastMessageAt = new Date();
       conv.activeChannel = targetChannel;
       await conv.save();
 
-      lead.stage = 'Contacted';
-      lead.status = 'CONTACTED';
-      lead.lastContactedAt = new Date();
-      await lead.save();
+      if (dispatchResult.success) {
+        lead.stage = 'Contacted';
+        lead.status = 'CONTACTED';
+        lead.lastContactedAt = new Date();
+        await lead.save();
+      }
     }
 
     const populatedConv = await Conversation.findById(conv._id).populate('leadId').lean();

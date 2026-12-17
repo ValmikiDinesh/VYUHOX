@@ -1503,13 +1503,20 @@ CRITICAL RULES:
       console.warn('[ScannerService] Jina Reader fallback note:', jinaErr.message);
     }
 
-    // 3. Optional Crawl4AI Endpoint
+    // 3. Optional Crawl4AI Endpoint (Crawler Vault DB config -> env fallback)
     try {
-      const crawl4aiEndpoint = process.env.CRAWL4AI_ENDPOINT;
+      const vaultCfg = await CrawlerEnrichmentVaultService.getSanitizedConfig().catch(() => null);
+      const crawl4aiCfg = vaultCfg?.providers?.crawl4ai;
+      const crawl4aiKey = await CrawlerEnrichmentVaultService.getDecryptedKey('crawl4ai').catch(() => '');
+      const crawl4aiEndpoint = (crawl4aiCfg?.enabled && crawl4aiCfg?.baseUrl)
+        ? crawl4aiCfg.baseUrl.replace(/\/+$/, '')
+        : (process.env.CRAWL4AI_ENDPOINT || '').replace(/\/+$/, '');
       if (crawl4aiEndpoint) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (crawl4aiKey) headers.Authorization = `Bearer ${crawl4aiKey}`;
         const c4Res = await fetch(`${crawl4aiEndpoint}/crawl`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ url: targetUrl }),
           signal: AbortSignal.timeout(10000),
         });

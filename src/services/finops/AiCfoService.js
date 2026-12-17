@@ -9,8 +9,8 @@
  */
 
 import { PlatformConfig } from '../../models/PlatformConfig.js';
-import { Workspace } from '../../models/Workspace.js';
-import { Wallet } from '../../models/Wallet.js';
+import { LlmUsageLog } from '../../models/LlmUsageLog.js';
+import { WalletLedger } from '../../models/WalletLedger.js';
 import { CurrencyExchangeService } from '../billing/CurrencyExchangeService.js';
 
 export class AiCfoService {
@@ -41,6 +41,24 @@ export class AiCfoService {
 
     const exchangeRate = await CurrencyExchangeService.getUsdToInrRate();
 
+    // Query real 30-day observed LLM wholesale spend and ledger debits from MongoDB
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [llmAgg, debitAgg] = await Promise.all([
+      LlmUsageLog.aggregate([
+        { $match: { createdAt: { $gte: thirtyDaysAgo }, status: 'SUCCESS' } },
+        { $group: { _id: null, costUSD: { $sum: '$estimatedCostUSD' }, calls: { $sum: 1 } } },
+      ]),
+      WalletLedger.aggregate([
+        { $match: { createdAt: { $gte: thirtyDaysAgo }, entryType: 'DEBIT' } },
+        { $group: { _id: null, debitsUSD: { $sum: '$amountUSD' } } },
+      ]),
+    ]);
+    const observedLlmSpend30dUSD = +(llmAgg?.[0]?.costUSD || 0).toFixed(4);
+    const observedClientDebits30dUSD = +(debitAgg?.[0]?.debitsUSD || 0).toFixed(2);
+    const observedMargin30dPercent = observedClientDebits30dUSD > 0
+      ? Math.max(0, Math.min(100, +(((observedClientDebits30dUSD - observedLlmSpend30dUSD) / observedClientDebits30dUSD) * 100).toFixed(1)))
+      : null;
+
     // 2. Apply Cost-Plus Target Margin Formula
     // Formula: Price = Wholesale / (1 - Margin)
     const rawSuggestedScrapingUSD = +(totalScrapeWholesaleUSD / (1 - targetMargin)).toFixed(2);
@@ -64,6 +82,12 @@ export class AiCfoService {
       suggestedWhatsappINR,
       suggestedWhatsappUSD,
       marginAchievedPercent: Math.round(targetMargin * 100),
+      observedTelemetry30d: {
+        llmWholesaleSpendUSD: observedLlmSpend30dUSD,
+        clientDebitsUSD: observedClientDebits30dUSD,
+        observedMarginPercent: observedMargin30dPercent,
+        llmCalls: llmAgg?.[0]?.calls || 0,
+      },
       wholesaleUnitCosts: {
         totalScrapeWholesaleUSD,
         voiceWholesaleUSD,
@@ -108,6 +132,21 @@ export class AiCfoService {
     if (rec.suggestedScrapingPerLeadINR) config.usageRates.scrapingPerLeadINR = rec.suggestedScrapingPerLeadINR;
     if (rec.suggestedVoicePerMinuteUSD) config.usageRates.voicePerMinuteUSD = rec.suggestedVoicePerMinuteUSD;
     if (rec.suggestedVoicePerMinuteINR) config.usageRates.voicePerMinuteINR = rec.suggestedVoicePerMinuteINR;
+    if (rec.suggestedWhatsappINR) config.usageRates.whatsappPerMessageINR = rec.suggestedWhatsappINR;
+    if (rec.suggestedWhatsappUSD) config.usageRates.whatsappPerMessageUSD = rec.suggestedWhatsappUSD;
+
+    // Also propagate carrierRates into regionalPricing (IN & GLOBAL)
+    if (config.regionalPricing?.IN?.carrierRates) {
+      if (rec.suggestedScrapingPerLeadINR) config.regionalPricing.IN.carrierRates.verifiedLead = rec.suggestedScrapingPerLeadINR;
+      if (rec.suggestedVoicePerMinuteINR) config.regionalPricing.IN.carrierRates.voiceMinute = rec.suggestedVoicePerMinuteINR;
+      if (rec.suggestedWhatsappINR) config.regionalPricing.IN.carrierRates.whatsappMsg = rec.suggestedWhatsappINR;
+    }
+    if (config.regionalPricing?.GLOBAL?.carrierRates) {
+      if (rec.suggestedScrapingPerLeadUSD) config.regionalPricing.GLOBAL.carrierRates.verifiedLead = rec.suggestedScrapingPerLeadUSD;
+      if (rec.suggestedVoicePerMinuteUSD) config.regionalPricing.GLOBAL.carrierRates.voiceMinute = rec.suggestedVoicePerMinuteUSD;
+      if (rec.suggestedWhatsappUSD) config.regionalPricing.GLOBAL.carrierRates.whatsappMsg = rec.suggestedWhatsappUSD;
+    }
+    config.markModified('regionalPricing');
 
     await config.save();
     return { success: true, updatedRates: config.usageRates };

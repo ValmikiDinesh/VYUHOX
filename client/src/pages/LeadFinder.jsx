@@ -252,10 +252,15 @@ export default function LeadFinder({
   // Plan-Aware Free Quotas
   const PLAN_LIMITS = {
     NONE: { name: 'Free Audit (No Plan)', quota: 0, badge: 'No Plan' },
-    STARTER: { name: 'Starter AI Plan', quota: 250, badge: 'Starter' },
-    GROWTH: { name: 'Growth Suite', quota: 1000, badge: 'Growth' },
-    SCALE: { name: 'Autonomous Pro', quota: 5000, badge: 'Scale Pro' },
-    ENTERPRISE: { name: 'Global Enterprise', quota: 25000, badge: 'Enterprise' },
+    TOOL_MODE: { name: 'Self-Serve Tool Suite', quota: 500, badge: 'Tool Suite' },
+    STARTER: { name: 'Starter AI Plan', quota: 500, badge: 'Starter' },
+    GROWTH: { name: 'Growth Suite', quota: 2500, badge: 'Growth' },
+    AI_COMPANY_STARTER: { name: 'Autonomous AI Company', quota: 2500, badge: 'AI Company' },
+    SCALE: { name: 'Autonomous Pro', quota: 10000, badge: 'Scale Pro' },
+    AI_COMPANY_SCALE: { name: 'Enterprise Scale', quota: 10000, badge: 'Enterprise' },
+    ENTERPRISE: { name: 'Global Enterprise', quota: 50000, badge: 'Enterprise' },
+    CUSTOM: { name: 'Custom Enterprise', quota: 25000, badge: 'Custom' },
+    CUSTOM_VIP: { name: 'Custom VIP Sovereign', quota: 50000, badge: 'VIP' },
   };
 
   const planTier = activeWorkspace?.subscription?.planTier || activeWorkspace?.plan || 'NONE';

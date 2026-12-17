@@ -358,7 +358,7 @@ export default function SanjayaWorkforcePage({
       <section style={{ padding: '0 24px 80px 24px', maxWidth: '1200px', margin: '0 auto' }}>
         <SectionHeader
           badge="Autonomous Organization Chart"
-          title="Eight Specialized Executives."
+          title="Seven Specialized Executives."
           titleHighlight="One Unified Mission."
           description="Each digital executive possesses deep domain capabilities and operates on a shared real-time event bus."
         />
