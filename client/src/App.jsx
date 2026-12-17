@@ -1607,8 +1607,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Dynamic Route View Switching with Fluid Vercel Motion */}
-        <div key={`${activeTab}-${activeWorkspace?._id || 'none'}`} className="vy-view-enter" style={{ flex: 1 }}>
+        {/* Dynamic Route View Switching */}
         {activeTab === 'dashboard' && (
           isAdminInspectionMode ? (
             <ClientDashboardView
@@ -1846,7 +1845,6 @@ export default function App() {
             onOpenModeModal={() => setIsModeModalOpen(true)}
           />
         )}
-        </div>
 
               </main>
 

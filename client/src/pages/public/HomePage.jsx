@@ -206,146 +206,91 @@ export default function HomePage({
         }}
       />
 
-      {/* 1. VERCEL-STYLE ARCHITECTURAL BLUEPRINT HERO */}
+      {/* 1. ARCHITECTURAL 2-COLUMN HERO SECTION */}
       <section
         style={{
           position: 'relative',
-          padding: '44px 24px 64px 24px',
+          padding: '64px 24px 56px 24px',
           overflow: 'hidden',
+          background: 'var(--vy-gradient-glow)',
           borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div
-          className="vy-vercel-grid-frame vy-vercel-crosshair vy-vercel-blueprint vy-stagger-1"
           style={{
-            maxWidth: '1160px',
+            maxWidth: '1240px',
             margin: '0 auto',
-            overflow: 'hidden',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))',
+            gap: '44px',
+            alignItems: 'center',
           }}
         >
-          {/* Centered High-Contrast Hero Header */}
-          <div
-            style={{
-              padding: '64px 28px 44px 28px',
-              textAlign: 'center',
-              background: 'radial-gradient(ellipse 80% 70% at 50% 0%, var(--vy-bg-canvas) 45%, transparent 100%)',
-              borderBottom: '1px solid var(--vy-border-subtle)',
-            }}
-          >
-            <div style={{ display: 'inline-flex', marginBottom: '20px' }}>
-              <button
-                type="button"
-                onClick={() => handleNav('/sanjaya')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '5px 14px',
-                  borderRadius: '9999px',
-                  background: 'var(--vy-bg-surface)',
-                  border: '1px solid var(--vy-border-strong)',
-                  color: 'var(--vy-text-secondary)',
-                  fontSize: '0.76rem',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  transition: 'border-color 180ms ease, color 180ms ease',
-                }}
-              >
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--vy-accent-primary)' }} />
-                <span>Sanjaya Voice Co-Founder + 6 AI Specialists</span>
-                <ChevronRight size={13} />
-              </button>
+          {/* Left Column: Editorial Headline + Live 30s AI Diagnosis */}
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ display: 'inline-flex', marginBottom: '18px' }}>
+              <Badge variant="gold" size="md" dot pulsing>
+                VYUHOX REVENUE OS &bull; SANJAYA + 6 SPECIALIST AI EXECUTIVES
+              </Badge>
             </div>
 
             <h1
               style={{
                 fontFamily: 'var(--font-display, var(--font-sans))',
-                fontSize: 'clamp(2.45rem, 5.4vw, 4.3rem)',
+                fontSize: 'clamp(2.35rem, 4.6vw, 3.85rem)',
                 fontWeight: '800',
-                lineHeight: 1.05,
-                letterSpacing: '-0.048em',
+                lineHeight: 1.07,
+                letterSpacing: '-0.038em',
                 color: 'var(--vy-text-primary)',
-                maxWidth: '880px',
-                margin: '0 auto 20px auto',
+                margin: '0 0 20px 0',
               }}
             >
-              Build and deploy an{' '}
+              One Autonomous{' '}
               <span
                 className="vy-editorial-serif"
                 style={{
                   color: 'var(--vy-accent-primary)',
                   fontWeight: 400,
-                  fontSize: '1.08em',
+                  fontSize: '1.1em',
                 }}
               >
-                autonomous
+                Revenue Operating System
               </span>{' '}
-              revenue engine.
+              for Your Entire GTM.
             </h1>
 
             <p
               style={{
-                fontSize: 'clamp(1rem, 1.35vw, 1.18rem)',
-                lineHeight: 1.6,
+                fontSize: 'clamp(1rem, 1.35vw, 1.14rem)',
+                lineHeight: 1.62,
                 color: 'var(--vy-text-secondary)',
-                maxWidth: '640px',
-                margin: '0 auto 30px auto',
-                letterSpacing: '-0.01em',
+                maxWidth: '600px',
+                margin: '0 0 28px 0',
               }}
             >
-              VYUHOX gives your company the intelligence and multi-agent infrastructure to crawl your business, discover verified buyers, and close pipeline across 7 channels.
+              Replace fragmented lead scrapers, CRMs, ad agencies, and manual follow-ups with Sanjaya AI Co-Founder and 6 synchronized specialists grounded in your live Business Brain.
             </p>
 
-            {/* Primary Dual Vercel Pill CTAs */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '30px' }}>
-              <button
-                type="button"
-                className="vy-vercel-pill-primary"
-                onClick={() => handleAuth('signup')}
-              >
-                <Zap size={14} />
-                <span>Start Deploying</span>
-              </button>
-              <button
-                type="button"
-                className="vy-vercel-pill-secondary"
-                onClick={() => handleNav('/platform')}
-              >
-                <span>Explore Architecture</span>
-                <ArrowRight size={14} />
-              </button>
-            </div>
-
-            {/* Monospace Live 30-Second AI Growth Diagnosis Console */}
+            {/* Live 30-Second AI Growth Diagnosis Console */}
             <div
               style={{
                 maxWidth: '620px',
-                margin: '0 auto',
+                marginBottom: '18px',
                 background: 'var(--vy-bg-surface)',
-                border: '1px solid var(--vy-border-strong)',
-                borderRadius: '12px',
+                border: '1px solid var(--vy-border-accent)',
+                borderRadius: '13px',
                 padding: '6px 8px',
                 boxShadow: 'var(--vy-shadow-md)',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
+                gap: '10px',
                 flexWrap: 'wrap',
               }}
             >
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.75rem',
-                  color: 'var(--vy-accent-primary)',
-                  paddingLeft: '10px',
-                  fontWeight: 600,
-                }}
-              >
-                $ diagnose
-              </span>
+              <Globe size={18} color="var(--vy-accent-primary)" style={{ marginLeft: '8px', flexShrink: 0 }} />
               <input
                 type="text"
-                placeholder="yourcompany.com — get a free 30s AI Growth Diagnosis"
+                placeholder="Enter your website URL — get a live 30s AI Growth Diagnosis"
                 value={diagUrl}
                 onChange={(e) => {
                   setDiagUrl(e.target.value);
@@ -362,8 +307,7 @@ export default function HomePage({
                   boxShadow: 'none !important',
                   outline: 'none',
                   color: 'var(--vy-text-primary)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.82rem',
+                  fontSize: '0.88rem',
                   padding: '8px 6px',
                 }}
               />
@@ -375,82 +319,85 @@ export default function HomePage({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  padding: '8px 16px',
-                  borderRadius: '8px',
-                  background: 'var(--vy-accent-primary)',
-                  border: 'none',
+                  padding: '10px 18px',
+                  borderRadius: '9px',
+                  background: 'var(--vy-cta-gradient)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  boxShadow: 'var(--vy-shadow-cta)',
                   color: 'var(--vy-on-accent)',
-                  fontSize: '0.78rem',
+                  fontSize: '0.82rem',
                   fontWeight: '700',
                   cursor: diagLoading || !diagUrl.trim() ? 'not-allowed' : 'pointer',
-                  opacity: diagLoading || !diagUrl.trim() ? 0.55 : 1,
+                  opacity: diagLoading || !diagUrl.trim() ? 0.6 : 1,
                   whiteSpace: 'nowrap',
-                  transition: 'opacity 160ms ease, transform 160ms ease',
                 }}
               >
-                <Sparkles size={13} />
-                <span>{diagLoading ? 'Scanning...' : 'Run Audit'}</span>
+                <Sparkles size={14} />
+                <span>{diagLoading ? 'Scanning DOM...' : 'Diagnose Free'}</span>
               </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '12px' }}>
+              <Button variant="primary" size="md" iconRight={ArrowRight} onClick={() => handleAuth('signup')}>
+                Launch Workspace
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => handleNav('/platform')}>
+                Explore 7-Hub Architecture
+              </Button>
             </div>
           </div>
 
-          {/* Embedded Split Interactive Telemetry Stage (Prism Glow + 3D Formation) */}
-          <div
-            className="vy-vercel-prism vy-stagger-2"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))',
-              background: 'var(--vy-bg-canvas)',
-            }}
-          >
-            <div style={{ padding: '24px 28px', borderRight: '1px solid var(--vy-border-subtle)', position: 'relative', zIndex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-text-secondary)', letterSpacing: '0.04em' }}>
-                  01 // LIVE EXECUTION TOPOLOGY
+          {/* Right Column: Interactive Vyuha 3D Strategic Formation + Live Lifecycle Telemetry Card */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <SurfaceCard variant="elevated" padding="20px" glow>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.73rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-accent-primary)', fontWeight: 600 }}>
+                  VYUHA STRATEGIC FORMATION // LIVE TELEMETRY
                 </span>
                 <Badge variant="emerald" size="sm" dot pulsing>
-                  Zero-Key Architecture
+                  Zero-Key Inheritance
                 </Badge>
               </div>
               <VyuhaFormation3D height="250px" ringCount={4} interactive />
-            </div>
-
-            <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
-              <div>
-                <div style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-accent-primary)', marginBottom: '10px', fontWeight: 600 }}>
-                  02 // FULL-CYCLE PIPELINE DEPLOYMENT
-                </div>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--vy-text-primary)', margin: '0 0 10px 0' }}>
-                  From raw URL to active revenue pipeline in 60 seconds.
-                </h2>
-                <p style={{ fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--vy-text-secondary)', margin: '0 0 18px 0' }}>
-                  Crawl up to 10 high-signal pages, lock your regional currency &amp; visual brand kit, verify corporate buyer MX records, and deploy omnichannel follow-ups atomically.
-                </p>
-              </div>
-
-              {/* Vercel 4-Cell 1px Hairline Bento Metrics */}
-              <div className="vy-vercel-bento" style={{ gridTemplateColumns: 'repeat(2, 1fr)', borderRadius: '10px', overflow: 'hidden' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: '10px',
+                  marginTop: '10px',
+                  paddingTop: '12px',
+                  borderTop: '1px solid var(--vy-border-subtle)',
+                }}
+              >
                 {[
-                  { k: 'AI Workforce', v: 'Sanjaya + 6 Agents' },
-                  { k: 'Maya Voice SLA', v: '< 800ms Duplex' },
-                  { k: 'Tenant Isolation', v: 'Strict 1:1 Lock' },
-                  { k: 'Regional Billing', v: isINR ? 'INR ₹ + GST' : 'USD $ (Stripe)' },
+                  { k: 'AI Workforce', v: 'Sanjaya + 6 Specialists' },
+                  { k: 'Maya Voice Latency', v: '< 800ms Duplex' },
+                  { k: 'Tenant Security', v: 'Strict 1:1 Vault Lock' },
+                  { k: 'Regional Billing', v: isINR ? 'INR ₹ + GST (Razorpay)' : 'USD $ (Stripe)' },
                 ].map((item) => (
-                  <div key={item.k} className="vy-vercel-bento-cell" style={{ padding: '12px 14px' }}>
-                    <div style={{ fontSize: '0.67rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  <div
+                    key={item.k}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       {item.k}
                     </div>
-                    <div className="tabular-nums" style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--vy-text-primary)', marginTop: '3px' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                       {item.v}
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </SurfaceCard>
           </div>
         </div>
 
-        <div style={{ maxWidth: '1160px', margin: '18px auto 0 auto' }}>
+        <div style={{ maxWidth: '1240px', margin: '18px auto 0 auto' }}>
 
           {diagError && (
             <div
@@ -626,16 +573,14 @@ export default function HomePage({
           description="Switch between agents to inspect real-time decision flows, multilingual speech transcription, and multi-tenant ledger guardrails."
         />
 
-        {/* Vercel Underline Tab Controls */}
+        {/* Tab Controls */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: '4px',
+            gap: '8px',
             justifyContent: 'center',
-            marginBottom: '28px',
-            borderBottom: '1px solid var(--vy-border-subtle)',
-            paddingBottom: '0',
+            marginBottom: '24px',
           }}
         >
           {showcaseTabs.map((tab) => {
@@ -645,15 +590,15 @@ export default function HomePage({
                 key={tab.id}
                 onClick={() => setActiveShowcaseTab(tab.id)}
                 style={{
-                  background: 'transparent',
-                  border: 'none',
-                  borderBottom: active ? '2px solid var(--vy-text-primary)' : '2px solid transparent',
+                  background: active ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                  border: active ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
                   color: active ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
-                  padding: '12px 18px',
+                  padding: '10px 18px',
+                  borderRadius: '8px',
                   fontSize: '0.875rem',
-                  fontWeight: active ? '600' : '500',
+                  fontWeight: '600',
                   cursor: 'pointer',
-                  transition: 'color 160ms ease, border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transition: 'all 0.15s ease',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
@@ -666,7 +611,7 @@ export default function HomePage({
                       width: '6px',
                       height: '6px',
                       borderRadius: '50%',
-                      background: 'var(--vy-accent-primary)',
+                      background: 'var(--vy-accent-hi)',
                     }}
                   />
                 )}
@@ -677,7 +622,6 @@ export default function HomePage({
 
         {/* Showcase Monitor Screen */}
         <SurfaceCard variant="elevated" padding="28px" glow>
-          <div key={currentTab.id} className="vy-view-enter">
           <div
             style={{
               display: 'flex',
@@ -751,7 +695,6 @@ export default function HomePage({
               <CheckCircle2 size={14} />
               <span>{currentTab.snippet.action}</span>
             </div>
-          </div>
           </div>
         </SurfaceCard>
 
@@ -1104,69 +1047,44 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* 7. VERCEL ARCHITECTURAL CLOSING SPLIT CONVERSION GRID */}
-      <section style={{ padding: '48px 24px 88px 24px', borderTop: '1px solid var(--vy-border-subtle)' }}>
-        <div
-          className="vy-vercel-grid-frame vy-vercel-crosshair vy-vercel-bento"
-          style={{
-            maxWidth: '1160px',
-            margin: '0 auto',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
-          }}
-        >
-          <div className="vy-vercel-bento-cell" style={{ padding: '44px 36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--vy-accent-primary)', marginBottom: '12px', letterSpacing: '0.06em' }}>
-                READY TO DEPLOY
-              </div>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-display, var(--font-sans))',
-                  fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
-                  fontWeight: '700',
-                  color: 'var(--vy-text-primary)',
-                  margin: '0 0 12px 0',
-                  letterSpacing: '-0.035em',
-                  lineHeight: 1.15,
-                }}
-              >
-                Start building with an autonomous revenue team today.
-              </h2>
-              <p style={{ fontSize: '0.94rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 28px 0' }}>
-                Deploy in under 60 seconds with Zero-Key AI inheritance and strict 1:1 workspace tenant isolation.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button type="button" className="vy-vercel-pill-primary" onClick={() => handleAuth('signup')}>
-                <span>Launch Workspace</span>
-                <ArrowRight size={14} />
-              </button>
-              <button type="button" className="vy-vercel-pill-secondary" onClick={() => handleNav('/pricing')}>
-                <span>View Pricing</span>
-              </button>
-            </div>
-          </div>
+      {/* 7. FINAL CONVERSION SECTION */}
+      <section
+        style={{
+          padding: '80px 24px',
+          background: 'linear-gradient(180deg, var(--vy-bg-surface) 0%, var(--vy-bg-canvas) 100%)',
+          textAlign: 'center',
+          borderTop: '1px solid var(--vy-border-subtle)',
+        }}
+      >
+        <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+          <Badge variant="gold" size="md" dot pulsing style={{ marginBottom: '16px' }}>
+            LIVE SANJAYA INTELLIGENCE & 1:1 WORKSPACE ISOLATION
+          </Badge>
 
-          <div className="vy-vercel-bento-cell" style={{ padding: '44px 36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', marginBottom: '12px', letterSpacing: '0.06em' }}>
-                ENTERPRISE ARCHITECTURE
-              </div>
-              <h3 style={{ fontSize: '1.35rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--vy-text-primary)', margin: '0 0 10px 0' }}>
-                Multi-Region Governance &amp; Dedicated Sales Onboarding
-              </h3>
-              <p style={{ fontSize: '0.9rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 24px 0' }}>
-                Operate seamlessly under India (INR ₹ + GST / Razorpay + DPDP + TRAI DLT) or Global (USD $ / Stripe) regulatory guardrails.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <button type="button" className="vy-vercel-pill-secondary" onClick={() => handleNav('/contact')}>
-                <span>Talk to Sales</span>
-              </button>
-              <button type="button" className="vy-vercel-pill-secondary" onClick={() => handleNav('/security')}>
-                <span>Security &amp; Trust Center</span>
-              </button>
-            </div>
+          <h2
+            style={{
+              fontFamily: 'var(--font-display, var(--font-sans))',
+              fontSize: 'clamp(2rem, 4vw, 3rem)',
+              fontWeight: '800',
+              color: 'var(--vy-text-primary)',
+              margin: '0 0 16px 0',
+              letterSpacing: '-0.03em',
+            }}
+          >
+            Deploy your autonomous revenue engine today.
+          </h2>
+
+          <p style={{ fontSize: '1.05rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, marginBottom: '36px' }}>
+            Get started in under 3 minutes. Zero API keys to configure, full workspace isolation, and an aligned AI executive team ready to scale.
+          </p>
+
+          <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button variant="primary" size="lg" iconRight={ArrowRight} onClick={() => handleAuth('signup')}>
+              Launch Workspace Now
+            </Button>
+            <Button variant="secondary" size="lg" onClick={() => handleNav('/contact')}>
+              Schedule Enterprise Demo
+            </Button>
           </div>
         </div>
       </section>

@@ -9,21 +9,21 @@
 [data-theme="jade-titanium"] {
   color-scheme: dark;
 
-  /* Core Brand & Surface Tokens — Vercel Architectural Monochrome + Kinetic Jade */
-  --vy-bg-canvas: #000000;
-  --vy-bg-surface: #0A0A0C;
-  --vy-bg-elevated: #111114;
-  --vy-bg-overlay: #18181D;
-  --vy-bg-hover: #141418;
-  --vy-bg-input: #060608;
-  --vy-bg-glass: rgba(0, 0, 0, 0.78);
-  --vy-bg-topbar: rgba(0, 0, 0, 0.85);
-  --vy-bg-subtle: rgba(255, 255, 255, 0.04);
-  --vy-bg-subtle-hover: rgba(255, 255, 255, 0.08);
+  /* Core Brand & Surface Tokens — Midnight Titanium & Kinetic Jade */
+  --vy-bg-canvas: #070B0E;
+  --vy-bg-surface: #0C1217;
+  --vy-bg-elevated: #111920;
+  --vy-bg-overlay: #17212B;
+  --vy-bg-hover: #192530;
+  --vy-bg-input: #090E13;
+  --vy-bg-glass: rgba(12, 18, 23, 0.80);
+  --vy-bg-topbar: rgba(9, 14, 19, 0.86);
+  --vy-bg-subtle: rgba(242, 247, 245, 0.035);
+  --vy-bg-subtle-hover: rgba(242, 247, 245, 0.065);
 
-  --vy-border-subtle: rgba(255, 255, 255, 0.10);
-  --vy-border-hairline: rgba(255, 255, 255, 0.10);
-  --vy-border-strong: rgba(255, 255, 255, 0.18);
+  --vy-border-subtle: rgba(235, 245, 240, 0.085);
+  --vy-border-hairline: rgba(235, 245, 240, 0.085);
+  --vy-border-strong: rgba(235, 245, 240, 0.16);
   --vy-border-accent: rgba(24, 183, 126, 0.42);
 
   --vy-text-primary: #F2F7F5;
@@ -78,20 +78,20 @@
 [data-theme="ivory-daylight"] {
   color-scheme: light;
 
-  --vy-bg-canvas: #FAFAFA;
+  --vy-bg-canvas: #F4F5F2;
   --vy-bg-surface: #FFFFFF;
   --vy-bg-elevated: #FFFFFF;
-  --vy-bg-overlay: #F2F2F4;
-  --vy-bg-hover: #F5F5F7;
+  --vy-bg-overlay: #ECEFEA;
+  --vy-bg-hover: #F0F3EE;
   --vy-bg-input: #FFFFFF;
   --vy-bg-glass: rgba(255, 255, 255, 0.86);
-  --vy-bg-topbar: rgba(250, 250, 250, 0.90);
-  --vy-bg-subtle: rgba(0, 0, 0, 0.035);
-  --vy-bg-subtle-hover: rgba(0, 0, 0, 0.065);
+  --vy-bg-topbar: rgba(250, 251, 249, 0.90);
+  --vy-bg-subtle: rgba(11, 21, 18, 0.035);
+  --vy-bg-subtle-hover: rgba(11, 21, 18, 0.065);
 
-  --vy-border-subtle: rgba(0, 0, 0, 0.08);
-  --vy-border-hairline: rgba(0, 0, 0, 0.08);
-  --vy-border-strong: rgba(0, 0, 0, 0.16);
+  --vy-border-subtle: rgba(11, 21, 18, 0.09);
+  --vy-border-hairline: rgba(11, 21, 18, 0.09);
+  --vy-border-strong: rgba(11, 21, 18, 0.16);
   --vy-border-accent: rgba(15, 138, 95, 0.36);
 
   --vy-text-primary: #0B1512;
@@ -938,7 +938,7 @@ select option {
 }
 
 /* ==========================================================================
-   VYUHOX: Liquid-Glass & Vercel Architectural Blueprint System
+   VYUHOX: Liquid-Glass Holographic Materiality (Theme-Adaptive)
    ========================================================================== */
 .vy-liquid-glass {
   background: var(--vy-bg-glass);
@@ -947,141 +947,3 @@ select option {
   border: 1px solid var(--vy-border-strong);
   box-shadow: inset 0 1px 0 var(--vy-specular-line), var(--vy-shadow-lg);
 }
-
-.vy-vercel-blueprint {
-  background-image:
-    linear-gradient(to right, var(--vy-border-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--vy-border-subtle) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.vy-vercel-grid-frame {
-  position: relative;
-  border: 1px solid var(--vy-border-subtle);
-  background: var(--vy-bg-canvas);
-}
-
-.vy-vercel-crosshair {
-  position: relative;
-}
-
-.vy-vercel-crosshair::before,
-.vy-vercel-crosshair::after {
-  content: '+';
-  position: absolute;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1;
-  color: var(--vy-text-tertiary);
-  pointer-events: none;
-  z-index: 4;
-  font-weight: 400;
-}
-
-.vy-vercel-crosshair::before {
-  top: -7px;
-  left: -5px;
-}
-
-.vy-vercel-crosshair::after {
-  bottom: -7px;
-  right: -5px;
-}
-
-.vy-vercel-prism {
-  position: relative;
-}
-
-.vy-vercel-prism::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(24, 183, 126, 0.16) 0%, rgba(200, 138, 85, 0.08) 45%, transparent 72%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.vy-vercel-bento {
-  display: grid;
-  gap: 1px;
-  background: var(--vy-border-subtle);
-  border: 1px solid var(--vy-border-subtle);
-}
-
-.vy-vercel-bento-cell {
-  background: var(--vy-bg-canvas);
-  transition: background 200ms var(--ease-spring), border-color 200ms var(--ease-spring);
-}
-
-.vy-vercel-bento-cell:hover {
-  background: var(--vy-bg-surface);
-}
-
-.vy-vercel-pill-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 9999px;
-  background: var(--vy-text-primary);
-  color: var(--vy-bg-canvas);
-  border: 1px solid var(--vy-text-primary);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, box-shadow 180ms ease;
-}
-
-.vy-vercel-pill-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px -6px rgba(24, 183, 126, 0.25);
-}
-
-.vy-vercel-pill-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 20px;
-  border-radius: 9999px;
-  background: var(--vy-bg-canvas);
-  color: var(--vy-text-primary);
-  border: 1px solid var(--vy-border-strong);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.vy-vercel-pill-secondary:hover {
-  background: var(--vy-bg-surface);
-  border-color: var(--vy-text-tertiary);
-  transform: translateY(-1px);
-}
-
-@keyframes vyViewEnter {
-  from {
-    opacity: 0;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.vy-view-enter {
-  animation: vyViewEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.vy-stagger-1 { animation: vyViewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 40ms; }
-.vy-stagger-2 { animation: vyViewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 90ms; }
-.vy-stagger-3 { animation: vyViewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 140ms; }
-.vy-stagger-4 { animation: vyViewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 190ms; }
