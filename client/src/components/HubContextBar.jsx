@@ -133,118 +133,124 @@ export default function HubContextBar({
   const counters = pulse?.counters || {};
 
   return (
-    <div
-      role="navigation"
-      aria-label={`${hubDef.hubLabel} sub-navigation`}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '12px',
-        padding: '7px 20px',
-        background: 'var(--vy-bg-surface)',
-        borderBottom: '1px solid var(--vy-border-subtle)',
-        overflowX: 'auto',
-        flexShrink: 0,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 'max-content' }}>
-        <span
-          style={{
-            fontSize: '0.68rem',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.07em',
-            color: 'var(--vy-text-tertiary)',
-            marginRight: '6px',
-          }}
-        >
-          {hubDef.hubLabel}
-        </span>
+      <div
+        role="navigation"
+        aria-label={`${hubDef.hubLabel} sub-navigation`}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          padding: '0 24px',
+          background: 'var(--vy-bg-canvas)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
+          overflowX: 'auto',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 'max-content' }}>
+          <span
+            style={{
+              fontSize: '0.68rem',
+              fontWeight: 600,
+              fontFamily: 'var(--font-mono)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.07em',
+              color: 'var(--vy-text-tertiary)',
+              marginRight: '4px',
+            }}
+          >
+            {hubDef.hubLabel}
+          </span>
 
-        {hubDef.items.map((item) => {
-          const isSelected = resolved.activeItemId === item.id;
-          const countVal = item.counterKey ? counters[item.counterKey] : undefined;
-          const alertVal = item.alertKey ? counters[item.alertKey] : 0;
+          {hubDef.items.map((item) => {
+            const isSelected = resolved.activeItemId === item.id;
+            const countVal = item.counterKey ? counters[item.counterKey] : undefined;
+            const alertVal = item.alertKey ? counters[item.alertKey] : 0;
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (item.isModalAction && onOpenSanjaya) {
-                  onOpenSanjaya();
-                } else if (onNavigateTab) {
-                  onNavigateTab(item.id);
-                }
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '5px 11px',
-                borderRadius: '8px',
-                border: isSelected ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
-                background: isSelected ? 'var(--vy-accent-soft)' : 'transparent',
-                color: isSelected ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
-                fontSize: '0.78rem',
-                fontWeight: isSelected ? 600 : 500,
-                cursor: 'pointer',
-                transition: 'all 150ms cubic-bezier(0.16, 1, 0.3, 1)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {renderSafeIcon(item.icon, {
-                size: 13.5,
-                color: isSelected ? 'var(--vy-accent-primary)' : 'var(--vy-text-tertiary)',
-              })}
-              <span>{item.label}</span>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.isModalAction && onOpenSanjaya) {
+                    onOpenSanjaya();
+                  } else if (onNavigateTab) {
+                    onNavigateTab(item.id);
+                  }
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '11px 4px',
+                  borderTop: '2px solid transparent',
+                  borderLeft: 'none',
+                  borderRight: 'none',
+                  borderBottom: isSelected ? '2px solid var(--vy-text-primary)' : '2px solid transparent',
+                  borderRadius: 0,
+                  background: 'transparent',
+                  color: isSelected ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
+                  fontSize: '0.8rem',
+                  fontWeight: isSelected ? 600 : 400,
+                  letterSpacing: '-0.01em',
+                  cursor: 'pointer',
+                  transition: 'color 160ms ease, border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {renderSafeIcon(item.icon, {
+                  size: 13.5,
+                  color: isSelected ? 'var(--vy-accent-primary)' : 'var(--vy-text-tertiary)',
+                })}
+                <span>{item.label}</span>
 
-              {typeof countVal === 'number' && countVal > 0 && (
-                <span
-                  className="tabular-nums"
-                  style={{
-                    padding: '0 6px',
-                    borderRadius: '9999px',
-                    fontSize: '0.67rem',
-                    fontFamily: 'var(--font-mono, monospace)',
-                    background: alertVal > 0 ? 'rgba(34, 197, 139, 0.16)' : 'var(--vy-bg-subtle)',
-                    color: alertVal > 0 ? 'var(--vy-status-live)' : 'var(--vy-text-secondary)',
-                    border: '1px solid var(--vy-border-subtle)',
-                  }}
-                >
-                  {alertVal > 0 ? `${alertVal} new` : countVal}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                {typeof countVal === 'number' && countVal > 0 && (
+                  <span
+                    className="tabular-nums"
+                    style={{
+                      padding: '1px 6px',
+                      borderRadius: '9999px',
+                      fontSize: '0.67rem',
+                      fontFamily: 'var(--font-mono, monospace)',
+                      background: alertVal > 0 ? 'rgba(34, 197, 139, 0.16)' : 'var(--vy-bg-subtle)',
+                      color: alertVal > 0 ? 'var(--vy-status-live)' : 'var(--vy-text-secondary)',
+                      border: '1px solid var(--vy-border-subtle)',
+                    }}
+                  >
+                    {alertVal > 0 ? `${alertVal} new` : countVal}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {hubDef.handoff && onNavigateTab && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab(hubDef.handoff.targetTab)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '4px 11px',
+              borderRadius: '9999px',
+              border: '1px solid var(--vy-border-subtle)',
+              background: 'var(--vy-bg-surface)',
+              color: 'var(--vy-text-primary)',
+              fontSize: '0.73rem',
+              fontWeight: 500,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              transition: 'border-color 160ms ease, background 160ms ease',
+            }}
+          >
+            <span>{hubDef.handoff.label}</span>
+            <ArrowRight size={12} style={{ color: 'var(--vy-accent-primary)' }} />
+          </button>
+        )}
       </div>
-
-      {hubDef.handoff && onNavigateTab && (
-        <button
-          type="button"
-          onClick={() => onNavigateTab(hubDef.handoff.targetTab)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '4px 10px',
-            borderRadius: '7px',
-            border: '1px solid var(--vy-border-subtle)',
-            background: 'var(--vy-bg-subtle)',
-            color: 'var(--vy-accent-primary)',
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
-          }}
-        >
-          <span>{hubDef.handoff.label}</span>
-          <ArrowRight size={12} />
-        </button>
-      )}
-    </div>
   );
 }

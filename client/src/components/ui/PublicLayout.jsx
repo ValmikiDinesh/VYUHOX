@@ -129,65 +129,25 @@ export default function PublicLayout({
         flexDirection: 'column',
       }}
     >
-      {/* 1. Architectural Status Ribbon */}
-      <div
-        style={{
-          background: 'var(--vy-bg-surface)',
-          borderBottom: '1px solid var(--vy-border-subtle)',
-          padding: '8px 16px',
-          fontSize: '0.75rem',
-          fontWeight: '500',
-          textAlign: 'center',
-          color: 'var(--vy-text-secondary)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
-        <Badge variant="gold" size="sm" dot pulsing>
-          VYUHOX AUTONOMOUS REVENUE OS
-        </Badge>
-        <span>
-          Multilingual Sanjaya Voice Co-Founder, 7-Channel Omnichannel Inbox &amp; 4-Platform Paid Growth Engine.{' '}
-          <button
-            type="button"
-            onClick={() => handleNav('/sanjaya')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--vy-accent-primary)',
-              fontWeight: '600',
-              cursor: 'pointer',
-              textDecoration: 'underline',
-              padding: 0,
-            }}
-          >
-            Explore Workforce &rarr;
-          </button>
-        </span>
-      </div>
-
-      {/* 2. Frosted Liquid-Glass Sticky Navigation */}
+      {/* 1. Slim Vercel-Grade Frosted Sticky Navigation (64px) */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 50,
           background: scrolled ? 'var(--vy-bg-topbar)' : 'var(--vy-bg-glass)',
-          backdropFilter: 'blur(20px) saturate(145%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(145%)',
+          backdropFilter: 'blur(18px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(18px) saturate(160%)',
           borderBottom: '1px solid var(--vy-border-subtle)',
-          transition: 'all 0.2s ease',
+          transition: 'background 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease',
         }}
       >
         <div
           style={{
-            maxWidth: '1280px',
+            maxWidth: '1240px',
             margin: '0 auto',
             padding: '0 24px',
-            height: '68px',
+            height: '64px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -517,22 +477,34 @@ export default function PublicLayout({
               </div>
             )}
 
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={() => handleAuth('login')}
+              style={{
+                background: 'var(--vy-bg-canvas)',
+                color: 'var(--vy-text-primary)',
+                border: '1px solid var(--vy-border-strong)',
+                borderRadius: '9999px',
+                height: '34px',
+                padding: '0 14px',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 160ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
             >
               Sign In
-            </Button>
+            </button>
 
-            <Button
-              variant="primary"
-              size="sm"
-              iconRight={ArrowRight}
+            <button
+              type="button"
+              className="vy-vercel-pill-primary"
               onClick={() => handleAuth('signup')}
+              style={{ height: '34px', padding: '0 15px', fontSize: '0.8rem' }}
             >
-              Launch Workspace
-            </Button>
+              <span>Start Free</span>
+              <ArrowRight size={13} />
+            </button>
           </div>
 
           {/* Mobile Menu Toggle Button */}
