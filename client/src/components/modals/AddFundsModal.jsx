@@ -103,7 +103,7 @@ export default function AddFundsModal({
         width: '100%',
         maxWidth: '520px',
         padding: '24px',
-        background: '#0B1120',
+        background: 'var(--vy-bg-surface)',
         border: '1px solid rgba(16, 185, 129, 0.4)',
         boxShadow: '0 25px 60px rgba(0, 0, 0, 0.8)',
         borderRadius: '16px',
@@ -125,15 +125,15 @@ export default function AddFundsModal({
               <CreditCard size={18} color="#10B981" />
             </div>
             <div>
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', margin: 0 }}>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0 }}>
                 Recharge GTM Wallet
               </h3>
-              <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                 Prepaid compute for AI Agents, Voice Calls &amp; WhatsApp
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="btn-icon" style={{ border: 'none', background: 'transparent', color: '#94A3B8' }}>
+          <button onClick={onClose} className="btn-icon" style={{ border: 'none', background: 'transparent', color: 'var(--vy-text-secondary)' }}>
             <X size={18} />
           </button>
         </div>
@@ -141,11 +141,11 @@ export default function AddFundsModal({
         {/* Currency Switcher Tabs */}
         <div style={{
           display: 'flex',
-          background: 'rgba(255, 255, 255, 0.04)',
+          background: 'var(--vy-bg-subtle)',
           borderRadius: '10px',
           padding: '4px',
           marginBottom: '16px',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid var(--vy-border-subtle)',
         }}>
           <button
             type="button"
@@ -155,8 +155,8 @@ export default function AddFundsModal({
               padding: '8px',
               borderRadius: '8px',
               border: 'none',
-              background: selectedCurrency === 'USD' ? 'linear-gradient(135deg, #DAAE62, #10B981)' : 'transparent',
-              color: selectedCurrency === 'USD' ? '#04101A' : '#94A3B8',
+              background: selectedCurrency === 'USD' ? 'linear-gradient(135deg, var(--vy-accent-primary), #10B981)' : 'transparent',
+              color: selectedCurrency === 'USD' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
               fontWeight: '700',
               fontSize: '0.8rem',
               cursor: 'pointer',
@@ -174,7 +174,7 @@ export default function AddFundsModal({
               borderRadius: '8px',
               border: 'none',
               background: selectedCurrency === 'INR' ? 'linear-gradient(135deg, #F59E0B, #10B981)' : 'transparent',
-              color: selectedCurrency === 'INR' ? '#04101A' : '#94A3B8',
+              color: selectedCurrency === 'INR' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
               fontWeight: '700',
               fontSize: '0.8rem',
               cursor: 'pointer',
@@ -197,13 +197,13 @@ export default function AddFundsModal({
           justifyContent: 'space-between',
         }}>
           <div>
-            <span style={{ fontSize: '0.725rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.725rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Active Wallet Balance
             </span>
             <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', color: '#10B981' }}>
               ${currentBalance?.toFixed(2) || '0.00'} USD
               {exchangeRate ? (
-                <span style={{ fontSize: '0.8rem', color: '#64748B', fontWeight: '500', marginLeft: '6px' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-tertiary)', fontWeight: '500', marginLeft: '6px' }}>
                   (~₹{((currentBalance || 0) * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })})
                 </span>
               ) : null}
@@ -216,7 +216,7 @@ export default function AddFundsModal({
 
         {/* Quick Tier Selection */}
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
+          <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
             Select Deposit Amount ({selectedCurrency})
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
@@ -228,9 +228,9 @@ export default function AddFundsModal({
                 style={{
                   padding: '10px 0',
                   borderRadius: '8px',
-                  border: amount === amt ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                  background: amount === amt ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                  color: amount === amt ? '#34D399' : '#CBD5E1',
+                  border: amount === amt ? '1px solid #10B981' : '1px solid var(--vy-border-subtle)',
+                  background: amount === amt ? 'rgba(16, 185, 129, 0.2)' : 'var(--vy-bg-subtle)',
+                  color: amount === amt ? '#34D399' : 'var(--vy-text-secondary)',
                   fontSize: '0.875rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -245,7 +245,7 @@ export default function AddFundsModal({
 
         {/* Custom Amount Input */}
         <div style={{ marginBottom: '16px' }}>
-          <label style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+          <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
             Or Enter Custom Amount ({selectedCurrency})
           </label>
           <div style={{ position: 'relative' }}>
@@ -275,7 +275,7 @@ export default function AddFundsModal({
 
         {/* Payment Methods Tabs */}
         <div style={{ marginBottom: '18px' }}>
-          <label style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
+          <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
             Choose Payment Gateway
           </label>
 
@@ -287,9 +287,9 @@ export default function AddFundsModal({
                 style={{
                   padding: '8px',
                   borderRadius: '8px',
-                  border: paymentTab === 'upi' ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                  background: paymentTab === 'upi' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  color: paymentTab === 'upi' ? '#34D399' : '#CBD5E1',
+                  border: paymentTab === 'upi' ? '1px solid #10B981' : '1px solid var(--vy-border-subtle)',
+                  background: paymentTab === 'upi' ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
+                  color: paymentTab === 'upi' ? '#34D399' : 'var(--vy-text-secondary)',
                   fontSize: '0.75rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -310,9 +310,9 @@ export default function AddFundsModal({
               style={{
                 padding: '8px',
                 borderRadius: '8px',
-                border: paymentTab === 'card' ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
-                background: paymentTab === 'card' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                color: paymentTab === 'card' ? '#ECC986' : '#CBD5E1',
+                border: paymentTab === 'card' ? '1px solid var(--vy-accent-primary)' : '1px solid var(--vy-border-subtle)',
+                background: paymentTab === 'card' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                color: paymentTab === 'card' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -333,9 +333,9 @@ export default function AddFundsModal({
                 style={{
                   padding: '8px',
                   borderRadius: '8px',
-                  border: paymentTab === 'netbanking' ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.08)',
-                  background: paymentTab === 'netbanking' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  color: paymentTab === 'netbanking' ? '#ECC986' : '#CBD5E1',
+                  border: paymentTab === 'netbanking' ? '1px solid var(--vy-accent-hi)' : '1px solid var(--vy-border-subtle)',
+                  background: paymentTab === 'netbanking' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                  color: paymentTab === 'netbanking' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.75rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -357,9 +357,9 @@ export default function AddFundsModal({
                 style={{
                   padding: '8px',
                   borderRadius: '8px',
-                  border: paymentTab === 'crypto' ? '1px solid #F59E0B' : '1px solid rgba(255, 255, 255, 0.08)',
-                  background: paymentTab === 'crypto' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  color: paymentTab === 'crypto' ? '#FBBF24' : '#CBD5E1',
+                  border: paymentTab === 'crypto' ? '1px solid #F59E0B' : '1px solid var(--vy-border-subtle)',
+                  background: paymentTab === 'crypto' ? 'rgba(245, 158, 11, 0.15)' : 'var(--vy-bg-subtle)',
+                  color: paymentTab === 'crypto' ? '#FBBF24' : 'var(--vy-text-secondary)',
                   fontSize: '0.75rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -380,8 +380,8 @@ export default function AddFundsModal({
             <div style={{
               padding: '14px',
               borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               gap: '16px',
@@ -399,12 +399,12 @@ export default function AddFundsModal({
                 justifyContent: 'center',
                 flexShrink: 0,
               }}>
-                <QrCode size={54} color="#04101A" />
-                <span style={{ fontSize: '0.55rem', color: '#04101A', fontWeight: '800' }}>BHIM UPI</span>
+                <QrCode size={54} color='var(--vy-bg-canvas)' />
+                <span style={{ fontSize: '0.55rem', color: 'var(--vy-bg-canvas)', fontWeight: '800' }}>BHIM UPI</span>
               </div>
 
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '4px' }}>
                   Scan with Google Pay, PhonePe, Paytm or CRED
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
@@ -423,7 +423,7 @@ export default function AddFundsModal({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: copiedUpi ? '#10B981' : '#94A3B8',
+                      color: copiedUpi ? '#10B981' : 'var(--vy-text-secondary)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -435,7 +435,7 @@ export default function AddFundsModal({
                     <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                   Auto-verified within 5 seconds of transfer via Razorpay UPI Webhook.
                 </div>
               </div>
@@ -447,10 +447,10 @@ export default function AddFundsModal({
             <div style={{
               padding: '12px',
               borderRadius: '10px',
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
             }}>
-              <span style={{ fontSize: '0.72rem', color: '#94A3B8', display: 'block', marginBottom: '8px' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '8px' }}>
                 Select Major Indian Bank
               </span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
@@ -460,12 +460,12 @@ export default function AddFundsModal({
                     style={{
                       padding: '8px 4px',
                       borderRadius: '6px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       textAlign: 'center',
                       fontSize: '0.725rem',
                       fontWeight: '600',
-                      color: '#CBD5E1',
+                      color: 'var(--vy-text-secondary)',
                     }}
                   >
                     {bank}
@@ -481,10 +481,10 @@ export default function AddFundsModal({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           paddingTop: '16px',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: '#64748B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
             <ShieldCheck size={14} color="#10B981" />
             <span>256-bit Encrypted Checkout • RBI / PCI-DSS Compliant</span>
           </div>

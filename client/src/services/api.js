@@ -241,6 +241,27 @@ export const api = {
     });
     return res.json();
   },
+  getWorkspacePulse: async (workspaceId) => {
+    if (!workspaceId) return { success: false, stages: [] };
+    return safeFetchJson(`${API_BASE}/workspaces/${workspaceId}/pulse`, {
+      headers: getAuthHeaders({ 'x-workspace-id': workspaceId }),
+    });
+  },
+  searchWorkspace: async (workspaceId, query = '') => {
+    if (!workspaceId || !String(query || '').trim()) return { success: true, results: [] };
+    return safeFetchJson(
+      `${API_BASE}/workspaces/${workspaceId}/search?q=${encodeURIComponent(String(query).trim())}`,
+      { headers: getAuthHeaders({ 'x-workspace-id': workspaceId }) }
+    );
+  },
+  updateWorkspacePreferences: async (workspaceId, prefs = {}) => {
+    if (!workspaceId) return { success: false };
+    return safeFetchJson(`${API_BASE}/workspaces/${workspaceId}/preferences`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', 'x-workspace-id': workspaceId }),
+      body: JSON.stringify(prefs),
+    });
+  },
 
   // Leads
   getLeads: async (workspaceId, params = {}) => {

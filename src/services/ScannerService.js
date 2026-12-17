@@ -1751,8 +1751,8 @@ CRITICAL RULES:
         brain.visualBrandKit = {
           ...(brain.visualBrandKit?.toObject?.() || brain.visualBrandKit || {}),
           logoUrl: visualBrandKit.logoUrl || brain.visualBrandKit?.logoUrl || '',
-          primaryColor: visualBrandKit.primaryColor || brain.visualBrandKit?.primaryColor || '#DAAE62',
-          secondaryColor: visualBrandKit.secondaryColor || brain.visualBrandKit?.secondaryColor || '#0369A1',
+          primaryColor: visualBrandKit.primaryColor || brain.visualBrandKit?.primaryColor || '#18B77E',
+          secondaryColor: visualBrandKit.secondaryColor || brain.visualBrandKit?.secondaryColor || '#0E8A5E',
           accentColor: visualBrandKit.accentColor || brain.visualBrandKit?.accentColor || '#22C58B',
           updatedAt: new Date(),
         };
@@ -1781,7 +1781,7 @@ CRITICAL RULES:
       await Workspace.findByIdAndUpdate(workspaceId, {
         $set: {
           logo: visualBrandKit.logoUrl || '',
-          'branding.primaryColor': visualBrandKit.primaryColor || '#DAAE62',
+          'branding.primaryColor': visualBrandKit.primaryColor || '#18B77E',
         },
       });
 

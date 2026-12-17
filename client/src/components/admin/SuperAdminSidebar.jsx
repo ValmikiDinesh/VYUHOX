@@ -13,6 +13,7 @@ import {
   Cpu,
   Film,
 } from 'lucide-react';
+import VyuhaBrandMark from '../ui/VyuhaBrandMark';
 
 export default function SuperAdminSidebar({
   activePillar,
@@ -69,7 +70,7 @@ export default function SuperAdminSidebar({
         width: '290px',
         minWidth: '290px',
         height: '100vh',
-        background: 'linear-gradient(180deg, var(--vy-bg-surface, #111114) 0%, var(--vy-bg-canvas, #09090B) 100%)',
+        background: 'linear-gradient(180deg, var(--vy-bg-surface) 0%, var(--vy-bg-canvas) 100%)',
         borderRight: '1px solid rgba(212, 212, 216, 0.14)',
         display: 'flex',
         flexDirection: 'column',
@@ -85,27 +86,12 @@ export default function SuperAdminSidebar({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              width: '42px',
-              height: '42px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 65%, #8A6B32 100%)',
-              border: '1px solid rgba(212, 212, 216, 0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
-              color: '#09090B',
-            }}
-          >
-            <ShieldCheck size={24} />
-          </div>
+          <VyuhaBrandMark size={40} />
           <div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '900', color: 'var(--vy-text-primary, #F4F1EA)', letterSpacing: '-0.02em' }}>
+            <div style={{ fontSize: '1.05rem', fontWeight: '900', color: 'var(--vy-text-primary)', letterSpacing: '-0.02em' }}>
               VYUHOX
             </div>
-            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--vy-accent-gold-hi, #ECC986)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--vy-accent-gold-hi)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
               Master Platform Console
             </div>
           </div>
@@ -125,17 +111,17 @@ export default function SuperAdminSidebar({
             fontSize: '0.72rem',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--vy-text-primary, #F4F1EA)', fontWeight: '700' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--vy-accent-gold, #DAAE62)', display: 'inline-block' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--vy-accent-gold)', display: 'inline-block' }} />
             <span>Zero-Trust Control Plane</span>
           </div>
-          <span style={{ color: 'var(--vy-text-secondary, #9E9B93)', fontSize: '0.68rem' }}>RBAC</span>
+          <span style={{ color: 'var(--vy-text-secondary)', fontSize: '0.68rem' }}>RBAC</span>
         </div>
       </div>
 
       {/* Navigation Links */}
       <nav style={{ flex: 1, padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: '6px', overflowY: 'auto' }}>
-        <div style={{ fontSize: '0.68rem', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 8px 6px' }}>
+        <div style={{ fontSize: '0.68rem', fontWeight: '800', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '0 8px 6px' }}>
           Governance Pillars
         </div>
 
@@ -152,25 +138,25 @@ export default function SuperAdminSidebar({
                 gap: '12px',
                 padding: '11px 14px',
                 borderRadius: '10px',
-                border: active ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid transparent',
+                border: active ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
                 background: active
-                  ? 'linear-gradient(90deg, rgba(218, 174, 98, 0.2) 0%, rgba(15, 23, 42, 0.4) 100%)'
+                  ? 'linear-gradient(90deg, var(--vy-accent-soft) 0%, var(--vy-bg-glass) 100%)'
                   : 'transparent',
-                color: active ? '#FFFFFF' : '#94A3B8',
+                color: active ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 cursor: 'pointer',
                 textAlign: 'left',
                 transition: 'all 0.15s ease',
               }}
               onMouseEnter={(e) => {
                 if (!active) {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-                  e.currentTarget.style.color = '#F8FAFC';
+                  e.currentTarget.style.background = 'var(--vy-bg-subtle)';
+                  e.currentTarget.style.color = 'var(--vy-text-primary)';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!active) {
                   e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = '#94A3B8';
+                  e.currentTarget.style.color = 'var(--vy-text-secondary)';
                 }
               }}
             >
@@ -179,17 +165,17 @@ export default function SuperAdminSidebar({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: active ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+                  background: active ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: active ? '#ECC986' : '#64748B',
+                  color: active ? 'var(--vy-accent-hi)' : 'var(--vy-text-tertiary)',
                 }}
               >
                 <Icon size={17} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: active ? '800' : '600', color: active ? '#F8FAFC' : '#CBD5E1', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: active ? '800' : '600', color: active ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <span>{item.label}</span>
                   {item.badge && (
                     <span
@@ -197,7 +183,7 @@ export default function SuperAdminSidebar({
                         padding: '1px 6px',
                         borderRadius: '8px',
                         background: item.badgeColor,
-                        color: '#FFFFFF',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.62rem',
                         fontWeight: '800',
                       }}
@@ -206,7 +192,7 @@ export default function SuperAdminSidebar({
                     </span>
                   )}
                 </div>
-                <div style={{ fontSize: '0.68rem', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.description}
                 </div>
               </div>
@@ -216,7 +202,7 @@ export default function SuperAdminSidebar({
       </nav>
 
       {/* Switch to Platform HQ Client Workspace */}
-      <div style={{ padding: '16px', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+      <div style={{ padding: '16px', borderTop: '1px solid var(--vy-border-subtle)' }}>
         <button
           onClick={onSwitchToPlatformHQ}
           style={{
@@ -252,8 +238,8 @@ export default function SuperAdminSidebar({
 
         {/* Founder Logout */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px', padding: '0 4px' }}>
-          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
-            Operator: <strong style={{ color: 'var(--vy-text-primary, #F4F1EA)' }}>{currentUser?.email || 'Super Admin'}</strong>
+          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
+            Operator: <strong style={{ color: 'var(--vy-text-primary)' }}>{currentUser?.email || 'Super Admin'}</strong>
           </div>
           <button
             onClick={onLogout}
@@ -261,7 +247,7 @@ export default function SuperAdminSidebar({
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#64748B',
+              color: 'var(--vy-text-tertiary)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',

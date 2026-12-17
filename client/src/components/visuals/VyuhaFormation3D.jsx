@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import { getThemeCanvasPalette } from '../../theme/themeEngine';
 
 /**
  * VyuhaFormation3D
- * Procedural HTML5 3D Orbital Battle-Formation Rings
- * Concentric depth, interactive parallax, glowing node constellations
+ * Procedural HTML5 3D Orbital Strategic-Formation Rings (Theme-Reactive)
  * 100% SSR-safe (typeof window !== 'undefined')
  */
 export const VyuhaFormation3D = ({
@@ -12,21 +12,28 @@ export const VyuhaFormation3D = ({
   interactive = true,
   ringCount = 4,
   nodeCount = 28,
-  glowColor = '#DAAE62',
+  glowColor = null,
   className = '',
   style = {},
 }) => {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const paletteRef = useRef(getThemeCanvasPalette());
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    paletteRef.current = getThemeCanvasPalette();
+
+    const handleThemeChange = (e) => {
+      paletteRef.current = e?.detail?.palette || getThemeCanvasPalette();
+    };
+    window.addEventListener('vyuhox:theme-changed', handleThemeChange);
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
 
     let dpr = window.devicePixelRatio || 1;
     let rect = canvas.getBoundingClientRect();
@@ -54,7 +61,6 @@ export const VyuhaFormation3D = ({
       window.addEventListener('mousemove', handleMouseMove);
     }
 
-    // Node particle constellation in 3D polar coordinates
     const nodes = [];
     for (let i = 0; i < nodeCount; i++) {
       const ringIndex = i % ringCount;
@@ -86,8 +92,8 @@ export const VyuhaFormation3D = ({
         return;
       }
 
+      const pal = paletteRef.current;
       time += 0.015;
-      // Smooth mouse lerp
       mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.08;
       mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.08;
 
@@ -100,11 +106,9 @@ export const VyuhaFormation3D = ({
 
       ctx.clearRect(0, 0, w, h);
 
-      // Pitch & Yaw 3D tilt
       const pitch = 0.85 + mouseRef.current.y;
       const yaw = mouseRef.current.x;
 
-      // 1. Draw Concentric Orbital Battle Rings (Vyuha)
       for (let r = 0; r < ringCount; r++) {
         const radius = 60 + r * 42;
         ctx.beginPath();
@@ -115,53 +119,47 @@ export const VyuhaFormation3D = ({
 
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
         ctx.strokeStyle = r === 0
-          ? 'rgba(218, 174, 98, 0.45)'
-          : `rgba(218, 174, 98, ${0.12 + (1 - r / ringCount) * 0.15})`;
+          ? `${pal.primaryRgbaPrefix}0.48)`
+          : `${pal.primaryRgbaPrefix}${0.14 + (1 - r / ringCount) * 0.16})`;
         ctx.lineWidth = r === 0 ? 1.5 : 1;
         ctx.stroke();
 
-        // Subtle dash accent overlay
         ctx.beginPath();
         ctx.setLineDash([8, 16]);
         ctx.lineDashOffset = -time * 20 * (r % 2 === 0 ? 1 : -1);
         ctx.arc(0, 0, radius + 2, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(236, 201, 134, 0.18)';
+        ctx.strokeStyle = `${pal.hiRgbaPrefix}0.22)`;
         ctx.stroke();
         ctx.restore();
       }
 
-      // 2. Central Core Flare
       ctx.save();
       ctx.translate(cx, cy);
       const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 48);
-      coreGrad.addColorStop(0, 'rgba(218, 174, 98, 0.35)');
-      coreGrad.addColorStop(0.5, 'rgba(218, 174, 98, 0.08)');
-      coreGrad.addColorStop(1, 'rgba(9, 9, 11, 0)');
+      coreGrad.addColorStop(0, `${pal.primaryRgbaPrefix}0.34)`);
+      coreGrad.addColorStop(0.5, `${pal.primaryRgbaPrefix}0.08)`);
+      coreGrad.addColorStop(1, pal.fadeZeroRgba);
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(0, 0, 48, 0, Math.PI * 2);
       ctx.fill();
 
-      // Golden central diamond insignia
       ctx.rotate(time * 0.2);
-      ctx.strokeStyle = '#ECC986';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = glowColor || pal.primaryHiHex;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.rect(-10, -10, 20, 20);
       ctx.stroke();
       ctx.restore();
 
-      // 3. Project and draw 3D Constellation Nodes
       const projectedNodes = [];
       nodes.forEach((node) => {
         node.angle += node.speed;
         const currentRadius = node.baseRadius + Math.sin(time + node.ringIndex) * 3;
-        // 3D coordinates
         const x3d = Math.cos(node.angle) * currentRadius;
         const y3d = Math.sin(node.angle) * currentRadius;
         const z3d = node.zOffset + Math.cos(time * 1.5 + node.pulse) * 12;
 
-        // Apply pitch (rotation around X) and yaw (rotation around Y)
         const cosP = Math.cos(pitch);
         const sinP = Math.sin(pitch);
         const yRot = y3d * cosP - z3d * sinP;
@@ -172,19 +170,11 @@ export const VyuhaFormation3D = ({
         const projX = cx + x3d * scale;
         const projY = cy + yRot * scale;
 
-        projectedNodes.push({
-          x: projX,
-          y: projY,
-          scale,
-          z: zRot,
-          node,
-        });
+        projectedNodes.push({ x: projX, y: projY, scale, z: zRot, node });
       });
 
-      // Sort by Z for realistic depth
       projectedNodes.sort((a, b) => b.z - a.z);
 
-      // Connect near neighbors with golden filament lines
       ctx.lineWidth = 0.75;
       for (let i = 0; i < projectedNodes.length; i++) {
         for (let j = i + 1; j < projectedNodes.length; j++) {
@@ -195,7 +185,7 @@ export const VyuhaFormation3D = ({
           const dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < 65) {
             const alpha = (1 - dist / 65) * 0.28 * p1.scale * p2.scale;
-            ctx.strokeStyle = `rgba(218, 174, 98, ${alpha})`;
+            ctx.strokeStyle = `${pal.primaryRgbaPrefix}${alpha})`;
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(p2.x, p2.y);
@@ -204,21 +194,18 @@ export const VyuhaFormation3D = ({
         }
       }
 
-      // Draw each node
       projectedNodes.forEach((p) => {
         const pulseAlpha = 0.5 + 0.5 * Math.sin(time * 3 + p.node.pulse);
         const radius = Math.max(1, p.node.size * p.scale);
 
-        // Halo
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius * 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(218, 174, 98, ${0.15 * pulseAlpha * p.scale})`;
+        ctx.fillStyle = `${pal.primaryRgbaPrefix}${0.16 * pulseAlpha * p.scale})`;
         ctx.fill();
 
-        // Node dot
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.node.ringIndex === 0 ? '#ECC986' : '#DAAE62';
+        ctx.fillStyle = p.node.ringIndex === 0 ? pal.primaryHiHex : pal.primaryHex;
         ctx.fill();
       });
 
@@ -231,6 +218,7 @@ export const VyuhaFormation3D = ({
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
       if (interactive) window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -248,14 +236,7 @@ export const VyuhaFormation3D = ({
         ...style,
       }}
     >
-      <canvas
-        ref={canvasRef}
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'block',
-        }}
-      />
+      <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
     </div>
   );
 };

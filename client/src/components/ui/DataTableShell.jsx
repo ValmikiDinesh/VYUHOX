@@ -2,10 +2,6 @@ import React from 'react';
 import { Inbox } from 'lucide-react';
 import { renderSafeIcon } from './renderSafeIcon';
 
-/**
- * DataTableShell - High-density executive tabular data container
- * Features: Obsidian surface (#0D1119), hairline cell borders, monospace numeric columns, hover highlight.
- */
 export default function DataTableShell({
   columns = [],
   data = [],
@@ -24,44 +20,41 @@ export default function DataTableShell({
     <div
       className={`vyuhox-data-table-shell ${className}`}
       style={{
-        background: 'var(--surface-base, #0D1119)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '12px',
+        background: 'var(--vy-bg-surface)',
+        border: '1px solid var(--vy-border-subtle)',
+        borderRadius: '13px',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: 'var(--shadow-sm, 0 2px 6px -1px rgba(0, 0, 0, 0.5))',
+        boxShadow: 'var(--vy-shadow-sm)',
         ...style,
       }}
       {...props}
     >
-      {/* Specular hairline top reflection */}
       <div
         style={{
           height: '1px',
           width: '100%',
-          background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent)',
+          background: 'linear-gradient(90deg, transparent, var(--vy-specular-line), transparent)',
         }}
       />
 
-      {/* Optional Top Action Toolbar */}
       {headerActions && (
         <div
           style={{
             padding: '12px 16px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--vy-border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '12px',
-            background: 'rgba(255, 255, 255, 0.01)',
+            background: 'var(--vy-bg-subtle)',
           }}
         >
           {headerActions}
         </div>
       )}
 
-      {/* Table Container */}
       <div style={{ overflowX: 'auto', width: '100%' }}>
         <table
           style={{
@@ -75,8 +68,8 @@ export default function DataTableShell({
           <thead>
             <tr
               style={{
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-                background: 'rgba(255, 255, 255, 0.02)',
+                borderBottom: '1px solid var(--vy-border-subtle)',
+                background: 'var(--vy-bg-subtle)',
               }}
             >
               {columns.map((col) => (
@@ -84,11 +77,11 @@ export default function DataTableShell({
                   key={col.key}
                   style={{
                     padding: '12px 16px',
-                    fontSize: '0.72rem',
+                    fontSize: '0.71rem',
                     fontWeight: '600',
-                    color: 'var(--text-tertiary, #64748B)',
+                    color: 'var(--vy-text-tertiary)',
                     textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
+                    letterSpacing: '0.055em',
                     width: col.width || 'auto',
                     textAlign: col.align || (col.isNumeric ? 'right' : 'left'),
                     whiteSpace: 'nowrap',
@@ -103,17 +96,7 @@ export default function DataTableShell({
             {loading ? (
               <tr>
                 <td colSpan={columns.length} style={{ padding: '48px 16px', textAlign: 'center' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#94A3B8' }}>
-                    <div
-                      style={{
-                        width: '16px',
-                        height: '16px',
-                        border: '2px solid rgba(218, 174, 98, 0.3)',
-                        borderTopColor: '#ECC986',
-                        borderRadius: '50%',
-                        animation: 'spin 0.8s linear infinite',
-                      }}
-                    />
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--vy-text-secondary)' }}>
                     <span>Loading data...</span>
                   </div>
                 </td>
@@ -128,10 +111,10 @@ export default function DataTableShell({
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
-                      color: 'var(--text-tertiary, #64748B)',
+                      color: 'var(--vy-text-tertiary)',
                     }}
                   >
-                    {renderSafeIcon(EmptyIcon, { size: 28, style: { opacity: 0.5 } })}
+                    {renderSafeIcon(EmptyIcon, { size: 28, style: { opacity: 0.55 } })}
                     <span style={{ fontSize: '0.85rem' }}>{emptyMessage}</span>
                   </div>
                 </td>
@@ -144,12 +127,12 @@ export default function DataTableShell({
                     key={key}
                     onClick={() => onRowClick && onRowClick(row)}
                     style={{
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                      borderBottom: '1px solid var(--vy-border-subtle)',
                       transition: 'background 0.12s ease',
                       cursor: onRowClick ? 'pointer' : 'default',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
+                      e.currentTarget.style.background = 'var(--vy-bg-hover)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = 'transparent';
@@ -164,7 +147,7 @@ export default function DataTableShell({
                           className={col.isNumeric ? 'tabular-nums' : ''}
                           style={{
                             padding: '12px 16px',
-                            color: '#EDEDED',
+                            color: 'var(--vy-text-primary)',
                             textAlign: col.align || (col.isNumeric ? 'right' : 'left'),
                             fontFamily: col.isNumeric ? 'var(--font-mono, "JetBrains Mono", monospace)' : 'inherit',
                             fontSize: '0.8125rem',
@@ -182,18 +165,17 @@ export default function DataTableShell({
         </table>
       </div>
 
-      {/* Optional Footer */}
       {footer && (
         <div
           style={{
             padding: '10px 16px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            background: 'rgba(255, 255, 255, 0.01)',
+            borderTop: '1px solid var(--vy-border-subtle)',
+            background: 'var(--vy-bg-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: '0.75rem',
-            color: 'var(--text-tertiary, #64748B)',
+            color: 'var(--vy-text-tertiary)',
           }}
         >
           {footer}

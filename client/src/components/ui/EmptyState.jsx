@@ -2,10 +2,6 @@ import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { renderSafeIcon } from './renderSafeIcon';
 
-/**
- * EmptyState - Clean, restrained empty state container for tables, cards, and views.
- * Features: Circular muted icon container, Plus Jakarta Sans title, Inter muted copy, optional CTA.
- */
 export default function EmptyState({
   icon: Icon = Sparkles,
   title = 'No records found',
@@ -26,9 +22,9 @@ export default function EmptyState({
         justifyContent: 'center',
         textAlign: 'center',
         padding: compact ? '24px 16px' : '48px 24px',
-        borderRadius: '12px',
-        background: 'rgba(255, 255, 255, 0.01)',
-        border: '1px dashed rgba(255, 255, 255, 0.08)',
+        borderRadius: '13px',
+        background: 'var(--vy-bg-subtle)',
+        border: '1px dashed var(--vy-border-strong)',
         ...style,
       }}
       {...props}
@@ -38,12 +34,12 @@ export default function EmptyState({
           width: compact ? '40px' : '52px',
           height: compact ? '40px' : '52px',
           borderRadius: '50%',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-accent-soft)',
+          border: '1px solid var(--vy-border-accent)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'var(--text-tertiary, #64748B)',
+          color: 'var(--vy-accent-primary)',
           marginBottom: compact ? '12px' : '16px',
         }}
       >
@@ -52,9 +48,9 @@ export default function EmptyState({
 
       <h3
         style={{
-          fontSize: compact ? '0.9rem' : '1.05rem',
+          fontSize: compact ? '0.92rem' : '1.05rem',
           fontWeight: '700',
-          color: '#FFFFFF',
+          color: 'var(--vy-text-primary)',
           fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
           margin: 0,
           letterSpacing: '-0.02em',
@@ -66,8 +62,8 @@ export default function EmptyState({
       {description && (
         <p
           style={{
-            fontSize: '0.8125rem',
-            color: 'var(--text-secondary, #94A3B8)',
+            fontSize: '0.82rem',
+            color: 'var(--vy-text-secondary)',
             fontFamily: 'var(--font-sans, Inter, sans-serif)',
             maxWidth: '420px',
             margin: '6px 0 0 0',

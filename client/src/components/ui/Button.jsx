@@ -6,61 +6,61 @@ const SIZE_STYLES = {
     padding: '6px 12px',
     fontSize: '0.8125rem',
     lineHeight: '1.25rem',
-    borderRadius: '6px',
+    borderRadius: '7px',
   },
   md: {
     padding: '10px 18px',
     fontSize: '0.875rem',
     lineHeight: '1.25rem',
-    borderRadius: '8px',
+    borderRadius: '9px',
   },
   lg: {
-    padding: '14px 26px',
-    fontSize: '1rem',
-    lineHeight: '1.5rem',
-    borderRadius: '10px',
+    padding: '13px 24px',
+    fontSize: '0.96875rem',
+    lineHeight: '1.45rem',
+    borderRadius: '11px',
   },
 };
 
 const VARIANT_STYLES = {
   primary: {
-    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
-    color: '#09090B',
-    border: '1px solid rgba(244, 241, 234, 0.2)',
-    boxShadow: '0 2px 8px rgba(218, 174, 98, 0.25)',
+    background: 'var(--vy-cta-gradient)',
+    color: 'var(--vy-on-accent)',
+    border: '1px solid rgba(255, 255, 255, 0.18)',
+    boxShadow: 'var(--vy-shadow-cta)',
   },
   secondary: {
-    background: 'rgba(255, 255, 255, 0.05)',
-    color: '#F4F1EA',
-    border: '1px solid rgba(255, 255, 255, 0.12)',
-    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+    background: 'var(--vy-bg-subtle)',
+    color: 'var(--vy-text-primary)',
+    border: '1px solid var(--vy-border-strong)',
+    boxShadow: 'inset 0 1px 0 var(--vy-specular-line)',
   },
   outline: {
     background: 'transparent',
-    color: '#F4F1EA',
-    border: '1px solid rgba(244, 241, 234, 0.18)',
+    color: 'var(--vy-text-primary)',
+    border: '1px solid var(--vy-border-strong)',
   },
   ghost: {
     background: 'transparent',
-    color: 'rgba(244, 241, 234, 0.65)',
+    color: 'var(--vy-text-secondary)',
     border: '1px solid transparent',
   },
   emerald: {
-    background: 'linear-gradient(180deg, #10B981 0%, #059669 100%)',
-    color: '#FFFFFF',
+    background: 'var(--vy-cta-gradient)',
+    color: 'var(--vy-on-accent)',
     border: '1px solid rgba(255, 255, 255, 0.2)',
-    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+    boxShadow: 'var(--vy-shadow-cta)',
   },
   amber: {
     background: 'linear-gradient(180deg, #F59E0B 0%, #D97706 100%)',
-    color: '#06080D',
-    border: '1px solid rgba(255, 255, 255, 0.25)',
-    boxShadow: '0 2px 8px rgba(245, 158, 11, 0.35)',
+    color: '#070B0E',
+    border: '1px solid rgba(255, 255, 255, 0.22)',
+    boxShadow: '0 2px 8px rgba(245, 158, 11, 0.28)',
   },
   subtle: {
-    background: 'rgba(218, 174, 98, 0.1)',
-    color: '#ECC986',
-    border: '1px solid rgba(218, 174, 98, 0.25)',
+    background: 'var(--vy-accent-soft)',
+    color: 'var(--vy-accent-hi)',
+    border: '1px solid var(--vy-border-accent)',
   },
 };
 
@@ -78,30 +78,23 @@ export default function Button({
   type = 'button',
   ...props
 }) {
-  const baseStyles = {
+  const currentSizeStyles = SIZE_STYLES[size] || SIZE_STYLES.md;
+  const currentVariantStyles = VARIANT_STYLES[variant] || VARIANT_STYLES.primary;
+
+  const combinedStyles = {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
     fontWeight: '600',
     fontFamily: 'var(--font-sans, inherit)',
-    borderRadius: '8px',
     cursor: disabled || loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+    transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
     textDecoration: 'none',
     whiteSpace: 'nowrap',
     userSelect: 'none',
-    border: 'none',
     outline: 'none',
     opacity: disabled || loading ? 0.6 : 1,
-    ...style,
-  };
-
-  const currentSizeStyles = SIZE_STYLES[size] || SIZE_STYLES.md;
-  const currentVariantStyles = VARIANT_STYLES[variant] || VARIANT_STYLES.primary;
-
-  const combinedStyles = {
-    ...baseStyles,
     ...currentSizeStyles,
     ...currentVariantStyles,
     ...style,
@@ -129,12 +122,12 @@ export default function Button({
           }}
         />
       ) : (
-        renderSafeIcon(IconLeft, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, className: 'shrink-0' })
+        renderSafeIcon(IconLeft, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, style: { flexShrink: 0 } })
       )}
 
       <span>{children}</span>
 
-      {!loading && renderSafeIcon(IconRight, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, className: 'shrink-0' })}
+      {!loading && renderSafeIcon(IconRight, { size: size === 'sm' ? 14 : size === 'lg' ? 18 : 16, style: { flexShrink: 0 } })}
     </button>
   );
 }

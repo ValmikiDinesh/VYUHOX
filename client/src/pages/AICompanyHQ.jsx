@@ -197,17 +197,17 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25), rgba(218, 174, 98, 0.25))',
-              border: '1px solid rgba(218, 174, 98, 0.4)',
+              background: 'linear-gradient(135deg, var(--vy-border-accent), var(--vy-border-accent))',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <Bot size={24} color="#ECC986" />
+              <Bot size={24} color='var(--vy-accent-hi)' />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.025em' }}>
+                <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.65rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.025em' }}>
                   The Autonomous AI Company & C-Suite HQ
                 </h1>
                 <span className="badge badge-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -239,7 +239,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
               color: '#F472B6',
             }}
           >
-            <Zap size={15} color="#DAAE62" className={simulatingFeedback ? 'spin' : ''} />
+            <Zap size={15} color='var(--vy-accent-primary)' className={simulatingFeedback ? 'spin' : ''} />
             <span>{simulatingFeedback ? 'Propagating Signal...' : 'Simulate Voice Objection → CMO Signal'}</span>
           </button>
 
@@ -260,7 +260,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         <div style={{
           padding: '14px 18px',
           borderRadius: '12px',
-          background: 'linear-gradient(90deg, rgba(236, 72, 153, 0.15), rgba(218, 174, 98, 0.15))',
+          background: 'linear-gradient(90deg, rgba(236, 72, 153, 0.15), var(--vy-accent-soft))',
           border: '1px solid rgba(236, 72, 153, 0.4)',
           display: 'flex',
           alignItems: 'center',
@@ -281,10 +281,10 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
               <Zap size={18} color="#F472B6" />
             </div>
             <div>
-              <div style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+              <div style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                 Cross-Agent Feedback Loop Executed ({feedbackSuccessBanner.source} ➔ {feedbackSuccessBanner.target})
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#E2E8F0', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                 {feedbackSuccessBanner.description}
               </div>
             </div>
@@ -292,7 +292,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
 
           <button
             onClick={() => setFeedbackSuccessBanner(null)}
-            style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
           >
             <X size={16} />
           </button>
@@ -304,7 +304,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
+              <h2 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.02em' }}>
                 Autonomous Boardroom Neural Mesh
               </h2>
               <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>
@@ -319,7 +319,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
           {/* View Switcher Pill */}
           <div style={{
             display: 'flex',
-            background: 'rgba(255, 255, 255, 0.04)',
+            background: 'var(--vy-bg-subtle)',
             borderRadius: '8px',
             border: 'var(--border-hairline)',
             padding: '3px',
@@ -330,8 +330,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 padding: '5px 12px',
                 borderRadius: '6px',
                 border: 'none',
-                background: hqViewMode === 'mesh' ? 'rgba(218, 174, 98, 0.25)' : 'transparent',
-                color: hqViewMode === 'mesh' ? '#ECC986' : '#94A3B8',
+                background: hqViewMode === 'mesh' ? 'var(--vy-border-accent)' : 'transparent',
+                color: hqViewMode === 'mesh' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -350,8 +350,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 padding: '5px 12px',
                 borderRadius: '6px',
                 border: 'none',
-                background: hqViewMode === 'grid' ? 'rgba(218, 174, 98, 0.25)' : 'transparent',
-                color: hqViewMode === 'grid' ? '#ECC986' : '#94A3B8',
+                background: hqViewMode === 'grid' ? 'var(--vy-border-accent)' : 'transparent',
+                color: hqViewMode === 'grid' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -393,8 +393,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="pulse-emerald" />
-                <span style={{ color: '#F8FAFC', fontWeight: '700' }}>Active Handoff Loop:</span>
-                <span style={{ color: '#94A3B8' }}>
+                <span style={{ color: 'var(--vy-text-primary)', fontWeight: '700' }}>Active Handoff Loop:</span>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>
                   Ethan (CMO) enriched 48 accounts ➔ Sarah (SDR) queued 18 WhatsApps ➔ Maya (Voice) on sub-700ms standby ➔ Victoria (CFO) margins at 81.2%
                 </span>
               </div>
@@ -412,7 +412,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   role: 'CMO',
                   efficiencyScore: 98,
                   currentTask: 'Scraping Apollo accounts & running multi-channel ads',
-                  avatarGradient: 'linear-gradient(135deg, #DAAE62 0%, #BE185D 100%)',
+                  avatarGradient: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #BE185D 100%)',
                 };
                 return (
                   <div
@@ -423,7 +423,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       width: '320px',
                       cursor: 'pointer',
                       border: '1px solid rgba(236, 72, 153, 0.3)',
-                      background: 'rgba(14, 18, 28, 0.9)',
+                      background: 'var(--vy-bg-glass)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -432,13 +432,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                           <Megaphone size={18} color="#FFF" />
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: '#F8FAFC' }}>{cmo.name}</div>
+                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{cmo.name}</div>
                           <div style={{ fontSize: '0.7rem', color: '#F472B6', fontWeight: '600' }}>AI CMO • Inbound Engine</div>
                         </div>
                       </div>
                       <span className="badge badge-rose" style={{ fontSize: '0.65rem' }}>98% Eff.</span>
                     </div>
-                    <div style={{ fontSize: '0.73rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                       {cmo.currentTask}
                     </div>
                   </div>
@@ -457,7 +457,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 <div style={{
                   height: '2px',
                   width: '100%',
-                  background: 'linear-gradient(90deg, rgba(236, 72, 153, 0.4) 0%, rgba(218, 174, 98, 0.6) 100%)',
+                  background: 'linear-gradient(90deg, rgba(236, 72, 153, 0.4) 0%, var(--vy-border-accent) 100%)',
                   position: 'relative',
                 }}>
                   <div style={{
@@ -470,7 +470,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                     padding: '2px 8px',
                     borderRadius: '4px',
                     fontSize: '0.65rem',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     whiteSpace: 'nowrap',
                     fontWeight: '700',
                   }}>
@@ -486,7 +486,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   role: 'SDR',
                   efficiencyScore: 96,
                   currentTask: 'Dispatching WhatsApp & email multi-channel touches',
-                  avatarGradient: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+                  avatarGradient: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
                 };
                 return (
                   <div
@@ -496,8 +496,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       padding: '16px 20px',
                       width: '320px',
                       cursor: 'pointer',
-                      border: '1px solid rgba(218, 174, 98, 0.3)',
-                      background: 'rgba(14, 18, 28, 0.9)',
+                      border: '1px solid var(--vy-border-accent)',
+                      background: 'var(--vy-bg-glass)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -506,13 +506,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                           <Users size={18} color="#FFF" />
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: '#F8FAFC' }}>{sdr.name}</div>
-                          <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '600' }}>AI SDR • Outbound Hunter</div>
+                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{sdr.name}</div>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', fontWeight: '600' }}>AI SDR • Outbound Hunter</div>
                         </div>
                       </div>
                       <span className="badge badge-gold" style={{ fontSize: '0.65rem' }}>96% Eff.</span>
                     </div>
-                    <div style={{ fontSize: '0.73rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                       {sdr.currentTask}
                     </div>
                   </div>
@@ -536,9 +536,9 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                     padding: '20px 28px',
                     width: '460px',
                     cursor: 'pointer',
-                    border: '1px solid rgba(218, 174, 98, 0.45)',
-                    background: 'radial-gradient(circle at 50% 50%, rgba(218, 174, 98, 0.15) 0%, rgba(8, 11, 18, 0.95) 100%)',
-                    boxShadow: '0 0 35px rgba(218, 174, 98, 0.25)',
+                    border: '1px solid var(--vy-border-accent)',
+                    background: 'radial-gradient(circle at 50% 50%, var(--vy-accent-soft) 0%, rgba(8, 11, 18, 0.95) 100%)',
+                    boxShadow: '0 0 35px var(--vy-border-accent)',
                     textAlign: 'center',
                   }}
                 >
@@ -551,28 +551,28 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
+                      boxShadow: '0 0 16px var(--vy-border-accent)',
                     }}>
                       <Bot size={24} color="#FFF" />
                     </div>
                     <div style={{ textAlign: 'left' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>{orgData.leader.name}</span>
+                        <span style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{orgData.leader.name}</span>
                         <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>100% Autonomous</span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: '#ECC986', fontWeight: '600' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--vy-accent-hi)', fontWeight: '600' }}>
                         {orgData.leader.role} • {orgData.leader.title}
                       </div>
                     </div>
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                     {orgData.leader.currentTask}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', marginTop: '12px', borderTop: 'var(--border-hairline)', paddingTop: '10px' }}>
                     {orgData.leader.keyMetrics?.map((m, idx) => (
                       <div key={idx} style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.65rem', color: '#64748B', textTransform: 'uppercase' }}>{m.label}</div>
-                        <div className="tabular-nums" style={{ fontSize: '0.9rem', fontWeight: '800', color: '#ECC986' }}>{m.value}</div>
+                        <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase' }}>{m.label}</div>
+                        <div className="tabular-nums" style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>{m.value}</div>
                       </div>
                     ))}
                   </div>
@@ -600,7 +600,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       width: '320px',
                       cursor: 'pointer',
                       border: '1px solid rgba(16, 185, 129, 0.3)',
-                      background: 'rgba(14, 18, 28, 0.9)',
+                      background: 'var(--vy-bg-glass)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -609,13 +609,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                           <DollarSign size={18} color="#FFF" />
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: '#F8FAFC' }}>{cfo.name}</div>
+                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{cfo.name}</div>
                           <div style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: '600' }}>AI CFO • FinOps Margin Guard</div>
                         </div>
                       </div>
                       <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>99% Eff.</span>
                     </div>
-                    <div style={{ fontSize: '0.73rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                       {cfo.currentTask}
                     </div>
                   </div>
@@ -674,7 +674,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       width: '320px',
                       cursor: 'pointer',
                       border: '1px solid rgba(245, 158, 11, 0.3)',
-                      background: 'rgba(14, 18, 28, 0.9)',
+                      background: 'var(--vy-bg-glass)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
@@ -683,13 +683,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                           <PhoneCall size={18} color="#FFF" />
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: '#F8FAFC' }}>{maya.name}</div>
+                          <div style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{maya.name}</div>
                           <div style={{ fontSize: '0.7rem', color: '#F59E0B', fontWeight: '600' }}>AI Closer • 680ms Voice AE</div>
                         </div>
                       </div>
                       <span className="badge badge-amber" style={{ fontSize: '0.65rem' }}>97% Eff.</span>
                     </div>
-                    <div style={{ fontSize: '0.73rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                       {maya.currentTask}
                     </div>
                   </div>
@@ -709,8 +709,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 style={{
                   padding: '20px 24px',
                   borderRadius: '14px',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
-                  background: 'radial-gradient(circle at 10% 20%, rgba(218, 174, 98, 0.1) 0%, rgba(15, 23, 42, 0.85) 100%)',
+                  border: '1px solid var(--vy-border-accent)',
+                  background: 'radial-gradient(circle at 10% 20%, var(--vy-accent-soft) 0%, var(--vy-bg-glass) 100%)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -728,13 +728,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 0 18px rgba(218, 174, 98, 0.3)',
+                    boxShadow: '0 0 18px var(--vy-border-accent)',
                   }}>
                     <Bot size={28} color="#FFFFFF" />
                   </div>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      <span style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                         {orgData.leader.name}
                       </span>
                       <span className="badge badge-gold" style={{ fontSize: '0.675rem' }}>
@@ -744,7 +744,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                         100% Autonomous
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: '#94A3B8', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                       {orgData.leader.title} • {orgData.leader.currentTask}
                     </div>
                   </div>
@@ -754,7 +754,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   {orgData.leader.keyMetrics?.map((m, idx) => (
                     <div key={idx} style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase' }}>{m.label}</div>
-                      <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: '800', color: '#ECC986' }}>{m.value}</div>
+                      <div className="tabular-nums" style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>{m.value}</div>
                     </div>
                   ))}
                 </div>
@@ -770,15 +770,15 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   style={{
                     padding: '18px',
                     borderRadius: '12px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: '1px solid var(--vy-border-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '12px',
                     transition: 'all 0.2s',
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.4)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)')}
+                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-accent)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-subtle)')}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -798,7 +798,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                         {agent.role === 'CUSTOMER_SUCCESS' && <Headphones size={18} color="#FFF" />}
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.875rem', fontWeight: '700', color: '#F8FAFC' }}>
+                        <div style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                           {agent.name}
                         </div>
                         <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
@@ -814,9 +814,9 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
 
                   <div style={{
                     fontSize: '0.725rem',
-                    color: '#CBD5E1',
+                    color: 'var(--vy-text-secondary)',
                     lineHeight: '1.4',
-                    background: 'rgba(255, 255, 255, 0.03)',
+                    background: 'var(--vy-bg-subtle)',
                     padding: '8px 10px',
                     borderRadius: '8px',
                     minHeight: '44px',
@@ -827,7 +827,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   <div style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+                    borderTop: '1px solid var(--vy-bg-subtle)',
                     paddingTop: '8px',
                   }}>
                     {agent.keyMetrics?.slice(0, 2).map((m, idx) => (
@@ -861,7 +861,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 <MessageSquare size={20} color="#10B981" />
               </div>
               <div>
-                <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
+                <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.02em' }}>
                   {latestBriefing.title}
                 </h3>
                 <div style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>
@@ -871,26 +871,26 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
             </div>
 
             {/* Financial Health Ribbon */}
-            <div style={{ display: 'flex', gap: '16px', background: 'rgba(255,255,255,0.03)', padding: '6px 14px', borderRadius: '10px' }}>
+            <div style={{ display: 'flex', gap: '16px', background: 'var(--vy-bg-subtle)', padding: '6px 14px', borderRadius: '10px' }}>
               <div>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>MRR</div>
                 <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#10B981' }}>
                   ${(latestBriefing.metricsSnapshot?.mrr || 48500).toLocaleString()}
                 </div>
               </div>
-              <div style={{ borderLeft: '1px solid rgba(255,255,255,0.08)', paddingLeft: '14px' }}>
+              <div style={{ borderLeft: '1px solid var(--vy-border-subtle)', paddingLeft: '14px' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>CAC</div>
-                <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#ECC986', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: 'var(--vy-accent-hi)', fontVariantNumeric: 'tabular-nums' }}>
                   ${latestBriefing.metricsSnapshot?.cac || 215}
                 </div>
               </div>
-              <div style={{ borderLeft: '1px solid rgba(255,255,255,0.08)', paddingLeft: '14px' }}>
+              <div style={{ borderLeft: '1px solid var(--vy-border-subtle)', paddingLeft: '14px' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>LTV/CAC</div>
-                <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#ECC986' }}>
+                <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: 'var(--vy-accent-hi)' }}>
                   {latestBriefing.metricsSnapshot?.ltvCacRatio || 21.4}x
                 </div>
               </div>
-              <div style={{ borderLeft: '1px solid rgba(255,255,255,0.08)', paddingLeft: '14px' }}>
+              <div style={{ borderLeft: '1px solid var(--vy-border-subtle)', paddingLeft: '14px' }}>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>Blended ROAS</div>
                 <div style={{ fontSize: '0.9rem', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: '#F59E0B' }}>
                   {latestBriefing.metricsSnapshot?.roas || 4.12}x
@@ -904,10 +904,10 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
             margin: '16px 0',
             padding: '14px',
             borderRadius: '10px',
-            background: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
+            background: 'var(--vy-bg-glass)',
+            border: '1px solid var(--vy-bg-subtle)',
             fontSize: '0.825rem',
-            color: '#E2E8F0',
+            color: 'var(--vy-text-primary)',
             lineHeight: '1.5',
           }}>
             {latestBriefing.executiveSummary}
@@ -915,7 +915,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
 
           {/* Action Proposals Grid with 1-Click Approve / Reject */}
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-accent-hi)', textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.04em' }}>
               Strategic Actions Pending Founder Approval:
             </div>
 
@@ -931,13 +931,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                         ? 'rgba(16, 185, 129, 0.08)'
                         : prop.status === 'REJECTED'
                         ? 'rgba(239, 68, 68, 0.08)'
-                        : 'rgba(255, 255, 255, 0.03)',
+                        : 'var(--vy-bg-subtle)',
                     border:
                       prop.status === 'APPROVED'
                         ? '1px solid rgba(16, 185, 129, 0.3)'
                         : prop.status === 'REJECTED'
                         ? '1px solid rgba(239, 68, 68, 0.3)'
-                        : '1px solid rgba(255, 255, 255, 0.08)',
+                        : '1px solid var(--vy-border-subtle)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -954,7 +954,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '0.875rem', fontWeight: '700', color: '#F8FAFC', marginTop: '6px' }}>
+                    <div style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '6px' }}>
                       {prop.actionTitle}
                     </div>
 
@@ -968,7 +968,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+                    borderTop: '1px solid var(--vy-bg-subtle)',
                     paddingTop: '10px',
                   }}>
                     <span style={{
@@ -1044,7 +1044,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Radio size={16} color="#10B981" className="live-dot" />
-              <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.1rem', fontWeight: '700', color: '#F8FAFC', letterSpacing: '-0.02em' }}>
+              <h3 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.1rem', fontWeight: '700', color: 'var(--vy-text-primary)', letterSpacing: '-0.02em' }}>
                 Multi-Agent Operational Activity Stream
               </h3>
             </div>
@@ -1054,7 +1054,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
           </div>
 
           {/* Filter Pills */}
-          <div style={{ display: 'flex', gap: '6px', background: 'rgba(255, 255, 255, 0.04)', padding: '4px', borderRadius: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px', background: 'var(--vy-bg-subtle)', padding: '4px', borderRadius: '8px' }}>
             {['ALL', 'CEO', 'CMO', 'SDR', 'VOICE_CLOSER', 'CFO', 'CUSTOMER_SUCCESS'].map((filter) => (
               <button
                 key={filter}
@@ -1063,8 +1063,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   padding: '4px 10px',
                   borderRadius: '6px',
                   border: 'none',
-                  background: selectedAgentFilter === filter ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                  color: selectedAgentFilter === filter ? '#ECC986' : '#94A3B8',
+                  background: selectedAgentFilter === filter ? 'var(--vy-accent-soft)' : 'transparent',
+                  color: selectedAgentFilter === filter ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.7rem',
                   fontWeight: selectedAgentFilter === filter ? '700' : '500',
                   cursor: 'pointer',
@@ -1089,8 +1089,8 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
-                  background: 'rgba(15, 23, 42, 0.55)',
-                  border: '1px solid rgba(255, 255, 255, 0.05)',
+                  background: 'var(--vy-bg-glass)',
+                  border: '1px solid var(--vy-bg-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1105,19 +1105,19 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                     borderRadius: '4px',
                     background:
                       act.agentRole === 'CEO'
-                        ? 'rgba(218, 174, 98, 0.15)'
+                        ? 'var(--vy-accent-soft)'
                         : act.agentRole === 'CMO'
                         ? 'rgba(236, 72, 153, 0.15)'
                         : act.agentRole === 'SDR'
-                        ? 'rgba(218, 174, 98, 0.15)'
+                        ? 'var(--vy-accent-soft)'
                         : act.agentRole === 'VOICE_CLOSER'
                         ? 'rgba(16, 185, 129, 0.15)'
                         : act.agentRole === 'CFO'
                         ? 'rgba(245, 158, 11, 0.15)'
-                        : 'rgba(218, 174, 98, 0.15)',
+                        : 'var(--vy-accent-soft)',
                     color:
                       act.agentRole === 'CEO'
-                        ? '#ECC986'
+                        ? 'var(--vy-accent-hi)'
                         : act.agentRole === 'CMO'
                         ? '#F472B6'
                         : act.agentRole === 'SDR'
@@ -1126,13 +1126,13 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                         ? '#34D399'
                         : act.agentRole === 'CFO'
                         ? '#FBBF24'
-                        : '#DAAE62',
+                        : 'var(--vy-accent-primary)',
                   }}>
                     {act.agentRole}
                   </span>
 
                   <div>
-                    <div style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       {act.actionTitle}
                     </div>
                     <div style={{ fontSize: '0.725rem', color: 'var(--text-dim)', marginTop: '2px' }}>
@@ -1182,10 +1182,10 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   <Bot size={22} color="#FFF" />
                 </div>
                 <div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <div style={{ fontSize: '1.1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     {selectedAgentDetail.name} ({selectedAgentDetail.role})
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#ECC986' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)' }}>
                     {selectedAgentDetail.title}
                   </div>
                 </div>
@@ -1193,7 +1193,7 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
 
               <button
                 onClick={() => setSelectedAgentDetail(null)}
-                style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
               >
                 <X size={20} />
               </button>
@@ -1207,9 +1207,9 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                 <div style={{
                   padding: '12px',
                   borderRadius: '8px',
-                  background: '#0F172A',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#CBD5E1',
+                  background: 'var(--vy-bg-surface)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.775rem',
                   lineHeight: '1.4',
                   marginTop: '4px',
@@ -1223,17 +1223,17 @@ export default function AICompanyHQ({ activeWorkspace, socket }) {
                   Active Telemetry & Efficiency
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginTop: '6px' }}>
-                  <div style={{ padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+                  <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', textAlign: 'center' }}>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>Tasks Today</div>
-                    <div style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>{selectedAgentDetail.tasksCompletedToday}</div>
+                    <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>{selectedAgentDetail.tasksCompletedToday}</div>
                   </div>
-                  <div style={{ padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+                  <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', textAlign: 'center' }}>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>Efficiency Score</div>
                     <div style={{ fontSize: '1rem', fontWeight: '800', color: '#10B981' }}>{selectedAgentDetail.efficiencyScore}%</div>
                   </div>
-                  <div style={{ padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.03)', textAlign: 'center' }}>
+                  <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', textAlign: 'center' }}>
                     <div style={{ fontSize: '0.65rem', color: 'var(--text-dim)' }}>Mode</div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#ECC986', fontVariantNumeric: 'tabular-nums' }}>Autonomous</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--vy-accent-hi)', fontVariantNumeric: 'tabular-nums' }}>Autonomous</div>
                   </div>
                 </div>
               </div>

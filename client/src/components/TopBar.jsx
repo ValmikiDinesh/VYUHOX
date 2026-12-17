@@ -13,7 +13,9 @@ import {
   Zap,
   Building2,
   Check,
+  Menu,
 } from 'lucide-react';
+import ThemeSwitcherPill from './ui/ThemeSwitcherPill';
 
 export default function TopBar({
   currentUser,
@@ -37,6 +39,8 @@ export default function TopBar({
   onNavigateTab,
   onOpenSanjayaVoiceModal,
   onOpenCommandPalette,
+  onToggleMobileSidebar,
+  onThemeChange,
   activeTab = 'dashboard',
 }) {
   const isSuperAdmin = currentUser?.role === 'superadmin';
@@ -94,10 +98,10 @@ export default function TopBar({
       className="vyuhox-topbar"
       style={{
         height: '52px',
-        background: 'rgba(13, 17, 25, 0.88)',
+        background: 'var(--vy-bg-glass)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid var(--vy-border-subtle)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -116,16 +120,38 @@ export default function TopBar({
           left: 0,
           right: 0,
           height: '1px',
-          background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent)',
+          background: 'linear-gradient(90deg, transparent, var(--vy-border-subtle), transparent)',
           pointerEvents: 'none',
         }}
       />
 
-      {/* Left: Breadcrumbs & Workspace Selector Dropdown */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      {/* Left: Mobile Toggle, Breadcrumbs & Workspace Selector Dropdown */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {onToggleMobileSidebar && (
+          <button
+            type="button"
+            onClick={onToggleMobileSidebar}
+            className="show-on-mobile"
+            aria-label="Open navigation menu"
+            style={{
+              display: 'none',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
+              color: 'var(--vy-text-primary)',
+              cursor: 'pointer',
+            }}
+          >
+            <Menu size={16} />
+          </button>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem' }}>
-          <span style={{ color: '#64748B', fontWeight: '500' }}>VYUHOX</span>
-          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
+          <span style={{ color: 'var(--vy-text-tertiary)', fontWeight: '500' }}>VYUHOX</span>
+          <span style={{ color: 'var(--vy-border-strong)' }}>/</span>
 
           {/* Workspace Selector for Super Admin OR Active Business Badge for Client (Strict 1:1 Lock) */}
           {isSuperAdmin ? (
@@ -136,22 +162,22 @@ export default function TopBar({
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: 'rgba(218, 174, 98, 0.06)',
-                  border: '1px solid rgba(218, 174, 98, 0.18)',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-accent-soft)',
                   borderRadius: '6px',
                   padding: '3px 8px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontWeight: '600',
                   fontSize: '0.8125rem',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.38)')}
-                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.18)')}
+                onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-accent)')}
+                onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--vy-accent-soft)')}
               >
-                <Building2 size={13} style={{ color: '#DAAE62' }} />
+                <Building2 size={13} style={{ color: 'var(--vy-accent-primary)' }} />
                 <span>{activeWorkspace?.name || 'Workspace'}</span>
-                <ChevronDown size={12} style={{ color: '#9E9B93' }} />
+                <ChevronDown size={12} style={{ color: 'var(--vy-text-secondary)' }} />
               </button>
 
               {/* Workspace Dropdown Flyout */}
@@ -162,8 +188,8 @@ export default function TopBar({
                     left: 0,
                     top: 'calc(100% + 6px)',
                     width: '240px',
-                    background: 'var(--surface-elevated, #18181D)',
-                    border: '1px solid rgba(244, 241, 234, 0.1)',
+                    background: 'var(--surface-elevated)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '10px',
                     boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
                     padding: '6px',
@@ -171,7 +197,7 @@ export default function TopBar({
                     backdropFilter: 'blur(16px)',
                   }}
                 >
-                  <div style={{ padding: '6px 8px', fontSize: '0.6875rem', fontWeight: '700', color: '#9E9B93', textTransform: 'uppercase' }}>
+                  <div style={{ padding: '6px 8px', fontSize: '0.6875rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>
                     Select Workspace
                   </div>
                   <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -190,16 +216,16 @@ export default function TopBar({
                               alignItems: 'center',
                               justifyContent: 'space-between',
                               padding: '6px 8px',
-                              background: isCurrent ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
+                              background: isCurrent ? 'var(--vy-accent-soft)' : 'transparent',
                               border: 'none',
                               borderRadius: '6px',
-                              color: isCurrent ? '#F4F1EA' : '#9E9B93',
+                              color: isCurrent ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
                               fontSize: '0.7875rem',
                               cursor: 'pointer',
                               textAlign: 'left',
                             }}
                             onMouseEnter={(e) => {
-                              if (!isCurrent) e.currentTarget.style.background = 'rgba(244, 241, 234, 0.05)';
+                              if (!isCurrent) e.currentTarget.style.background = 'var(--vy-bg-subtle)';
                             }}
                             onMouseLeave={(e) => {
                               if (!isCurrent) e.currentTarget.style.background = 'transparent';
@@ -208,19 +234,19 @@ export default function TopBar({
                             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {ws.name}
                             </span>
-                            {isCurrent && <Check size={13} style={{ color: '#DAAE62' }} />}
+                            {isCurrent && <Check size={13} style={{ color: 'var(--vy-accent-primary)' }} />}
                           </button>
                         );
                       })
                     ) : (
-                      <div style={{ padding: '6px 8px', color: '#9E9B93', fontSize: '0.75rem' }}>
+                      <div style={{ padding: '6px 8px', color: 'var(--vy-text-secondary)', fontSize: '0.75rem' }}>
                         {activeWorkspace?.name || 'Default Workspace'}
                       </div>
                     )}
                   </div>
 
                   {onOpenNewWorkspaceModal && (
-                    <div style={{ borderTop: '1px solid rgba(244, 241, 234, 0.06)', marginTop: '4px', paddingTop: '4px' }}>
+                    <div style={{ borderTop: '1px solid var(--vy-border-subtle)', marginTop: '4px', paddingTop: '4px' }}>
                       <button
                         onClick={() => {
                           setWorkspaceMenuOpen(false);
@@ -235,12 +261,12 @@ export default function TopBar({
                           background: 'transparent',
                           border: 'none',
                           borderRadius: '6px',
-                          color: '#DAAE62',
+                          color: 'var(--vy-accent-primary)',
                           fontSize: '0.75rem',
                           fontWeight: '600',
                           cursor: 'pointer',
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(218, 174, 98, 0.1)')}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--vy-accent-soft)')}
                         onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                       >
                         <Plus size={13} />
@@ -259,16 +285,16 @@ export default function TopBar({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '7px',
-                background: 'rgba(218, 174, 98, 0.07)',
-                border: '1px solid rgba(218, 174, 98, 0.22)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
                 borderRadius: '6px',
                 padding: '3px 8px',
-                color: '#F4F1EA',
+                color: 'var(--vy-text-primary)',
                 fontWeight: '600',
                 fontSize: '0.8125rem',
               }}
             >
-              <Building2 size={13} style={{ color: '#DAAE62' }} />
+              <Building2 size={13} style={{ color: 'var(--vy-accent-primary)' }} />
               <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {activeWorkspace?.name || 'My Business'}
               </span>
@@ -277,8 +303,8 @@ export default function TopBar({
                   fontSize: '0.625rem',
                   padding: '1px 5px',
                   borderRadius: '4px',
-                  background: isINR ? 'rgba(218, 174, 98, 0.2)' : 'rgba(244, 241, 234, 0.1)',
-                  color: isINR ? '#ECC986' : '#F4F1EA',
+                  background: isINR ? 'var(--vy-accent-soft)' : 'var(--vy-border-subtle)',
+                  color: isINR ? 'var(--vy-accent-hi)' : 'var(--vy-text-primary)',
                   fontWeight: '700',
                   letterSpacing: '0.02em',
                 }}
@@ -298,8 +324,8 @@ export default function TopBar({
             </div>
           )}
 
-          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>/</span>
-          <span style={{ color: '#94A3B8', fontWeight: '500' }}>
+          <span style={{ color: 'var(--vy-border-strong)' }}>/</span>
+          <span style={{ color: 'var(--vy-text-secondary)', fontWeight: '500' }}>
             {activeModuleLabel}
           </span>
         </div>
@@ -316,7 +342,7 @@ export default function TopBar({
             background: socketConnected ? 'rgba(34, 197, 139, 0.1)' : 'rgba(245, 158, 11, 0.1)',
             border: socketConnected ? '1px solid rgba(34, 197, 139, 0.25)' : '1px solid rgba(245, 158, 11, 0.25)',
             fontSize: '0.6875rem',
-            color: socketConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-status-warn, #F59E0B)',
+            color: socketConnected ? 'var(--vy-status-live)' : 'var(--vy-status-warn)',
             fontWeight: '600',
           }}
         >
@@ -325,7 +351,7 @@ export default function TopBar({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              background: socketConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-status-warn, #F59E0B)',
+              background: socketConnected ? 'var(--vy-status-live)' : 'var(--vy-status-warn)',
               animation: socketConnected ? 'pulse 2s infinite' : 'none',
             }}
           />
@@ -345,33 +371,33 @@ export default function TopBar({
           gap: '8px',
           width: '280px',
           height: '32px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-subtle)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '8px',
           padding: '0 10px',
           cursor: 'pointer',
-          color: '#64748B',
+          color: 'var(--vy-text-tertiary)',
           fontSize: '0.7875rem',
           transition: 'all 0.15s ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+          e.currentTarget.style.background = 'var(--vy-border-subtle)';
+          e.currentTarget.style.borderColor = 'var(--vy-border-strong)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+          e.currentTarget.style.background = 'var(--vy-bg-subtle)';
+          e.currentTarget.style.borderColor = 'var(--vy-border-subtle)';
         }}
       >
-        <Search size={14} style={{ color: '#64748B' }} />
-        <span style={{ flex: 1, color: '#64748B' }}>Search or command...</span>
+        <Search size={14} style={{ color: 'var(--vy-text-tertiary)' }} />
+        <span style={{ flex: 1, color: 'var(--vy-text-tertiary)' }}>Search or command...</span>
         <kbd
           style={{
             fontSize: '0.65rem',
             padding: '2px 5px',
             borderRadius: '4px',
-            background: 'rgba(255, 255, 255, 0.08)',
-            color: '#94A3B8',
+            background: 'var(--vy-border-subtle)',
+            color: 'var(--vy-text-secondary)',
             fontFamily: 'var(--font-mono, monospace)',
           }}
         >
@@ -379,9 +405,13 @@ export default function TopBar({
         </kbd>
       </div>
 
-      {/* Right: Sanjaya Quick Action, Autonomy Badge, Currency Toggle, Compute Wallet, Profile */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {/* ⚡ Ask Sanjaya Co-Founder Quick Launcher */}
+      {/* Right: Theme Switcher, Sanjaya Quick Action, Autonomy Badge, Compute Wallet, Profile */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+        <div className="hidden-on-mobile">
+          <ThemeSwitcherPill compact onThemeChange={onThemeChange} />
+        </div>
+
+        {/* Ask Sanjaya Co-Founder Quick Launcher */}
         <button
           onClick={onOpenSanjayaVoiceModal}
           title="Launch Sanjaya AI Co-Founder (Voice & Intelligence Dock)"
@@ -389,9 +419,9 @@ export default function TopBar({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.35)',
-            color: 'var(--vy-accent-gold-hi, #ECC986)',
+            background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
+            color: 'var(--vy-accent-gold-hi)',
             borderRadius: '6px',
             padding: '4px 10px',
             fontSize: '0.75rem',
@@ -400,15 +430,15 @@ export default function TopBar({
             transition: 'all 0.15s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.6)';
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(218, 174, 98, 0.22) 100%)';
+            e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, var(--vy-border-accent) 0%, var(--vy-border-accent) 100%)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.35)';
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)';
+            e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)';
           }}
         >
-          <Zap size={13} style={{ color: '#ECC986' }} />
+          <Zap size={13} style={{ color: 'var(--vy-accent-hi)' }} />
           <span>Ask Sanjaya</span>
         </button>
 
@@ -421,11 +451,11 @@ export default function TopBar({
             gap: '5px',
             padding: '3px 8px',
             borderRadius: '6px',
-            background: 'rgba(218, 174, 98, 0.08)',
-            border: '1px solid rgba(218, 174, 98, 0.22)',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-border-accent)',
             fontSize: '0.72rem',
             fontWeight: '700',
-            color: '#ECC986',
+            color: 'var(--vy-accent-hi)',
           }}
         >
           <Bot size={12} />
@@ -473,8 +503,8 @@ export default function TopBar({
               alignItems: 'center',
               gap: '4px',
               borderRadius: '6px',
-              background: 'var(--vy-gradient-brand, linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%))',
-              color: '#09090B',
+              background: 'var(--vy-gradient-brand, linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%))',
+              color: 'var(--vy-on-accent)',
               border: 'none',
               cursor: 'pointer',
               fontWeight: '600',
@@ -504,19 +534,19 @@ export default function TopBar({
                 width: '28px',
                 height: '28px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: '0.72rem',
                 fontWeight: '800',
-                color: '#FFFFFF',
-                boxShadow: '0 0 10px rgba(218, 174, 98, 0.3)',
+                color: 'var(--vy-text-primary)',
+                boxShadow: '0 0 10px var(--vy-border-accent)',
               }}
             >
               {currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}
             </div>
-            <ChevronDown size={12} style={{ color: '#64748B' }} />
+            <ChevronDown size={12} style={{ color: 'var(--vy-text-tertiary)' }} />
           </button>
 
           {profileOpen && (
@@ -526,8 +556,8 @@ export default function TopBar({
                 right: 0,
                 top: 'calc(100% + 8px)',
                 width: '230px',
-                background: 'var(--surface-elevated, #141A26)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--surface-elevated)',
+                border: '1px solid var(--vy-border-subtle)',
                 boxShadow: '0 20px 40px rgba(0, 0, 0, 0.7)',
                 borderRadius: '10px',
                 padding: '6px',
@@ -535,11 +565,11 @@ export default function TopBar({
                 backdropFilter: 'blur(20px)',
               }}
             >
-              <div style={{ padding: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#FFFFFF' }}>
+              <div style={{ padding: '8px', borderBottom: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   {currentUser?.name || 'Founder'}
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                   {currentUser?.email || 'client@vyuhox.ai'}
                 </div>
                 <div
@@ -548,8 +578,8 @@ export default function TopBar({
                     marginTop: '4px',
                     fontSize: '0.625rem',
                     fontWeight: '700',
-                    color: '#ECC986',
-                    background: 'rgba(218, 174, 98, 0.12)',
+                    color: 'var(--vy-accent-hi)',
+                    background: 'var(--vy-accent-soft)',
                     padding: '1px 6px',
                     borderRadius: '4px',
                   }}
@@ -574,12 +604,12 @@ export default function TopBar({
                       background: 'transparent',
                       border: 'none',
                       borderRadius: '6px',
-                      color: '#94A3B8',
+                      color: 'var(--vy-text-secondary)',
                       fontSize: '0.75rem',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--vy-bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
                     <Bot size={13} />
@@ -602,12 +632,12 @@ export default function TopBar({
                       background: 'transparent',
                       border: 'none',
                       borderRadius: '6px',
-                      color: '#94A3B8',
+                      color: 'var(--vy-text-secondary)',
                       fontSize: '0.75rem',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--vy-bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
                     <ExternalLink size={13} />

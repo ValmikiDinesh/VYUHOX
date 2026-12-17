@@ -277,7 +277,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(218, 174, 98, 0.2))',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), var(--vy-accent-soft))',
               border: '1px solid rgba(16, 185, 129, 0.4)',
               display: 'flex',
               alignItems: 'center',
@@ -287,7 +287,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Deliverability & Telecom Compliance Safeguards
                 </h1>
                 <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -305,7 +305,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         </div>
 
         {/* Navigation Tabs */}
-        <div style={{ display: 'flex', gap: '6px', background: 'rgba(255, 255, 255, 0.04)', padding: '4px', borderRadius: '10px' }}>
+        <div style={{ display: 'flex', gap: '6px', background: 'var(--vy-bg-subtle)', padding: '4px', borderRadius: '10px' }}>
           {[
             { id: 'DELIVERABILITY', label: 'Domain Warmup & DNS' },
             { id: 'A2P_10DLC', label: 'US A2P 10DLC Trust Hub' },
@@ -318,8 +318,8 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: activeTab === tab.id ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                color: activeTab === tab.id ? '#ECC986' : '#94A3B8',
+                background: activeTab === tab.id ? 'var(--vy-accent-soft)' : 'transparent',
+                color: activeTab === tab.id ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.8125rem',
                 fontWeight: activeTab === tab.id ? '700' : '500',
                 cursor: 'pointer',
@@ -356,10 +356,10 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
             Secondary Warmup Domains
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
               {domains.length}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Flame size={13} /> Instantly / Smartlead
             </span>
           </div>
@@ -412,7 +412,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <div>
-                <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   Secondary Sending Domains & Ramp Schedule
                 </h2>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -439,12 +439,12 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     borderRadius: '12px',
                     background:
                       selectedDomainForDns?._id === dom._id
-                        ? 'rgba(218, 174, 98, 0.08)'
-                        : 'rgba(15, 23, 42, 0.55)',
+                        ? 'var(--vy-accent-soft)'
+                        : 'var(--vy-bg-glass)',
                     border:
                       selectedDomainForDns?._id === dom._id
-                        ? '1px solid rgba(218, 174, 98, 0.4)'
-                        : '1px solid rgba(255, 255, 255, 0.06)',
+                        ? '1px solid var(--vy-border-accent)'
+                        : '1px solid var(--vy-border-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -454,9 +454,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <Globe size={18} color="#ECC986" />
+                      <Globe size={18} color='var(--vy-accent-hi)' />
                       <div>
-                        <div style={{ fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC' }}>
+                        <div style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                           {dom.domain}
                         </div>
                         <div style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>
@@ -488,9 +488,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                         style={{
                           padding: '4px 8px',
                           borderRadius: '6px',
-                          background: 'rgba(255, 255, 255, 0.05)',
+                          background: 'var(--vy-bg-subtle)',
                           border: 'none',
-                          color: '#ECC986',
+                          color: 'var(--vy-accent-hi)',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -509,11 +509,11 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       <span>Daily Send Volume: {dom.dailySentCount} / {dom.dailyTargetLimit} emails</span>
                       <span style={{ color: '#10B981', fontWeight: '600' }}>Inbox Placement: {dom.inboxPlacementRate}%</span>
                     </div>
-                    <div style={{ height: '6px', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' }}>
+                    <div style={{ height: '6px', borderRadius: '999px', background: 'var(--vy-border-subtle)', overflow: 'hidden' }}>
                       <div style={{
                         height: '100%',
                         width: `${Math.min(100, (dom.dailySentCount / dom.dailyTargetLimit) * 100)}%`,
-                        background: 'linear-gradient(90deg, #DAAE62, #10B981)',
+                        background: 'linear-gradient(90deg, var(--vy-accent-primary), #10B981)',
                       }} />
                     </div>
                   </div>
@@ -526,7 +526,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   DNS Authentication Protocol
                 </h3>
                 <p style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>
@@ -545,13 +545,13 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <CheckCircle2 size={16} color="#10B981" />
-                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       SPF Record
                     </span>
                   </div>
@@ -574,13 +574,13 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <CheckCircle2 size={16} color="#10B981" />
-                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       DKIM (2048-bit RSA)
                     </span>
                   </div>
@@ -603,13 +603,13 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <CheckCircle2 size={16} color="#10B981" />
-                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       DMARC Policy
                     </span>
                   </div>
@@ -632,13 +632,13 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <CheckCircle2 size={16} color="#10B981" />
-                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.825rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       MX Routing
                     </span>
                   </div>
@@ -665,7 +665,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '20px' }}>
           {/* Form */}
           <div className="glass-panel" style={{ padding: '24px' }}>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: '#F8FAFC' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
               US Carrier A2P 10DLC Registration Wizard
             </h2>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '2px' }}>
@@ -687,9 +687,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -710,9 +710,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -732,9 +732,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -757,9 +757,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -784,9 +784,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.775rem',
                     marginTop: '4px',
                   }}
@@ -806,9 +806,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.775rem',
                     marginTop: '4px',
                   }}
@@ -825,7 +825,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
 
           {/* Trust Hub Verification Card */}
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
               Live Carrier Trust Hub Registration
             </h3>
 
@@ -847,16 +847,16 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 </span>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '10px' }}>
+              <div style={{ borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '10px' }}>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Brand Registration SID:</div>
-                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#ECC986', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                   {a2p?.brandRegistrationSid || 'BN_3C92D81E04'}
                 </div>
               </div>
 
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Campaign SID:</div>
-                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: '#ECC986', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.8rem', fontFamily: 'monospace', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                   {a2p?.campaignSid || 'CP_112093FA77'}
                 </div>
               </div>
@@ -872,7 +872,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
             <div style={{
               padding: '12px',
               borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: 'var(--vy-bg-subtle)',
               fontSize: '0.725rem',
               color: 'var(--text-dim)',
               lineHeight: '1.4',
@@ -890,7 +890,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
               <div>
-                <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   Universal DNC & Opt-Out Registry
                 </h2>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -900,7 +900,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ position: 'relative' }}>
-                  <Search size={14} color="#64748B" style={{ position: 'absolute', left: '10px', top: '10px' }} />
+                  <Search size={14} color='var(--vy-text-tertiary)' style={{ position: 'absolute', left: '10px', top: '10px' }} />
                   <input
                     type="text"
                     placeholder="Search phone, email, reason..."
@@ -909,9 +909,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     style={{
                       padding: '6px 12px 6px 32px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.75rem',
                     }}
                   />
@@ -940,8 +940,8 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     style={{
                       padding: '14px 16px',
                       borderRadius: '10px',
-                      background: 'rgba(15, 23, 42, 0.55)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -962,15 +962,15 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>
+                          <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                             {dnc.phone || dnc.email}
                           </span>
                           <span style={{
                             fontSize: '0.65rem',
                             padding: '2px 6px',
                             borderRadius: '4px',
-                            background: 'rgba(255, 255, 255, 0.05)',
-                            color: '#94A3B8',
+                            background: 'var(--vy-bg-subtle)',
+                            color: 'var(--vy-text-secondary)',
                           }}>
                             {dnc.channel}
                           </span>
@@ -986,14 +986,14 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       style={{
                         padding: '6px 10px',
                         borderRadius: '6px',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        color: '#94A3B8',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-secondary)',
                         cursor: 'pointer',
                         fontSize: '0.725rem',
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.color = '#EF4444')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = '#94A3B8')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--vy-text-secondary)')}
                     >
                       Unblock
                     </button>
@@ -1005,7 +1005,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
 
           {/* Live DNC Scrub Tester */}
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
               Live DNC Batch Scrubbing Tool
             </h3>
             <p style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>
@@ -1021,9 +1021,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                background: '#0F172A',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#F8FAFC',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.775rem',
                 fontFamily: 'monospace',
               }}
@@ -1043,8 +1043,8 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 marginTop: '6px',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.775rem', fontWeight: '700', marginBottom: '8px' }}>
@@ -1078,7 +1078,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
           zIndex: 100,
         }}>
           <div className="glass-panel" style={{ width: '480px', maxWidth: '90vw', padding: '28px' }}>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Add Secondary Warmup Domain
             </h2>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -1100,9 +1100,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -1122,9 +1122,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -1143,9 +1143,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -1167,9 +1167,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -1208,7 +1208,7 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
           zIndex: 100,
         }}>
           <div className="glass-panel" style={{ width: '460px', maxWidth: '90vw', padding: '28px' }}>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Add to Universal DNC Blacklist
             </h2>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -1229,9 +1229,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -1251,9 +1251,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -1272,9 +1272,9 @@ export default function ComplianceSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}

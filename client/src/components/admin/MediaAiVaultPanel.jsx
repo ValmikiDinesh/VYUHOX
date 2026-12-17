@@ -40,7 +40,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Gemini image generation, multimodal brand reasoning, and low-latency multilingual TTS.',
       defaultModel: 'gemini-3.1-flash-image',
       models: ['gemini-3.1-flash-image', 'gemini-3.8-flash-tts', 'gemini-2.5-flash'],
-      iconColor: '#ECC986',
+      iconColor: 'var(--vy-accent-hi)',
     },
     {
       id: 'openai',
@@ -58,7 +58,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       desc: 'Claude visual storyboard decomposition, compliance-safe copy, and structured scene direction.',
       defaultModel: 'claude-3-7-sonnet',
       models: ['claude-3-7-sonnet', 'claude-3-5-haiku'],
-      iconColor: '#DAAE62',
+      iconColor: 'var(--vy-accent-primary)',
     },
     {
       id: 'fal',
@@ -169,14 +169,14 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
+                boxShadow: '0 0 20px var(--vy-border-accent)',
               }}
             >
-              {renderSafeIcon(Film, { size: 24, color: '#09090B' })}
+              {renderSafeIcon(Film, { size: 24, color: 'var(--vy-on-accent)' })}
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -184,7 +184,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                   style={{
                     fontSize: '1.25rem',
                     fontWeight: '800',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     margin: 0,
                     letterSpacing: '-0.02em',
                     fontFamily: 'Plus Jakarta Sans, sans-serif',
@@ -232,7 +232,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       {/* Autonomous Task Routing Cascade Summary */}
       <SurfaceCard>
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#FFFFFF', letterSpacing: '-0.01em' }}>
+          <div style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.01em' }}>
             Autonomous Multi-Provider Task Routing Cascade
           </div>
           <div style={{ fontSize: '0.75rem', color: 'rgba(255, 255, 255, 0.5)', marginTop: '2px' }}>
@@ -245,17 +245,17 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
             {
               task: 'Image Ads & Social Graphics',
               cascade: ['fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
             },
             {
               task: 'Motion Reels & Video Scenes',
               cascade: ['fal.ai (Video Engine)', 'Native Canvas Reel Compositor'],
-              color: '#DAAE62',
+              color: 'var(--vy-accent-primary)',
             },
             {
               task: 'Voiceover & Telephony Audio',
               cascade: ['Google Gemini Live TTS', 'OpenAI TTS-1-HD'],
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
             },
             {
               task: 'Art Direction & Layer Compositing',
@@ -268,8 +268,8 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
               style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
               <div style={{ fontSize: '0.78rem', fontWeight: '700', color: item.color, marginBottom: '8px' }}>
@@ -292,7 +292,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                         width: '16px',
                         height: '16px',
                         borderRadius: '4px',
-                        background: 'rgba(255, 255, 255, 0.06)',
+                        background: 'var(--vy-border-subtle)',
                         color: 'rgba(255, 255, 255, 0.5)',
                         fontSize: '0.65rem',
                         fontWeight: '700',
@@ -328,9 +328,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
             <div
               key={def.id}
               style={{
-                background: '#0D1119',
+                background: 'var(--vy-bg-surface)',
                 borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
                 padding: '20px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -348,7 +348,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                         style={{
                           fontSize: '0.95rem',
                           fontWeight: '800',
-                          color: '#FFFFFF',
+                          color: 'var(--vy-text-primary)',
                           fontFamily: 'Plus Jakarta Sans, sans-serif',
                         }}
                       >
@@ -420,9 +420,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                           width: '100%',
                           padding: '7px 10px',
                           borderRadius: '6px',
-                          background: 'rgba(6, 8, 13, 0.8)',
-                          border: '1px solid rgba(255, 255, 255, 0.1)',
-                          color: '#FFFFFF',
+                          background: 'var(--vy-bg-glass)',
+                          border: '1px solid var(--vy-border-subtle)',
+                          color: 'var(--vy-text-primary)',
                           fontSize: '0.75rem',
                           fontFamily: 'monospace',
                           boxSizing: 'border-box',
@@ -437,8 +437,8 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                       }
                       style={{
                         padding: '0 8px',
-                        background: 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '6px',
                         color: 'rgba(255, 255, 255, 0.6)',
                         cursor: 'pointer',
@@ -484,9 +484,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                       width: '100%',
                       padding: '7px 10px',
                       borderRadius: '6px',
-                      background: 'rgba(6, 8, 13, 0.8)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#FFFFFF',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.75rem',
                       outline: 'none',
                     }}
@@ -507,7 +507,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                 }}
               >
                 {/* Ping Button */}

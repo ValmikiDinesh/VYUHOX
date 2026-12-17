@@ -21,6 +21,8 @@ import { SovereignShaderBackdrop } from '../components/visuals/SovereignShaderBa
 import { VyuhaFormation3D } from '../components/visuals/VyuhaFormation3D';
 import { SpotlightCard } from '../components/visuals/SpotlightCard';
 import { MagneticButton } from '../components/visuals/MagneticButton';
+import VyuhaBrandMark from '../components/ui/VyuhaBrandMark';
+import ThemeSwitcherPill from '../components/ui/ThemeSwitcherPill';
 import { renderSafeIcon } from '../components/ui/renderSafeIcon';
 
 /**
@@ -179,34 +181,40 @@ export default function ClientAuthPage({
     <div
       style={{
         minHeight: '100vh',
-        background: '#09090B',
+        background: 'var(--vy-bg-canvas)',
         display: 'flex',
         position: 'relative',
         overflow: 'hidden',
-        color: '#F4F1EA',
+        color: 'var(--vy-text-primary)',
       }}
     >
-      {/* Top Header Back Navigation */}
+      {/* Top Header Back Navigation + Theme Switcher */}
       <div
         style={{
           position: 'absolute',
           top: '20px',
           left: '28px',
+          right: '28px',
           zIndex: 50,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          pointerEvents: 'none',
         }}
       >
         <button
           type="button"
           onClick={onBackToLanding}
           style={{
+            pointerEvents: 'auto',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            background: 'rgba(17, 17, 20, 0.75)',
-            border: '1px solid rgba(244, 241, 234, 0.12)',
+            background: 'var(--vy-bg-glass)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '10px',
             padding: '8px 14px',
-            color: '#A1A1AA',
+            color: 'var(--vy-text-secondary)',
             fontSize: '13px',
             cursor: 'pointer',
             backdropFilter: 'blur(10px)',
@@ -216,19 +224,24 @@ export default function ClientAuthPage({
           {renderSafeIcon(ArrowLeft, { size: 14 })}
           <span>Public Portal</span>
         </button>
+
+        <div style={{ pointerEvents: 'auto' }}>
+          <ThemeSwitcherPill compact />
+        </div>
       </div>
 
       {/* LEFT SHOWCASE PANE (Hidden on Small Screens) */}
       <div
+        className="hidden-on-mobile"
         style={{
           flex: 1.1,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '60px 48px',
+          padding: '72px 48px 48px',
           position: 'relative',
-          background: 'linear-gradient(135deg, #09090B 0%, #111114 100%)',
-          borderRight: '1px solid rgba(244, 241, 234, 0.08)',
+          background: 'linear-gradient(135deg, var(--vy-bg-canvas) 0%, var(--vy-bg-surface) 100%)',
+          borderRight: '1px solid var(--vy-border-subtle)',
         }}
       >
         {/* WebGL2 GLSL Fluid Waves Backdrop */}
@@ -236,32 +249,16 @@ export default function ClientAuthPage({
 
         {/* Brand Header */}
         <div style={{ position: 'relative', zIndex: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '24px' }}>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #9A7230 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: '900',
-                color: '#09090B',
-                fontSize: '1.25rem',
-                boxShadow: '0 0 24px rgba(218, 174, 98, 0.45)',
-              }}
-            >
-              V
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '13px', marginBottom: '26px' }}>
+            <VyuhaBrandMark size={42} />
             <div>
               <span
                 style={{
                   fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
                   fontSize: '1.35rem',
                   fontWeight: '800',
-                  color: '#F4F1EA',
-                  letterSpacing: '0.04em',
+                  color: 'var(--vy-text-primary)',
+                  letterSpacing: '0.035em',
                 }}
               >
                 VYUHOX
@@ -271,34 +268,38 @@ export default function ClientAuthPage({
                   display: 'block',
                   fontSize: '10px',
                   fontFamily: 'var(--font-mono, monospace)',
-                  color: '#DAAE62',
+                  color: 'var(--vy-accent-primary)',
                   letterSpacing: '0.12em',
                 }}
               >
-                SOVEREIGN REVENUE OS
+                AUTONOMOUS REVENUE OS
               </span>
             </div>
           </div>
 
           <h2
             style={{
-              fontSize: '2.1rem',
+              fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
+              fontSize: '2.15rem',
               fontWeight: 800,
-              lineHeight: 1.2,
-              background: 'linear-gradient(135deg, #F4F1EA 0%, #ECC986 60%, #DAAE62 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              maxWidth: '460px',
+              lineHeight: 1.15,
+              letterSpacing: '-0.03em',
+              color: 'var(--vy-text-primary)',
+              maxWidth: '470px',
               margin: '0 0 12px 0',
             }}
           >
-            Autonomous Full-Funnel Go-To-Market Execution.
+            Autonomous Full-Funnel{' '}
+            <span className="vy-editorial-serif" style={{ color: 'var(--vy-accent-primary)', fontWeight: 400, fontSize: '1.08em' }}>
+              Go-To-Market
+            </span>{' '}
+            Execution.
           </h2>
           <p
             style={{
               fontSize: '14px',
               lineHeight: 1.6,
-              color: '#A1A1AA',
+              color: 'var(--vy-text-secondary)',
               maxWidth: '440px',
               margin: 0,
             }}
@@ -321,29 +322,29 @@ export default function ClientAuthPage({
             gridTemplateColumns: 'repeat(3, 1fr)',
             gap: '16px',
             paddingTop: '24px',
-            borderTop: '1px solid rgba(244, 241, 234, 0.08)',
+            borderTop: '1px solid var(--vy-border-subtle)',
           }}
         >
           <div>
-            <div style={{ color: '#ECC986', marginBottom: '6px' }}>
+            <div style={{ color: 'var(--vy-accent-hi)', marginBottom: '6px' }}>
               {renderSafeIcon(ShieldCheck, { size: 18 })}
             </div>
-            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--vy-text-primary)', margin: '0 0 4px 0' }}>
               1:1 Business Lock
             </h5>
-            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+            <p style={{ fontSize: '11px', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.4 }}>
               Strict multi-tenant cryptographic isolation.
             </p>
           </div>
 
           <div>
-            <div style={{ color: '#DAAE62', marginBottom: '6px' }}>
+            <div style={{ color: 'var(--vy-accent-primary)', marginBottom: '6px' }}>
               {renderSafeIcon(Globe, { size: 18 })}
             </div>
-            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--vy-text-primary)', margin: '0 0 4px 0' }}>
               Dual Price Books
             </h5>
-            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+            <p style={{ fontSize: '11px', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.4 }}>
               INR ₹ Razorpay + GST or USD $ Stripe.
             </p>
           </div>
@@ -352,10 +353,10 @@ export default function ClientAuthPage({
             <div style={{ color: '#22C58B', marginBottom: '6px' }}>
               {renderSafeIcon(Sparkles, { size: 18 })}
             </div>
-            <h5 style={{ fontSize: '13px', fontWeight: 600, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+            <h5 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--vy-text-primary)', margin: '0 0 4px 0' }}>
               Zero-Silent Fallbacks
             </h5>
-            <p style={{ fontSize: '11px', color: '#A1A1AA', margin: 0, lineHeight: 1.4 }}>
+            <p style={{ fontSize: '11px', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.4 }}>
               Always dynamic AI intelligence. Never canned spam.
             </p>
           </div>
@@ -382,18 +383,18 @@ export default function ClientAuthPage({
             maxWidth: '460px',
             padding: '36px',
             borderRadius: '20px',
-            background: 'var(--vy-bg-surface, #111114)',
-            border: '1px solid rgba(244, 241, 234, 0.1)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-subtle)',
             boxShadow: '0 24px 60px -12px rgba(0, 0, 0, 0.85)',
           }}
         >
           {/* Header Mode Switcher */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
             <div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F4F1EA', margin: '0 0 4px 0' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--vy-text-primary)', margin: '0 0 4px 0' }}>
                 {mode === 'signin' ? 'Sign In to Workspace' : 'Create New Business'}
               </h3>
-              <p style={{ fontSize: '12px', color: '#A1A1AA', margin: 0 }}>
+              <p style={{ fontSize: '12px', color: 'var(--vy-text-secondary)', margin: 0 }}>
                 {mode === 'signin'
                   ? 'Access your autonomous GTM growth suite'
                   : '1 Account binds strictly to 1 Enterprise Workspace'}
@@ -403,10 +404,10 @@ export default function ClientAuthPage({
             <div
               style={{
                 display: 'inline-flex',
-                background: 'var(--vy-bg-input, #0C0C0F)',
+                background: 'var(--vy-bg-input)',
                 padding: '4px',
                 borderRadius: '10px',
-                border: '1px solid rgba(244, 241, 234, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
               <button
@@ -419,8 +420,8 @@ export default function ClientAuthPage({
                   fontFamily: 'inherit',
                   fontWeight: 600,
                   border: 'none',
-                  background: mode === 'signin' ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
-                  color: mode === 'signin' ? '#ECC986' : '#A1A1AA',
+                  background: mode === 'signin' ? 'var(--vy-accent-soft)' : 'transparent',
+                  color: mode === 'signin' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   cursor: 'pointer',
                   transition: 'all 150ms ease',
                 }}
@@ -437,8 +438,8 @@ export default function ClientAuthPage({
                   fontFamily: 'inherit',
                   fontWeight: 600,
                   border: 'none',
-                  background: mode === 'signup' ? 'rgba(218, 174, 98, 0.18)' : 'transparent',
-                  color: mode === 'signup' ? '#ECC986' : '#A1A1AA',
+                  background: mode === 'signup' ? 'var(--vy-accent-soft)' : 'transparent',
+                  color: mode === 'signup' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   cursor: 'pointer',
                   transition: 'all 150ms ease',
                 }}
@@ -451,7 +452,7 @@ export default function ClientAuthPage({
           {/* Regional Currency Lock Selector (Signup Mode) */}
           {mode === 'signup' && (
             <div style={{ marginBottom: '18px' }}>
-              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#A1A1AA', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 BUSINESS REGION & CURRENCY LOCK
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -461,9 +462,9 @@ export default function ClientAuthPage({
                   style={{
                     padding: '8px',
                     borderRadius: '10px',
-                    border: isIndia ? '1px solid #DAAE62' : '1px solid rgba(244, 241, 234, 0.08)',
-                    background: isIndia ? 'rgba(218, 174, 98, 0.12)' : 'var(--vy-bg-input, #0C0C0F)',
-                    color: isIndia ? '#ECC986' : '#A1A1AA',
+                    border: isIndia ? '1px solid var(--vy-accent-primary)' : '1px solid var(--vy-border-subtle)',
+                    background: isIndia ? 'var(--vy-accent-soft)' : 'var(--vy-bg-input)',
+                    color: isIndia ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -483,9 +484,9 @@ export default function ClientAuthPage({
                   style={{
                     padding: '8px',
                     borderRadius: '10px',
-                    border: !isIndia ? '1px solid #DAAE62' : '1px solid rgba(244, 241, 234, 0.08)',
-                    background: !isIndia ? 'rgba(218, 174, 98, 0.12)' : 'var(--vy-bg-input, #0C0C0F)',
-                    color: !isIndia ? '#ECC986' : '#A1A1AA',
+                    border: !isIndia ? '1px solid var(--vy-accent-primary)' : '1px solid var(--vy-border-subtle)',
+                    background: !isIndia ? 'var(--vy-accent-soft)' : 'var(--vy-bg-input)',
+                    color: !isIndia ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -526,7 +527,7 @@ export default function ClientAuthPage({
             {mode === 'signup' && (
               <>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Founder / Executive Name
                   </label>
                   <input
@@ -540,7 +541,7 @@ export default function ClientAuthPage({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Company / Enterprise Name
                   </label>
                   <input
@@ -554,7 +555,7 @@ export default function ClientAuthPage({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Mobile Number
                   </label>
                   <PhoneInputWithCountry
@@ -567,7 +568,7 @@ export default function ClientAuthPage({
             )}
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 Corporate Email Address
               </label>
               <input
@@ -581,7 +582,7 @@ export default function ClientAuthPage({
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#A1A1AA', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 Security Password
               </label>
               <input
@@ -602,10 +603,10 @@ export default function ClientAuthPage({
                 gap: '8px',
                 padding: '8px 10px',
                 borderRadius: '8px',
-                background: 'rgba(244, 241, 234, 0.04)',
-                border: '1px solid rgba(244, 241, 234, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 fontSize: '11px',
-                color: '#A1A1AA',
+                color: 'var(--vy-text-secondary)',
               }}
             >
               {renderSafeIcon(ShieldCheck, { size: 14, color: '#22C58B' })}

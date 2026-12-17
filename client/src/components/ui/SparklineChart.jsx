@@ -1,15 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 
-/**
- * SparklineChart
- * Lightweight SVG micro-chart with gradient area fill and live hover telemetry.
- * Driven strictly by real data arrays (no hardcoded static points).
- */
 export const SparklineChart = ({
   data = [],
   width = 120,
   height = 36,
-  color = '#DAAE62',
+  color = 'var(--vy-accent-primary)',
   fillOpacity = 0.18,
   strokeWidth = 2,
   showDot = true,
@@ -19,6 +14,8 @@ export const SparklineChart = ({
   className = '',
 }) => {
   const [hoveredIdx, setHoveredIdx] = useState(null);
+  const reactId = useId();
+  const gradId = `spark-grad-${String(reactId).replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   const values = Array.isArray(data) && data.length > 0 ? data.map(Number) : [0, 0];
   const minVal = Math.min(...values);
@@ -39,20 +36,26 @@ export const SparklineChart = ({
   const pathD = points.reduce((acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`, '');
   const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(1)} ${height} L ${points[0].x.toFixed(1)} ${height} Z`;
 
-  const gradId = `spark-grad-${Math.random().toString(36).substr(2, 6)}`;
   const activePt = hoveredIdx !== null && points[hoveredIdx] ? points[hoveredIdx] : points[points.length - 1];
 
   return (
     <div
-      className={`relative inline-flex items-center select-none ${className}`}
-      style={{ width, height }}
+      className={className}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        userSelect: 'none',
+        width,
+        height,
+      }}
       onMouseLeave={() => setHoveredIdx(null)}
     >
       <svg
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        className="overflow-visible"
+        style={{ overflow: 'visible' }}
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
@@ -61,9 +64,7 @@ export const SparklineChart = ({
           </linearGradient>
         </defs>
 
-        {showGradient && (
-          <path d={areaD} fill={`url(#${gradId})`} />
-        )}
+        {showGradient && <path d={areaD} fill={`url(#${gradId})`} />}
 
         <path
           d={pathD}
@@ -79,14 +80,12 @@ export const SparklineChart = ({
             cx={activePt.x}
             cy={activePt.y}
             r={3}
-            fill="#F8FAFC"
+            fill="var(--vy-bg-surface)"
             stroke={color}
             strokeWidth={2}
-            className="transition-transform duration-100"
           />
         )}
 
-        {/* Hover interaction targets */}
         {points.map((pt, idx) => (
           <rect
             key={idx}
@@ -96,18 +95,30 @@ export const SparklineChart = ({
             height={height}
             fill="transparent"
             onMouseEnter={() => setHoveredIdx(idx)}
-            className="cursor-crosshair"
+            style={{ cursor: 'crosshair' }}
           />
         ))}
       </svg>
 
       {hoveredIdx !== null && activePt && (
         <div
-          className="absolute pointer-events-none -top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums whitespace-nowrap shadow-lg border"
+          className="tabular-nums"
           style={{
-            backgroundColor: '#0D1119',
-            borderColor: 'rgba(255,255,255,0.12)',
-            color: '#F8FAFC',
+            position: 'absolute',
+            pointerEvents: 'none',
+            top: '-28px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            padding: '2px 7px',
+            borderRadius: '6px',
+            fontSize: '10.5px',
+            fontFamily: 'var(--font-mono, monospace)',
+            whiteSpace: 'nowrap',
+            backgroundColor: 'var(--vy-bg-overlay)',
+            border: '1px solid var(--vy-border-strong)',
+            color: 'var(--vy-text-primary)',
+            boxShadow: 'var(--vy-shadow-sm)',
+            zIndex: 10,
           }}
         >
           {label ? `${label}: ` : ''}

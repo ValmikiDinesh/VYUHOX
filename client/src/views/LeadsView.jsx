@@ -126,9 +126,9 @@ export default function LeadsView({
                 style={{
                   padding: '6px 14px',
                   borderRadius: '8px',
-                  border: isSelected ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
-                  background: isSelected ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                  color: isSelected ? '#ECC986' : '#94A3B8',
+                  border: isSelected ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                  background: isSelected ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                  color: isSelected ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.8125rem',
                   fontWeight: isSelected ? '600' : '500',
                   cursor: 'pointer',
@@ -144,7 +144,7 @@ export default function LeadsView({
                   fontSize: '0.7rem',
                   padding: '1px 6px',
                   borderRadius: '999px',
-                  background: isSelected ? 'rgba(218, 174, 98, 0.3)' : 'rgba(255, 255, 255, 0.08)',
+                  background: isSelected ? 'var(--vy-border-accent)' : 'var(--vy-border-subtle)',
                 }}>
                   {count}
                 </span>
@@ -156,7 +156,7 @@ export default function LeadsView({
         {/* Search & Source filter row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: '260px' }}>
-            <Search size={16} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+            <Search size={16} color='var(--vy-text-tertiary)' style={{ position: 'absolute', left: '12px', top: '12px' }} />
             <input
               type="text"
               value={searchTerm}
@@ -179,8 +179,8 @@ export default function LeadsView({
                   fontSize: '0.75rem',
                   cursor: 'pointer',
                   border: 'none',
-                  background: activeSourceFilter === src ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
-                  color: activeSourceFilter === src ? '#F8FAFC' : '#94A3B8',
+                  background: activeSourceFilter === src ? 'var(--vy-border-subtle)' : 'transparent',
+                  color: activeSourceFilter === src ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
                   fontWeight: activeSourceFilter === src ? '600' : '400',
                 }}
               >
@@ -197,8 +197,8 @@ export default function LeadsView({
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
             <thead>
               <tr style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-subtle)',
+                borderBottom: '1px solid var(--vy-border-subtle)',
                 color: 'var(--text-dim)',
                 textTransform: 'uppercase',
                 fontSize: '0.7rem',
@@ -225,10 +225,10 @@ export default function LeadsView({
                   <tr
                     key={lead._id}
                     style={{
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                      borderBottom: '1px solid var(--vy-bg-subtle)',
                       transition: 'background 0.15s ease',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--vy-bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   >
                     {/* Contact Info */}
@@ -238,24 +238,24 @@ export default function LeadsView({
                           width: '34px',
                           height: '34px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
+                          background: 'linear-gradient(135deg, var(--vy-accent-soft), rgba(16, 185, 129, 0.2))',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#ECC986',
+                          color: 'var(--vy-accent-hi)',
                           fontWeight: '700',
                         }}>
                           {lead.name.substring(0, 1)}
                         </div>
                         <div>
-                          <div style={{ fontWeight: '600', color: '#F8FAFC' }}>{lead.name}</div>
+                          <div style={{ fontWeight: '600', color: 'var(--vy-text-primary)' }}>{lead.name}</div>
                           <div style={{ fontSize: '0.725rem', color: 'var(--text-dim)' }}>{lead.title || 'Executive'}</div>
                         </div>
                       </div>
                     </td>
 
                     {/* Company */}
-                    <td style={{ padding: '14px 16px', color: '#E2E8F0', fontWeight: '500' }}>
+                    <td style={{ padding: '14px 16px', color: 'var(--vy-text-primary)', fontWeight: '500' }}>
                       {lead.company || 'Direct'}
                     </td>
 
@@ -266,7 +266,7 @@ export default function LeadsView({
                           <a
                             href={`mailto:${lead.email}`}
                             title={`Email: ${lead.email}`}
-                            style={{ color: '#ECC986', display: 'flex', alignItems: 'center' }}
+                            style={{ color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center' }}
                           >
                             <Mail size={15} />
                           </a>
@@ -286,7 +286,7 @@ export default function LeadsView({
                           </span>
                         )}
                         {lead.channels?.telegram && (
-                          <span title={`Telegram: ${lead.channels.telegram}`} style={{ color: '#ECC986', display: 'flex', alignItems: 'center' }}>
+                          <span title={`Telegram: ${lead.channels.telegram}`} style={{ color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center' }}>
                             <Send size={15} />
                           </span>
                         )}
@@ -300,19 +300,19 @@ export default function LeadsView({
                           width: '45px',
                           height: '6px',
                           borderRadius: '999px',
-                          background: 'rgba(255, 255, 255, 0.1)',
+                          background: 'var(--vy-border-subtle)',
                           overflow: 'hidden',
                         }}>
                           <div style={{
                             width: `${lead.score}%`,
                             height: '100%',
-                            background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#DAAE62' : '#F59E0B',
+                            background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? 'var(--vy-accent-primary)' : '#F59E0B',
                           }} />
                         </div>
                         <span style={{
                           fontSize: '0.75rem',
                           fontWeight: '700',
-                          color: lead.score >= 80 ? '#34D399' : '#F8FAFC',
+                          color: lead.score >= 80 ? '#34D399' : 'var(--vy-text-primary)',
                         }}>
                           {lead.score}
                         </span>
@@ -330,9 +330,9 @@ export default function LeadsView({
                         value={lead.stage}
                         onChange={(e) => onUpdateLeadStage(lead._id, e.target.value)}
                         style={{
-                          background: 'rgba(15, 23, 42, 0.8)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
-                          color: '#F8FAFC',
+                          background: 'var(--vy-bg-glass)',
+                          border: '1px solid var(--vy-border-subtle)',
+                          color: 'var(--vy-text-primary)',
                           borderRadius: '6px',
                           padding: '4px 8px',
                           fontSize: '0.75rem',

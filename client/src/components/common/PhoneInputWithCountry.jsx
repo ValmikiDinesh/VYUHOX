@@ -134,8 +134,8 @@ export default function PhoneInputWithCountry({
         style={{
           display: 'flex',
           alignItems: 'center',
-          background: 'rgba(15, 23, 42, 0.75)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '8px',
           overflow: 'hidden',
           transition: 'border-color 0.15s',
@@ -153,10 +153,10 @@ export default function PhoneInputWithCountry({
             gap: '6px',
             padding: '0 10px',
             height: '100%',
-            background: 'rgba(255, 255, 255, 0.04)',
+            background: 'var(--vy-bg-subtle)',
             border: 'none',
-            borderRight: '1px solid rgba(255, 255, 255, 0.1)',
-            color: '#F8FAFC',
+            borderRight: '1px solid var(--vy-border-subtle)',
+            color: 'var(--vy-text-primary)',
             fontSize: '0.84rem',
             fontWeight: '600',
             cursor: disabled ? 'not-allowed' : 'pointer',
@@ -166,12 +166,12 @@ export default function PhoneInputWithCountry({
         >
           <span style={{ fontSize: '1.1rem', lineHeight: 1 }}>{selectedCountry.flag}</span>
           <span>{selectedCountry.code}</span>
-          <ChevronDown size={13} color="#94A3B8" />
+          <ChevronDown size={13} color='var(--vy-text-secondary)' />
         </button>
 
         {/* Local Number Input Field */}
         <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center' }}>
-          <Phone size={14} color="#64748B" style={{ position: 'absolute', left: '10px' }} />
+          <Phone size={14} color='var(--vy-text-tertiary)' style={{ position: 'absolute', left: '10px' }} />
           <input
             id={id}
             type="tel"
@@ -187,7 +187,7 @@ export default function PhoneInputWithCountry({
               border: 'none',
               paddingLeft: '32px',
               paddingRight: '12px',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
               fontSize: '0.86rem',
               outline: 'none',
               boxSizing: 'border-box',
@@ -206,7 +206,7 @@ export default function PhoneInputWithCountry({
             width: '280px',
             maxHeight: '260px',
             background: '#0B132B',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            border: '1px solid var(--vy-border-strong)',
             borderRadius: '8px',
             boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
             zIndex: 1000,
@@ -219,14 +219,14 @@ export default function PhoneInputWithCountry({
           <div
             style={{
               padding: '8px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              background: 'rgba(255, 255, 255, 0.02)',
+              background: 'var(--vy-bg-subtle)',
             }}
           >
-            <Search size={14} color="#64748B" />
+            <Search size={14} color='var(--vy-text-tertiary)' />
             <input
               type="text"
               autoFocus
@@ -237,7 +237,7 @@ export default function PhoneInputWithCountry({
                 width: '100%',
                 background: 'transparent',
                 border: 'none',
-                color: '#FFFFFF',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.78rem',
                 outline: 'none',
               }}
@@ -261,14 +261,14 @@ export default function PhoneInputWithCountry({
                     padding: '7px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: isSelected ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-                    color: isSelected ? '#ECC986' : '#CBD5E1',
+                    background: isSelected ? 'var(--vy-accent-soft)' : 'transparent',
+                    color: isSelected ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     fontSize: '0.78rem',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
                   onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                    if (!isSelected) e.currentTarget.style.background = 'var(--vy-bg-subtle)';
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) e.currentTarget.style.background = 'transparent';
@@ -279,8 +279,8 @@ export default function PhoneInputWithCountry({
                     <span>{c.name}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700' }}>{c.code}</span>
-                    {isSelected && <Check size={12} color="#ECC986" />}
+                    <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700' }}>{c.code}</span>
+                    {isSelected && <Check size={12} color='var(--vy-accent-hi)' />}
                   </div>
                 </button>
               );

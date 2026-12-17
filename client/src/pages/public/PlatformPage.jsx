@@ -61,7 +61,7 @@ export default function PlatformPage({
       badge: 'PILLAR 01 • PROSPECTING',
       title: 'Waterfall Lead Scraper & Contact Enrichment',
       tagline: 'High-precision B2B prospect discovery with multi-source fallback and email/phone verification.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       capabilities: [
         'Multi-directory scraping across Google Maps, LinkedIn Sales Navigator, and local business registries',
         'Waterfall enrichment cascading through primary and secondary verified databases',
@@ -82,7 +82,7 @@ export default function PlatformPage({
       badge: 'PILLAR 02 • PIPELINE',
       title: 'AI-Native Autonomous CRM & Stage Progression',
       tagline: 'A CRM built from first principles for autonomous agents—zero manual data entry required.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       capabilities: [
         'Automatic inbound sentiment classification and high-intent buying signal extraction',
         'Algorithmic deal stage progression triggered by conversation events and calendar milestones',
@@ -103,7 +103,7 @@ export default function PlatformPage({
       badge: 'PILLAR 03 • ORGANIC GTM',
       title: 'Social Media & Multi-Format Creative Studio',
       tagline: 'Continuous brand visibility with multi-platform copy generation and automated scheduling.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       capabilities: [
         'Multi-platform copy generator calibrated for LinkedIn thought leadership, X/Twitter threads, and Instagram',
         'Visual creative rendering engine producing high-contrast branded carousel slides and graphics',
@@ -163,7 +163,7 @@ export default function PlatformPage({
       badge: 'PILLAR 06 • DISCOVERY',
       title: 'SEO & AEO (Answer Engine Optimization)',
       tagline: 'Dominate traditional search results and AI answer engines like ChatGPT, Perplexity, and Google SGE.',
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
       capabilities: [
         'Algorithmic schema injection and structured JSON-LD rendering for rich snippet placement',
         'Answer-Engine Optimization (AEO) modeling that structures site content to be cited by Perplexity & ChatGPT',
@@ -191,7 +191,7 @@ export default function PlatformPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -206,14 +206,14 @@ export default function PlatformPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             The Unified Architecture of an{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -222,7 +222,7 @@ export default function PlatformPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
             Six mission-critical revenue pillars operating synchronously on a single multi-agent event bus. Zero API keys to juggle, zero Zapier duct tape.
           </p>
 
@@ -232,12 +232,12 @@ export default function PlatformPage({
                 key={p.id}
                 href={`#${p.id}`}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '6px',
                   padding: '6px 12px',
                   fontSize: '0.8125rem',
-                  color: '#CBD5E1',
+                  color: 'var(--vy-text-secondary)',
                   textDecoration: 'none',
                   transition: 'all 0.15s ease',
                 }}
@@ -254,8 +254,8 @@ export default function PlatformPage({
         <SurfaceCard variant="elevated" padding="32px">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <GitBranch size={20} color="#ECC986" />
-              <span style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC' }}>
+              <GitBranch size={20} color='var(--vy-accent-hi)' />
+              <span style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                 Event Bus Data Pipeline
               </span>
             </div>
@@ -282,19 +282,19 @@ export default function PlatformPage({
               <div
                 key={i}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '10px',
                   padding: '16px 12px',
                 }}
               >
-                <div style={{ fontSize: '0.6875rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.6875rem', color: 'var(--vy-accent-hi)', fontWeight: '700', textTransform: 'uppercase' }}>
                   {node.step}
                 </div>
-                <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F8FAFC', marginTop: '6px' }}>
+                <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '6px' }}>
                   {node.title}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '4px' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '4px' }}>
                   {node.sub}
                 </div>
               </div>
@@ -328,7 +328,7 @@ export default function PlatformPage({
                             width: '36px',
                             height: '36px',
                             borderRadius: '8px',
-                            background: `${pillar.color}20`,
+                            background: `color-mix(in srgb, ${pillar.color} 15%, transparent)`,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -341,11 +341,11 @@ export default function PlatformPage({
                         </Badge>
                       </div>
 
-                      <h2 style={{ fontSize: '1.75rem', fontWeight: '700', color: '#FFFFFF', margin: '0 0 12px 0' }}>
+                      <h2 style={{ fontSize: '1.75rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 12px 0' }}>
                         {pillar.title}
                       </h2>
 
-                      <p style={{ fontSize: '1rem', color: '#CBD5E1', lineHeight: 1.6, margin: '0 0 24px 0' }}>
+                      <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 24px 0' }}>
                         {pillar.tagline}
                       </p>
 
@@ -353,7 +353,7 @@ export default function PlatformPage({
                         {pillar.capabilities.map((cap, cIdx) => (
                           <li key={cIdx} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                             <CheckCircle2 size={16} color={pillar.color} style={{ marginTop: '3px', flexShrink: 0 }} />
-                            <span style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5 }}>
+                            <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5 }}>
                               {cap}
                             </span>
                           </li>
@@ -364,23 +364,23 @@ export default function PlatformPage({
                     {/* Right: Live Telemetry Preview Card */}
                     <div
                       style={{
-                        background: '#06080D',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        background: 'var(--vy-bg-canvas)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '12px',
                         padding: '24px',
                         fontFamily: 'var(--font-mono)',
                       }}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', paddingBottom: '10px' }}>
-                        <span style={{ fontSize: '0.75rem', color: '#64748B' }}>// Output Stream Inspector</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '10px' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>// Output Stream Inspector</span>
                         <Badge variant="outline" size="sm">Live Mock</Badge>
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8125rem' }}>
                         {Object.entries(pillar.outputSample).map(([k, v]) => (
                           <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
-                            <span style={{ color: '#ECC986', textTransform: 'capitalize' }}>{k}:</span>
-                            <span style={{ color: '#E2E8F0', textAlign: 'right', fontWeight: '500' }}>{v}</span>
+                            <span style={{ color: 'var(--vy-accent-hi)', textTransform: 'capitalize' }}>{k}:</span>
+                            <span style={{ color: 'var(--vy-text-primary)', textAlign: 'right', fontWeight: '500' }}>{v}</span>
                           </div>
                         ))}
                       </div>
@@ -389,11 +389,11 @@ export default function PlatformPage({
                         style={{
                           marginTop: '20px',
                           padding: '8px 12px',
-                          background: 'rgba(255, 255, 255, 0.02)',
+                          background: 'var(--vy-bg-subtle)',
                           borderRadius: '6px',
-                          border: '1px solid rgba(255, 255, 255, 0.04)',
+                          border: '1px solid var(--vy-bg-subtle)',
                           fontSize: '0.6875rem',
-                          color: '#64748B',
+                          color: 'var(--vy-text-tertiary)',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
@@ -415,16 +415,16 @@ export default function PlatformPage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
+          background: 'var(--surface-base)',
           textAlign: 'center',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Ready to deploy the complete 6-pillar engine?
           </h2>
-          <p style={{ fontSize: '1rem', color: '#94A3B8', marginBottom: '32px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', marginBottom: '32px' }}>
             Experience an enterprise revenue organization configured in minutes with full multi-agent alignment.
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>

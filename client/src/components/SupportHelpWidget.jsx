@@ -185,7 +185,7 @@ export default function SupportHelpWidget({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: 'var(--specular-top-elevated), 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(218, 174, 98, 0.15)',
+        boxShadow: 'var(--specular-top-elevated), 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px var(--vy-accent-soft)',
         border: 'var(--border-hairline)',
         borderRadius: '16px',
         background: 'rgba(8, 11, 18, 0.88)',
@@ -210,12 +210,12 @@ export default function SupportHelpWidget({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'rgba(218, 174, 98, 0.15)',
-              border: '1px solid rgba(218, 174, 98, 0.3)',
+              background: 'var(--vy-accent-soft)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
             }}
           >
             <LifeBuoy size={18} />
@@ -261,10 +261,10 @@ export default function SupportHelpWidget({
           style={{
             flex: 1,
             padding: '10px',
-            background: activeView === 'new' ? 'rgba(218, 174, 98, 0.1)' : 'transparent',
+            background: activeView === 'new' ? 'var(--vy-accent-soft)' : 'transparent',
             border: 'none',
-            borderBottom: activeView === 'new' ? '2px solid #ECC986' : '2px solid transparent',
-            color: activeView === 'new' ? '#ECC986' : 'var(--text-secondary)',
+            borderBottom: activeView === 'new' ? '2px solid var(--vy-accent-hi)' : '2px solid transparent',
+            color: activeView === 'new' ? 'var(--vy-accent-hi)' : 'var(--text-secondary)',
             fontSize: '0.78rem',
             fontWeight: '700',
             cursor: 'pointer',
@@ -281,10 +281,10 @@ export default function SupportHelpWidget({
           style={{
             flex: 1,
             padding: '10px',
-            background: activeView === 'history' ? 'rgba(218, 174, 98, 0.1)' : 'transparent',
+            background: activeView === 'history' ? 'var(--vy-accent-soft)' : 'transparent',
             border: 'none',
-            borderBottom: activeView === 'history' ? '2px solid #ECC986' : '2px solid transparent',
-            color: activeView === 'history' ? '#ECC986' : 'var(--text-secondary)',
+            borderBottom: activeView === 'history' ? '2px solid var(--vy-accent-hi)' : '2px solid transparent',
+            color: activeView === 'history' ? 'var(--vy-accent-hi)' : 'var(--text-secondary)',
             fontSize: '0.78rem',
             fontWeight: '700',
             cursor: 'pointer',
@@ -308,14 +308,14 @@ export default function SupportHelpWidget({
                 className="tabular-nums"
                 style={{
                   display: 'inline-block',
-                  background: 'rgba(218, 174, 98, 0.15)',
-                  color: '#ECC986',
+                  background: 'var(--vy-accent-soft)',
+                  color: 'var(--vy-accent-hi)',
                   padding: '4px 12px',
                   borderRadius: '8px',
                   fontWeight: '800',
                   fontSize: '0.85rem',
                   marginBottom: '12px',
-                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  border: '1px solid var(--vy-border-accent)',
                 }}
               >
                 #{submittedTicket.ticketNumber}
@@ -349,7 +349,7 @@ export default function SupportHelpWidget({
                   background: 'var(--surface-1)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ECC986', fontWeight: '700', marginBottom: '4px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--vy-accent-hi)', fontWeight: '700', marginBottom: '4px' }}>
                   <Terminal size={12} />
                   <span>Auto-Attached Technical Diagnostics</span>
                 </div>
@@ -376,9 +376,9 @@ export default function SupportHelpWidget({
                         flex: 1,
                         padding: '6px 0',
                         borderRadius: '6px',
-                        border: priority === lvl ? '1px solid #ECC986' : 'var(--border-hairline)',
-                        background: priority === lvl ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                        color: priority === lvl ? '#ECC986' : 'var(--text-secondary)',
+                        border: priority === lvl ? '1px solid var(--vy-accent-hi)' : 'var(--border-hairline)',
+                        background: priority === lvl ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                        color: priority === lvl ? 'var(--vy-accent-hi)' : 'var(--text-secondary)',
                         fontSize: '0.7rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -437,7 +437,7 @@ export default function SupportHelpWidget({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#ECC986',
+                      color: 'var(--vy-accent-hi)',
                       fontSize: '0.72rem',
                       fontWeight: '700',
                       display: 'flex',
@@ -474,7 +474,7 @@ export default function SupportHelpWidget({
                           color: 'var(--text-primary)',
                         }}
                       >
-                        <ImageIcon size={13} color="#ECC986" />
+                        <ImageIcon size={13} color='var(--vy-accent-hi)' />
                         <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {att.fileName}
                         </span>
@@ -492,18 +492,18 @@ export default function SupportHelpWidget({
                   <div
                     onClick={() => fileInputRef.current?.click()}
                     style={{
-                      border: '1px dashed rgba(218, 174, 98, 0.3)',
+                      border: '1px dashed var(--vy-border-accent)',
                       borderRadius: '8px',
                       padding: '12px',
                       textAlign: 'center',
                       fontSize: '0.72rem',
                       color: 'var(--text-tertiary)',
                       cursor: 'pointer',
-                      background: 'rgba(218, 174, 98, 0.04)',
+                      background: 'var(--vy-accent-soft)',
                       transition: 'border-color var(--duration-fast)',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#ECC986')}
-                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.3)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--vy-accent-hi)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-accent)')}
                   >
                     {isUploading ? 'Uploading screenshot...' : '📸 Click to browse or paste screenshot directly (Ctrl+V)'}
                   </div>
@@ -551,7 +551,7 @@ export default function SupportHelpWidget({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span className="tabular-nums" style={{ fontSize: '0.78rem', fontWeight: '800', color: '#ECC986' }}>
+                    <span className="tabular-nums" style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
                       #{t.ticketNumber}
                     </span>
                     <span
@@ -591,7 +591,7 @@ export default function SupportHelpWidget({
                             border: 'var(--border-hairline)',
                             padding: '3px 8px',
                             borderRadius: '4px',
-                            color: '#ECC986',
+                            color: 'var(--vy-accent-hi)',
                             fontSize: '0.68rem',
                             textDecoration: 'none',
                           }}
@@ -623,7 +623,7 @@ export default function SupportHelpWidget({
                   )}
                   {t.adminNotes && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', background: 'rgba(0, 0, 0, 0.25)', padding: '6px 8px', borderRadius: '6px' }}>
-                      <strong style={{ color: '#F8FAFC' }}>Admin Note:</strong> {t.adminNotes}
+                      <strong style={{ color: 'var(--vy-text-primary)' }}>Admin Note:</strong> {t.adminNotes}
                     </div>
                   )}
                   <div className="tabular-nums" style={{ fontSize: '0.65rem', color: 'var(--text-dim)', marginTop: '6px' }}>

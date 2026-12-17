@@ -823,7 +823,7 @@ export default function LeadFinder({
   const locationSuggestions = isIndiaWorkspace ? INDIAN_CITIES : GLOBAL_CITIES;
 
   return (
-    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '22px', background: 'var(--surface-0, #06080D)', minHeight: '100vh', color: '#F8FAFC' }}>
+    <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '22px', background: 'var(--surface-0)', minHeight: '100vh', color: 'var(--vy-text-primary)' }}>
       {/* 1. Header with Branded SaaS Style */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
@@ -849,9 +849,9 @@ export default function LeadFinder({
               fontWeight: '600',
               padding: '3px 10px',
               borderRadius: '999px',
-              background: 'rgba(218, 174, 98, 0.1)',
-              color: '#ECC986',
-              border: '1px solid rgba(218, 174, 98, 0.25)',
+              background: 'var(--vy-accent-soft)',
+              color: 'var(--vy-accent-hi)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -864,16 +864,16 @@ export default function LeadFinder({
               padding: '3px 10px',
               borderRadius: '999px',
               background: 'rgba(168, 85, 247, 0.1)',
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               border: '1px solid rgba(168, 85, 247, 0.25)',
             }}>
               ✨ AI LLM Strategy-Calibrated
             </span>
           </div>
-          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.6rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0, color: '#F8FAFC' }}>
+          <h1 style={{ fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)', fontSize: '1.6rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0, color: 'var(--vy-text-primary)' }}>
             Autonomous Lead Prospecting &amp; Enrichment Engine
           </h1>
-          <p style={{ fontSize: '0.825rem', color: '#94A3B8', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '0.825rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
             AI queries registries, search engines, and social graphs to discover, verify, and ingest high-intent decision-makers based on your crawled ICP.
           </p>
         </div>
@@ -888,9 +888,9 @@ export default function LeadFinder({
               style={{
                 padding: '8px 14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.8rem',
                 fontWeight: '600',
                 cursor: 'pointer',
@@ -908,8 +908,8 @@ export default function LeadFinder({
                   top: '100%',
                   right: 0,
                   marginTop: '6px',
-                  background: '#111114',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  background: 'var(--vy-bg-surface)',
+                  border: '1px solid var(--vy-border-accent)',
                   borderRadius: '10px',
                   padding: '6px',
                   display: 'flex',
@@ -929,7 +929,7 @@ export default function LeadFinder({
                     borderRadius: '6px',
                     background: 'transparent',
                     border: 'none',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.76rem',
                     textAlign: 'left',
                     cursor: isExportingCsv ? 'wait' : 'pointer',
@@ -949,7 +949,7 @@ export default function LeadFinder({
                     borderRadius: '6px',
                     background: 'transparent',
                     border: 'none',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.76rem',
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -970,16 +970,16 @@ export default function LeadFinder({
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 14px rgba(218, 174, 98, 0.25)',
+              boxShadow: '0 4px 14px var(--vy-border-accent)',
             }}
           >
             <Plus size={15} /> Add Lead
@@ -990,9 +990,9 @@ export default function LeadFinder({
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'rgba(218, 174, 98, 0.15)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
-              color: '#ECC986',
+              background: 'var(--vy-accent-soft)',
+              border: '1px solid var(--vy-border-accent)',
+              color: 'var(--vy-accent-hi)',
               fontSize: '0.8rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -1034,8 +1034,8 @@ export default function LeadFinder({
         marginBottom: '2px',
       }}>
         <div style={{
-          background: 'rgba(15, 23, 42, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '10px',
           padding: '12px 16px',
           display: 'flex',
@@ -1043,22 +1043,22 @@ export default function LeadFinder({
           justifyContent: 'space-between',
         }}>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               CRM Verified Leads
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#F8FAFC', marginTop: '2px' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
               {allCurrentLeads.length.toLocaleString()}
             </div>
             <div style={{ fontSize: '0.68rem', color: '#10B981', marginTop: '1px', display: 'flex', alignItems: 'center', gap: '3px' }}>
               <ShieldCheck size={11} /> {allCurrentLeads.filter((l) => l.verificationStatus === 'VERIFIED').length} Mailserver Validated
             </div>
           </div>
-          <Users size={20} color="#ECC986" />
+          <Users size={20} color='var(--vy-accent-hi)' />
         </div>
 
         <div style={{
-          background: 'rgba(15, 23, 42, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '10px',
           padding: '12px 16px',
           display: 'flex',
@@ -1066,13 +1066,13 @@ export default function LeadFinder({
           justifyContent: 'space-between',
         }}>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {isNoPlan ? 'Plan Quota (No Plan)' : `${planInfo.badge} Plan Quota`}
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: isNoPlan ? '#64748B' : '#10B981', marginTop: '2px' }}>
-              {remainingFreeQuota.toLocaleString()} <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: '600' }}>/ {monthlyQuota.toLocaleString()} leads</span>
+            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: isNoPlan ? 'var(--vy-text-tertiary)' : '#10B981', marginTop: '2px' }}>
+              {remainingFreeQuota.toLocaleString()} <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>/ {monthlyQuota.toLocaleString()} leads</span>
             </div>
-            <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '1px' }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', marginTop: '1px' }}>
               {isNoPlan
                 ? `${scrapedThisMonth.toLocaleString()} leads scraped • Funded via Wallet reserve`
                 : `${scrapedThisMonth.toLocaleString()} free credits used (${quotaPercent}%) • ${remainingFreeQuota.toLocaleString()} remaining`}
@@ -1082,8 +1082,8 @@ export default function LeadFinder({
         </div>
 
         <div style={{
-          background: 'rgba(15, 23, 42, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '10px',
           padding: '12px 16px',
           display: 'flex',
@@ -1091,22 +1091,22 @@ export default function LeadFinder({
           justifyContent: 'space-between',
         }}>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               LLM Fit Conviction
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>
               94.8%
             </div>
-            <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '1px' }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', marginTop: '1px' }}>
               ICP Persona Matrix Calibrated
             </div>
           </div>
-          <Target size={20} color="#ECC986" />
+          <Target size={20} color='var(--vy-accent-hi)' />
         </div>
 
         <div style={{
-          background: 'rgba(15, 23, 42, 0.7)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '10px',
           padding: '12px 16px',
           display: 'flex',
@@ -1114,13 +1114,13 @@ export default function LeadFinder({
           justifyContent: 'space-between',
         }}>
           <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Wallet Reserve
             </div>
             <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#FBBF24', marginTop: '2px' }}>
               {currency === 'INR' ? `₹${walletBalanceINR.toLocaleString('en-IN')}` : `$${walletBalanceUSD.toFixed(2)}`}
             </div>
-            <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '1px' }}>
+            <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', marginTop: '1px' }}>
               Standby for extra volume scrapes
             </div>
           </div>
@@ -1132,8 +1132,8 @@ export default function LeadFinder({
       <div style={{
         padding: '16px 20px',
         borderRadius: '14px',
-        background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.07) 0%, rgba(15, 23, 42, 0.88) 100%)',
-        border: '1px solid rgba(218, 174, 98, 0.28)',
+        background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-bg-glass) 100%)',
+        border: '1px solid var(--vy-border-accent)',
         boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25)',
       }}>
         {/* Card Header with ICP Summary */}
@@ -1143,7 +1143,7 @@ export default function LeadFinder({
               width: '32px',
               height: '32px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+              background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1155,22 +1155,22 @@ export default function LeadFinder({
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.98rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <span style={{ fontSize: '0.98rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Launch Autonomous Territory Prospecting
                 </span>
                 <span style={{
                   fontSize: '0.675rem',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  background: 'rgba(218, 174, 98, 0.15)',
-                  color: '#ECC986',
-                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  background: 'var(--vy-accent-soft)',
+                  color: 'var(--vy-accent-hi)',
+                  border: '1px solid var(--vy-border-accent)',
                   fontWeight: '700',
                 }}>
                   ✨ AI ICP: {currentBusinessName} ({currentCategory})
                 </span>
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                 Extract verified decision-makers across target territories with authentic 10-digit mobile numbers &amp; DNS MX validation.
               </div>
             </div>
@@ -1178,16 +1178,16 @@ export default function LeadFinder({
 
           {/* Decision Makers Chips */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.675rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Target Buyer Segments:</span>
+            <span style={{ fontSize: '0.675rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase' }}>Target Buyer Segments:</span>
             {aiDecisionMakers.slice(0, 3).map((dm, idx) => (
               <span
                 key={idx}
                 style={{
                   fontSize: '0.675rem',
                   fontWeight: '600',
-                  color: '#CBD5E1',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  color: 'var(--vy-text-secondary)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   padding: '2px 7px',
                   borderRadius: '5px',
                 }}
@@ -1208,7 +1208,7 @@ export default function LeadFinder({
         }}>
           {/* Territory Input */}
           <div>
-            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontWeight: '600' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontWeight: '600' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <MapPin size={12} color="#10B981" /> Target Geographic Territories ({selectedLocations.length} active)
               </span>
@@ -1232,9 +1232,9 @@ export default function LeadFinder({
                     paddingLeft: '34px',
                     width: '100%',
                     fontSize: '0.825rem',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     background: 'rgba(0, 0, 0, 0.4)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     outline: 'none',
                   }}
@@ -1262,8 +1262,8 @@ export default function LeadFinder({
 
           {/* Optional Niche */}
           <div>
-            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
-              <Sparkles size={12} color="#DAAE62" /> Optional Niche / Focus
+            <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
+              <Sparkles size={12} color='var(--vy-accent-primary)' /> Optional Niche / Focus
             </label>
             <input
               type="text"
@@ -1275,9 +1275,9 @@ export default function LeadFinder({
                 padding: '0 12px',
                 width: '100%',
                 fontSize: '0.825rem',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 background: 'rgba(0, 0, 0, 0.4)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 outline: 'none',
               }}
@@ -1286,11 +1286,11 @@ export default function LeadFinder({
 
           {/* Required Channels & Enrichment Scope */}
           <div>
-            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontWeight: '600' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px', fontWeight: '600' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Sliders size={12} color="#ECC986" /> Required Channels
+                <Sliders size={12} color='var(--vy-accent-hi)' /> Required Channels
               </span>
-              <span style={{ fontSize: '0.68rem', color: '#ECC986', fontWeight: '700' }}>
+              <span style={{ fontSize: '0.68rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                 {currency === 'INR' ? `₹${currentTier.rateINR.toFixed(2)}` : `$${currentTier.rateUSD.toFixed(2)}`}/lead
               </span>
             </label>
@@ -1303,9 +1303,9 @@ export default function LeadFinder({
                 cursor: 'pointer',
                 width: '100%',
                 fontSize: '0.78rem',
-                color: '#F8FAFC',
-                background: 'rgba(15, 23, 42, 0.95)',
-                border: '1px solid rgba(218, 174, 98, 0.35)',
+                color: 'var(--vy-text-primary)',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-accent)',
                 borderRadius: '8px',
                 outline: 'none',
               }}
@@ -1318,7 +1318,7 @@ export default function LeadFinder({
 
           {/* Batch Volume */}
           <div>
-            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'block', marginBottom: '5px', fontWeight: '600' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '5px', fontWeight: '600' }}>
               Batch Volume
             </label>
             <select
@@ -1330,9 +1330,9 @@ export default function LeadFinder({
                 cursor: 'pointer',
                 width: '100%',
                 fontSize: '0.8rem',
-                color: '#F8FAFC',
-                background: 'rgba(15, 23, 42, 0.95)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                color: 'var(--vy-text-primary)',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 outline: 'none',
               }}
@@ -1346,7 +1346,7 @@ export default function LeadFinder({
 
           {/* Direct Corporate Emails Toggle */}
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <label style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
+            <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '5px', fontWeight: '600' }}>
               <ShieldCheck size={12} color="#22C58B" /> Quality Gate
             </label>
             <button
@@ -1356,9 +1356,9 @@ export default function LeadFinder({
                 height: '38px',
                 padding: '0 12px',
                 borderRadius: '8px',
-                background: directCorporateOnly ? 'rgba(34, 197, 139, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                border: directCorporateOnly ? '1px solid #22C58B' : '1px solid rgba(255, 255, 255, 0.1)',
-                color: directCorporateOnly ? '#22C58B' : '#94A3B8',
+                background: directCorporateOnly ? 'rgba(34, 197, 139, 0.15)' : 'var(--vy-bg-subtle)',
+                border: directCorporateOnly ? '1px solid #22C58B' : '1px solid var(--vy-border-subtle)',
+                color: directCorporateOnly ? '#22C58B' : 'var(--vy-text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -1382,7 +1382,7 @@ export default function LeadFinder({
                 height: '38px',
                 padding: '0 20px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                 border: 'none',
                 color: '#021C11',
                 fontWeight: '800',
@@ -1436,7 +1436,7 @@ export default function LeadFinder({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#94A3B8',
+                  color: 'var(--vy-text-secondary)',
                   cursor: 'pointer',
                   fontSize: '0.72rem',
                   padding: 0,
@@ -1448,7 +1448,7 @@ export default function LeadFinder({
             </span>
           ))}
 
-          <span style={{ fontSize: '0.68rem', color: '#64748B', marginLeft: '6px' }}>Presets:</span>
+          <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', marginLeft: '6px' }}>Presets:</span>
           {locationSuggestions.slice(0, 5).map((loc, idx) => {
             const isSelected = selectedLocations.includes(loc);
             if (isSelected) return null;
@@ -1460,9 +1460,9 @@ export default function LeadFinder({
                 style={{
                   padding: '2px 8px',
                   borderRadius: '5px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  color: '#94A3B8',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.69rem',
                   cursor: 'pointer',
                 }}
@@ -1482,12 +1482,12 @@ export default function LeadFinder({
             ? 'rgba(16, 185, 129, 0.05)'
             : freeBatch > 0
             ? 'rgba(245, 158, 11, 0.06)'
-            : 'rgba(218, 174, 98, 0.06)',
+            : 'var(--vy-accent-soft)',
           border: overageBatch === 0
             ? '1px solid rgba(16, 185, 129, 0.18)'
             : freeBatch > 0
             ? '1px solid rgba(245, 158, 11, 0.25)'
-            : '1px solid rgba(218, 174, 98, 0.25)',
+            : '1px solid var(--vy-border-accent)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -1495,12 +1495,12 @@ export default function LeadFinder({
           gap: '8px',
           fontSize: '0.73rem',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#E2E8F0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--vy-text-primary)' }}>
             {overageBatch === 0 ? (
               <>
                 <CheckCircle2 size={13} color="#10B981" />
                 <strong style={{ color: '#34D399' }}>✓ 100% Free with {planInfo.name}</strong>
-                <span style={{ color: '#94A3B8' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>
                   ({limit} leads covered by remaining monthly plan allowance).
                 </span>
               </>
@@ -1508,21 +1508,21 @@ export default function LeadFinder({
               <>
                 <Zap size={13} color="#F59E0B" />
                 <strong style={{ color: '#FBBF24' }}>⚡ Split Billing ({planInfo.badge} + Wallet)</strong>
-                <span style={{ color: '#CBD5E1' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>
                   {freeBatch} covered by plan quota • {overageBatch} billable leads from Wallet ({currency === 'INR' ? `₹${overageCostINR}` : `$${overageCostUSD}`} at {currency === 'INR' ? `₹${RATE_PER_LEAD_INR}` : `$${RATE_PER_LEAD_USD}`}/lead).
                 </span>
               </>
             ) : (
               <>
-                <CreditCard size={13} color="#ECC986" />
-                <strong style={{ color: '#ECC986' }}>💳 Paid Volume Batch ({isNoPlan ? 'No Plan Active' : 'Quota Exhausted'})</strong>
-                <span style={{ color: '#CBD5E1' }}>
+                <CreditCard size={13} color='var(--vy-accent-hi)' />
+                <strong style={{ color: 'var(--vy-accent-hi)' }}>💳 Paid Volume Batch ({isNoPlan ? 'No Plan Active' : 'Quota Exhausted'})</strong>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>
                   {limit} leads debited from Wallet ({currency === 'INR' ? `₹${overageCostINR}` : `$${overageCostUSD}`} at {currency === 'INR' ? `₹${RATE_PER_LEAD_INR}` : `$${RATE_PER_LEAD_USD}`}/lead).
                 </span>
               </>
             )}
           </div>
-          <div style={{ color: '#94A3B8' }}>
+          <div style={{ color: 'var(--vy-text-secondary)' }}>
             Wallet Reserve: <strong style={{ color: (walletBalanceINR >= overageCostINR || walletBalanceUSD >= parseFloat(overageCostUSD)) ? '#10B981' : '#EF4444' }}>
               {currency === 'INR' ? `₹${walletBalanceINR.toLocaleString('en-IN')}` : `$${walletBalanceUSD.toFixed(2)}`}
             </strong>
@@ -1535,7 +1535,7 @@ export default function LeadFinder({
             marginTop: '12px',
             padding: '12px 16px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, rgba(16, 185, 129, 0.08) 100%)',
             border: '1px solid rgba(16, 185, 129, 0.28)',
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '10px' }}>
@@ -1551,13 +1551,13 @@ export default function LeadFinder({
                       background: isPassed
                         ? 'rgba(16, 185, 129, 0.15)'
                         : isCurrent
-                        ? 'rgba(218, 174, 98, 0.15)'
-                        : 'rgba(255, 255, 255, 0.02)',
+                        ? 'var(--vy-accent-soft)'
+                        : 'var(--vy-bg-subtle)',
                       border: isPassed
                         ? '1px solid rgba(16, 185, 129, 0.35)'
                         : isCurrent
-                        ? '1px solid rgba(218, 174, 98, 0.35)'
-                        : '1px solid rgba(255, 255, 255, 0.05)',
+                        ? '1px solid var(--vy-border-accent)'
+                        : '1px solid var(--vy-bg-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '6px',
@@ -1566,14 +1566,14 @@ export default function LeadFinder({
                     {isPassed ? (
                       <CheckCircle2 size={13} color="#10B981" />
                     ) : isCurrent ? (
-                      <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#DAAE62' }} />
+                      <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: 'var(--vy-accent-primary)' }} />
                     ) : (
-                      <span style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: '700' }}>{step.id}</span>
+                      <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', fontWeight: '700' }}>{step.id}</span>
                     )}
                     <span style={{
                       fontSize: '0.68rem',
                       fontWeight: isPassed || isCurrent ? '600' : '400',
-                      color: isPassed ? '#34D399' : isCurrent ? '#ECC986' : '#94A3B8',
+                      color: isPassed ? '#34D399' : isCurrent ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     }}>
                       {step.label}
                     </span>
@@ -1583,18 +1583,18 @@ export default function LeadFinder({
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <span style={{ fontSize: '0.76rem', color: '#F8FAFC', fontWeight: '500' }}>
+              <span style={{ fontSize: '0.76rem', color: 'var(--vy-text-primary)', fontWeight: '500' }}>
                 {progressData.message || 'Executing autonomous multi-source search and verification...'}
               </span>
               <span style={{ fontSize: '0.76rem', fontWeight: '700', color: '#10B981' }}>
                 {progressData.percent}%
               </span>
             </div>
-            <div style={{ width: '100%', height: '5px', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: '5px', borderRadius: '999px', background: 'var(--vy-border-subtle)', overflow: 'hidden' }}>
               <div style={{
                 width: `${progressData.percent}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #DAAE62 0%, #10B981 100%)',
+                background: 'linear-gradient(90deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                 transition: 'width 0.3s ease',
               }} />
             </div>
@@ -1607,15 +1607,15 @@ export default function LeadFinder({
             marginTop: '12px',
             borderRadius: '10px',
             background: 'rgba(3, 7, 18, 0.95)',
-            border: '1px solid rgba(218, 174, 98, 0.35)',
+            border: '1px solid var(--vy-border-accent)',
             padding: '12px 16px',
             fontFamily: 'monospace',
             boxShadow: 'inset 0 2px 10px rgba(0, 0, 0, 0.6)',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="pulse-emerald" />
-                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#ECC986', letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: '800', color: 'var(--vy-accent-hi)', letterSpacing: '0.04em' }}>
                   VYUHOX AUTONOMOUS LEAD ROUTING TERMINAL
                 </span>
               </div>
@@ -1627,9 +1627,9 @@ export default function LeadFinder({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '140px', overflowY: 'auto' }}>
               {aiReasoningSteps.map((step, idx) => (
                 <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.72rem', lineHeight: '1.4' }}>
-                  <span style={{ color: '#64748B', flexShrink: 0 }}>[{step.time || 'NOW'}]</span>
+                  <span style={{ color: 'var(--vy-text-tertiary)', flexShrink: 0 }}>[{step.time || 'NOW'}]</span>
                   <span style={{
-                    color: step.step === 'BRAIN' ? '#DAAE62' : step.step === 'ROUTING' ? '#ECC986' : '#34D399',
+                    color: step.step === 'BRAIN' ? 'var(--vy-accent-primary)' : step.step === 'ROUTING' ? 'var(--vy-accent-hi)' : '#34D399',
                     fontWeight: '600',
                   }}>
                     {step.message}
@@ -1637,8 +1637,8 @@ export default function LeadFinder({
                 </div>
               ))}
               {isScraping && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: '#94A3B8' }}>
-                  <RefreshCw size={11} className="spin-animation" color="#DAAE62" />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
+                  <RefreshCw size={11} className="spin-animation" color='var(--vy-accent-primary)' />
                   <span>Harvesting &amp; executing waterfall clean...</span>
                 </div>
               )}
@@ -1651,8 +1651,8 @@ export default function LeadFinder({
       <div
         id="crm-leads-card-section"
         style={{
-          background: 'rgba(15, 23, 42, 0.75)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '16px',
           overflow: 'hidden',
           backdropFilter: 'blur(10px)',
@@ -1665,7 +1665,7 @@ export default function LeadFinder({
         {/* Card Header for Verified Leads Table */}
         <div style={{
           padding: '14px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -1688,7 +1688,7 @@ export default function LeadFinder({
               <Users size={16} />
             </div>
             <div>
-              <div style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 Verified Leads &amp; Client Directory
                 <span style={{
                   fontSize: '0.685rem',
@@ -1705,15 +1705,15 @@ export default function LeadFinder({
                   fontSize: '0.685rem',
                   padding: '2px 8px',
                   borderRadius: '999px',
-                  background: 'rgba(218, 174, 98, 0.15)',
-                  color: '#ECC986',
-                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  background: 'var(--vy-accent-soft)',
+                  color: 'var(--vy-accent-hi)',
+                  border: '1px solid var(--vy-border-accent)',
                   fontWeight: '600',
                 }}>
                   50 Clients per page
                 </span>
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                 Authenticated decision-makers with TRAI-compliant 10-digit mobile numbers &amp; live DNS MX mailservers.
               </div>
             </div>
@@ -1730,9 +1730,9 @@ export default function LeadFinder({
                 gap: '5px',
                 padding: '6px 12px',
                 borderRadius: '7px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: 'pointer',
@@ -1746,9 +1746,9 @@ export default function LeadFinder({
               style={{
                 padding: '6px 12px',
                 borderRadius: '7px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: isExportingCsv ? 'wait' : 'pointer',
@@ -1766,7 +1766,7 @@ export default function LeadFinder({
               style={{
                 padding: '6px 14px',
                 borderRadius: '7px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                 border: 'none',
                 color: '#021C11',
                 fontSize: '0.75rem',
@@ -1785,15 +1785,15 @@ export default function LeadFinder({
         {selectedLeadIds.length > 0 && (
           <div style={{
             padding: '12px 20px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15), rgba(16, 185, 129, 0.15))',
-            borderBottom: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'linear-gradient(135deg, var(--vy-accent-soft), rgba(16, 185, 129, 0.15))',
+            borderBottom: '1px solid var(--vy-border-accent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '10px',
           }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#F8FAFC' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
               🎯 {selectedLeadIds.length} Verified Leads Selected
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -1802,16 +1802,16 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  background: 'linear-gradient(135deg, #ECC986, #DAAE62)',
+                  background: 'var(--vy-cta-gradient)',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.74rem',
                   fontWeight: '700',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 2px 8px rgba(218, 174, 98, 0.3)',
+                  boxShadow: '0 2px 8px var(--vy-border-accent)',
                 }}
               >
                 <Send size={13} /> Approve &amp; Send Selected ({selectedLeadIds.length})
@@ -1822,9 +1822,9 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(218, 174, 98, 0.15)',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
-                  color: '#ECC986',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  color: 'var(--vy-accent-hi)',
                   fontSize: '0.74rem',
                   fontWeight: '600',
                   cursor: isGeneratingAllScripts ? 'wait' : 'pointer',
@@ -1840,8 +1840,8 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-strong)',
                   color: '#10B981',
                   fontSize: '0.74rem',
                   fontWeight: '600',
@@ -1875,7 +1875,7 @@ export default function LeadFinder({
         {/* Filter Strip */}
         <div style={{
           padding: '16px 20px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -1884,7 +1884,7 @@ export default function LeadFinder({
         }}>
           {/* Search box */}
           <div style={{ position: 'relative', flex: 1, minWidth: '240px' }}>
-            <Search size={15} color="#64748B" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+            <Search size={15} color='var(--vy-text-tertiary)' style={{ position: 'absolute', left: '12px', top: '12px' }} />
             <input
               type="text"
               value={searchTerm}
@@ -1895,10 +1895,10 @@ export default function LeadFinder({
                 height: '38px',
                 paddingLeft: '36px',
                 background: 'rgba(0, 0, 0, 0.35)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 fontSize: '0.825rem',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 outline: 'none',
               }}
             />
@@ -1914,9 +1914,9 @@ export default function LeadFinder({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '7px',
-                  border: stageFilter === stage ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
-                  background: stageFilter === stage ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-                  color: stageFilter === stage ? '#ECC986' : '#94A3B8',
+                  border: stageFilter === stage ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                  background: stageFilter === stage ? 'var(--vy-accent-soft)' : 'transparent',
+                  color: stageFilter === stage ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.74rem',
                   fontWeight: stageFilter === stage ? '700' : '500',
                   cursor: 'pointer',
@@ -1930,7 +1930,7 @@ export default function LeadFinder({
 
           {/* Min Score Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.72rem', color: '#94A3B8', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', whiteSpace: 'nowrap' }}>
               Min Fit: <strong>{minScore}</strong>
             </span>
             <input
@@ -1940,7 +1940,7 @@ export default function LeadFinder({
               step="5"
               value={minScore}
               onChange={(e) => setMinScore(parseInt(e.target.value))}
-              style={{ width: '80px', accentColor: '#DAAE62' }}
+              style={{ width: '80px', accentColor: 'var(--vy-accent-primary)' }}
             />
           </div>
 
@@ -1968,9 +1968,9 @@ export default function LeadFinder({
                 gap: '5px',
                 padding: '6px 11px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.72rem',
                 fontWeight: '600',
                 cursor: 'pointer',
@@ -1992,7 +1992,7 @@ export default function LeadFinder({
             maxHeight: '820px',
             position: 'relative',
             scrollbarWidth: 'thin',
-            scrollbarColor: 'rgba(16, 185, 129, 0.4) rgba(15, 23, 42, 0.6)',
+            scrollbarColor: 'rgba(16, 185, 129, 0.4) var(--vy-bg-glass)',
           }}
         >
           <table className="table-dense-container" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8125rem' }}>
@@ -2029,13 +2029,13 @@ export default function LeadFinder({
             <tbody>
               {filteredLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={11} style={{ padding: '54px', textAlign: 'center', color: '#64748B' }}>
+                  <td colSpan={11} style={{ padding: '54px', textAlign: 'center', color: 'var(--vy-text-tertiary)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-                      <Building2 size={36} color="#475569" />
-                      <div style={{ fontSize: '0.9rem', color: '#E2E8F0', fontWeight: '600' }}>
+                      <Building2 size={36} color='var(--vy-text-tertiary)' />
+                      <div style={{ fontSize: '0.9rem', color: 'var(--vy-text-primary)', fontWeight: '600' }}>
                         No verified leads in workspace CRM yet
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
                         Enter your target territory above (e.g. "San Francisco, CA" or "Bengaluru, India"), then click "Run AI Scraper".
                       </div>
                     </div>
@@ -2053,7 +2053,7 @@ export default function LeadFinder({
                         className={`grid-row-interactive ${isChecked ? 'table-row-selected' : ''}`}
                         style={{
                           borderBottom: 'var(--border-hairline)',
-                          background: isChecked ? 'rgba(218, 174, 98, 0.08)' : 'transparent',
+                          background: isChecked ? 'var(--vy-accent-soft)' : 'transparent',
                           transition: 'background var(--duration-fast) var(--ease-spring)',
                           cursor: 'pointer',
                         }}
@@ -2069,7 +2069,7 @@ export default function LeadFinder({
                         </td>
 
                         {/* Numbering */}
-                        <td className="tabular-nums" style={{ padding: '8px 8px', textAlign: 'center', color: '#64748B', fontWeight: '700', fontSize: '0.72rem' }}>
+                        <td className="tabular-nums" style={{ padding: '8px 8px', textAlign: 'center', color: 'var(--vy-text-tertiary)', fontWeight: '700', fontSize: '0.72rem' }}>
                           {startIndex + idx + 1}
                         </td>
 
@@ -2080,19 +2080,19 @@ export default function LeadFinder({
                               width: '28px',
                               height: '28px',
                               borderRadius: '7px',
-                              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25), rgba(16, 185, 129, 0.25))',
+                              background: 'linear-gradient(135deg, var(--vy-border-accent), rgba(16, 185, 129, 0.25))',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              color: '#ECC986',
+                              color: 'var(--vy-accent-hi)',
                               fontWeight: '700',
                               fontSize: '0.78rem',
                             }}>
                               {lead.name ? lead.name.substring(0, 1) : 'L'}
                             </div>
                             <div>
-                              <div style={{ fontWeight: '600', color: '#EDEDED', fontSize: '0.8125rem' }}>{lead.name}</div>
-                              <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '500' }}>
+                              <div style={{ fontWeight: '600', color: 'var(--vy-text-primary)', fontSize: '0.8125rem' }}>{lead.name}</div>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', fontWeight: '500' }}>
                                 {lead.title || 'Decision Maker'}
                               </div>
                             </div>
@@ -2102,7 +2102,7 @@ export default function LeadFinder({
                         {/* Company & Domain */}
                         <td style={{ padding: '8px 12px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <div style={{ fontWeight: '600', color: '#E2E8F0', fontSize: '0.8125rem' }}>{lead.company || 'Enterprise'}</div>
+                            <div style={{ fontWeight: '600', color: 'var(--vy-text-primary)', fontSize: '0.8125rem' }}>{lead.company || 'Enterprise'}</div>
                           </div>
                           {lead.website && (
                             <a
@@ -2111,7 +2111,7 @@ export default function LeadFinder({
                               rel="noreferrer"
                               style={{
                                 fontSize: '0.68rem',
-                                color: '#DAAE62',
+                                color: 'var(--vy-accent-primary)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '3px',
@@ -2127,7 +2127,7 @@ export default function LeadFinder({
                         {/* Verified Email & Live MX */}
                         <td style={{ padding: '8px 12px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span style={{ color: '#F8FAFC', fontWeight: '500', fontSize: '0.78rem' }}>{lead.email}</span>
+                            <span style={{ color: 'var(--vy-text-primary)', fontWeight: '500', fontSize: '0.78rem' }}>{lead.email}</span>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px', flexWrap: 'wrap' }}>
                             {lead.emailType && (
@@ -2136,9 +2136,9 @@ export default function LeadFinder({
                                   fontSize: '0.6rem',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  background: lead.emailType === 'DIRECT_CORPORATE' ? 'rgba(34, 197, 139, 0.15)' : 'rgba(218, 174, 98, 0.15)',
-                                  color: lead.emailType === 'DIRECT_CORPORATE' ? '#22C58B' : '#DAAE62',
-                                  border: lead.emailType === 'DIRECT_CORPORATE' ? '1px solid rgba(34, 197, 139, 0.3)' : '1px solid rgba(218, 174, 98, 0.3)',
+                                  background: lead.emailType === 'DIRECT_CORPORATE' ? 'rgba(34, 197, 139, 0.15)' : 'var(--vy-accent-soft)',
+                                  color: lead.emailType === 'DIRECT_CORPORATE' ? '#22C58B' : 'var(--vy-accent-primary)',
+                                  border: lead.emailType === 'DIRECT_CORPORATE' ? '1px solid rgba(34, 197, 139, 0.3)' : '1px solid var(--vy-border-accent)',
                                   fontWeight: '700',
                                 }}
                               >
@@ -2151,9 +2151,9 @@ export default function LeadFinder({
                                   fontSize: '0.6rem',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  background: 'rgba(218, 174, 98, 0.12)',
-                                  color: '#ECC986',
-                                  border: '1px solid rgba(218, 174, 98, 0.28)',
+                                  background: 'var(--vy-accent-soft)',
+                                  color: 'var(--vy-accent-hi)',
+                                  border: '1px solid var(--vy-border-accent)',
                                   fontWeight: '700',
                                 }}
                               >
@@ -2176,9 +2176,9 @@ export default function LeadFinder({
                                   fontSize: '0.6rem',
                                   padding: '1px 5px',
                                   borderRadius: '4px',
-                                  background: 'rgba(218, 174, 98, 0.12)',
-                                  color: '#ECC986',
-                                  border: '1px solid rgba(218, 174, 98, 0.28)',
+                                  background: 'var(--vy-accent-soft)',
+                                  color: 'var(--vy-accent-hi)',
+                                  border: '1px solid var(--vy-border-accent)',
                                   cursor: 'help',
                                   fontWeight: '600',
                                 }}
@@ -2187,7 +2187,7 @@ export default function LeadFinder({
                               </span>
                             )}
                             {lead.mxHost && (
-                              <span style={{ fontSize: '0.65rem', color: '#64748B' }}>
+                              <span style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)' }}>
                                 ({lead.mxHost.split('.')[0]})
                               </span>
                             )}
@@ -2197,7 +2197,7 @@ export default function LeadFinder({
                         {/* Phone & Location */}
                         <td style={{ padding: '8px 12px' }}>
                           <div className="tabular-nums" style={{
-                            color: lead.phone ? '#10B981' : '#64748B',
+                            color: lead.phone ? '#10B981' : 'var(--vy-text-tertiary)',
                             fontWeight: '600',
                             display: 'flex',
                             alignItems: 'center',
@@ -2262,8 +2262,8 @@ export default function LeadFinder({
                             )}
                           </div>
                           {lead.location && (
-                            <div style={{ fontSize: '0.685rem', color: '#94A3B8', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                              <MapPin size={10} color="#64748B" /> {lead.location}
+                            <div style={{ fontSize: '0.685rem', color: 'var(--vy-text-secondary)', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                              <MapPin size={10} color='var(--vy-text-tertiary)' /> {lead.location}
                             </div>
                           )}
                         </td>
@@ -2275,19 +2275,19 @@ export default function LeadFinder({
                               width: '42px',
                               height: '5px',
                               borderRadius: '999px',
-                              background: 'rgba(255, 255, 255, 0.1)',
+                              background: 'var(--vy-border-subtle)',
                               overflow: 'hidden',
                             }}>
                               <div style={{
                                 width: `${lead.score}%`,
                                 height: '100%',
-                                background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? '#DAAE62' : '#F59E0B',
+                                background: lead.score >= 80 ? '#10B981' : lead.score >= 60 ? 'var(--vy-accent-primary)' : '#F59E0B',
                               }} />
                             </div>
                             <span style={{
                               fontSize: '0.74rem',
                               fontWeight: '700',
-                              color: lead.score >= 80 ? '#34D399' : '#ECC986',
+                              color: lead.score >= 80 ? '#34D399' : 'var(--vy-accent-hi)',
                             }}>
                               {lead.score}
                             </span>
@@ -2300,9 +2300,9 @@ export default function LeadFinder({
                             value={lead.stage}
                             onChange={(e) => handleStageChange(lead._id, e.target.value)}
                             style={{
-                              background: 'rgba(15, 23, 42, 0.9)',
-                              border: '1px solid rgba(255, 255, 255, 0.1)',
-                              color: '#F8FAFC',
+                              background: 'var(--vy-bg-glass)',
+                              border: '1px solid var(--vy-border-subtle)',
+                              color: 'var(--vy-text-primary)',
                               borderRadius: '6px',
                               padding: '4px 8px',
                               fontSize: '0.74rem',
@@ -2360,7 +2360,7 @@ export default function LeadFinder({
                               padding: '3px 8px',
                               borderRadius: '6px',
                               background: 'rgba(148, 163, 184, 0.12)',
-                              color: '#94A3B8',
+                              color: 'var(--vy-text-secondary)',
                               border: '1px solid rgba(148, 163, 184, 0.25)',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -2376,7 +2376,7 @@ export default function LeadFinder({
                         <td style={{ padding: '14px 16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             {lead.email && (
-                              <a href={`mailto:${lead.email}`} title={`Email: ${lead.email}`} style={{ color: '#ECC986' }}>
+                              <a href={`mailto:${lead.email}`} title={`Email: ${lead.email}`} style={{ color: 'var(--vy-accent-hi)' }}>
                                 <Mail size={14} />
                               </a>
                             )}
@@ -2446,7 +2446,7 @@ export default function LeadFinder({
                                 borderRadius: '6px',
                                 background: 'rgba(168, 85, 247, 0.12)',
                                 border: '1px solid rgba(168, 85, 247, 0.28)',
-                                color: '#ECC986',
+                                color: 'var(--vy-accent-hi)',
                                 fontSize: '0.72rem',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -2464,9 +2464,9 @@ export default function LeadFinder({
                               style={{
                                 padding: '5px 10px',
                                 borderRadius: '6px',
-                                background: lead.metadata?.outreachStatus === 'SENT' ? 'rgba(16, 185, 129, 0.15)' : 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
-                                border: lead.metadata?.outreachStatus === 'SENT' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(218, 174, 98, 0.4)',
-                                color: lead.metadata?.outreachStatus === 'SENT' ? '#34D399' : '#ECC986',
+                                background: lead.metadata?.outreachStatus === 'SENT' ? 'rgba(16, 185, 129, 0.15)' : 'linear-gradient(135deg, var(--vy-accent-soft), rgba(16, 185, 129, 0.2))',
+                                border: lead.metadata?.outreachStatus === 'SENT' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid var(--vy-border-accent)',
+                                color: lead.metadata?.outreachStatus === 'SENT' ? '#34D399' : 'var(--vy-accent-hi)',
                                 fontSize: '0.72rem',
                                 fontWeight: '700',
                                 display: 'flex',
@@ -2484,9 +2484,9 @@ export default function LeadFinder({
                               style={{
                                 padding: '5px 8px',
                                 borderRadius: '6px',
-                                background: 'rgba(218, 174, 98, 0.1)',
-                                border: '1px solid rgba(218, 174, 98, 0.25)',
-                                color: '#ECC986',
+                                background: 'var(--vy-accent-soft)',
+                                border: '1px solid var(--vy-border-accent)',
+                                color: 'var(--vy-accent-hi)',
                                 fontSize: '0.72rem',
                                 fontWeight: '600',
                                 display: 'flex',
@@ -2505,8 +2505,8 @@ export default function LeadFinder({
                                 width: '28px',
                                 height: '28px',
                                 borderRadius: '6px',
-                                background: isNotesExpanded ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                                border: '1px solid rgba(255, 255, 255, 0.08)',
+                                background: isNotesExpanded ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                                border: '1px solid var(--vy-border-subtle)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -2514,7 +2514,7 @@ export default function LeadFinder({
                               }}
                               title="View Strategy Outreach Pitch"
                             >
-                              <Info size={13} color={isNotesExpanded ? '#ECC986' : '#94A3B8'} />
+                              <Info size={13} color={isNotesExpanded ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)'} />
                             </button>
                             <button
                               onClick={() => handleDeleteLead(lead._id)}
@@ -2539,20 +2539,20 @@ export default function LeadFinder({
 
                       {/* Expanded Strategy Notes Row */}
                       {isNotesExpanded && (
-                        <tr style={{ background: 'rgba(218, 174, 98, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                        <tr style={{ background: 'var(--vy-accent-soft)', borderBottom: '1px solid var(--vy-bg-subtle)' }}>
                           <td colSpan={11} style={{ padding: '14px 20px' }}>
                             <div style={{
                               display: 'flex',
                               flexDirection: 'column',
                               gap: '12px',
                               fontSize: '0.785rem',
-                              color: '#CBD5E1',
+                              color: 'var(--vy-text-secondary)',
                               lineHeight: '1.5',
                             }}>
                               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                                <Zap size={14} color="#DAAE62" style={{ flexShrink: 0, marginTop: '2px' }} />
+                                <Zap size={14} color='var(--vy-accent-primary)' style={{ flexShrink: 0, marginTop: '2px' }} />
                                 <div>
-                                  <span style={{ color: '#ECC986', fontWeight: '700' }}>Strategy-Calibrated Pitch Angle: </span>
+                                  <span style={{ color: 'var(--vy-accent-hi)', fontWeight: '700' }}>Strategy-Calibrated Pitch Angle: </span>
                                   {lead.notes || 'No specific outreach memo generated.'}
                                 </div>
                               </div>
@@ -2563,13 +2563,13 @@ export default function LeadFinder({
                                   marginTop: '4px',
                                   padding: '12px 16px',
                                   borderRadius: '8px',
-                                  background: 'rgba(15, 23, 42, 0.7)',
-                                  border: '1px solid rgba(218, 174, 98, 0.25)',
+                                  background: 'var(--vy-bg-glass)',
+                                  border: '1px solid var(--vy-border-accent)',
                                 }}>
                                   <div style={{
                                     fontSize: '0.72rem',
                                     fontWeight: '800',
-                                    color: '#ECC986',
+                                    color: 'var(--vy-accent-hi)',
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.04em',
                                     marginBottom: '8px',
@@ -2577,7 +2577,7 @@ export default function LeadFinder({
                                     alignItems: 'center',
                                     gap: '6px',
                                   }}>
-                                    <Globe size={13} color="#ECC986" /> All Available Contact Desks Discovered On Website ({lead.metadata.allDiscoveredContacts.length})
+                                    <Globe size={13} color='var(--vy-accent-hi)' /> All Available Contact Desks Discovered On Website ({lead.metadata.allDiscoveredContacts.length})
                                   </div>
                                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '8px' }}>
                                     {lead.metadata.allDiscoveredContacts.map((c, cIdx) => (
@@ -2588,20 +2588,20 @@ export default function LeadFinder({
                                           alignItems: 'center',
                                           justifyContent: 'space-between',
                                           padding: '6px 10px',
-                                          background: c.isPrimary ? 'rgba(218, 174, 98, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                                          background: c.isPrimary ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
                                           borderRadius: '6px',
-                                          border: c.isPrimary ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid rgba(255, 255, 255, 0.06)',
+                                          border: c.isPrimary ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
                                           fontSize: '0.75rem',
                                         }}
                                       >
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                          {c.type === 'EMAIL' ? <Mail size={12} color="#ECC986" /> : <Phone size={12} color="#10B981" />}
-                                          <span style={{ color: '#F1F5F9', fontWeight: '600' }}>{c.value}</span>
+                                          {c.type === 'EMAIL' ? <Mail size={12} color='var(--vy-accent-hi)' /> : <Phone size={12} color="#10B981" />}
+                                          <span style={{ color: 'var(--vy-text-primary)', fontWeight: '600' }}>{c.value}</span>
                                         </div>
                                         <span style={{
                                           fontSize: '0.66rem',
-                                          color: c.isPrimary ? '#ECC986' : '#94A3B8',
-                                          background: c.isPrimary ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+                                          color: c.isPrimary ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
+                                          background: c.isPrimary ? 'var(--vy-accent-soft)' : 'var(--vy-border-subtle)',
                                           padding: '1px 6px',
                                           borderRadius: '4px',
                                           fontWeight: '700',
@@ -2629,7 +2629,7 @@ export default function LeadFinder({
         <div style={{
           padding: '14px 20px',
           background: 'rgba(10, 16, 30, 0.95)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -2638,9 +2638,9 @@ export default function LeadFinder({
         }}>
           {/* Left: Summary */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>
-              Showing <strong style={{ color: '#F8FAFC' }}>{totalFilteredCount === 0 ? 0 : startIndex + 1}</strong> to{' '}
-              <strong style={{ color: '#F8FAFC' }}>{Math.min(startIndex + (pageSize === 'ALL' ? totalFilteredCount : pageSize), totalFilteredCount)}</strong> of{' '}
+            <span style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
+              Showing <strong style={{ color: 'var(--vy-text-primary)' }}>{totalFilteredCount === 0 ? 0 : startIndex + 1}</strong> to{' '}
+              <strong style={{ color: 'var(--vy-text-primary)' }}>{Math.min(startIndex + (pageSize === 'ALL' ? totalFilteredCount : pageSize), totalFilteredCount)}</strong> of{' '}
               <strong style={{ color: '#34D399' }}>{totalFilteredCount} Verified Leads</strong>
             </span>
             {totalFilteredCount > 0 && (
@@ -2648,9 +2648,9 @@ export default function LeadFinder({
                 fontSize: '0.7rem',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                background: 'rgba(218, 174, 98, 0.12)',
-                color: '#ECC986',
-                border: '1px solid rgba(218, 174, 98, 0.25)',
+                background: 'var(--vy-accent-soft)',
+                color: 'var(--vy-accent-hi)',
+                border: '1px solid var(--vy-border-accent)',
                 fontWeight: '600',
               }}>
                 Page {safePage} of {totalPages}
@@ -2660,7 +2660,7 @@ export default function LeadFinder({
 
           {/* Center: Rows per page selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '0.72rem', color: '#64748B' }}>Show:</span>
+            <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>Show:</span>
             {[25, 50, 100, 'ALL'].map((size) => (
               <button
                 key={size}
@@ -2675,9 +2675,9 @@ export default function LeadFinder({
                   fontSize: '0.72rem',
                   fontWeight: '600',
                   cursor: 'pointer',
-                  background: pageSize === size ? '#DAAE62' : 'rgba(255, 255, 255, 0.04)',
-                  color: pageSize === size ? '#021C11' : '#94A3B8',
-                  border: pageSize === size ? '1px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
+                  background: pageSize === size ? 'var(--vy-accent-primary)' : 'var(--vy-bg-subtle)',
+                  color: pageSize === size ? '#021C11' : 'var(--vy-text-secondary)',
+                  border: pageSize === size ? '1px solid var(--vy-accent-primary)' : '1px solid var(--vy-border-subtle)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -2699,9 +2699,9 @@ export default function LeadFinder({
               style={{
                 padding: '5px 8px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: safePage <= 1 ? '#475569' : '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: safePage <= 1 ? 'var(--vy-text-tertiary)' : 'var(--vy-text-secondary)',
                 fontSize: '0.72rem',
                 cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
                 display: 'flex',
@@ -2722,9 +2722,9 @@ export default function LeadFinder({
               style={{
                 padding: '6px 14px',
                 borderRadius: '6px',
-                background: safePage <= 1 ? 'rgba(255, 255, 255, 0.02)' : 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                color: safePage <= 1 ? '#475569' : '#F8FAFC',
+                background: safePage <= 1 ? 'var(--vy-bg-subtle)' : 'var(--vy-border-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: safePage <= 1 ? 'var(--vy-text-tertiary)' : 'var(--vy-text-primary)',
                 fontSize: '0.76rem',
                 fontWeight: '600',
                 cursor: safePage <= 1 ? 'not-allowed' : 'pointer',
@@ -2751,9 +2751,9 @@ export default function LeadFinder({
                   height: '30px',
                   padding: '0 8px',
                   borderRadius: '6px',
-                  background: safePage === pNum ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                  border: safePage === pNum ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                  color: safePage === pNum ? '#34D399' : '#94A3B8',
+                  background: safePage === pNum ? 'rgba(16, 185, 129, 0.25)' : 'var(--vy-bg-subtle)',
+                  border: safePage === pNum ? '1px solid #10B981' : '1px solid var(--vy-border-subtle)',
+                  color: safePage === pNum ? '#34D399' : 'var(--vy-text-secondary)',
                   fontSize: '0.76rem',
                   fontWeight: safePage === pNum ? '800' : '500',
                   cursor: 'pointer',
@@ -2774,9 +2774,9 @@ export default function LeadFinder({
               style={{
                 padding: '6px 14px',
                 borderRadius: '6px',
-                background: safePage >= totalPages ? 'rgba(255, 255, 255, 0.02)' : 'linear-gradient(135deg, rgba(218, 174, 98, 0.25), rgba(16, 185, 129, 0.25))',
-                border: safePage >= totalPages ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid #10B981',
-                color: safePage >= totalPages ? '#475569' : '#34D399',
+                background: safePage >= totalPages ? 'var(--vy-bg-subtle)' : 'linear-gradient(135deg, var(--vy-border-accent), rgba(16, 185, 129, 0.25))',
+                border: safePage >= totalPages ? '1px solid var(--vy-border-subtle)' : '1px solid #10B981',
+                color: safePage >= totalPages ? 'var(--vy-text-tertiary)' : '#34D399',
                 fontSize: '0.76rem',
                 fontWeight: '700',
                 cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
@@ -2798,9 +2798,9 @@ export default function LeadFinder({
               style={{
                 padding: '5px 8px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: safePage >= totalPages ? '#475569' : '#CBD5E1',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: safePage >= totalPages ? 'var(--vy-text-tertiary)' : 'var(--vy-text-secondary)',
                 fontSize: '0.72rem',
                 cursor: safePage >= totalPages ? 'not-allowed' : 'pointer',
                 display: 'flex',
@@ -2823,9 +2823,9 @@ export default function LeadFinder({
                 marginLeft: '6px',
                 padding: '5px 8px',
                 borderRadius: '6px',
-                background: 'rgba(255, 255, 255, 0.04)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: '#94A3B8',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.7rem',
                 cursor: 'pointer',
                 display: 'flex',
@@ -2867,14 +2867,14 @@ export default function LeadFinder({
               maxHeight: '92vh',
               overflowY: 'auto',
               background: '#0B132B',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '16px',
               padding: '24px 28px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.65)',
               display: 'flex',
               flexDirection: 'column',
               gap: '18px',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
             }}
           >
             {/* Header */}
@@ -2886,9 +2886,9 @@ export default function LeadFinder({
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    background: 'rgba(218, 174, 98, 0.15)',
-                    color: '#ECC986',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
+                    border: '1px solid var(--vy-border-accent)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -2907,10 +2907,10 @@ export default function LeadFinder({
                     Awaiting Your Approval
                   </span>
                 </div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: '#FFFFFF' }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                   Review &amp; Approve Outreach Script
                 </h2>
-                <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '4px 0 0' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
                   Tailored for <strong>{selectedLeadForScript.name}</strong> ({selectedLeadForScript.title || 'Executive'}) at <strong>{selectedLeadForScript.company || 'Enterprise'}</strong>
                 </p>
               </div>
@@ -2923,9 +2923,9 @@ export default function LeadFinder({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#94A3B8',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2938,8 +2938,8 @@ export default function LeadFinder({
 
             {/* Context Card: Contact Details + Matched Services */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.8)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '10px',
               padding: '12px 16px',
               display: 'flex',
@@ -2949,13 +2949,13 @@ export default function LeadFinder({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Building2 size={13} color="#DAAE62" />
-                  <span style={{ color: '#E2E8F0', fontWeight: '600' }}>{selectedLeadForScript.company || 'Enterprise'}</span>
+                  <Building2 size={13} color='var(--vy-accent-primary)' />
+                  <span style={{ color: 'var(--vy-text-primary)', fontWeight: '600' }}>{selectedLeadForScript.company || 'Enterprise'}</span>
                   {selectedLeadForScript.industry && (
-                    <span style={{ color: '#64748B' }}>• {selectedLeadForScript.industry}</span>
+                    <span style={{ color: 'var(--vy-text-tertiary)' }}>• {selectedLeadForScript.industry}</span>
                   )}
                   {selectedLeadForScript.location && (
-                    <span style={{ color: '#64748B' }}>• {selectedLeadForScript.location}</span>
+                    <span style={{ color: 'var(--vy-text-tertiary)' }}>• {selectedLeadForScript.location}</span>
                   )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -2963,32 +2963,32 @@ export default function LeadFinder({
                     <span style={{ color: '#34D399', fontWeight: '600' }}>📞 {selectedLeadForScript.phone}</span>
                   )}
                   {selectedLeadForScript.email && (
-                    <span style={{ color: '#ECC986' }}>✉️ {selectedLeadForScript.email}</span>
+                    <span style={{ color: 'var(--vy-accent-hi)' }}>✉️ {selectedLeadForScript.email}</span>
                   )}
                 </div>
               </div>
 
               <div style={{
-                background: 'rgba(218, 174, 98, 0.08)',
-                border: '1px solid rgba(218, 174, 98, 0.18)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-accent-soft)',
                 borderRadius: '6px',
                 padding: '6px 10px',
-                color: '#CBD5E1',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
               }}>
-                <span style={{ color: '#ECC986', fontWeight: '700' }}>🎯 Cross-Matched Offerings: </span>
+                <span style={{ color: 'var(--vy-accent-hi)', fontWeight: '700' }}>🎯 Cross-Matched Offerings: </span>
                 {selectedLeadForScript.metadata?.matchedServices?.join(', ') ||
                   (strategy?.analysisResult?.coreOfferings ? strategy.analysisResult.coreOfferings.slice(0, 3).join(', ') : 'GTM Acceleration & Automation')}
               </div>
             </div>
 
             {/* Channel Selection Tabs */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '10px' }}>
               {[
                 { id: 'WHATSAPP', label: 'WhatsApp', icon: MessageSquare, color: '#10B981', available: !!selectedLeadForScript.phone },
-                { id: 'EMAIL', label: 'Email', icon: Mail, color: '#DAAE62', available: !!selectedLeadForScript.email },
-                { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: '#DAAE62', available: true },
-                { id: 'SMS', label: 'SMS', icon: Smartphone, color: '#ECC986', available: !!selectedLeadForScript.phone },
+                { id: 'EMAIL', label: 'Email', icon: Mail, color: 'var(--vy-accent-primary)', available: !!selectedLeadForScript.email },
+                { id: 'TELEGRAM', label: 'Telegram', icon: Send, color: 'var(--vy-accent-primary)', available: true },
+                { id: 'SMS', label: 'SMS', icon: Smartphone, color: 'var(--vy-accent-hi)', available: !!selectedLeadForScript.phone },
               ].map((ch) => {
                 const isActive = scriptModalChannel === ch.id;
                 const IconComponent = ch.icon;
@@ -3000,9 +3000,9 @@ export default function LeadFinder({
                     style={{
                       padding: '8px 14px',
                       borderRadius: '8px',
-                      border: isActive ? `1px solid ${ch.color}` : '1px solid rgba(255, 255, 255, 0.08)',
-                      background: isActive ? `${ch.color}20` : 'rgba(255, 255, 255, 0.03)',
-                      color: isActive ? '#FFFFFF' : '#94A3B8',
+                      border: isActive ? `1px solid ${ch.color}` : '1px solid var(--vy-border-subtle)',
+                      background: isActive ? `color-mix(in srgb, ${ch.color} 15%, transparent)` : 'var(--vy-bg-subtle)',
+                      color: isActive ? '#FFFFFF' : 'var(--vy-text-secondary)',
                       fontSize: '0.78rem',
                       fontWeight: isActive ? '700' : '500',
                       display: 'flex',
@@ -3012,7 +3012,7 @@ export default function LeadFinder({
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <IconComponent size={14} color={isActive ? ch.color : '#94A3B8'} />
+                    <IconComponent size={14} color={isActive ? ch.color : 'var(--vy-text-secondary)'} />
                     <span>{ch.label}</span>
                     {ch.available && (
                       <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: ch.color }} />
@@ -3025,7 +3025,7 @@ export default function LeadFinder({
             {/* Email Subject Input (if Email tab is active) */}
             {scriptModalChannel === 'EMAIL' && (
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', color: '#94A3B8', marginBottom: '6px', fontWeight: '600' }}>
+                <label style={{ display: 'block', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', marginBottom: '6px', fontWeight: '600' }}>
                   Email Subject Line:
                 </label>
                 <input
@@ -3038,8 +3038,8 @@ export default function LeadFinder({
                     padding: '10px 14px',
                     borderRadius: '8px',
                     background: 'rgba(0, 0, 0, 0.4)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#F8FAFC',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.825rem',
                     outline: 'none',
                   }}
@@ -3050,10 +3050,10 @@ export default function LeadFinder({
             {/* Editable Script Textarea */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                <label style={{ fontSize: '0.74rem', color: '#94A3B8', fontWeight: '600' }}>
+                <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>
                   {scriptModalChannel} Message Content (Editable):
                 </label>
-                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                   {scriptModalText.length} characters
                 </span>
               </div>
@@ -3067,8 +3067,8 @@ export default function LeadFinder({
                   padding: '12px 14px',
                   borderRadius: '10px',
                   background: 'rgba(0, 0, 0, 0.45)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  color: '#F8FAFC',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.825rem',
                   lineHeight: '1.6',
                   fontFamily: 'inherit',
@@ -3106,9 +3106,9 @@ export default function LeadFinder({
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#CBD5E1',
+                    background: 'var(--vy-border-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
                     fontSize: '0.78rem',
                     fontWeight: '600',
                     display: 'flex',
@@ -3127,9 +3127,9 @@ export default function LeadFinder({
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(218, 174, 98, 0.1)',
-                    border: '1px solid rgba(218, 174, 98, 0.25)',
-                    color: '#ECC986',
+                    background: 'var(--vy-accent-soft)',
+                    border: '1px solid var(--vy-border-accent)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.78rem',
                     fontWeight: '600',
                     display: 'flex',
@@ -3152,8 +3152,8 @@ export default function LeadFinder({
                     padding: '9px 16px',
                     borderRadius: '8px',
                     background: 'transparent',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#94A3B8',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
                     fontSize: '0.8rem',
                     fontWeight: '600',
                     cursor: 'pointer',
@@ -3169,7 +3169,7 @@ export default function LeadFinder({
                   style={{
                     padding: '9px 20px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                    background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                     border: 'none',
                     color: '#021C11',
                     fontSize: '0.825rem',
@@ -3215,14 +3215,14 @@ export default function LeadFinder({
               width: '100%',
               maxWidth: '560px',
               background: '#0B132B',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '16px',
               padding: '24px 28px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.65)',
               display: 'flex',
               flexDirection: 'column',
               gap: '18px',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
             }}
           >
             {/* Header */}
@@ -3234,9 +3234,9 @@ export default function LeadFinder({
                     fontWeight: '700',
                     padding: '2px 8px',
                     borderRadius: '999px',
-                    background: 'rgba(218, 174, 98, 0.15)',
-                    color: '#ECC986',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
+                    border: '1px solid var(--vy-border-accent)',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -3244,10 +3244,10 @@ export default function LeadFinder({
                     <Zap size={11} /> 1-Click Mass Dispatch
                   </span>
                 </div>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: '#FFFFFF' }}>
+                <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                   Approve &amp; Send All Outreach
                 </h2>
-                <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '4px 0 0' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
                   Dispatch customized AI scripts to all {selectedLeadIds.length > 0 ? `${selectedLeadIds.length} selected` : 'pending'} prospects at once.
                 </p>
               </div>
@@ -3260,9 +3260,9 @@ export default function LeadFinder({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#94A3B8',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -3275,8 +3275,8 @@ export default function LeadFinder({
 
             {/* Batch Info Card */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.8)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '10px',
               padding: '16px',
               display: 'flex',
@@ -3284,8 +3284,8 @@ export default function LeadFinder({
               gap: '12px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Target Prospects:</span>
-                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#ECC986' }}>
+                <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>Target Prospects:</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
                   {selectedLeadIds.length > 0
                     ? `${selectedLeadIds.length} Selected Leads`
                     : `${allCurrentLeads.filter((l) => l.stage !== 'Contacted' && l.metadata?.outreachStatus !== 'SENT').length} Pending Leads`}
@@ -3293,7 +3293,7 @@ export default function LeadFinder({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', color: '#94A3B8', marginBottom: '6px', fontWeight: '600' }}>
+                <label style={{ display: 'block', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', marginBottom: '6px', fontWeight: '600' }}>
                   Select Outbound Channel Strategy:
                 </label>
                 <select
@@ -3304,8 +3304,8 @@ export default function LeadFinder({
                     padding: '10px 14px',
                     borderRadius: '8px',
                     background: 'rgba(0, 0, 0, 0.45)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                    color: '#F8FAFC',
+                    border: '1px solid var(--vy-border-strong)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.825rem',
                     outline: 'none',
                     cursor: 'pointer',
@@ -3320,12 +3320,12 @@ export default function LeadFinder({
               </div>
 
               <div style={{
-                background: 'rgba(218, 174, 98, 0.06)',
-                border: '1px solid rgba(218, 174, 98, 0.15)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-accent-soft)',
                 borderRadius: '8px',
                 padding: '10px 12px',
                 fontSize: '0.74rem',
-                color: '#CBD5E1',
+                color: 'var(--vy-text-secondary)',
                 lineHeight: '1.5',
               }}>
                 ✨ <strong>Deep Role-Based Customization:</strong> Every contact receives their own bespoke message created from their job title, company, requirements, and your specific offerings. When dispatched, each thread will immediately appear in your Omnichannel Inbox.
@@ -3342,8 +3342,8 @@ export default function LeadFinder({
                   padding: '9px 16px',
                   borderRadius: '8px',
                   background: 'transparent',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  color: '#94A3B8',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.8rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -3359,16 +3359,16 @@ export default function LeadFinder({
                 style={{
                   padding: '10px 22px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.825rem',
                   fontWeight: '800',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '7px',
                   cursor: isBatchSending ? 'wait' : 'pointer',
-                  boxShadow: '0 4px 14px rgba(218, 174, 98, 0.35)',
+                  boxShadow: '0 4px 14px var(--vy-border-accent)',
                 }}
               >
                 <Send size={14} />
@@ -3389,11 +3389,11 @@ export default function LeadFinder({
       >
         {isCoachLoading ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '14px' }}>
-            <Sparkles size={28} className="animate-spin" color="#ECC986" />
-            <div style={{ fontSize: '0.875rem', color: '#CBD5E1', fontWeight: '600' }}>
+            <Sparkles size={28} className="animate-spin" color='var(--vy-accent-hi)' />
+            <div style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>
               Synthesizing Brand Voice, Lead Intel &amp; Objection Strategy...
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
               Querying balanced LLM gateway with zero hardcoded templates
             </div>
           </div>
@@ -3414,15 +3414,15 @@ export default function LeadFinder({
                 justifyContent: 'space-between',
                 padding: '14px 18px',
                 borderRadius: '10px',
-                background: 'rgba(15, 23, 42, 0.6)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
               <div>
-                <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: '700' }}>
                   Deal Health Status
                 </div>
-                <div style={{ fontSize: '1rem', fontWeight: '800', color: '#FFFFFF', marginTop: '2px' }}>
+                <div style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                   {coachData.dealHealth || 'EVALUATED'}
                 </div>
               </div>
@@ -3448,13 +3448,13 @@ export default function LeadFinder({
                 {Array.isArray(coachData.winSignals) && coachData.winSignals.length > 0 ? (
                   <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {coachData.winSignals.map((sig, sIdx) => (
-                      <li key={sIdx} style={{ fontSize: '0.75rem', color: '#E2E8F0', lineHeight: '1.4' }}>
+                      <li key={sIdx} style={{ fontSize: '0.75rem', color: 'var(--vy-text-primary)', lineHeight: '1.4' }}>
                         {sig}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>No strong positive signals detected yet.</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>No strong positive signals detected yet.</span>
                 )}
               </div>
 
@@ -3466,13 +3466,13 @@ export default function LeadFinder({
                 {Array.isArray(coachData.riskFlags) && coachData.riskFlags.length > 0 ? (
                   <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     {coachData.riskFlags.map((risk, rIdx) => (
-                      <li key={rIdx} style={{ fontSize: '0.75rem', color: '#E2E8F0', lineHeight: '1.4' }}>
+                      <li key={rIdx} style={{ fontSize: '0.75rem', color: 'var(--vy-text-primary)', lineHeight: '1.4' }}>
                         {risk}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>Zero critical deal risks detected.</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>Zero critical deal risks detected.</span>
                 )}
               </div>
             </div>
@@ -3483,14 +3483,14 @@ export default function LeadFinder({
                 style={{
                   padding: '14px 18px',
                   borderRadius: '10px',
-                  background: 'rgba(218, 174, 98, 0.08)',
-                  border: '1px solid rgba(218, 174, 98, 0.25)',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
                 }}
               >
-                <div style={{ fontSize: '0.72rem', fontWeight: '800', color: '#ECC986', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: '800', color: 'var(--vy-accent-hi)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <Zap size={13} /> Recommended Next Move
                 </div>
-                <div style={{ fontSize: '0.825rem', color: '#F8FAFC', lineHeight: '1.5', fontWeight: '500' }}>
+                <div style={{ fontSize: '0.825rem', color: 'var(--vy-text-primary)', lineHeight: '1.5', fontWeight: '500' }}>
                   {coachData.recommendedNextStep}
                 </div>
               </div>
@@ -3499,7 +3499,7 @@ export default function LeadFinder({
             {/* Likely Objections & Suggested Counters */}
             {Array.isArray(coachData.likelyObjections) && coachData.likelyObjections.length > 0 && (
               <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Likely Objections &amp; Strategic Counters
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -3509,14 +3509,14 @@ export default function LeadFinder({
                       style={{
                         padding: '10px 14px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-border-subtle)',
                       }}
                     >
                       <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#FBBF24', marginBottom: '3px' }}>
                         "{item.objection}"
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#94A3B8', lineHeight: '1.45' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                         <strong>Counter:</strong> {item.counterStrategy}
                       </div>
                     </div>
@@ -3537,7 +3537,7 @@ export default function LeadFinder({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: copiedDraftKey === 'wa' ? '#34D399' : '#ECC986',
+                      color: copiedDraftKey === 'wa' ? '#34D399' : 'var(--vy-accent-hi)',
                       fontSize: '0.7rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -3553,10 +3553,10 @@ export default function LeadFinder({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.7)',
+                    background: 'var(--vy-bg-glass)',
                     border: '1px solid rgba(37, 211, 102, 0.25)',
                     fontSize: '0.8rem',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     lineHeight: '1.5',
                     fontFamily: 'var(--font-mono, monospace)',
                     whiteSpace: 'pre-wrap',
@@ -3571,7 +3571,7 @@ export default function LeadFinder({
             {coachData.tailoredEmailDraft && (
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <Mail size={13} /> Tailored Executive Cold Email
                   </span>
                   <button
@@ -3579,7 +3579,7 @@ export default function LeadFinder({
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: copiedDraftKey === 'email' ? '#34D399' : '#ECC986',
+                      color: copiedDraftKey === 'email' ? '#34D399' : 'var(--vy-accent-hi)',
                       fontSize: '0.7rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -3595,10 +3595,10 @@ export default function LeadFinder({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.7)',
-                    border: '1px solid rgba(218, 174, 98, 0.25)',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-accent)',
                     fontSize: '0.8rem',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     lineHeight: '1.5',
                     fontFamily: 'var(--font-mono, monospace)',
                     whiteSpace: 'pre-wrap',
@@ -3610,9 +3610,9 @@ export default function LeadFinder({
             )}
 
             {/* Bottom Actions */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', paddingTop: '14px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', paddingTop: '14px', borderTop: '1px solid var(--vy-border-subtle)' }}>
               {coachData.llmTelemetry && (
-                <div style={{ fontSize: '0.68rem', color: '#64748B', fontFamily: 'monospace' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', fontFamily: 'monospace' }}>
                   LLM: {coachData.llmTelemetry.model || 'live'} • {coachData.llmTelemetry.latencyMs || 0}ms
                 </div>
               )}

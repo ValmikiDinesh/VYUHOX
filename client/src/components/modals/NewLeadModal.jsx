@@ -58,11 +58,11 @@ export default function NewLeadModal({ isOpen, onClose, onSubmit }) {
         maxHeight: '90vh',
         overflowY: 'auto',
         padding: '24px',
-        border: '1px solid rgba(218, 174, 98, 0.4)',
+        border: '1px solid var(--vy-border-accent)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <UserPlus size={20} color="#DAAE62" />
+            <UserPlus size={20} color='var(--vy-accent-primary)' />
             <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '700' }}>
               Add New Pipeline Lead
             </h3>

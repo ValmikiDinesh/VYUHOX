@@ -42,11 +42,11 @@ export default function NewWorkspaceModal({ isOpen, onClose, onSubmit }) {
         width: '100%',
         maxWidth: '480px',
         padding: '24px',
-        border: '1px solid rgba(218, 174, 98, 0.4)',
+        border: '1px solid var(--vy-border-accent)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Building2 size={20} color="#DAAE62" />
+            <Building2 size={20} color='var(--vy-accent-primary)' />
             <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '700' }}>
               Create New Business Workspace
             </h3>
@@ -92,7 +92,7 @@ export default function NewWorkspaceModal({ isOpen, onClose, onSubmit }) {
               <option value="Local">Local Services / SMB</option>
               <option value="Custom">Custom / Other</option>
             </select>
-            <span style={{ fontSize: '0.7rem', color: '#ECC986', display: 'block', marginTop: '4px' }}>
+            <span style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', display: 'block', marginTop: '4px' }}>
               AI LLM automatically discovers and categorizes your vertical upon crawling your link.
             </span>
           </div>

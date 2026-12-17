@@ -55,12 +55,12 @@ export default function ExecutiveBriefingCard({
 
   return (
     <div style={{
-      background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%)',
-      border: '1px solid rgba(218, 174, 98, 0.35)',
+      background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, var(--vy-bg-glass) 100%)',
+      border: '1px solid var(--vy-border-accent)',
       borderRadius: '20px',
       padding: '24px 28px',
       marginBottom: '28px',
-      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(218, 174, 98, 0.15)',
+      boxShadow: '0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px var(--vy-accent-soft)',
       position: 'relative',
       overflow: 'hidden',
     }}>
@@ -89,17 +89,17 @@ export default function ExecutiveBriefingCard({
             width: '38px',
             height: '38px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
+            boxShadow: '0 0 16px var(--vy-border-accent)',
           }}>
-            <Sparkles size={20} color="#040710" />
+            <Sparkles size={20} color='var(--vy-bg-canvas)' />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+              <h2 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                 {briefing.title || 'Autonomous Morning Executive Intelligence Briefing'}
               </h2>
               <span style={{
@@ -114,7 +114,7 @@ export default function ExecutiveBriefingCard({
                 CRO AI Synthesized
               </span>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+            <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
               Synthesized: {new Date(briefing.generatedAt || Date.now()).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })} at 9:00 AM
             </span>
           </div>
@@ -126,9 +126,9 @@ export default function ExecutiveBriefingCard({
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              color: '#ECC986',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
+              color: 'var(--vy-accent-hi)',
               fontSize: '0.72rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -145,13 +145,13 @@ export default function ExecutiveBriefingCard({
 
       {/* Executive Summary */}
       <div style={{
-        background: 'rgba(255, 255, 255, 0.03)',
-        border: '1px solid rgba(255, 255, 255, 0.06)',
+        background: 'var(--vy-bg-subtle)',
+        border: '1px solid var(--vy-border-subtle)',
         borderRadius: '12px',
         padding: '14px 18px',
         marginBottom: '18px',
         fontSize: '0.86rem',
-        color: '#E2E8F0',
+        color: 'var(--vy-text-primary)',
         lineHeight: '1.5',
       }}>
         {briefing.executiveSummary}
@@ -164,27 +164,27 @@ export default function ExecutiveBriefingCard({
         gap: '12px',
         marginBottom: '20px',
       }}>
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-          <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>24h Leads Audited</div>
-          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
+        <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>24h Leads Audited</div>
+          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>
             +{kpis.leadsScraped24h ?? 0}
           </div>
         </div>
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-          <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Active Pipeline</div>
+        <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Active Pipeline</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#10B981', marginTop: '2px' }}>
             ${(kpis.pipelineValueUSD ?? 0).toLocaleString()}
           </div>
         </div>
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-          <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Demos Booked</div>
+        <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Demos Booked</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#F59E0B', marginTop: '2px' }}>
             {kpis.demosBooked24h ?? 0}
           </div>
         </div>
-        <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '10px 14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-          <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Blended ROAS</div>
-          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ECC986', marginTop: '2px' }}>
+        <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
+          <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Blended ROAS</div>
+          <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>
             {kpis.blendedRoas ? `${kpis.blendedRoas}x` : '0.00x'}
           </div>
         </div>
@@ -193,11 +193,11 @@ export default function ExecutiveBriefingCard({
       {/* 1-Click Action Cards Section */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Zap size={14} color="#F59E0B" />
             Recommended 1-Click Action Cards
           </span>
-          <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
             One-click execution triggers automated prospecting or ad scaling
           </span>
         </div>
@@ -211,8 +211,8 @@ export default function ExecutiveBriefingCard({
               <div
                 key={card.actionId || card._id}
                 style={{
-                  background: isExecuted ? 'rgba(16, 185, 129, 0.05)' : 'rgba(255, 255, 255, 0.03)',
-                  border: `1px solid ${isExecuted ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
+                  background: isExecuted ? 'rgba(16, 185, 129, 0.05)' : 'var(--vy-bg-subtle)',
+                  border: `1px solid ${isExecuted ? 'rgba(16, 185, 129, 0.3)' : 'var(--vy-border-subtle)'}`,
                   borderRadius: '14px',
                   padding: '16px',
                   display: 'flex',
@@ -228,8 +228,8 @@ export default function ExecutiveBriefingCard({
                       fontWeight: '800',
                       padding: '2px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(218, 174, 98, 0.15)',
-                      color: '#ECC986',
+                      background: 'var(--vy-accent-soft)',
+                      color: 'var(--vy-accent-hi)',
                     }}>
                       {card.actionType}
                     </span>
@@ -238,15 +238,15 @@ export default function ExecutiveBriefingCard({
                     </span>
                   </div>
 
-                  <h4 style={{ margin: '0 0 4px', fontSize: '0.88rem', fontWeight: '700', color: '#F8FAFC' }}>
+                  <h4 style={{ margin: '0 0 4px', fontSize: '0.88rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     {card.title}
                   </h4>
-                  <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                     {card.description}
                   </p>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.05)', paddingTop: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--vy-bg-subtle)', paddingTop: '10px' }}>
                   {isExecuted ? (
                     <span style={{ fontSize: '0.74rem', color: '#10B981', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <CheckCircle2 size={14} /> Approved &amp; Executed Live
@@ -258,23 +258,23 @@ export default function ExecutiveBriefingCard({
                       style={{
                         padding: '8px 16px',
                         borderRadius: '8px',
-                        background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                        background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                         border: 'none',
-                        color: '#040710',
+                        color: 'var(--vy-bg-canvas)',
                         fontSize: '0.76rem',
                         fontWeight: '800',
                         cursor: isExecuting ? 'not-allowed' : 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '6px',
-                        boxShadow: '0 0 14px rgba(218, 174, 98, 0.3)',
+                        boxShadow: '0 0 14px var(--vy-border-accent)',
                       }}
                     >
                       <Zap size={13} className={isExecuting ? 'animate-spin' : ''} />
                       {isExecuting ? 'Executing Action...' : 'Approve & Run [1-Click]'}
                     </button>
                   )}
-                  <span style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>
                     {isExecuted ? `Completed at ${new Date(card.executedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Instant Autonomous Dispatch'}
                   </span>
                 </div>

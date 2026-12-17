@@ -1,9 +1,5 @@
 import React from 'react';
 
-/**
- * StatusPill - Executive status badge with optional pulsing heartbeat dot
- * Variants: success (emerald), warning (amber), error (rose), info (sky/cyan), indigo, neutral (slate)
- */
 export default function StatusPill({
   status,
   label,
@@ -18,51 +14,50 @@ export default function StatusPill({
 
   const variantMap = {
     success: {
-      bg: 'rgba(16, 185, 129, 0.1)',
-      border: '1px solid rgba(16, 185, 129, 0.28)',
-      color: '#34D399',
-      dot: '#10B981',
-      glow: 'rgba(16, 185, 129, 0.4)',
+      bg: 'rgba(34, 197, 139, 0.12)',
+      border: '1px solid rgba(34, 197, 139, 0.28)',
+      color: 'var(--vy-status-live)',
+      dot: 'var(--vy-status-live)',
+      glow: 'rgba(34, 197, 139, 0.4)',
     },
     warning: {
-      bg: 'rgba(245, 158, 11, 0.1)',
+      bg: 'rgba(245, 158, 11, 0.12)',
       border: '1px solid rgba(245, 158, 11, 0.28)',
-      color: '#FBBF24',
-      dot: '#F59E0B',
+      color: 'var(--vy-status-warn)',
+      dot: 'var(--vy-status-warn)',
       glow: 'rgba(245, 158, 11, 0.4)',
     },
     error: {
-      bg: 'rgba(239, 68, 68, 0.1)',
-      border: '1px solid rgba(239, 68, 68, 0.28)',
-      color: '#F87171',
-      dot: '#EF4444',
-      glow: 'rgba(239, 68, 68, 0.4)',
+      bg: 'rgba(229, 72, 77, 0.12)',
+      border: '1px solid rgba(229, 72, 77, 0.28)',
+      color: 'var(--vy-status-danger)',
+      dot: 'var(--vy-status-danger)',
+      glow: 'rgba(229, 72, 77, 0.4)',
     },
     info: {
-      bg: 'rgba(218, 174, 98, 0.1)',
-      border: '1px solid rgba(218, 174, 98, 0.28)',
-      color: '#ECC986',
-      dot: '#DAAE62',
-      glow: 'rgba(218, 174, 98, 0.4)',
+      bg: 'var(--vy-accent-soft)',
+      border: '1px solid var(--vy-border-accent)',
+      color: 'var(--vy-accent-hi)',
+      dot: 'var(--vy-accent-primary)',
+      glow: 'var(--vy-accent-glow)',
     },
     indigo: {
-      bg: 'rgba(218, 174, 98, 0.1)',
-      border: '1px solid rgba(218, 174, 98, 0.28)',
-      color: '#ECC986',
-      dot: '#DAAE62',
-      glow: 'rgba(218, 174, 98, 0.4)',
+      bg: 'var(--vy-accent-soft)',
+      border: '1px solid var(--vy-border-accent)',
+      color: 'var(--vy-accent-hi)',
+      dot: 'var(--vy-accent-primary)',
+      glow: 'var(--vy-accent-glow)',
     },
     neutral: {
-      bg: 'rgba(255, 255, 255, 0.05)',
-      border: '1px solid rgba(255, 255, 255, 0.1)',
-      color: '#94A3B8',
-      dot: '#64748B',
+      bg: 'var(--vy-bg-subtle)',
+      border: '1px solid var(--vy-border-subtle)',
+      color: 'var(--vy-text-secondary)',
+      dot: 'var(--vy-text-tertiary)',
       glow: 'transparent',
     },
   };
 
   const v = variantMap[variant] || variantMap.neutral;
-
   const isSmall = size === 'sm';
 
   return (
@@ -72,7 +67,7 @@ export default function StatusPill({
         display: 'inline-flex',
         alignItems: 'center',
         gap: isSmall ? '5px' : '7px',
-        padding: isSmall ? '2px 8px' : '4px 10px',
+        padding: isSmall ? '2px 9px' : '4px 11px',
         borderRadius: '9999px',
         background: v.bg,
         border: v.border,
@@ -93,7 +88,6 @@ export default function StatusPill({
           borderRadius: '50%',
           background: v.dot,
           boxShadow: pulse ? `0 0 6px ${v.glow}` : 'none',
-          animation: pulse ? 'pulse 1.8s infinite ease-in-out' : 'none',
           flexShrink: 0,
         }}
       />

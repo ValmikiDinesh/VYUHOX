@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { formatWalletCurrency } from '../utils/safeFormat';
+import VyuhaBrandMark from './ui/VyuhaBrandMark';
 import {
   LayoutDashboard,
   Users,
@@ -152,20 +153,20 @@ export default function Sidebar({
       )}
 
       <aside
-        className="vyuhox-sidebar"
+        className={`vyuhox-sidebar${mobileOpen ? ' mobile-open' : ''}`}
         style={{
           width: sidebarWidth,
           minWidth: sidebarWidth,
           height: '100vh',
-          background: 'var(--surface-base, #0D1119)',
-          borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-surface)',
+          borderRight: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           flexDirection: 'column',
           zIndex: 50,
           transition: 'width 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
           fontFamily: 'var(--font-sans, Inter, sans-serif)',
           userSelect: 'none',
-          boxShadow: '4px 0 24px rgba(0, 0, 0, 0.4)',
+          boxShadow: 'var(--vy-shadow-sm)',
         }}
       >
         {/* Brand & Workspace Header */}
@@ -173,33 +174,14 @@ export default function Sidebar({
           style={{
             height: '56px',
             padding: collapsed ? '0 12px' : '0 16px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--vy-border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'space-between',
-            background: 'rgba(255, 255, 255, 0.01)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              onClick={onViewLanding}
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #9A7230 100%)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 14px rgba(218, 174, 98, 0.4)',
-                color: '#09090B',
-                flexShrink: 0,
-                cursor: onViewLanding ? 'pointer' : 'default',
-              }}
-              title="VYUHOX Executive Platform"
-            >
-              <Cpu size={18} />
-            </div>
+            <VyuhaBrandMark size={32} onClick={onViewLanding} title="VYUHOX Autonomous Revenue OS" />
 
             {!collapsed && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -209,7 +191,7 @@ export default function Sidebar({
                       fontSize: '0.925rem',
                       fontWeight: '800',
                       letterSpacing: '-0.02em',
-                      color: '#FFFFFF',
+                      color: 'var(--vy-text-primary)',
                       fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
                     }}
                   >
@@ -221,15 +203,15 @@ export default function Sidebar({
                       fontWeight: '700',
                       padding: '1px 5px',
                       borderRadius: '4px',
-                      background: 'rgba(218, 174, 98, 0.12)',
-                      color: '#ECC986',
-                      border: '1px solid rgba(218, 174, 98, 0.25)',
+                      background: 'var(--vy-accent-soft)',
+                      color: 'var(--vy-accent-hi)',
+                      border: '1px solid var(--vy-border-accent)',
                     }}
                   >
                     GTM 1.0
                   </span>
                 </div>
-                <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: '500' }}>
+                <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)', fontWeight: '500' }}>
                   Executive Workspace
                 </div>
               </div>
@@ -244,7 +226,7 @@ export default function Sidebar({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#64748B',
+                color: 'var(--vy-text-tertiary)',
                 cursor: 'pointer',
                 padding: '4px',
                 borderRadius: '6px',
@@ -253,8 +235,8 @@ export default function Sidebar({
                 justifyContent: 'center',
                 transition: 'color 0.15s',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
+              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--vy-text-primary)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--vy-text-tertiary)')}
             >
               <PanelLeftClose size={16} />
             </button>
@@ -263,14 +245,14 @@ export default function Sidebar({
 
         {/* Collapsed Expand Quick Button */}
         {collapsed && (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0', borderBottom: '1px solid var(--vy-bg-subtle)' }}>
             <button
               onClick={handleToggleCollapse}
               title="Expand Sidebar"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#64748B',
+                color: 'var(--vy-text-tertiary)',
                 cursor: 'pointer',
                 padding: '6px',
                 borderRadius: '6px',
@@ -279,8 +261,8 @@ export default function Sidebar({
                 justifyContent: 'center',
                 transition: 'color 0.15s',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#FFFFFF')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#64748B')}
+              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--vy-text-primary)')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--vy-text-tertiary)')}
             >
               <PanelLeftOpen size={16} />
             </button>
@@ -303,7 +285,7 @@ export default function Sidebar({
               style={{
                 fontSize: '0.625rem',
                 fontWeight: '800',
-                color: '#DAAE62',
+                color: 'var(--vy-accent-primary)',
                 letterSpacing: '0.08em',
                 padding: '0 8px 6px',
                 textTransform: 'uppercase',
@@ -325,6 +307,9 @@ export default function Sidebar({
                   if (setActiveTab) {
                     setActiveTab(hub.targetTab);
                   }
+                  if (onCloseMobile) {
+                    onCloseMobile();
+                  }
                 }}
                 title={collapsed ? hub.label : undefined}
                 style={{
@@ -336,25 +321,25 @@ export default function Sidebar({
                   justifyContent: collapsed ? 'center' : 'flex-start',
                   borderRadius: '9px',
                   border: 'none',
-                  background: isActive ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
-                  color: isActive ? '#FFFFFF' : '#94A3B8',
+                  background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
+                  color: isActive ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
                   position: 'relative',
                   cursor: 'pointer',
                   fontSize: '0.8125rem',
                   fontWeight: isActive ? '700' : '500',
                   transition: 'all 0.15s ease',
-                  boxShadow: isActive ? 'inset 0 1px 0 0 rgba(236, 201, 134, 0.25)' : 'none',
+                  boxShadow: isActive ? 'inset 0 1px 0 0 var(--vy-border-accent)' : 'none',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
-                    e.currentTarget.style.color = '#FFFFFF';
+                    e.currentTarget.style.background = 'var(--vy-bg-subtle)';
+                    e.currentTarget.style.color = 'var(--vy-text-primary)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
                     e.currentTarget.style.background = 'transparent';
-                    e.currentTarget.style.color = '#94A3B8';
+                    e.currentTarget.style.color = 'var(--vy-text-secondary)';
                   }
                 }}
               >
@@ -368,15 +353,15 @@ export default function Sidebar({
                       bottom: '6px',
                       width: '3px',
                       borderRadius: '0 3px 3px 0',
-                      background: '#DAAE62',
-                      boxShadow: '0 0 8px #DAAE62',
+                      background: 'var(--vy-accent-primary)',
+                      boxShadow: '0 0 8px var(--vy-accent-primary)',
                     }}
                   />
                 )}
 
                 <Icon
                   size={18}
-                  color={isActive ? '#DAAE62' : '#94A3B8'}
+                  color={isActive ? 'var(--vy-accent-primary)' : 'var(--vy-text-secondary)'}
                   style={{ flexShrink: 0 }}
                 />
 
@@ -393,9 +378,9 @@ export default function Sidebar({
                       fontWeight: '800',
                       padding: '1px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(218, 174, 98, 0.16)',
-                      color: '#ECC986',
-                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                      background: 'var(--vy-accent-soft)',
+                      color: 'var(--vy-accent-hi)',
+                      border: '1px solid var(--vy-border-accent)',
                     }}
                   >
                     {hub.badge}
@@ -420,9 +405,9 @@ export default function Sidebar({
               padding: collapsed ? '10px 0' : '9px 12px',
               justifyContent: collapsed ? 'center' : 'flex-start',
               borderRadius: '9px',
-              border: '1px solid rgba(218, 174, 98, 0.28)',
-              background: 'rgba(218, 174, 98, 0.08)',
-              color: '#F4F1EA',
+              border: '1px solid var(--vy-border-accent)',
+              background: 'var(--vy-accent-soft)',
+              color: 'var(--vy-text-primary)',
               position: 'relative',
               cursor: 'pointer',
               fontSize: '0.8125rem',
@@ -431,15 +416,15 @@ export default function Sidebar({
               transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.16)';
-              e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.45)';
+              e.currentTarget.style.background = 'var(--vy-accent-soft)';
+              e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'rgba(218, 174, 98, 0.08)';
-              e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.28)';
+              e.currentTarget.style.background = 'var(--vy-accent-soft)';
+              e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
             }}
           >
-            <Bot size={18} style={{ color: '#ECC986', flexShrink: 0 }} />
+            <Bot size={18} style={{ color: 'var(--vy-accent-hi)', flexShrink: 0 }} />
             {!collapsed && (
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span>Sanjaya Co-Founder</span>
@@ -449,9 +434,9 @@ export default function Sidebar({
                     fontWeight: '800',
                     padding: '1px 5px',
                     borderRadius: '4px',
-                    background: 'rgba(218, 174, 98, 0.2)',
-                    color: '#ECC986',
-                    border: '1px solid rgba(218, 174, 98, 0.35)',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
+                    border: '1px solid var(--vy-border-accent)',
                   }}
                 >
                   AI Lead
@@ -465,8 +450,8 @@ export default function Sidebar({
         <div
           style={{
             padding: collapsed ? '12px 6px' : '14px 10px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-            background: 'rgba(4, 6, 10, 0.6)',
+            borderTop: '1px solid var(--vy-border-subtle)',
+            background: 'var(--vy-bg-subtle)',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
@@ -478,8 +463,8 @@ export default function Sidebar({
               style={{
                 padding: '9px 12px',
                 borderRadius: '8px',
-                background: 'var(--surface-elevated, #141A26)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--surface-elevated)',
+                border: '1px solid var(--vy-border-subtle)',
                 boxShadow: 'var(--specular-top-subtle)',
                 display: 'flex',
                 alignItems: 'center',
@@ -487,7 +472,7 @@ export default function Sidebar({
               }}
             >
               <div>
-                <div style={{ fontSize: '0.625rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.625rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Pre-paid Compute
                 </div>
                 <div
@@ -510,8 +495,8 @@ export default function Sidebar({
                   padding: '3px 8px',
                   fontSize: '0.72rem',
                   borderRadius: '5px',
-                  background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                  color: '#09090B',
+                  background: 'var(--vy-cta-gradient)',
+                  color: 'var(--vy-on-accent)',
                   border: 'none',
                   cursor: 'pointer',
                   fontWeight: '700',
@@ -549,13 +534,13 @@ export default function Sidebar({
                   width: '28px',
                   height: '28px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '0.72rem',
                   fontWeight: '800',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   flexShrink: 0,
                 }}
               >
@@ -566,7 +551,7 @@ export default function Sidebar({
                   style={{
                     fontSize: '0.7875rem',
                     fontWeight: '600',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     whiteSpace: 'nowrap',
                     textOverflow: 'ellipsis',
                     overflow: 'hidden',
@@ -574,7 +559,7 @@ export default function Sidebar({
                 >
                   {currentUser?.name || activeWorkspace?.name || 'Founder'}
                 </div>
-                <div style={{ fontSize: '0.65rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)' }}>
                   {activeWorkspace?.industry || 'Enterprise'}
                 </div>
               </div>

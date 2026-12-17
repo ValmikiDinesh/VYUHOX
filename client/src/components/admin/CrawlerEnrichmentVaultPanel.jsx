@@ -22,7 +22,7 @@ const PROVIDERS = [
     category: 'DEEP JS CRAWLER',
     desc: 'Headless Chromium crawler converting dynamic SPAs into clean LLM-ready markdown & structured metadata.',
     docs: 'https://docs.firecrawl.dev',
-    color: '#DAAE62',
+    color: 'var(--vy-accent-primary)',
     icon: Globe,
   },
   {
@@ -31,7 +31,7 @@ const PROVIDERS = [
     category: 'JS SPA READER',
     desc: 'High-speed content extraction proxy parsing Next.js, Framer, and Shopify storefronts with zero DOM clutter.',
     docs: 'https://jina.ai/reader',
-    color: '#ECC986',
+    color: 'var(--vy-accent-hi)',
     icon: Zap,
   },
   {
@@ -49,7 +49,7 @@ const PROVIDERS = [
     category: 'LOCAL B2B DISCOVERY',
     desc: 'Commercial Google Maps, local enterprise listings, verified phone lines, and multi-channel coordinates.',
     docs: 'https://outscraper.com',
-    color: '#ECC986',
+    color: 'var(--vy-accent-hi)',
     icon: Search,
   },
   {
@@ -58,7 +58,7 @@ const PROVIDERS = [
     category: 'ENTERPRISE B2B GRAPH',
     desc: 'Decision-maker waterfall enrichment providing direct corporate emails, mobile numbers, and LinkedIn URLs.',
     docs: 'https://apollo.io',
-    color: '#DAAE62',
+    color: 'var(--vy-accent-primary)',
     icon: Database,
   },
   {
@@ -67,7 +67,7 @@ const PROVIDERS = [
     category: 'ACTOR ORCHESTRATION',
     desc: 'Serverless web scraping actors for deep directory harvesting, public social graphs, and custom extractions.',
     docs: 'https://apify.com',
-    color: '#ECC986',
+    color: 'var(--vy-accent-hi)',
     icon: Globe,
   },
   {
@@ -178,8 +178,8 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
   return (
     <div
       style={{
-        background: '#111114',
-        border: '1px solid rgba(218, 174, 98, 0.2)',
+        background: 'var(--vy-bg-surface)',
+        border: '1px solid var(--vy-accent-soft)',
         borderRadius: '16px',
         padding: '24px',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
@@ -203,20 +203,20 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                background: 'rgba(218, 174, 98, 0.12)',
+                background: 'var(--vy-accent-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid rgba(218, 174, 98, 0.3)',
+                border: '1px solid var(--vy-border-accent)',
               }}
             >
-              <ShieldCheck size={20} color="#DAAE62" />
+              <ShieldCheck size={20} color='var(--vy-accent-primary)' />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#F4F1EA' }}>
+              <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 Central Crawler &amp; Lead Enrichment Vault
               </h3>
-              <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                 Zero-Key Client Inheritance &bull; Hardware AES-256-GCM Encryption &bull; All workspaces inherit automatically
               </div>
             </div>
@@ -234,9 +234,9 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
               gap: '6px',
               padding: '8px 14px',
               borderRadius: '8px',
-              background: '#18181D',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#CBD5E1',
+              background: 'var(--vy-bg-elevated)',
+              border: '1px solid var(--vy-border-subtle)',
+              color: 'var(--vy-text-secondary)',
               fontSize: '0.8rem',
               fontWeight: '600',
               cursor: loading ? 'not-allowed' : 'pointer',
@@ -256,9 +256,9 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
               gap: '6px',
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontSize: '0.8rem',
               fontWeight: '800',
               cursor: saving || Object.keys(formKeys).length === 0 ? 'not-allowed' : 'pointer',
@@ -293,10 +293,10 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
             <div
               key={provider.id}
               style={{
-                background: '#0C0C0F',
+                background: 'var(--vy-bg-input)',
                 border: isConfigured
                   ? '1px solid rgba(34, 197, 139, 0.3)'
-                  : '1px solid rgba(255, 255, 255, 0.08)',
+                  : '1px solid var(--vy-border-subtle)',
                 borderRadius: '12px',
                 padding: '16px',
                 display: 'flex',
@@ -320,17 +320,17 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                         width: '28px',
                         height: '28px',
                         borderRadius: '6px',
-                        background: 'rgba(255, 255, 255, 0.04)',
+                        background: 'var(--vy-bg-subtle)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        border: '1px solid var(--vy-border-subtle)',
                       }}
                     >
                       <IconComponent size={15} color={provider.color} />
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#F4F1EA' }}>
+                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                         {provider.name}
                       </div>
                       <div style={{ fontSize: '0.65rem', color: provider.color, fontWeight: '800' }}>
@@ -347,11 +347,11 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                       borderRadius: '4px',
                       background: isConfigured
                         ? 'rgba(34, 197, 139, 0.12)'
-                        : 'rgba(255, 255, 255, 0.06)',
-                      color: isConfigured ? '#22C58B' : '#94A3B8',
+                        : 'var(--vy-border-subtle)',
+                      color: isConfigured ? '#22C58B' : 'var(--vy-text-secondary)',
                       border: isConfigured
                         ? '1px solid rgba(34, 197, 139, 0.25)'
-                        : '1px solid rgba(255, 255, 255, 0.08)',
+                        : '1px solid var(--vy-border-subtle)',
                     }}
                   >
                     {isConfigured ? 'VAULT ACTIVE' : 'UNCONFIGURED'}
@@ -362,7 +362,7 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                 <p
                   style={{
                     fontSize: '0.72rem',
-                    color: '#94A3B8',
+                    color: 'var(--vy-text-secondary)',
                     lineHeight: 1.4,
                     margin: '0 0 12px 0',
                   }}
@@ -377,8 +377,8 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    background: '#18181D',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-elevated)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '6px 10px',
                     marginBottom: '8px',
@@ -394,7 +394,7 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                       background: 'transparent',
                       border: 'none',
                       outline: 'none',
-                      color: '#F4F1EA',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.78rem',
                       fontFamily: 'monospace',
                     }}
@@ -405,7 +405,7 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#64748B',
+                      color: 'var(--vy-text-tertiary)',
                       cursor: 'pointer',
                       padding: '2px',
                       display: 'flex',
@@ -430,7 +430,7 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
-                      color: '#64748B',
+                      color: 'var(--vy-text-tertiary)',
                       textDecoration: 'none',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -463,9 +463,9 @@ export default function CrawlerEnrichmentVaultPanel({ showToast = () => {} }) {
                       style={{
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        background: 'rgba(218, 174, 98, 0.08)',
-                        border: '1px solid rgba(218, 174, 98, 0.25)',
-                        color: '#DAAE62',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
+                        color: 'var(--vy-accent-primary)',
                         fontSize: '0.68rem',
                         fontWeight: '700',
                         cursor: isTesting || (!isConfigured && !draftVal) ? 'not-allowed' : 'pointer',

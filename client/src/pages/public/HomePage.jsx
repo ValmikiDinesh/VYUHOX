@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
   ArrowRight,
@@ -22,7 +22,7 @@ import {
   Sliders,
   AlertCircle,
 } from 'lucide-react';
-import { getInstantDiagnosis } from '../../services/api';
+import { getInstantDiagnosis, api } from '../../services/api';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import SurfaceCard from '../../components/ui/SurfaceCard';
@@ -96,6 +96,26 @@ export default function HomePage({
     handleAuth('signup');
   };
 
+  // Live Public Regional Pricing Floor (Zero-Hardcode Sync)
+  const [starterPriceDisplay, setStarterPriceDisplay] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.getPublicPricing(isINR ? 'IN' : 'US')
+      .then((res) => {
+        if (!active || !res?.success || !Array.isArray(res.plans) || res.plans.length === 0) return;
+        const lowest = res.plans.reduce((min, p) => {
+          const m = Number(p.monthlyPrice ?? p.price ?? Infinity);
+          return Number.isFinite(m) && m > 0 && m < min ? m : min;
+        }, Infinity);
+        if (Number.isFinite(lowest)) {
+          const sym = res.symbol || (isINR ? '₹' : '$');
+          setStarterPriceDisplay(`${sym}${lowest.toLocaleString(isINR ? 'en-IN' : 'en-US')}`);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [isINR]);
+
   // Interactive Multi-Agent Showcase Tab
   const [activeShowcaseTab, setActiveShowcaseTab] = useState('sanjaya');
 
@@ -104,11 +124,7 @@ export default function HomePage({
   const [voiceHours, setVoiceHours] = useState(60);
   const [monthlyAdSpend, setMonthlyAdSpend] = useState(4000);
 
-  // Human / Legacy Agency Cost calculation:
-  // SDR ($4,500/mo) + Media Buyer ($4,000/mo) + Content Writer ($3,000/mo) + Tool licenses ($1,500/mo) = ~$13,000/mo
-  const humanTeamCostUSD = 13000 + Math.round((monthlyAdSpend * 0.15));
-  // VYUHOX Compute & Platform Cost:
-  // Autonomous AI Company plan ($299/mo) + leads compute (2500 * $0.02 = $50) + voice compute (60 * 60 * $0.012 = $43.2) = ~$392/mo
+  const humanTeamCostUSD = 13000 + Math.round(monthlyAdSpend * 0.15);
   const vyuhoxCostUSD = 299 + Math.round(leadsVolume * 0.02) + Math.round(voiceHours * 0.72);
   const netSavingsUSD = Math.max(0, humanTeamCostUSD - vyuhoxCostUSD);
   const savingsPct = Math.round((netSavingsUSD / humanTeamCostUSD) * 100);
@@ -118,13 +134,13 @@ export default function HomePage({
       id: 'sanjaya',
       title: 'Sanjaya 360° Co-Founder',
       badge: 'Active Screen HUD & Voice',
-      desc: 'Sees what the founder is looking at in real-time, orchestrating multi-channel campaigns with Brand Voice grounding.',
+      desc: 'Sees what the founder is looking at in real-time, orchestrating multi-channel campaigns grounded in your Business Brain.',
       snippet: {
         speaker: 'Sanjaya AI Co-Founder',
         language: 'Multilingual Autonomous Brain',
-        prompt: '"Sanjaya, turn this B2B SaaS offer into an ad poster and multi-scene video reel."',
-        response: 'Battlefield intelligence confirmed. Grounded in your Brand Voice Kit (#DAAE62 indigo, Cabinet Grotesk typography). Dispatched Recraft AI for 4:5 image ad and Runway Gen-3 for 9:16 motion reel with Gemini TTS voiceover.',
-        action: 'Artifacts generated & synced to Workspace Media Library with Zero-Key inheritance.',
+        prompt: '"Sanjaya, turn our new enterprise offer into an ad creative and multi-scene video reel."',
+        response: 'Directive grounded in your 4-Pass Business Brain and extracted Visual Brand Kit. Dispatched Ethan for 4:5 creative composition and multi-scene 9:16 motion reel with neural TTS narration.',
+        action: 'Assets persisted to Workspace Object Storage with Zero-Key AI inheritance.',
       },
     },
     {
@@ -190,131 +206,198 @@ export default function HomePage({
         }}
       />
 
-      {/* 1. HERO SECTION */}
+      {/* 1. ARCHITECTURAL 2-COLUMN HERO SECTION */}
       <section
         style={{
           position: 'relative',
-          padding: '80px 24px 60px 24px',
+          padding: '64px 24px 56px 24px',
           overflow: 'hidden',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.18), transparent 70%)',
+          background: 'var(--vy-gradient-glow)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
-        <div style={{ maxWidth: '1180px', margin: '0 auto', textAlign: 'center' }}>
-          {/* Executive Pill */}
-          <div style={{ display: 'inline-flex', marginBottom: '20px' }}>
-            <Badge variant="gold" size="md" dot pulsing>
-              VYUHOX 2.0 &bull; Autonomous Multi-Agent GTM Architecture
-            </Badge>
-          </div>
+        <div
+          style={{
+            maxWidth: '1240px',
+            margin: '0 auto',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 480px), 1fr))',
+            gap: '44px',
+            alignItems: 'center',
+          }}
+        >
+          {/* Left Column: Editorial Headline + Live 30s AI Diagnosis */}
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ display: 'inline-flex', marginBottom: '18px' }}>
+              <Badge variant="gold" size="md" dot pulsing>
+                VYUHOX REVENUE OS &bull; SANJAYA + 6 SPECIALIST AI EXECUTIVES
+              </Badge>
+            </div>
 
-          {/* Headline */}
-          <h1
-            style={{
-              fontFamily: 'var(--font-display, var(--font-sans))',
-              fontSize: 'clamp(2.5rem, 5.5vw, 4.25rem)',
-              fontWeight: '800',
-              lineHeight: 1.08,
-              letterSpacing: '-0.04em',
-              color: '#FFFFFF',
-              margin: '0 auto 24px auto',
-              maxWidth: '960px',
-            }}
-          >
-            Deploy an Autonomous{' '}
-            <span
+            <h1
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              AI Company
-            </span>
-            . Replace tool bloat with aligned AI executives.
-          </h1>
-
-          {/* Subtitle */}
-          <p
-            style={{
-              fontSize: 'clamp(1.05rem, 1.8vw, 1.25rem)',
-              lineHeight: 1.6,
-              color: '#94A3B8',
-              maxWidth: '780px',
-              margin: '0 auto 36px auto',
-            }}
-          >
-            A unified digital workforce of Sanjaya AI Co-Founder and 6 specialized agents running your revenue engine—from waterfall lead discovery and paid ads optimization to omnichannel pipeline closing and voice qualification.
-          </p>
-
-          {/* Sovereign Glass Live AI Growth Diagnosis Bar */}
-          <div
-            style={{
-              maxWidth: '720px',
-              margin: '0 auto 24px auto',
-              background: 'rgba(17, 17, 20, 0.85)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
-              borderRadius: '14px',
-              padding: '6px 8px',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(16px)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <Globe size={18} color="#DAAE62" style={{ marginLeft: '8px', flexShrink: 0 }} />
-            <input
-              type="text"
-              placeholder="Enter your website URL — get your live AI Growth Diagnosis in 30 seconds"
-              value={diagUrl}
-              onChange={(e) => {
-                setDiagUrl(e.target.value);
-                if (diagError) setDiagError(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleRunDiagnosis();
-              }}
-              style={{
-                flex: 1,
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                color: '#F4F1EA',
-                fontSize: '0.88rem',
-                fontFamily: 'inherit',
-              }}
-            />
-            <button
-              type="button"
-              onClick={handleRunDiagnosis}
-              disabled={diagLoading || !diagUrl.trim()}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '9px 18px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
-                border: 'none',
-                color: '#09090B',
-                fontSize: '0.82rem',
+                fontFamily: 'var(--font-display, var(--font-sans))',
+                fontSize: 'clamp(2.35rem, 4.6vw, 3.85rem)',
                 fontWeight: '800',
-                cursor: diagLoading || !diagUrl.trim() ? 'not-allowed' : 'pointer',
-                opacity: diagLoading || !diagUrl.trim() ? 0.6 : 1,
-                whiteSpace: 'nowrap',
+                lineHeight: 1.07,
+                letterSpacing: '-0.038em',
+                color: 'var(--vy-text-primary)',
+                margin: '0 0 20px 0',
               }}
             >
-              {diagLoading ? (
-                <>
-                  <Sparkles size={14} className="spin" /> Scanning DOM...
-                </>
-              ) : (
-                <>
-                  <Sparkles size={14} /> Scan Website
-                </>
-              )}
-            </button>
+              One Autonomous{' '}
+              <span
+                className="vy-editorial-serif"
+                style={{
+                  color: 'var(--vy-accent-primary)',
+                  fontWeight: 400,
+                  fontSize: '1.1em',
+                }}
+              >
+                Revenue Operating System
+              </span>{' '}
+              for Your Entire GTM.
+            </h1>
+
+            <p
+              style={{
+                fontSize: 'clamp(1rem, 1.35vw, 1.14rem)',
+                lineHeight: 1.62,
+                color: 'var(--vy-text-secondary)',
+                maxWidth: '600px',
+                margin: '0 0 28px 0',
+              }}
+            >
+              Replace fragmented lead scrapers, CRMs, ad agencies, and manual follow-ups with Sanjaya AI Co-Founder and 6 synchronized specialists grounded in your live Business Brain.
+            </p>
+
+            {/* Live 30-Second AI Growth Diagnosis Console */}
+            <div
+              style={{
+                maxWidth: '620px',
+                marginBottom: '18px',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-accent)',
+                borderRadius: '13px',
+                padding: '6px 8px',
+                boxShadow: 'var(--vy-shadow-md)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <Globe size={18} color="var(--vy-accent-primary)" style={{ marginLeft: '8px', flexShrink: 0 }} />
+              <input
+                type="text"
+                placeholder="Enter your website URL — get a live 30s AI Growth Diagnosis"
+                value={diagUrl}
+                onChange={(e) => {
+                  setDiagUrl(e.target.value);
+                  if (diagError) setDiagError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleRunDiagnosis();
+                }}
+                style={{
+                  flex: 1,
+                  minWidth: '200px',
+                  background: 'transparent !important',
+                  border: 'none !important',
+                  boxShadow: 'none !important',
+                  outline: 'none',
+                  color: 'var(--vy-text-primary)',
+                  fontSize: '0.88rem',
+                  padding: '8px 6px',
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleRunDiagnosis}
+                disabled={diagLoading || !diagUrl.trim()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 18px',
+                  borderRadius: '9px',
+                  background: 'var(--vy-cta-gradient)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  boxShadow: 'var(--vy-shadow-cta)',
+                  color: 'var(--vy-on-accent)',
+                  fontSize: '0.82rem',
+                  fontWeight: '700',
+                  cursor: diagLoading || !diagUrl.trim() ? 'not-allowed' : 'pointer',
+                  opacity: diagLoading || !diagUrl.trim() ? 0.6 : 1,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <Sparkles size={14} />
+                <span>{diagLoading ? 'Scanning DOM...' : 'Diagnose Free'}</span>
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '12px' }}>
+              <Button variant="primary" size="md" iconRight={ArrowRight} onClick={() => handleAuth('signup')}>
+                Launch Workspace
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => handleNav('/platform')}>
+                Explore 7-Hub Architecture
+              </Button>
+            </div>
           </div>
+
+          {/* Right Column: Interactive Vyuha 3D Strategic Formation + Live Lifecycle Telemetry Card */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <SurfaceCard variant="elevated" padding="20px" glow>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.73rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-accent-primary)', fontWeight: 600 }}>
+                  VYUHA STRATEGIC FORMATION // LIVE TELEMETRY
+                </span>
+                <Badge variant="emerald" size="sm" dot pulsing>
+                  Zero-Key Inheritance
+                </Badge>
+              </div>
+              <VyuhaFormation3D height="250px" ringCount={4} interactive />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: '10px',
+                  marginTop: '10px',
+                  paddingTop: '12px',
+                  borderTop: '1px solid var(--vy-border-subtle)',
+                }}
+              >
+                {[
+                  { k: 'AI Workforce', v: 'Sanjaya + 6 Specialists' },
+                  { k: 'Maya Voice Latency', v: '< 800ms Duplex' },
+                  { k: 'Tenant Security', v: 'Strict 1:1 Vault Lock' },
+                  { k: 'Regional Billing', v: isINR ? 'INR ₹ + GST (Razorpay)' : 'USD $ (Stripe)' },
+                ].map((item) => (
+                  <div
+                    key={item.k}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                    }}
+                  >
+                    <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      {item.k}
+                    </div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--vy-text-primary)', marginTop: '2px' }}>
+                      {item.v}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SurfaceCard>
+          </div>
+        </div>
+
+        <div style={{ maxWidth: '1240px', margin: '18px auto 0 auto' }}>
 
           {diagError && (
             <div
@@ -344,8 +427,8 @@ export default function HomePage({
               style={{
                 maxWidth: '780px',
                 margin: '0 auto 40px auto',
-                background: '#111114',
-                border: '1px solid rgba(218, 174, 98, 0.4)',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-accent)',
                 borderRadius: '16px',
                 padding: '24px',
                 textAlign: 'left',
@@ -358,26 +441,26 @@ export default function HomePage({
                     <img
                       src={diagnosisResult.logoUrl}
                       alt={diagnosisResult.businessName || 'Business Logo'}
-                      style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'contain', background: '#18181D' }}
+                      style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'contain', background: 'var(--vy-bg-elevated)' }}
                       onError={(e) => { e.currentTarget.style.display = 'none'; }}
                     />
                   ) : (
-                    <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(218, 174, 98, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DAAE62', fontWeight: '800' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'var(--vy-accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--vy-accent-primary)', fontWeight: '800' }}>
                       {diagnosisResult.businessName ? diagnosisResult.businessName.charAt(0) : 'B'}
                     </div>
                   )}
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: '#F4F1EA' }}>
+                    <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       {diagnosisResult.businessName || 'Live Business Scan'}
                     </h3>
-                    <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>{diagnosisResult.domain}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>{diagnosisResult.domain}</div>
                   </div>
                 </div>
 
                 {/* Extracted Color Swatches */}
                 {Array.isArray(diagnosisResult.extractedColors) && diagnosisResult.extractedColors.length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Brand Palette:</span>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>Brand Palette:</span>
                     {diagnosisResult.extractedColors.slice(0, 4).map((c, i) => (
                       <div
                         key={i}
@@ -387,7 +470,7 @@ export default function HomePage({
                           height: '18px',
                           borderRadius: '4px',
                           background: c,
-                          border: '1px solid rgba(255, 255, 255, 0.2)',
+                          border: '1px solid var(--vy-border-strong)',
                         }}
                       />
                     ))}
@@ -397,15 +480,15 @@ export default function HomePage({
 
               {/* Positioning */}
               {diagnosisResult.positioning && (
-                <div style={{ background: '#0C0C0F', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.82rem', color: '#CBD5E1' }}>
-                  <strong style={{ color: '#DAAE62' }}>Positioning: </strong>
+                <div style={{ background: 'var(--vy-bg-input)', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px', fontSize: '0.82rem', color: 'var(--vy-text-secondary)' }}>
+                  <strong style={{ color: 'var(--vy-accent-primary)' }}>Positioning: </strong>
                   {diagnosisResult.positioning}
                 </div>
               )}
 
               {/* 3 Genuine Blind Spots */}
               <div style={{ marginBottom: '16px' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F4F1EA', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <AlertCircle size={14} color="#E5484D" />
                   3 Detected Revenue &amp; AEO Blind Spots:
                 </div>
@@ -414,8 +497,8 @@ export default function HomePage({
                     <div
                       key={i}
                       style={{
-                        background: '#0C0C0F',
-                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        background: 'var(--vy-bg-input)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '8px',
                         padding: '10px 12px',
                         display: 'flex',
@@ -429,15 +512,15 @@ export default function HomePage({
                           fontWeight: '800',
                           padding: '2px 6px',
                           borderRadius: '4px',
-                          background: spot.severity === 'HIGH' ? 'rgba(229, 72, 77, 0.15)' : 'rgba(218, 174, 98, 0.15)',
-                          color: spot.severity === 'HIGH' ? '#E5484D' : '#DAAE62',
+                          background: spot.severity === 'HIGH' ? 'rgba(229, 72, 77, 0.15)' : 'var(--vy-accent-soft)',
+                          color: spot.severity === 'HIGH' ? '#E5484D' : 'var(--vy-accent-primary)',
                           flexShrink: 0,
                           marginTop: '2px',
                         }}
                       >
                         {spot.type || 'GAP'}
                       </span>
-                      <div style={{ fontSize: '0.78rem', color: '#CBD5E1', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: 1.4 }}>
                         <strong>{spot.title}: </strong> {spot.description}
                       </div>
                     </div>
@@ -452,7 +535,7 @@ export default function HomePage({
                     <Sparkles size={12} />
                     AI Outreach &amp; Ad Hook Dispatched:
                   </div>
-                  <div style={{ fontSize: '0.8rem', color: '#F4F1EA', fontStyle: 'italic' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-primary)', fontStyle: 'italic' }}>
                     "{diagnosisResult.liveOutreachAngle}"
                   </div>
                 </div>
@@ -466,8 +549,8 @@ export default function HomePage({
                   iconRight={ArrowRight}
                   onClick={handleUnlockStrategy}
                   style={{
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
-                    color: '#09090B',
+                    background: 'var(--vy-cta-gradient)',
+                    color: 'var(--vy-on-accent)',
                     fontWeight: '800',
                     width: '100%',
                     justifyContent: 'center',
@@ -478,38 +561,6 @@ export default function HomePage({
               </div>
             </div>
           )}
-
-          {/* Vyuha 3D Battle-Formation Rings */}
-          <div style={{ maxWidth: '640px', margin: '0 auto 32px auto' }}>
-            <VyuhaFormation3D height="260px" ringCount={4} interactive />
-          </div>
-
-          {/* Key Metric Ticker */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-              gap: '16px',
-              maxWidth: '980px',
-              margin: '0 auto',
-            }}
-          >
-            {[
-              { label: 'AI Digital Workforce', value: '8 Aligned Executives' },
-              { label: 'Client API Setup', value: 'Zero Keys Required' },
-              { label: 'Autonomy Governance', value: 'L1-L5 Spend Caps' },
-              { label: 'Voice Response Bridge', value: '<800ms Sub-Second' },
-            ].map((stat, idx) => (
-              <SurfaceCard key={idx} variant="glass" padding="16px">
-                <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  {stat.label}
-                </div>
-                <div style={{ fontSize: '1.125rem', fontWeight: '700', color: '#F8FAFC', marginTop: '4px' }}>
-                  {stat.value}
-                </div>
-              </SurfaceCard>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -539,9 +590,9 @@ export default function HomePage({
                 key={tab.id}
                 onClick={() => setActiveShowcaseTab(tab.id)}
                 style={{
-                  background: active ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                  border: active ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(255, 255, 255, 0.08)',
-                  color: active ? '#FFFFFF' : '#94A3B8',
+                  background: active ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                  border: active ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
+                  color: active ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
                   padding: '10px 18px',
                   borderRadius: '8px',
                   fontSize: '0.875rem',
@@ -560,7 +611,7 @@ export default function HomePage({
                       width: '6px',
                       height: '6px',
                       borderRadius: '50%',
-                      background: '#ECC986',
+                      background: 'var(--vy-accent-hi)',
                     }}
                   />
                 )}
@@ -577,7 +628,7 @@ export default function HomePage({
               alignItems: 'center',
               justifyContent: 'space-between',
               paddingBottom: '16px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               marginBottom: '20px',
             }}
           >
@@ -587,7 +638,7 @@ export default function HomePage({
                 <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#F59E0B' }} />
                 <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10B981' }} />
               </div>
-              <span style={{ fontSize: '0.8125rem', fontFamily: 'var(--font-mono)', color: '#ECC986' }}>
+              <span style={{ fontSize: '0.8125rem', fontFamily: 'var(--font-mono)', color: 'var(--vy-accent-hi)' }}>
                 agent_runtime://{currentTab.id}.vyuhox.internal
               </span>
             </div>
@@ -597,15 +648,15 @@ export default function HomePage({
             </Badge>
           </div>
 
-          <p style={{ fontSize: '0.95rem', color: '#CBD5E1', marginBottom: '20px' }}>
+          <p style={{ fontSize: '0.95rem', color: 'var(--vy-text-secondary)', marginBottom: '20px' }}>
             {currentTab.desc}
           </p>
 
           {/* Terminal / Conversation Window */}
           <div
             style={{
-              background: '#06080D',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-canvas)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '8px',
               padding: '20px',
               fontFamily: 'var(--font-mono)',
@@ -615,25 +666,25 @@ export default function HomePage({
               gap: '14px',
             }}
           >
-            <div style={{ color: '#64748B', fontSize: '0.75rem' }}>
+            <div style={{ color: 'var(--vy-text-tertiary)', fontSize: '0.75rem' }}>
               // [Runtime Context: {currentTab.snippet.language}]
             </div>
 
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
               <span style={{ color: '#F59E0B', fontWeight: '700' }}>USER:</span>
-              <span style={{ color: '#F8FAFC' }}>{currentTab.snippet.prompt}</span>
+              <span style={{ color: 'var(--vy-text-primary)' }}>{currentTab.snippet.prompt}</span>
             </div>
 
             <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-              <span style={{ color: '#ECC986', fontWeight: '700' }}>{currentTab.snippet.speaker}:</span>
-              <span style={{ color: '#E2E8F0', lineHeight: 1.5 }}>{currentTab.snippet.response}</span>
+              <span style={{ color: 'var(--vy-accent-hi)', fontWeight: '700' }}>{currentTab.snippet.speaker}:</span>
+              <span style={{ color: 'var(--vy-text-primary)', lineHeight: 1.5 }}>{currentTab.snippet.response}</span>
             </div>
 
             <div
               style={{
                 marginTop: '6px',
                 paddingTop: '10px',
-                borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
+                borderTop: '1px dashed var(--vy-border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -672,21 +723,21 @@ export default function HomePage({
           {[
             {
               icon: Database,
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               title: 'Waterfall Lead Scraper',
               desc: 'Enrich verified executive contacts across Google Maps, LinkedIn & directories with phone/email verification.',
               anchor: 'scraper',
             },
             {
               icon: Cpu,
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               title: 'AI-Native Autonomous CRM',
               desc: 'Autonomous pipeline tracking, intent sentiment scoring, and zero-data-entry stage advancement.',
               anchor: 'crm',
             },
             {
               icon: Share2,
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               title: 'Social Media & Content Studio',
               desc: 'Cross-platform content generation, visual asset rendering, and schedule synchronization.',
               anchor: 'social',
@@ -707,7 +758,7 @@ export default function HomePage({
             },
             {
               icon: Search,
-              color: '#DAAE62',
+              color: 'var(--vy-accent-primary)',
               title: 'SEO & AEO Visibility Engine',
               desc: 'Answer-Engine Optimization for ChatGPT, Perplexity & Google AI Overviews plus algorithmic schema.',
               anchor: 'seo',
@@ -727,8 +778,8 @@ export default function HomePage({
                     width: '44px',
                     height: '44px',
                     borderRadius: '10px',
-                    background: `${pillar.color}18`,
-                    border: `1px solid ${pillar.color}35`,
+                    background: `color-mix(in srgb, ${pillar.color} 12%, transparent)`,
+                    border: `1px solid color-mix(in srgb, ${pillar.color} 26%, transparent)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -738,11 +789,11 @@ export default function HomePage({
                   {renderSafeIcon(pillar.icon, { size: 22, color: pillar.color })}
                 </div>
 
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', margin: '0 0 10px 0' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 10px 0' }}>
                   {pillar.title}
                 </h3>
 
-                <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 0 20px 0' }}>
+                <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 20px 0' }}>
                   {pillar.desc}
                 </p>
 
@@ -753,7 +804,7 @@ export default function HomePage({
                     gap: '6px',
                     fontSize: '0.8125rem',
                     fontWeight: '600',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                   }}
                 >
                   Explore Pillar Details <ChevronRight size={14} />
@@ -768,9 +819,9 @@ export default function HomePage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
@@ -785,11 +836,11 @@ export default function HomePage({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Capability</th>
+                  <tr style={{ background: 'var(--vy-bg-subtle)', borderBottom: '1px solid var(--vy-border-subtle)' }}>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Capability</th>
                     <th style={{ padding: '16px 20px', color: '#EF4444', fontWeight: '600' }}>Fragmented Stack</th>
-                    <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Typical Cost</th>
-                    <th style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '700' }}>VYUHOX Autonomous</th>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Typical Cost</th>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>VYUHOX Autonomous</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -804,13 +855,13 @@ export default function HomePage({
                     <tr
                       key={idx}
                       style={{
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                        background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.01)',
+                        borderBottom: '1px solid var(--vy-bg-subtle)',
+                        background: idx % 2 === 0 ? 'transparent' : 'var(--vy-bg-subtle)',
                       }}
                     >
-                      <td style={{ padding: '16px 20px', fontWeight: '600', color: '#F8FAFC' }}>{row.cap}</td>
+                      <td style={{ padding: '16px 20px', fontWeight: '600', color: 'var(--vy-text-primary)' }}>{row.cap}</td>
                       <td style={{ padding: '16px 20px', color: '#EF4444' }}>{row.oldTool}</td>
-                      <td style={{ padding: '16px 20px', color: '#94A3B8' }}>{row.cost}</td>
+                      <td style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)' }}>{row.cost}</td>
                       <td style={{ padding: '16px 20px', color: '#34D399', fontWeight: '600' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <CheckCircle2 size={16} color="#10B981" />
@@ -819,12 +870,12 @@ export default function HomePage({
                       </td>
                     </tr>
                   ))}
-                  <tr style={{ background: 'rgba(218, 174, 98, 0.08)' }}>
-                    <td style={{ padding: '18px 20px', fontWeight: '800', color: '#FFFFFF' }}>Total Monthly Outlay</td>
+                  <tr style={{ background: 'var(--vy-accent-soft)' }}>
+                    <td style={{ padding: '18px 20px', fontWeight: '800', color: 'var(--vy-text-primary)' }}>Total Monthly Outlay</td>
                     <td style={{ padding: '18px 20px', color: '#EF4444', fontWeight: '700' }}>6 Disconnected Dashboards</td>
                     <td style={{ padding: '18px 20px', color: '#EF4444', fontWeight: '800' }}>$1,196 - $2,597/mo</td>
-                    <td style={{ padding: '18px 20px', color: '#ECC986', fontWeight: '800' }}>
-                      From {formatMoney(99)}/mo Unified
+                    <td style={{ padding: '18px 20px', color: 'var(--vy-accent-primary)', fontWeight: '800' }}>
+                      {starterPriceDisplay ? `From ${starterPriceDisplay}/mo Unified` : 'Live Regional Price Book'}
                     </td>
                   </tr>
                 </tbody>
@@ -846,15 +897,15 @@ export default function HomePage({
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
           {/* Sliders Card */}
           <SurfaceCard variant="base" padding="32px">
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '24px' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '24px' }}>
               Your Target GTM Velocity
             </h3>
 
             {/* Slider 1: Leads */}
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Monthly Verified Leads:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)' }}>Monthly Verified Leads:</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
                   {leadsVolume.toLocaleString()} leads
                 </span>
               </div>
@@ -865,15 +916,15 @@ export default function HomePage({
                 step="250"
                 value={leadsVolume}
                 onChange={(e) => setLeadsVolume(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: 'var(--vy-accent-primary)', cursor: 'pointer' }}
               />
             </div>
 
             {/* Slider 2: Voice Hours */}
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Outbound / Inbound Voice Hours:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)' }}>Outbound / Inbound Voice Hours:</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
                   {voiceHours} hours / month
                 </span>
               </div>
@@ -884,15 +935,15 @@ export default function HomePage({
                 step="10"
                 value={voiceHours}
                 onChange={(e) => setVoiceHours(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: 'var(--vy-accent-primary)', cursor: 'pointer' }}
               />
             </div>
 
             {/* Slider 3: Ad Spend */}
             <div style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.875rem', color: '#CBD5E1' }}>Managed Monthly Ad Budget:</span>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)' }}>Managed Monthly Ad Budget:</span>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
                   {formatMoney(monthlyAdSpend)} / month
                 </span>
               </div>
@@ -903,7 +954,7 @@ export default function HomePage({
                 step="1000"
                 value={monthlyAdSpend}
                 onChange={(e) => setMonthlyAdSpend(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#DAAE62', cursor: 'pointer' }}
+                style={{ width: '100%', accentColor: 'var(--vy-accent-primary)', cursor: 'pointer' }}
               />
             </div>
           </SurfaceCard>
@@ -911,7 +962,7 @@ export default function HomePage({
           {/* Results Summary Card */}
           <SurfaceCard variant="highlight" padding="32px">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <span style={{ fontSize: '0.8125rem', color: '#CBD5E1', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 Estimated Monthly Savings
               </span>
               <Badge variant="emerald" size="sm">
@@ -930,17 +981,17 @@ export default function HomePage({
               }}
             >
               {formatMoney(netSavingsUSD)}
-              <span style={{ fontSize: '1rem', fontWeight: '500', color: '#94A3B8' }}> / month</span>
+              <span style={{ fontSize: '1rem', fontWeight: '500', color: 'var(--vy-text-secondary)' }}> / month</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '16px', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '16px', marginBottom: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem' }}>
-                <span style={{ color: '#94A3B8' }}>Traditional Agency / Headcount:</span>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Traditional Agency / Headcount:</span>
                 <span style={{ color: '#EF4444', fontWeight: '600' }}>{formatMoney(humanTeamCostUSD)}/mo</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem' }}>
-                <span style={{ color: '#94A3B8' }}>VYUHOX Autonomous Compute:</span>
-                <span style={{ color: '#ECC986', fontWeight: '700' }}>{formatMoney(vyuhoxCostUSD)}/mo</span>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>VYUHOX Autonomous Compute:</span>
+                <span style={{ color: 'var(--vy-accent-hi)', fontWeight: '700' }}>{formatMoney(vyuhoxCostUSD)}/mo</span>
               </div>
             </div>
 
@@ -965,14 +1016,14 @@ export default function HomePage({
                 <Badge variant="amber" size="sm">
                   ENTERPRISE SAFETY
                 </Badge>
-                <span style={{ fontSize: '0.8125rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)' }}>
                   Zero Hallucinations • Zero Uncapped Spends
                 </span>
               </div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#F8FAFC', margin: '0 0 8px 0' }}>
+              <h3 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 8px 0' }}>
                 Five-Level Autonomy Governance & Emergency Kill Switch
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8', maxWidth: '680px', margin: 0 }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', maxWidth: '680px', margin: 0 }}>
                 From Level 1 (Observe & Suggest) to Level 5 (Full Autonomy). You define budget limits, human approval thresholds, and strict compliance rules for every digital employee.
               </p>
             </div>
@@ -1000,9 +1051,9 @@ export default function HomePage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'linear-gradient(180deg, var(--surface-base, #0D1119) 0%, #06080D 100%)',
+          background: 'linear-gradient(180deg, var(--vy-bg-surface) 0%, var(--vy-bg-canvas) 100%)',
           textAlign: 'center',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '780px', margin: '0 auto' }}>
@@ -1015,7 +1066,7 @@ export default function HomePage({
               fontFamily: 'var(--font-display, var(--font-sans))',
               fontSize: 'clamp(2rem, 4vw, 3rem)',
               fontWeight: '800',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 16px 0',
               letterSpacing: '-0.03em',
             }}
@@ -1023,7 +1074,7 @@ export default function HomePage({
             Deploy your autonomous revenue engine today.
           </h2>
 
-          <p style={{ fontSize: '1.05rem', color: '#94A3B8', lineHeight: 1.6, marginBottom: '36px' }}>
+          <p style={{ fontSize: '1.05rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, marginBottom: '36px' }}>
             Get started in under 3 minutes. Zero API keys to configure, full workspace isolation, and an aligned AI executive team ready to scale.
           </p>
 

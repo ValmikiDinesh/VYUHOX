@@ -185,14 +185,14 @@ export default function VisualCreativeStudio({
 <title>${deck.businessName} - GTM Pitch Deck</title>
 <style>
   body { margin: 0; background: #030712; color: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
-  .slide { width: 960px; height: 540px; background: linear-gradient(135deg, #0B1120 0%, #0F172A 100%); border: 1px solid rgba(218, 174, 98, 0.3); border-radius: 16px; padding: 48px; box-sizing: border-box; position: relative; margin: 20px 0; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-  .slide-badge { position: absolute; top: 32px; right: 40px; background: rgba(218, 174, 98, 0.15); border: 1px solid rgba(218, 174, 98, 0.4); color: #ECC986; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; }
+  .slide { width: 960px; height: 540px; background: linear-gradient(135deg, #0B1120 0%, #0F172A 100%); border: 1px solid var(--vy-border-accent); border-radius: 16px; padding: 48px; box-sizing: border-box; position: relative; margin: 20px 0; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+  .slide-badge { position: absolute; top: 32px; right: 40px; background: var(--vy-accent-soft); border: 1px solid var(--vy-border-accent); color: var(--vy-accent-hi); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; }
   h1 { font-size: 32px; font-weight: 800; margin: 0 0 8px 0; color: #FFFFFF; letter-spacing: -0.02em; }
   h3 { font-size: 16px; color: #94A3B8; margin: 0 0 24px 0; }
-  .tagline { font-size: 18px; color: #ECC986; font-style: italic; margin-bottom: 20px; }
-  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; color: #E2E8F0; }
+  .tagline { font-size: 18px; color: var(--vy-accent-hi); font-style: italic; margin-bottom: 20px; }
+  .card { background: var(--vy-bg-subtle); border: 1px solid var(--vy-border-subtle); padding: 12px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; color: #E2E8F0; }
   ul { padding-left: 20px; font-size: 14px; color: #CBD5E1; line-height: 1.6; }
-  .footer { position: absolute; bottom: 24px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: 11px; color: #64748B; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px; }
+  .footer { position: absolute; bottom: 24px; left: 48px; right: 48px; display: flex; justify-content: space-between; font-size: 11px; color: #64748B; border-top: 1px solid var(--vy-border-subtle); padding-top: 12px; }
 </style>
 </head>
 <body>
@@ -221,9 +221,9 @@ ${slidesHtml}
         flexWrap: 'wrap',
         gap: '12px',
         padding: '6px',
-        background: 'rgba(255, 255, 255, 0.03)',
+        background: 'var(--vy-bg-subtle)',
         borderRadius: '12px',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid var(--vy-border-subtle)',
       }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
@@ -235,8 +235,8 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'deck' ? 'linear-gradient(135deg, #DAAE62, #DAAE62)' : 'transparent',
-              color: activeSubTab === 'deck' ? '#FFFFFF' : '#94A3B8',
+              background: activeSubTab === 'deck' ? 'var(--vy-cta-gradient)' : 'transparent',
+              color: activeSubTab === 'deck' ? '#FFFFFF' : 'var(--vy-text-secondary)',
               fontWeight: '700',
               fontSize: '0.825rem',
               cursor: 'pointer',
@@ -255,8 +255,8 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'image' ? 'linear-gradient(135deg, #ECC986, #DAAE62)' : 'transparent',
-              color: activeSubTab === 'image' ? '#FFFFFF' : '#94A3B8',
+              background: activeSubTab === 'image' ? 'var(--vy-cta-gradient)' : 'transparent',
+              color: activeSubTab === 'image' ? '#FFFFFF' : 'var(--vy-text-secondary)',
               fontWeight: '700',
               fontSize: '0.825rem',
               cursor: 'pointer',
@@ -275,8 +275,8 @@ ${slidesHtml}
               padding: '9px 18px',
               borderRadius: '8px',
               border: 'none',
-              background: activeSubTab === 'flowchart' ? 'linear-gradient(135deg, #10B981, #DAAE62)' : 'transparent',
-              color: activeSubTab === 'flowchart' ? '#FFFFFF' : '#94A3B8',
+              background: activeSubTab === 'flowchart' ? 'linear-gradient(135deg, #10B981, var(--vy-accent-primary))' : 'transparent',
+              color: activeSubTab === 'flowchart' ? '#FFFFFF' : 'var(--vy-text-secondary)',
               fontWeight: '700',
               fontSize: '0.825rem',
               cursor: 'pointer',
@@ -305,10 +305,10 @@ ${slidesHtml}
               <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>
                 Slide {currentSlideIndex + 1} of {deck?.slides?.length || 6}
               </span>
-              <span style={{ fontSize: '0.9rem', color: '#F8FAFC', fontWeight: '700' }}>
+              <span style={{ fontSize: '0.9rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
                 {deck?.businessName || strategy?.businessName || 'Executive Strategy'}
               </span>
-              <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                 • Built automatically from crawled business intelligence
               </span>
             </div>
@@ -324,7 +324,7 @@ ${slidesHtml}
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62, #10B981)',
+                  background: 'linear-gradient(135deg, var(--vy-accent-primary), #10B981)',
                   fontWeight: '700',
                 }}
                 title="Download real Microsoft PowerPoint (.pptx) file created from this data"
@@ -355,7 +355,7 @@ ${slidesHtml}
 
           {/* Slide Stage Container */}
           {loadingDeck || !currentSlide ? (
-            <div className="glass-panel" style={{ padding: '60px', textAlign: 'center', color: '#94A3B8' }}>
+            <div className="glass-panel" style={{ padding: '60px', textAlign: 'center', color: 'var(--vy-text-secondary)' }}>
               <RefreshCw size={24} className="spin-slow" style={{ margin: '0 auto 12px' }} />
               <div>Compiling Executive PowerPoint Presentation...</div>
             </div>
@@ -370,7 +370,7 @@ ${slidesHtml}
                 zIndex: isFullscreen ? 9999 : 1,
                 background: 'linear-gradient(135deg, #070C18 0%, #0D1629 60%, #030712 100%)',
                 borderRadius: isFullscreen ? 0 : '16px',
-                border: '1px solid rgba(218, 174, 98, 0.3)',
+                border: '1px solid var(--vy-border-accent)',
                 boxShadow: '0 20px 60px rgba(0, 0, 0, 0.85)',
                 padding: isFullscreen ? '60px 100px' : '36px 44px',
                 boxSizing: 'border-box',
@@ -385,7 +385,7 @@ ${slidesHtml}
                   <span className="badge badge-gold" style={{ fontSize: '0.75rem' }}>
                     {currentSlide.badge || 'Executive Presentation'}
                   </span>
-                  <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: '600' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>
                     VYUHOX Autonomous Strategy Dossier • 16:9 Slide Presentation
                   </span>
                 </div>
@@ -394,13 +394,13 @@ ${slidesHtml}
                   fontFamily: 'Outfit, sans-serif',
                   fontSize: isFullscreen ? '2.4rem' : '1.85rem',
                   fontWeight: '800',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   margin: '4px 0 6px',
                   letterSpacing: '-0.02em',
                 }}>
                   {currentSlide.title}
                 </h2>
-                <div style={{ fontSize: '0.9rem', color: '#94A3B8' }}>
+                <div style={{ fontSize: '0.9rem', color: 'var(--vy-text-secondary)' }}>
                   {currentSlide.subtitle}
                 </div>
               </div>
@@ -415,7 +415,7 @@ ${slidesHtml}
                     overflow: 'hidden',
                     height: isFullscreen ? '180px' : '130px',
                     position: 'relative',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    border: '1px solid var(--vy-border-accent)',
                   }}>
                     <img
                       src={resolveSafeMediaUrl(currentSlide.coverImage, strategy)}
@@ -434,7 +434,7 @@ ${slidesHtml}
                       alignItems: 'center',
                       padding: '0 24px',
                     }}>
-                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#ECC986', maxWidth: '500px' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-accent-hi)', maxWidth: '500px' }}>
                         "{currentSlide.tagline}"
                       </div>
                     </div>
@@ -444,13 +444,13 @@ ${slidesHtml}
                 {currentSlide.tagline && currentSlide.type !== 'HERO' && (
                   <div style={{
                     fontSize: '1.05rem',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     fontStyle: 'italic',
                     marginBottom: '16px',
                     padding: '12px 16px',
                     borderRadius: '8px',
-                    background: 'rgba(218, 174, 98, 0.08)',
-                    borderLeft: '4px solid #DAAE62',
+                    background: 'var(--vy-accent-soft)',
+                    borderLeft: '4px solid var(--vy-accent-primary)',
                   }}>
                     "{currentSlide.tagline}"
                   </div>
@@ -459,17 +459,17 @@ ${slidesHtml}
                 {/* Specific Slide Content Cards */}
                 {currentSlide.type === 'ICP' && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '14px' }}>
-                    <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
-                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>{currentSlide.primaryPersona}</div>
+                    <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', fontWeight: '700', textTransform: 'uppercase' }}>Primary Persona</span>
+                      <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '2px' }}>{currentSlide.primaryPersona}</div>
                     </div>
-                    <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
                       <span style={{ fontSize: '0.7rem', color: '#10B981', fontWeight: '700', textTransform: 'uppercase' }}>Decision Makers</span>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#F8FAFC', marginTop: '2px' }}>{currentSlide.decisionMakers}</div>
+                      <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--vy-text-primary)', marginTop: '2px' }}>{currentSlide.decisionMakers}</div>
                     </div>
-                    <div style={{ padding: '12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ padding: '12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
                       <span style={{ fontSize: '0.7rem', color: '#F59E0B', fontWeight: '700', textTransform: 'uppercase' }}>Budget Tier / ACV</span>
-                      <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#F8FAFC', marginTop: '2px' }}>{currentSlide.budgetTier}</div>
+                      <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--vy-text-primary)', marginTop: '2px' }}>{currentSlide.budgetTier}</div>
                     </div>
                   </div>
                 )}
@@ -498,13 +498,13 @@ ${slidesHtml}
                         alignItems: 'center',
                         gap: '10px',
                         fontSize: '0.875rem',
-                        color: '#E2E8F0',
+                        color: 'var(--vy-text-primary)',
                         padding: '6px 12px',
                         borderRadius: '6px',
-                        background: 'rgba(255, 255, 255, 0.02)',
+                        background: 'var(--vy-bg-subtle)',
                       }}
                     >
-                      <CheckCircle2 size={15} color="#DAAE62" style={{ flexShrink: 0 }} />
+                      <CheckCircle2 size={15} color='var(--vy-accent-primary)' style={{ flexShrink: 0 }} />
                       <span>{pt}</span>
                     </div>
                   ))}
@@ -516,10 +516,10 @@ ${slidesHtml}
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid var(--vy-border-subtle)',
                 paddingTop: '16px',
               }}>
-                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                   {deck?.businessName} • Slide {currentSlideIndex + 1} of {deck?.slides?.length}
                 </div>
 
@@ -542,7 +542,7 @@ ${slidesHtml}
                           width: '12px',
                           height: '12px',
                           borderRadius: '50%',
-                          background: currentSlideIndex === idx ? '#DAAE62' : 'rgba(255,255,255,0.15)',
+                          background: currentSlideIndex === idx ? 'var(--vy-accent-primary)' : 'var(--vy-border-strong)',
                           border: 'none',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
@@ -574,17 +574,17 @@ ${slidesHtml}
           {/* Controls Panel */}
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', margin: '0 0 4px', color: '#F8FAFC' }}>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', margin: '0 0 4px', color: 'var(--vy-text-primary)' }}>
                 AI Visual Ad &amp; Asset Generator
               </h3>
-              <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                 Generate high-resolution visual graphics for advertising campaigns, marketing collaterals, and social media posts powered by Pollinations FLUX.1.
               </p>
             </div>
 
             {/* Prompt input */}
             <div>
-              <label style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                 Creative Prompt
               </label>
               <textarea
@@ -599,7 +599,7 @@ ${slidesHtml}
 
             {/* Aspect Ratio Buttons */}
             <div>
-              <label style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                 Aspect Ratio / Format
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
@@ -615,15 +615,15 @@ ${slidesHtml}
                     style={{
                       padding: '10px 8px',
                       borderRadius: '8px',
-                      border: aspectRatio === ar.id ? '2px solid #DAAE62' : '1px solid rgba(255, 255, 255, 0.08)',
-                      background: aspectRatio === ar.id ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                      color: aspectRatio === ar.id ? '#ECC986' : '#94A3B8',
+                      border: aspectRatio === ar.id ? '2px solid var(--vy-accent-primary)' : '1px solid var(--vy-border-subtle)',
+                      background: aspectRatio === ar.id ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                      color: aspectRatio === ar.id ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                       cursor: 'pointer',
                       textAlign: 'center',
                     }}
                   >
                     <div style={{ fontWeight: '700', fontSize: '0.78rem' }}>{ar.label}</div>
-                    <div style={{ fontSize: '0.675rem', color: '#64748B', marginTop: '2px' }}>{ar.desc}</div>
+                    <div style={{ fontSize: '0.675rem', color: 'var(--vy-text-tertiary)', marginTop: '2px' }}>{ar.desc}</div>
                   </button>
                 ))}
               </div>
@@ -631,7 +631,7 @@ ${slidesHtml}
 
             {/* Model Selector */}
             <div>
-              <label style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                 Visual Engine Model
               </label>
               <select
@@ -663,7 +663,7 @@ ${slidesHtml}
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                background: 'linear-gradient(135deg, #ECC986, #DAAE62)',
+                background: 'var(--vy-cta-gradient)',
                 fontWeight: '700',
               }}
             >
@@ -703,9 +703,9 @@ ${slidesHtml}
           {/* Preview Panel */}
           <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             {isGeneratingImage ? (
-              <div style={{ textAlign: 'center', color: '#94A3B8' }}>
-                <RefreshCw size={36} className="spin-slow" color="#ECC986" style={{ margin: '0 auto 16px' }} />
-                <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>Rendering 8K Marketing Visual...</div>
+              <div style={{ textAlign: 'center', color: 'var(--vy-text-secondary)' }}>
+                <RefreshCw size={36} className="spin-slow" color='var(--vy-accent-hi)' style={{ margin: '0 auto 16px' }} />
+                <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>Rendering 8K Marketing Visual...</div>
                 <div style={{ fontSize: '0.75rem', marginTop: '6px' }}>Diffusing prompt through FLUX.1 neural engine</div>
               </div>
             ) : generatedImage?.imageUrl ? (
@@ -713,7 +713,7 @@ ${slidesHtml}
                 <div style={{
                   borderRadius: '12px',
                   overflow: 'hidden',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  border: '1px solid var(--vy-border-subtle)',
                   boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
                   maxHeight: '400px',
                   display: 'flex',
@@ -766,7 +766,7 @@ ${slidesHtml}
                 </div>
               </div>
             ) : (
-              <div style={{ textAlign: 'center', color: '#64748B' }}>
+              <div style={{ textAlign: 'center', color: 'var(--vy-text-tertiary)' }}>
                 <ImageIcon size={44} style={{ margin: '0 auto 12px', opacity: 0.5 }} />
                 <div style={{ fontSize: '0.9rem', fontWeight: '600' }}>No Visual Generated Yet</div>
                 <div style={{ fontSize: '0.75rem', marginTop: '4px' }}>Click "Generate Visual Image" to synthesize an image.</div>
@@ -782,10 +782,10 @@ ${slidesHtml}
       {activeSubTab === 'flowchart' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="glass-panel" style={{ padding: '24px' }}>
-            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', margin: '0 0 6px', color: '#F8FAFC' }}>
+            <h3 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', margin: '0 0 6px', color: 'var(--vy-text-primary)' }}>
               Autonomous GTM Acquisition Funnel Flow
             </h3>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
               Visual map illustrating how cold intent signals are converted to verified appointments automatically.
             </p>
           </div>
@@ -808,16 +808,16 @@ ${slidesHtml}
                   <div style={{ fontSize: '0.7rem', color: node.color, fontWeight: '700', textTransform: 'uppercase' }}>
                     {node.tool}
                   </div>
-                  <h4 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700', margin: '4px 0 6px', color: '#F8FAFC' }}>
+                  <h4 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.05rem', fontWeight: '700', margin: '4px 0 6px', color: 'var(--vy-text-primary)' }}>
                     {node.label}
                   </h4>
-                  <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: 0 }}>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', margin: 0 }}>
                     {node.desc}
                   </p>
                 </div>
 
                 {idx < (funnelFlow?.nodes?.length || 5) - 1 && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.7rem', color: '#64748B' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                     <span>Next step</span>
                     <ArrowRight size={12} />
                   </div>

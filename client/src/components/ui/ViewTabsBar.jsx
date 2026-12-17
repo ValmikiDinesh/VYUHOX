@@ -2,17 +2,11 @@ import React from 'react';
 import { renderSafeIcon } from './renderSafeIcon';
 
 const SIZE_STYLES = {
-  sm: { padding: '5px 10px', fontSize: '11px', gap: '6px' },
-  md: { padding: '7px 14px', fontSize: '12px', gap: '8px' },
-  lg: { padding: '9px 18px', fontSize: '13px', gap: '10px' },
+  sm: { padding: '5px 11px', fontSize: '11.5px', gap: '6px' },
+  md: { padding: '7px 14px', fontSize: '12.5px', gap: '8px' },
+  lg: { padding: '9px 18px', fontSize: '13.5px', gap: '10px' },
 };
 
-/**
- * ViewTabsBar
- * Sleek executive segmented multi-view switcher with active gold pill indicator.
- * 100% explicit styles, zero uncompiled Tailwind classes.
- * Renders icons safely via renderSafeIcon.
- */
 export const ViewTabsBar = ({
   tabs = [],
   activeTab = '',
@@ -31,12 +25,12 @@ export const ViewTabsBar = ({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        padding: '5px',
-        gap: '6px',
-        borderRadius: '12px',
-        background: 'var(--vy-bg-surface, #111114)',
-        border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
-        backdropFilter: 'blur(12px)',
+        padding: '4px',
+        gap: '4px',
+        borderRadius: '11px',
+        background: 'var(--vy-bg-surface)',
+        border: '1px solid var(--vy-border-subtle)',
+        boxShadow: 'var(--vy-shadow-sm)',
         overflowX: 'auto',
         maxWidth: '100%',
       }}
@@ -57,20 +51,13 @@ export const ViewTabsBar = ({
               alignItems: 'center',
               appearance: 'none',
               fontFamily: 'inherit',
-              fontWeight: 500,
+              fontWeight: isActive ? 600 : 500,
               borderRadius: '8px',
               border: isActive
-                ? '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))'
+                ? '1px solid var(--vy-border-accent)'
                 : '1px solid transparent',
-              background: isActive
-                ? 'rgba(218, 174, 98, 0.14)'
-                : 'transparent',
-              color: isActive
-                ? 'var(--vy-accent-gold-hi, #ECC986)'
-                : 'var(--vy-text-secondary, #A1A1AA)',
-              boxShadow: isActive
-                ? '0 0 14px rgba(218, 174, 98, 0.22)'
-                : 'none',
+              background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
+              color: isActive ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
               cursor: 'pointer',
               userSelect: 'none',
               whiteSpace: 'nowrap',
@@ -81,7 +68,7 @@ export const ViewTabsBar = ({
             {tab.icon &&
               renderSafeIcon(tab.icon, {
                 size: size === 'sm' ? 13 : 15,
-                color: isActive ? '#ECC986' : '#A1A1AA',
+                color: isActive ? 'var(--vy-accent-primary)' : 'var(--vy-text-tertiary)',
                 style: { flexShrink: 0 },
               })}
 
@@ -90,16 +77,15 @@ export const ViewTabsBar = ({
             {typeof tab.count === 'number' && (
               <span
                 style={{
-                  marginLeft: '4px',
+                  marginLeft: '3px',
                   padding: '1px 6px',
                   borderRadius: '9999px',
                   fontSize: '10px',
                   fontFamily: 'var(--font-mono, monospace)',
                   fontVariantNumeric: 'tabular-nums',
-                  background: isActive
-                    ? 'rgba(218, 174, 98, 0.28)'
-                    : 'rgba(244, 241, 234, 0.08)',
-                  color: isActive ? '#F4F1EA' : '#A1A1AA',
+                  background: isActive ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                  color: isActive ? 'var(--vy-accent-hi)' : 'var(--vy-text-tertiary)',
+                  border: isActive ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
                 }}
               >
                 {tab.count}
@@ -109,15 +95,15 @@ export const ViewTabsBar = ({
             {tab.badge && (
               <span
                 style={{
-                  marginLeft: '4px',
-                  padding: '1px 5px',
-                  borderRadius: '4px',
-                  fontSize: '9px',
+                  marginLeft: '3px',
+                  padding: '1px 6px',
+                  borderRadius: '5px',
+                  fontSize: '9.5px',
                   fontFamily: 'var(--font-mono, monospace)',
                   textTransform: 'uppercase',
-                  background: 'rgba(34, 197, 139, 0.18)',
-                  color: '#22C58B',
-                  border: '1px solid rgba(34, 197, 139, 0.35)',
+                  background: 'rgba(34, 197, 139, 0.14)',
+                  color: 'var(--vy-status-live)',
+                  border: '1px solid rgba(34, 197, 139, 0.30)',
                 }}
               >
                 {tab.badge}

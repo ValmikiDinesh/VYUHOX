@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from 'react';
+import { getThemeCanvasPalette } from '../../theme/themeEngine';
 
 /**
  * AmbientGoldGrid
- * Procedural spatial coordinate grid background with drifting micro gold embers
- * Lightweight canvas 2D, pause on tab hidden, zero library overhead
+ * Procedural spatial coordinate grid background with drifting kinetic particles
  * 100% SSR-safe (typeof window !== 'undefined')
  */
 export const AmbientGoldGrid = ({
-  density = 32, // grid spacing in px
+  density = 32,
   emberCount = 24,
   opacity = 0.65,
   className = '',
@@ -15,14 +15,21 @@ export const AmbientGoldGrid = ({
 }) => {
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
+  const paletteRef = useRef(getThemeCanvasPalette());
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    paletteRef.current = getThemeCanvasPalette();
+
+    const handleThemeChange = (e) => {
+      paletteRef.current = e?.detail?.palette || getThemeCanvasPalette();
+    };
+    window.addEventListener('vyuhox:theme-changed', handleThemeChange);
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
 
     let dpr = window.devicePixelRatio || 1;
     let rect = canvas.getBoundingClientRect();
@@ -38,7 +45,6 @@ export const AmbientGoldGrid = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Micro gold embers
     const embers = [];
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
@@ -48,9 +54,9 @@ export const AmbientGoldGrid = ({
         x: Math.random() * w,
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.35,
-        vy: -0.2 - Math.random() * 0.4, // float upwards
+        vy: -0.2 - Math.random() * 0.4,
         size: 0.8 + Math.random() * 1.6,
-        alpha: 0.2 + Math.random() * 0.5,
+        alpha: 0.2 + Math.random() * 0.45,
         pulseSpeed: 0.02 + Math.random() * 0.03,
       });
     }
@@ -68,6 +74,7 @@ export const AmbientGoldGrid = ({
         return;
       }
 
+      const pal = paletteRef.current;
       t += 0.02;
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -76,8 +83,7 @@ export const AmbientGoldGrid = ({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Draw Subtle Architectural Grid
-      ctx.strokeStyle = 'rgba(244, 241, 234, 0.025)';
+      ctx.strokeStyle = pal.isLight ? 'rgba(11, 21, 18, 0.035)' : 'rgba(235, 245, 240, 0.028)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let x = 0; x < width; x += density) {
@@ -90,30 +96,26 @@ export const AmbientGoldGrid = ({
       }
       ctx.stroke();
 
-      // Cross intersections
-      ctx.fillStyle = 'rgba(218, 174, 98, 0.12)';
+      ctx.fillStyle = `${pal.primaryRgbaPrefix}0.14)`;
       for (let x = 0; x < width; x += density * 4) {
         for (let y = 0; y < height; y += density * 4) {
           ctx.fillRect(x - 1, y - 1, 2, 2);
         }
       }
 
-      // 2. Animate and Draw Drifting Embers
       embers.forEach((emb) => {
         emb.x += emb.vx;
         emb.y += emb.vy;
 
-        // Wrap around boundaries
         if (emb.y < 0) emb.y = height;
         if (emb.y > height) emb.y = 0;
         if (emb.x < 0) emb.x = width;
         if (emb.x > width) emb.x = 0;
 
         const currentAlpha = emb.alpha * (0.6 + 0.4 * Math.sin(t * emb.pulseSpeed * 20));
-
         ctx.beginPath();
         ctx.arc(emb.x, emb.y, emb.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(218, 174, 98, ${currentAlpha})`;
+        ctx.fillStyle = `${pal.primaryRgbaPrefix}${currentAlpha})`;
         ctx.fill();
       });
 
@@ -126,6 +128,7 @@ export const AmbientGoldGrid = ({
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [density, emberCount]);
@@ -139,18 +142,10 @@ export const AmbientGoldGrid = ({
         pointerEvents: 'none',
         opacity,
         overflow: 'hidden',
-        zIndex: 0,
         ...style,
       }}
     >
-      <canvas
-        ref={canvasRef}
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'block',
-        }}
-      />
+      <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
     </div>
   );
 };

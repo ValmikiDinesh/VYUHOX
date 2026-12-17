@@ -76,21 +76,21 @@ export default function SanjayaWorkforcePage({
     {
       level: 1,
       badge: 'Level 1: Observe & Suggest',
-      color: '#94A3B8',
+      color: 'var(--vy-text-secondary)',
       desc: 'Agents analyze data and produce intelligence briefings, but take ZERO autonomous actions without explicit user clicks.',
       humanRole: '100% Manual Execution with AI Advice',
     },
     {
       level: 2,
       badge: 'Level 2: Co-Pilot Assistance',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       desc: 'Agents draft emails, generate ad creative, and propose budget shifts. Requires 1-click human approval before dispatch.',
       humanRole: 'Human in the Loop for Every Output',
     },
     {
       level: 3,
       badge: 'Level 3: Conditional Autonomy (Recommended)',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       desc: 'Agents execute routine tasks within pre-set spend and volume caps (e.g. up to $100/day ad spend, 500 leads/day). Outliers escalate to human.',
       humanRole: 'Supervisory Exception Handling',
     },
@@ -104,7 +104,7 @@ export default function SanjayaWorkforcePage({
     {
       level: 5,
       badge: 'Level 5: Full Autonomy (Self-Driving Enterprise)',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       desc: 'Self-driving revenue company. Sanjaya and all 6 specialists coordinate cross-functional GTM with double-entry ledger protection and kill switch.',
       humanRole: 'Shareholder / Founder Vision Directives',
     },
@@ -118,21 +118,21 @@ export default function SanjayaWorkforcePage({
       role: 'Omniscient AI Co-Founder',
       dept: 'Executive Strategy & Voice Orchestrator',
       duty: 'Synthesizes real-time company telemetry, detects strategic blind spots, and speaks directly with the founder in natural multilingual voice.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       name: 'Alexander Vance',
       role: 'Autonomous Chief Executive Officer',
       dept: 'Corporate Governance & Alignment',
       duty: 'Aligns all 6 AI specialists to company revenue milestones, resolves inter-agent resource conflicts, and sets cross-department goals.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       name: 'Ethan Vance',
       role: 'Chief Marketing Officer (CMO)',
       dept: 'Brand, Creative & Organic Growth',
       duty: 'Develops multi-channel narrative campaigns, directs Social Media Studio asset generation, and ensures brand consistency across networks.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       name: 'Sarah Chen',
@@ -146,14 +146,14 @@ export default function SanjayaWorkforcePage({
       role: 'Conversational Voice Closer',
       dept: 'Sub-800ms Telephony & Qualification',
       duty: 'Handles inbound phone calls within 14 seconds, answers technical pricing/security questions, and locks qualified calendar appointments.',
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
     },
     {
       name: 'Marcus Cole',
       role: 'Chief Financial Officer (CFO)',
       dept: 'Double-Entry Ledger & Unit Economics',
       duty: 'Monitors real-time compute wallet expenditures, enforces per-module budget caps, and prevents accidental overspending.',
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
     },
     {
       name: 'Chloe Kim',
@@ -177,7 +177,7 @@ export default function SanjayaWorkforcePage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.2), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -192,14 +192,14 @@ export default function SanjayaWorkforcePage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             Sanjaya Co-Founder & the{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -208,7 +208,7 @@ export default function SanjayaWorkforcePage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '740px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '740px' }}>
             Speak naturally to your AI Co-Founder in any language. Sanjaya coordinates six specialized AI executives working in continuous alignment under five-level autonomy guardrails.
           </p>
 
@@ -226,14 +226,14 @@ export default function SanjayaWorkforcePage({
       {/* 1. SANJAYA MULTILINGUAL VOICE SHOWCASE */}
       <section style={{ padding: '40px 24px 80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
         <SurfaceCard variant="highlight" padding="36px" glow>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '28px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '20px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '28px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <DivyaDrishtiCore3D size={64} state={playingAudio ? 'listening' : 'idle'} />
               <div>
                 <Badge variant="amber" size="sm" dot pulsing>
                   SANJAYA VOICE ENGINE 2.0
                 </Badge>
-                <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#FFFFFF', margin: '4px 0 0 0' }}>
+                <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '4px 0 0 0' }}>
                   True Multilingual Voice Auto-Detection
                 </h2>
               </div>
@@ -250,9 +250,9 @@ export default function SanjayaWorkforcePage({
                   key={btn.id}
                   onClick={() => setActiveVoiceDemo(btn.id)}
                   style={{
-                    background: activeVoiceDemo === btn.id ? '#9A7230' : 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#FFFFFF',
+                    background: activeVoiceDemo === btn.id ? 'var(--vy-accent-deep)' : 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     padding: '6px 14px',
                     borderRadius: '6px',
                     fontSize: '0.8125rem',
@@ -269,8 +269,8 @@ export default function SanjayaWorkforcePage({
           {/* Interactive Simulated Voice Conversation Box */}
           <div
             style={{
-              background: '#06080D',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-canvas)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '12px',
               padding: '24px',
               display: 'flex',
@@ -281,7 +281,7 @@ export default function SanjayaWorkforcePage({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Mic size={16} color="#F59E0B" />
-                <span style={{ fontSize: '0.8125rem', color: '#CBD5E1', fontWeight: '600' }}>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>
                   Spoken Input Detected &bull; {activeDemo.lang}
                 </span>
               </div>
@@ -294,9 +294,9 @@ export default function SanjayaWorkforcePage({
               style={{
                 padding: '14px 18px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                color: '#F8FAFC',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontStyle: 'italic',
               }}
@@ -310,7 +310,7 @@ export default function SanjayaWorkforcePage({
                   width: '32px',
                   height: '32px',
                   borderRadius: '50%',
-                  background: '#DAAE62',
+                  background: 'var(--vy-accent-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -322,14 +322,14 @@ export default function SanjayaWorkforcePage({
               </div>
 
               <div>
-                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Sanjaya Spoken Response
                 </div>
-                <div style={{ fontSize: '1.05rem', color: '#F8FAFC', lineHeight: 1.5, marginTop: '4px' }}>
+                <div style={{ fontSize: '1.05rem', color: 'var(--vy-text-primary)', lineHeight: 1.5, marginTop: '4px' }}>
                   {activeDemo.replyScript}
                 </div>
                 {activeDemo.replyLatin && (
-                  <div style={{ fontSize: '0.8125rem', color: '#94A3B8', marginTop: '6px', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', marginTop: '6px', fontFamily: 'var(--font-mono)' }}>
                     [Latin TTS Fallback]: &ldquo;{activeDemo.replyLatin}&rdquo;
                   </div>
                 )}
@@ -339,7 +339,7 @@ export default function SanjayaWorkforcePage({
             <div
               style={{
                 paddingTop: '12px',
-                borderTop: '1px dashed rgba(255, 255, 255, 0.08)',
+                borderTop: '1px dashed var(--vy-border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -377,8 +377,8 @@ export default function SanjayaWorkforcePage({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  background: `${exec.color}18`,
-                  border: `1px solid ${exec.color}35`,
+                  background: `color-mix(in srgb, ${exec.color} 12%, transparent)`,
+                  border: `1px solid color-mix(in srgb, ${exec.color} 26%, transparent)`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -388,7 +388,7 @@ export default function SanjayaWorkforcePage({
                 <Users size={20} color={exec.color} />
               </div>
 
-              <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: '#F8FAFC', margin: '0 0 4px 0' }}>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 4px 0' }}>
                 {exec.name}
               </h3>
 
@@ -396,11 +396,11 @@ export default function SanjayaWorkforcePage({
                 {exec.role}
               </div>
 
-              <div style={{ fontSize: '0.6875rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '14px' }}>
+              <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '14px' }}>
                 {exec.dept}
               </div>
 
-              <p style={{ fontSize: '0.8125rem', color: '#94A3B8', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: 0 }}>
                 {exec.duty}
               </p>
             </SurfaceCard>
@@ -412,9 +412,9 @@ export default function SanjayaWorkforcePage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '960px', margin: '0 auto' }}>
@@ -429,7 +429,7 @@ export default function SanjayaWorkforcePage({
             {/* Interactive Slider Input */}
             <div style={{ marginBottom: '32px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#CBD5E1' }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-text-secondary)' }}>
                   Select Governance Level:
                 </span>
                 <Badge variant="gold" size="md">
@@ -447,7 +447,7 @@ export default function SanjayaWorkforcePage({
                 style={{ width: '100%', accentColor: currentLevel.color, cursor: 'pointer', height: '8px' }}
               />
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '0.75rem', color: '#64748B' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                 <span>L1: Observe</span>
                 <span>L2: Co-Pilot</span>
                 <span>L3: Conditional (Default)</span>
@@ -459,25 +459,25 @@ export default function SanjayaWorkforcePage({
             {/* Selected Level Description Box */}
             <div
               style={{
-                background: '#06080D',
-                border: `1px solid ${currentLevel.color}40`,
+                background: 'var(--vy-bg-canvas)',
+                border: `1px solid color-mix(in srgb, ${currentLevel.color} 30%, transparent)`,
                 borderRadius: '10px',
                 padding: '24px',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                 <Sliders size={18} color={currentLevel.color} />
-                <h4 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#FFFFFF', margin: 0 }}>
+                <h4 style={{ fontSize: '1.125rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0 }}>
                   {currentLevel.badge}
                 </h4>
               </div>
 
-              <p style={{ fontSize: '0.95rem', color: '#CBD5E1', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+              <p style={{ fontSize: '0.95rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 16px 0' }}>
                 {currentLevel.desc}
               </p>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '12px', fontSize: '0.8125rem' }}>
-                <span style={{ color: '#94A3B8' }}>Human Governance Role:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '12px', fontSize: '0.8125rem' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Human Governance Role:</span>
                 <span style={{ color: currentLevel.color, fontWeight: '700' }}>{currentLevel.humanRole}</span>
               </div>
             </div>
@@ -488,10 +488,10 @@ export default function SanjayaWorkforcePage({
       {/* Conversion Section */}
       <section style={{ padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Empower your team with aligned AI executives.
           </h2>
-          <p style={{ fontSize: '1rem', color: '#94A3B8', marginBottom: '32px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', marginBottom: '32px' }}>
             Start with Level 2 Co-Pilot and elevate to Level 3 or 4 as your confidence grows.
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>

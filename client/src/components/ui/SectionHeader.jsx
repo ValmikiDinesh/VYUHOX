@@ -3,13 +3,13 @@ import Badge from './Badge';
 
 export default function SectionHeader({
   badge,
-  badgeVariant = 'indigo',
+  badgeVariant = 'gold',
   badgeDot = true,
   title,
   titleHighlight,
   description,
   align = 'center',
-  maxWidth = '760px',
+  maxWidth = '780px',
   className = '',
   style = {},
 }) {
@@ -45,20 +45,21 @@ export default function SectionHeader({
           style={{
             margin: '0 0 16px 0',
             fontFamily: 'var(--font-display, var(--font-sans))',
-            fontSize: 'clamp(1.75rem, 3.5vw, 2.75rem)',
+            fontSize: 'clamp(1.85rem, 3.6vw, 2.85rem)',
             fontWeight: '700',
-            lineHeight: 1.15,
-            letterSpacing: '-0.03em',
-            color: '#F8FAFC',
+            lineHeight: 1.12,
+            letterSpacing: '-0.032em',
+            color: 'var(--vy-text-primary)',
           }}
         >
           {title}{' '}
           {titleHighlight && (
             <span
+              className="vy-editorial-serif"
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
+                color: 'var(--vy-accent-primary)',
+                fontWeight: 400,
+                fontSize: '1.08em',
                 display: 'inline-block',
               }}
             >
@@ -72,10 +73,10 @@ export default function SectionHeader({
         <p
           style={{
             margin: 0,
-            fontSize: 'clamp(0.95rem, 1.5vw, 1.125rem)',
-            lineHeight: 1.6,
-            color: '#94A3B8',
-            maxWidth: '640px',
+            fontSize: 'clamp(0.95rem, 1.45vw, 1.1rem)',
+            lineHeight: 1.62,
+            color: 'var(--vy-text-secondary)',
+            maxWidth: '650px',
           }}
         >
           {description}

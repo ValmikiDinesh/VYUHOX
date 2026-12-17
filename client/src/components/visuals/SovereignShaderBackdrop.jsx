@@ -1,18 +1,10 @@
 import React, { useEffect, useRef } from 'react';
+import { getThemeCanvasPalette } from '../../theme/themeEngine';
 
 /**
  * SovereignShaderBackdrop.jsx
- * 
- * High-performance, zero-dependency raw WebGL2 GLSL fragment shader backdrop.
- * Renders dark-carbon fluid waves with burnished-gold caustic ribbons and subtle mouse parallax.
- * 
- * Safety & Performance Guarantees:
- * - Full SSR safety guard (typeof window !== 'undefined') with CSS radial fallback.
- * - IntersectionObserver to halt rendering when off-screen.
- * - document.visibilityState to pause rendering on inactive browser tabs.
- * - prefers-reduced-motion to lock to a single frame.
- * - Clamped devicePixelRatio (max 1.5) to maintain 60 FPS on high-DPI displays.
- * - Clean WebGL context loss handling and resource release.
+ * High-performance WebGL2 GLSL fragment shader backdrop with live multi-theme uniforms.
+ * 100% SSR-safe (typeof window !== 'undefined')
  */
 
 const VERTEX_SHADER_SOURCE = `#version 300 es
@@ -28,6 +20,11 @@ precision highp float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform vec2 u_pointer;
+uniform vec3 u_canvas;
+uniform vec3 u_elevated;
+uniform vec3 u_accent;
+uniform vec3 u_hi;
+uniform float u_is_light;
 
 out vec4 fragColor;
 
@@ -36,32 +33,28 @@ void main() {
   vec2 pointerOffset = (u_pointer - 0.5) * 0.25;
   uv += pointerOffset;
 
-  float t = u_time * 0.18;
+  float t = u_time * 0.16;
 
-  // Layered caustic wave mathematics
   float wave1 = sin(uv.x * 2.2 + t + sin(uv.y * 1.8 - t * 0.8)) * 0.5;
   float wave2 = cos(uv.y * 2.5 - t * 1.2 + cos(uv.x * 2.0 + t)) * 0.5;
   float wave3 = sin((uv.x + uv.y) * 1.5 + t * 0.6) * 0.3;
 
   float combined = wave1 + wave2 + wave3;
-  float ribbon = smoothstep(0.12, 0.0, abs(combined - 0.15));
+  float ribbon = smoothstep(0.14, 0.0, abs(combined - 0.15));
   float subtleGlow = smoothstep(0.45, 0.0, abs(combined));
 
-  // Option A Sovereign Palette Colors
-  vec3 carbonCanvas = vec3(0.035, 0.035, 0.043);    // #09090B
-  vec3 carbonElevated = vec3(0.094, 0.094, 0.114);  // #18181D
-  vec3 burnishedGold = vec3(0.855, 0.682, 0.384);   // #DAAE62
-  vec3 champagneHigh = vec3(0.925, 0.788, 0.525);   // #ECC986
-
-  // Base spatial vignette
-  float vignette = clamp(1.0 - length(uv) * 0.45, 0.0, 1.0);
-  vec3 baseColor = mix(carbonCanvas, carbonElevated, combined * 0.5 + 0.5);
-
-  // Molten gold highlights
+  vec3 baseColor = mix(u_canvas, u_elevated, combined * 0.5 + 0.5);
   vec3 finalColor = baseColor;
-  finalColor += burnishedGold * subtleGlow * 0.14;
-  finalColor += champagneHigh * ribbon * 0.22;
-  finalColor *= vignette;
+
+  if (u_is_light > 0.5) {
+    finalColor = mix(finalColor, u_accent, subtleGlow * 0.055);
+    finalColor = mix(finalColor, u_hi, ribbon * 0.09);
+  } else {
+    float vignette = clamp(1.0 - length(uv) * 0.42, 0.0, 1.0);
+    finalColor += u_accent * subtleGlow * 0.13;
+    finalColor += u_hi * ribbon * 0.19;
+    finalColor *= vignette;
+  }
 
   fragColor = vec4(finalColor, 1.0);
 }
@@ -69,14 +62,20 @@ void main() {
 
 export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
   const canvasRef = useRef(null);
+  const paletteRef = useRef(getThemeCanvasPalette());
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    paletteRef.current = getThemeCanvasPalette();
+
+    const handleThemeChange = (e) => {
+      paletteRef.current = e?.detail?.palette || getThemeCanvasPalette();
+    };
+    window.addEventListener('vyuhox:theme-changed', handleThemeChange);
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
 
-    // Detect WebGL2 support
     const gl = canvas.getContext('webgl2', {
       powerPreference: 'low-power',
       antialias: false,
@@ -86,17 +85,14 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     });
 
     if (!gl) {
-      console.info('[SovereignShaderBackdrop] WebGL2 not supported, relying on CSS fallback.');
-      return;
+      return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
     }
 
-    // Shader compilation utility
     const createShader = (type, source) => {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.warn('[SovereignShaderBackdrop] Shader compile error:', gl.getShaderInfoLog(shader));
         gl.deleteShader(shader);
         return null;
       }
@@ -105,7 +101,7 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
 
     const vertShader = createShader(gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
     const fragShader = createShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
-    if (!vertShader || !fragShader) return;
+    if (!vertShader || !fragShader) return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
 
     const program = gl.createProgram();
     gl.attachShader(program, vertShader);
@@ -113,11 +109,9 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     gl.linkProgram(program);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.warn('[SovereignShaderBackdrop] Program link error:', gl.getProgramInfoLog(program));
-      return;
+      return () => window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
     }
 
-    // Fullscreen quad buffer
     const positionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
     gl.bufferData(
@@ -130,10 +124,14 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     gl.enableVertexAttribArray(positionAttr);
     gl.vertexAttribPointer(positionAttr, 2, gl.FLOAT, false, 0, 0);
 
-    // Uniform locations
     const uResolution = gl.getUniformLocation(program, 'u_resolution');
     const uTime = gl.getUniformLocation(program, 'u_time');
     const uPointer = gl.getUniformLocation(program, 'u_pointer');
+    const uCanvas = gl.getUniformLocation(program, 'u_canvas');
+    const uElevated = gl.getUniformLocation(program, 'u_elevated');
+    const uAccent = gl.getUniformLocation(program, 'u_accent');
+    const uHi = gl.getUniformLocation(program, 'u_hi');
+    const uIsLight = gl.getUniformLocation(program, 'u_is_light');
 
     gl.useProgram(program);
 
@@ -146,7 +144,6 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     const prefersReducedMotion =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Handle canvas dimensions with max 1.5 DPR clamp
     const handleResize = () => {
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -163,7 +160,6 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Subtle pointer parallax tracking
     const handlePointerMove = (e) => {
       if (prefersReducedMotion) return;
       pointerTarget.x = e.clientX / window.innerWidth;
@@ -171,32 +167,34 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-    // Tab visibility toggle
     const handleVisibilityChange = () => {
       isTabVisible = document.visibilityState === 'visible';
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Viewport intersection toggle
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
     });
     observer.observe(canvas);
 
-    // Render loop
     const startTime = performance.now();
 
     const render = (now) => {
       if (isVisible && isTabVisible) {
+        const pal = paletteRef.current;
         const elapsed = (now - startTime) * 0.001;
 
-        // Smooth spring interpolation on pointer
         pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.04;
         pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.04;
 
         gl.uniform2f(uResolution, canvas.width, canvas.height);
         gl.uniform1f(uTime, prefersReducedMotion ? 0.0 : elapsed);
         gl.uniform2f(uPointer, pointerCurrent.x, pointerCurrent.y);
+        gl.uniform3fv(uCanvas, pal.shaderCanvasVec3);
+        gl.uniform3fv(uElevated, pal.shaderElevatedVec3);
+        gl.uniform3fv(uAccent, pal.shaderAccentVec3);
+        gl.uniform3fv(uHi, pal.shaderHiVec3);
+        gl.uniform1f(uIsLight, pal.isLight ? 1.0 : 0.0);
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
@@ -208,11 +206,11 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
 
     animationFrameId = requestAnimationFrame(render);
 
-    // Cleanup resources
     return () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('vyuhox:theme-changed', handleThemeChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       observer.disconnect();
 
@@ -221,9 +219,7 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
         gl.deleteProgram(program);
         gl.deleteShader(vertShader);
         gl.deleteShader(fragShader);
-      } catch (e) {
-        // Safe context teardown
-      }
+      } catch (e) {}
     };
   }, []);
 
@@ -236,18 +232,11 @@ export const SovereignShaderBackdrop = ({ className = '', style = {} }) => {
         overflow: 'hidden',
         pointerEvents: 'none',
         zIndex: 0,
-        background: 'radial-gradient(ellipse 80% 60% at 50% -15%, rgba(218, 174, 98, 0.12) 0%, transparent 65%), #09090B',
+        background: 'var(--vy-gradient-glow), var(--vy-bg-canvas)',
         ...style,
       }}
     >
-      <canvas
-        ref={canvasRef}
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'block',
-        }}
-      />
+      <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
     </div>
   );
 };

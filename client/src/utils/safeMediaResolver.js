@@ -39,10 +39,10 @@ export const getDynamicBrandPlaceholder = (workspace, options = {}) => {
 
   const isLuxury = /wedding|luxury|couture|estate|jewelry|fashion|hotel|decor/i.test(name + ' ' + industry);
 
-  // Luxury / high-end palette vs modern enterprise tech palette
-  const c1 = isLuxury ? '#1A0C14' : '#070C18';
-  const c2 = isLuxury ? '#2C1322' : '#0B132B';
-  const accent = isLuxury ? '#F59E0B' : '#DAAE62';
+  // Luxury / high-end palette vs Vyuha Titanium & Kinetic Jade palette
+  const c1 = isLuxury ? '#14110E' : '#070B0E';
+  const c2 = isLuxury ? '#1F1A14' : '#111920';
+  const accent = isLuxury ? '#C88A55' : '#18B77E';
   const subtitle = isLuxury ? 'BESPOKE BRAND CREATIVE' : 'VERIFIED BRAND ASSET';
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">

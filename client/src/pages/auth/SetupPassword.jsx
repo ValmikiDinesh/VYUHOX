@@ -179,13 +179,13 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
       justifyContent: 'center',
       padding: '24px 16px',
       fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      color: '#F8FAFC',
+      color: 'var(--vy-text-primary)',
     }}>
       <div style={{
         width: '100%',
         maxWidth: '480px',
         background: 'linear-gradient(180deg, #131B2E 0%, #0F172A 100%)',
-        border: '1px solid rgba(218, 174, 98, 0.15)',
+        border: '1px solid var(--vy-accent-soft)',
         borderRadius: '16px',
         padding: '36px 32px',
         boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
@@ -199,24 +199,24 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
             width: '56px',
             height: '56px',
             borderRadius: '14px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.2) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.3)',
+            background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
             marginBottom: '16px',
           }}>
-            <Shield style={{ width: '28px', height: '28px', color: '#ECC986' }} />
+            <Shield style={{ width: '28px', height: '28px', color: 'var(--vy-accent-hi)' }} />
           </div>
           <h1 style={{
             fontSize: '1.625rem',
             fontWeight: '700',
             letterSpacing: '-0.025em',
             margin: '0 0 8px 0',
-            color: '#FFFFFF',
+            color: 'var(--vy-text-primary)',
           }}>
             {success ? 'Account Activated!' : 'Set Your Account Password'}
           </h1>
           <p style={{
             fontSize: '0.875rem',
-            color: '#94A3B8',
+            color: 'var(--vy-text-secondary)',
             margin: 0,
             lineHeight: 1.5,
           }}>
@@ -252,8 +252,8 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                 padding: '12px 20px',
                 borderRadius: '8px',
                 border: 'none',
-                background: 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)',
-                color: '#0F172A',
+                background: 'var(--vy-cta-gradient)',
+                color: 'var(--vy-bg-surface)',
                 fontWeight: '700',
                 fontSize: '0.925rem',
                 cursor: 'pointer',
@@ -261,7 +261,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                boxShadow: '0 4px 14px rgba(218, 174, 98, 0.35)',
+                boxShadow: '0 4px 14px var(--vy-border-accent)',
               }}
             >
               <span>Proceed to Login</span>
@@ -297,7 +297,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     display: 'block',
                     fontSize: '0.8125rem',
                     fontWeight: '600',
-                    color: '#CBD5E1',
+                    color: 'var(--vy-text-secondary)',
                     marginBottom: '6px',
                   }}>
                     New Password
@@ -308,7 +308,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       left: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#64748B',
+                      color: 'var(--vy-text-tertiary)',
                       display: 'flex',
                       alignItems: 'center',
                     }}>
@@ -323,10 +323,10 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       style={{
                         width: '100%',
                         padding: '10px 40px 10px 36px',
-                        background: '#0B1120',
+                        background: 'var(--vy-bg-surface)',
                         border: '1px solid rgba(148, 163, 184, 0.2)',
                         borderRadius: '8px',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.875rem',
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -342,7 +342,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                         transform: 'translateY(-50%)',
                         background: 'transparent',
                         border: 'none',
-                        color: '#64748B',
+                        color: 'var(--vy-text-tertiary)',
                         cursor: 'pointer',
                         padding: '2px',
                       }}
@@ -362,7 +362,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     display: 'block',
                     fontSize: '0.8125rem',
                     fontWeight: '600',
-                    color: '#CBD5E1',
+                    color: 'var(--vy-text-secondary)',
                     marginBottom: '6px',
                   }}>
                     Confirm Password
@@ -373,7 +373,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       left: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#64748B',
+                      color: 'var(--vy-text-tertiary)',
                       display: 'flex',
                       alignItems: 'center',
                     }}>
@@ -388,10 +388,10 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       style={{
                         width: '100%',
                         padding: '10px 40px 10px 36px',
-                        background: '#0B1120',
+                        background: 'var(--vy-bg-surface)',
                         border: '1px solid rgba(148, 163, 184, 0.2)',
                         borderRadius: '8px',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.875rem',
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -407,7 +407,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                         transform: 'translateY(-50%)',
                         background: 'transparent',
                         border: 'none',
-                        color: '#64748B',
+                        color: 'var(--vy-text-tertiary)',
                         cursor: 'pointer',
                         padding: '2px',
                       }}
@@ -423,7 +423,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
 
                 {/* Password Criteria Checklist */}
                 <div style={{
-                  background: 'rgba(15, 23, 42, 0.6)',
+                  background: 'var(--vy-bg-glass)',
                   border: '1px solid rgba(148, 163, 184, 0.1)',
                   borderRadius: '8px',
                   padding: '12px 14px',
@@ -432,7 +432,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                   <div style={{
                     fontSize: '0.75rem',
                     fontWeight: '700',
-                    color: '#94A3B8',
+                    color: 'var(--vy-text-secondary)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.04em',
                     marginBottom: '8px',
@@ -440,19 +440,19 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     Security Requirements
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '0.78rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.length ? '#4ADE80' : '#64748B' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.length ? '#4ADE80' : 'var(--vy-text-tertiary)' }}>
                       {criteria.length ? <Check style={{ width: '14px', height: '14px' }} /> : <X style={{ width: '14px', height: '14px' }} />}
                       <span>8+ characters</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.uppercase ? '#4ADE80' : '#64748B' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.uppercase ? '#4ADE80' : 'var(--vy-text-tertiary)' }}>
                       {criteria.uppercase ? <Check style={{ width: '14px', height: '14px' }} /> : <X style={{ width: '14px', height: '14px' }} />}
                       <span>Uppercase (A-Z)</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.lowercase ? '#4ADE80' : '#64748B' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.lowercase ? '#4ADE80' : 'var(--vy-text-tertiary)' }}>
                       {criteria.lowercase ? <Check style={{ width: '14px', height: '14px' }} /> : <X style={{ width: '14px', height: '14px' }} />}
                       <span>Lowercase (a-z)</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.number ? '#4ADE80' : '#64748B' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: criteria.number ? '#4ADE80' : 'var(--vy-text-tertiary)' }}>
                       {criteria.number ? <Check style={{ width: '14px', height: '14px' }} /> : <X style={{ width: '14px', height: '14px' }} />}
                       <span>Number (0-9)</span>
                     </div>
@@ -468,9 +468,9 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     borderRadius: '8px',
                     border: 'none',
                     background: isPasswordValid
-                      ? 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)'
+                      ? 'var(--vy-cta-gradient)'
                       : 'rgba(51, 65, 85, 0.5)',
-                    color: isPasswordValid ? '#0F172A' : '#64748B',
+                    color: isPasswordValid ? 'var(--vy-bg-surface)' : 'var(--vy-text-tertiary)',
                     fontWeight: '700',
                     fontSize: '0.925rem',
                     cursor: isPasswordValid && !loading ? 'pointer' : 'not-allowed',
@@ -479,7 +479,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     justifyContent: 'center',
                     gap: '8px',
                     transition: 'all 0.15s ease',
-                    boxShadow: isPasswordValid ? '0 4px 14px rgba(218, 174, 98, 0.35)' : 'none',
+                    boxShadow: isPasswordValid ? '0 4px 14px var(--vy-border-accent)' : 'none',
                   }}
                 >
                   {loading ? (
@@ -507,14 +507,14 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                 <h2 style={{
                   fontSize: '0.95rem',
                   fontWeight: '600',
-                  color: '#E2E8F0',
+                  color: 'var(--vy-text-primary)',
                   marginBottom: '6px',
                 }}>
                   Need a new setup link?
                 </h2>
                 <p style={{
                   fontSize: '0.8125rem',
-                  color: '#94A3B8',
+                  color: 'var(--vy-text-secondary)',
                   marginBottom: '16px',
                   lineHeight: 1.4,
                 }}>
@@ -564,7 +564,7 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       left: '12px',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      color: '#64748B',
+                      color: 'var(--vy-text-tertiary)',
                       display: 'flex',
                       alignItems: 'center',
                     }}>
@@ -579,10 +579,10 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                       style={{
                         width: '100%',
                         padding: '10px 12px 10px 36px',
-                        background: '#0B1120',
+                        background: 'var(--vy-bg-surface)',
                         border: '1px solid rgba(148, 163, 184, 0.2)',
                         borderRadius: '8px',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.875rem',
                         outline: 'none',
                         boxSizing: 'border-box',
@@ -596,9 +596,9 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
                     style={{
                       padding: '10px 16px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(218, 174, 98, 0.3)',
-                      background: cooldownSeconds > 0 ? 'rgba(51, 65, 85, 0.3)' : 'rgba(218, 174, 98, 0.15)',
-                      color: cooldownSeconds > 0 ? '#64748B' : '#ECC986',
+                      border: '1px solid var(--vy-border-accent)',
+                      background: cooldownSeconds > 0 ? 'rgba(51, 65, 85, 0.3)' : 'var(--vy-accent-soft)',
+                      color: cooldownSeconds > 0 ? 'var(--vy-text-tertiary)' : 'var(--vy-accent-hi)',
                       fontWeight: '600',
                       fontSize: '0.85rem',
                       cursor: cooldownSeconds > 0 || resendLoading ? 'not-allowed' : 'pointer',
@@ -633,14 +633,14 @@ export default function SetupPassword({ onNavigateAuth, onBackToLanding }) {
           marginTop: '24px',
           textAlign: 'center',
           fontSize: '0.8125rem',
-          color: '#64748B',
+          color: 'var(--vy-text-tertiary)',
         }}>
           <button
             onClick={navigateToLogin}
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               cursor: 'pointer',
               fontWeight: '600',
               display: 'inline-flex',

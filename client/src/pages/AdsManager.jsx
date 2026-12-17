@@ -642,7 +642,7 @@ export default function AdsManager({
   };
 
   return (
-    <div style={{ padding: '24px 32px', color: '#F8FAFC', minHeight: '100vh', background: 'var(--surface-0, #06080D)' }}>
+    <div style={{ padding: '24px 32px', color: 'var(--vy-text-primary)', minHeight: '100vh', background: 'var(--surface-0)' }}>
       {/* Top Banner & Header */}
       <div style={{
         display: 'flex',
@@ -657,7 +657,7 @@ export default function AdsManager({
             width: '46px',
             height: '46px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 50%, #10B981 100%)',
+            background: 'var(--vy-cta-gradient)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -685,7 +685,7 @@ export default function AdsManager({
                 <ShieldCheck size={12} /> 24/7 AI Optimizer Live
               </span>
             </div>
-            <p style={{ fontSize: '0.82rem', color: '#94A3B8', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
               Autonomous budget allocation, Kill/Scale/Fatigue algorithmic rules, and Server-Side Conversions API (CAPI).
             </p>
           </div>
@@ -698,8 +698,8 @@ export default function AdsManager({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: 'var(--vy-bg-subtle)',
+            border: '1px solid var(--vy-border-subtle)',
             padding: '4px',
             borderRadius: '10px',
           }}>
@@ -709,9 +709,9 @@ export default function AdsManager({
               style={{
                 padding: '7px 12px',
                 borderRadius: '7px',
-                background: syncingMetaLeads ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                background: syncingMetaLeads ? 'var(--vy-accent-soft)' : 'transparent',
                 border: 'none',
-                color: syncingMetaLeads ? '#60A5FA' : '#CBD5E1',
+                color: syncingMetaLeads ? '#60A5FA' : 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: syncingMetaLeads ? 'not-allowed' : 'pointer',
@@ -722,7 +722,7 @@ export default function AdsManager({
               }}
               title="Syncs live Lead Form submissions from connected Meta Ad account"
             >
-              <RefreshCw size={13} color="#DAAE62" className={syncingMetaLeads ? 'animate-spin' : ''} />
+              <RefreshCw size={13} color='var(--vy-accent-primary)' className={syncingMetaLeads ? 'animate-spin' : ''} />
               {syncingMetaLeads ? 'Syncing...' : 'Sync Meta Leads'}
             </button>
 
@@ -734,7 +734,7 @@ export default function AdsManager({
                 borderRadius: '7px',
                 background: optimizing ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
                 border: 'none',
-                color: optimizing ? '#FBBF24' : '#CBD5E1',
+                color: optimizing ? '#FBBF24' : 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: optimizing ? 'not-allowed' : 'pointer',
@@ -757,7 +757,7 @@ export default function AdsManager({
                 borderRadius: '7px',
                 background: selfHealing ? 'rgba(236, 72, 153, 0.2)' : 'transparent',
                 border: 'none',
-                color: selfHealing ? '#F472B6' : '#CBD5E1',
+                color: selfHealing ? '#F472B6' : 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: selfHealing ? 'not-allowed' : 'pointer',
@@ -768,7 +768,7 @@ export default function AdsManager({
               }}
               title="Autonomous rejection self-healing simulation"
             >
-              <RotateCcw size={13} color="#DAAE62" className={selfHealing ? 'animate-spin' : ''} />
+              <RotateCcw size={13} color='var(--vy-accent-primary)' className={selfHealing ? 'animate-spin' : ''} />
               {selfHealing ? 'Healing...' : 'Self-Healing Loop'}
             </button>
 
@@ -782,7 +782,7 @@ export default function AdsManager({
                 borderRadius: '7px',
                 background: 'transparent',
                 border: 'none',
-                color: '#CBD5E1',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: 'pointer',
@@ -803,9 +803,9 @@ export default function AdsManager({
               style={{
                 padding: '7px 12px',
                 borderRadius: '7px',
-                background: capiDispatching ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
+                background: capiDispatching ? 'var(--vy-accent-soft)' : 'transparent',
                 border: 'none',
-                color: capiDispatching ? '#ECC986' : '#CBD5E1',
+                color: capiDispatching ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.74rem',
                 fontWeight: '600',
                 cursor: capiDispatching ? 'not-allowed' : 'pointer',
@@ -816,7 +816,7 @@ export default function AdsManager({
               }}
               title="Test Server-Side Meta CAPI and Google Enhanced Conversions"
             >
-              <ShieldAlert size={13} color="#ECC986" />
+              <ShieldAlert size={13} color='var(--vy-accent-hi)' />
               {capiDispatching ? 'Pinging CAPI...' : 'Server CAPI'}
             </button>
           </div>
@@ -828,16 +828,16 @@ export default function AdsManager({
               style={{
                 padding: '9px 18px',
                 borderRadius: '9px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 border: 'none',
-                color: '#FFFFFF',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.8rem',
                 fontWeight: '800',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: '0 4px 18px rgba(218, 174, 98, 0.35)',
+                boxShadow: '0 4px 18px var(--vy-border-accent)',
                 letterSpacing: '0.01em',
               }}
               title="Autonomous CMO & Creative Director: SWOT analysis, psychological hooks, multi-provider visual generation"
@@ -850,16 +850,16 @@ export default function AdsManager({
               style={{
                 padding: '9px 18px',
                 borderRadius: '9px',
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)', color: '#09090B',
+                background: 'var(--vy-cta-gradient)', color: 'var(--vy-on-accent)',
                 border: 'none',
-                color: '#FFFFFF',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.8rem',
                 fontWeight: '800',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: '0 4px 18px rgba(218, 174, 98, 0.35)',
+                boxShadow: '0 4px 18px var(--vy-border-accent)',
                 letterSpacing: '0.01em',
               }}
             >
@@ -899,19 +899,19 @@ export default function AdsManager({
       }}>
         {/* Total Spend */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '12px',
           padding: '16px 20px',
           backdropFilter: 'blur(10px)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--vy-text-secondary)' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Total Ad Spend
             </span>
-            <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#DAAE62' }}>{currencySymbol}</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: '800', color: 'var(--vy-accent-primary)' }}>{currencySymbol}</span>
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#F8FAFC' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: 'var(--vy-text-primary)' }}>
             {formatMoney(metrics.totalSpend)}
           </div>
           <div style={{ fontSize: '0.7rem', color: '#10B981', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -921,13 +921,13 @@ export default function AdsManager({
 
         {/* Attributed Revenue */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '12px',
           padding: '16px 20px',
           backdropFilter: 'blur(10px)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--vy-text-secondary)' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Attributed Revenue
             </span>
@@ -936,20 +936,20 @@ export default function AdsManager({
           <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#10B981' }}>
             {formatMoney(metrics.attributedRevenue)}
           </div>
-          <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '3px' }}>
+          <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '3px' }}>
             Server CAPI Verified Attribution
           </div>
         </div>
 
         {/* Blended ROAS */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '12px',
           padding: '16px 20px',
           backdropFilter: 'blur(10px)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--vy-text-secondary)' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Blended ROAS
             </span>
@@ -958,7 +958,7 @@ export default function AdsManager({
           <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#F59E0B' }}>
             {metrics.totalSpend > 0 ? `${Number(metrics.blendedRoas || 0).toFixed(2)}x` : '0.00x'}
           </div>
-          <div style={{ fontSize: '0.7rem', color: metrics.totalSpend > 0 && metrics.blendedRoas >= 3.0 ? '#10B981' : '#94A3B8', marginTop: '3px' }}>
+          <div style={{ fontSize: '0.7rem', color: metrics.totalSpend > 0 && metrics.blendedRoas >= 3.0 ? '#10B981' : 'var(--vy-text-secondary)', marginTop: '3px' }}>
             <span style={{
               padding: '1px 6px',
               borderRadius: '4px',
@@ -973,44 +973,44 @@ export default function AdsManager({
 
         {/* Blended CPA */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '12px',
           padding: '16px 20px',
           backdropFilter: 'blur(10px)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--vy-text-secondary)' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Blended CPA
             </span>
-            <Users size={15} color="#ECC986" />
+            <Users size={15} color='var(--vy-accent-hi)' />
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#F8FAFC' }}>
+          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: 'var(--vy-text-primary)' }}>
             {formatMoney(metrics.blendedCpa, 1)}
           </div>
-          <div style={{ fontSize: '0.7rem', color: '#ECC986', marginTop: '3px' }}>
+          <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', marginTop: '3px' }}>
             Target: {formatMoney(35)} • {metrics.totalConversions} Conversions
           </div>
         </div>
 
         {/* Active Campaigns */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '12px',
           padding: '16px 20px',
           backdropFilter: 'blur(10px)',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#94A3B8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--vy-text-secondary)' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Active Campaigns
             </span>
-            <BarChart2 size={15} color="#ECC986" />
+            <BarChart2 size={15} color='var(--vy-accent-hi)' />
           </div>
-          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: '#F8FAFC' }}>
-            {metrics.activeCampaignsCount} <span style={{ fontSize: '0.85rem', color: '#64748B' }}>/ {campaigns.length}</span>
+          <div style={{ fontSize: '1.6rem', fontWeight: '800', marginTop: '6px', color: 'var(--vy-text-primary)' }}>
+            {metrics.activeCampaignsCount} <span style={{ fontSize: '0.85rem', color: 'var(--vy-text-tertiary)' }}>/ {campaigns.length}</span>
           </div>
-          <div style={{ fontSize: '0.7rem', color: '#ECC986', marginTop: '3px' }}>
+          <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', marginTop: '3px' }}>
             CTR: {metrics.blendedCtr}% • Clicks: {metrics.totalClicks.toLocaleString()}
           </div>
         </div>
@@ -1025,8 +1025,8 @@ export default function AdsManager({
       }}>
         {/* Left Card: Live Ad Creative Previews with 2-Tier Segmented Controller */}
         <div style={{
-          background: 'rgba(15, 23, 42, 0.65)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '16px',
           padding: '20px',
           display: 'flex',
@@ -1036,10 +1036,10 @@ export default function AdsManager({
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h2 style={{ fontSize: '1rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+              <h2 style={{ fontSize: '1rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                 Live Ad Creative Preview Simulator
               </h2>
-              <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                 Real-time simulation across high-converting Meta and Google ad inventory
               </span>
             </div>
@@ -1056,7 +1056,7 @@ export default function AdsManager({
                 background: 'rgba(0, 0, 0, 0.35)',
                 padding: '3px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
                 gap: '2px',
               }}>
                 {[
@@ -1077,8 +1077,8 @@ export default function AdsManager({
                         padding: '4px 10px',
                         borderRadius: '6px',
                         border: 'none',
-                        background: isSelected ? '#DAAE62' : 'transparent',
-                        color: isSelected ? '#09090B' : '#94A3B8',
+                        background: isSelected ? 'var(--vy-accent-primary)' : 'transparent',
+                        color: isSelected ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                         fontSize: '0.72rem',
                         fontWeight: isSelected ? '800' : '600',
                         cursor: 'pointer',
@@ -1138,9 +1138,9 @@ export default function AdsManager({
                   style={{
                     padding: '5px 11px',
                     borderRadius: '7px',
-                    border: previewPlatform === fmt.id ? '1px solid rgba(24, 119, 242, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
-                    background: previewPlatform === fmt.id ? 'rgba(24, 119, 242, 0.2)' : 'rgba(255, 255, 255, 0.02)',
-                    color: previewPlatform === fmt.id ? '#60A5FA' : '#94A3B8',
+                    border: previewPlatform === fmt.id ? '1px solid rgba(24, 119, 242, 0.4)' : '1px solid var(--vy-border-subtle)',
+                    background: previewPlatform === fmt.id ? 'rgba(24, 119, 242, 0.2)' : 'var(--vy-bg-subtle)',
+                    color: previewPlatform === fmt.id ? '#60A5FA' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: previewPlatform === fmt.id ? '700' : '500',
                     cursor: 'pointer',
@@ -1164,9 +1164,9 @@ export default function AdsManager({
                   style={{
                     padding: '5px 11px',
                     borderRadius: '7px',
-                    border: previewPlatform === fmt.id ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid rgba(255, 255, 255, 0.06)',
-                    background: previewPlatform === fmt.id ? 'rgba(218, 174, 98, 0.2)' : 'rgba(255, 255, 255, 0.02)',
-                    color: previewPlatform === fmt.id ? '#ECC986' : '#94A3B8',
+                    border: previewPlatform === fmt.id ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
+                    background: previewPlatform === fmt.id ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                    color: previewPlatform === fmt.id ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: previewPlatform === fmt.id ? '700' : '500',
                     cursor: 'pointer',
@@ -1189,9 +1189,9 @@ export default function AdsManager({
                   style={{
                     padding: '5px 11px',
                     borderRadius: '7px',
-                    border: previewPlatform === fmt.id ? '1px solid rgba(10, 102, 194, 0.5)' : '1px solid rgba(255, 255, 255, 0.06)',
-                    background: previewPlatform === fmt.id ? 'rgba(10, 102, 194, 0.22)' : 'rgba(255, 255, 255, 0.02)',
-                    color: previewPlatform === fmt.id ? '#70B5F9' : '#94A3B8',
+                    border: previewPlatform === fmt.id ? '1px solid rgba(10, 102, 194, 0.5)' : '1px solid var(--vy-border-subtle)',
+                    background: previewPlatform === fmt.id ? 'rgba(10, 102, 194, 0.22)' : 'var(--vy-bg-subtle)',
+                    color: previewPlatform === fmt.id ? '#70B5F9' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: previewPlatform === fmt.id ? '700' : '500',
                     cursor: 'pointer',
@@ -1213,9 +1213,9 @@ export default function AdsManager({
                   style={{
                     padding: '5px 11px',
                     borderRadius: '7px',
-                    border: previewPlatform === fmt.id ? '1px solid rgba(255, 252, 0, 0.5)' : '1px solid rgba(255, 255, 255, 0.06)',
-                    background: previewPlatform === fmt.id ? 'rgba(255, 252, 0, 0.18)' : 'rgba(255, 255, 255, 0.02)',
-                    color: previewPlatform === fmt.id ? '#FFFC00' : '#94A3B8',
+                    border: previewPlatform === fmt.id ? '1px solid rgba(255, 252, 0, 0.5)' : '1px solid var(--vy-border-subtle)',
+                    background: previewPlatform === fmt.id ? 'rgba(255, 252, 0, 0.18)' : 'var(--vy-bg-subtle)',
+                    color: previewPlatform === fmt.id ? '#FFFC00' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: previewPlatform === fmt.id ? '700' : '500',
                     cursor: 'pointer',
@@ -1236,7 +1236,7 @@ export default function AdsManager({
               textAlign: 'center',
               background: 'rgba(2, 6, 23, 0.65)',
               borderRadius: '14px',
-              border: '1px dashed rgba(255, 255, 255, 0.15)',
+              border: '1px dashed var(--vy-border-strong)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -1247,7 +1247,7 @@ export default function AdsManager({
                 height: '52px',
                 borderRadius: '12px',
                 background: 'rgba(24, 119, 242, 0.15)',
-                border: '1px solid rgba(218, 174, 98, 0.35)',
+                border: '1px solid var(--vy-border-accent)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1255,10 +1255,10 @@ export default function AdsManager({
               }}>
                 <Sparkles size={24} />
               </div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 No Active Ad Creatives Drafted for {activeWorkspace?.name || 'This Workspace'}
               </h3>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#94A3B8', maxWidth: '480px', lineHeight: '1.5' }}>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--vy-text-secondary)', maxWidth: '480px', lineHeight: '1.5' }}>
                 Trigger the Strategic AI Creative Director to formulate SWOT research, target persona angles, and high-converting ad variations calibrated specifically to {activeWorkspace?.name || 'your business'}.
               </p>
               <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
@@ -1268,16 +1268,16 @@ export default function AdsManager({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                    background: 'var(--vy-cta-gradient)',
                     border: 'none',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     fontWeight: '700',
                     fontSize: '0.8rem',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
+                    boxShadow: '0 0 20px var(--vy-border-accent)',
                   }}
                 >
                   <Sparkles size={14} />
@@ -1289,9 +1289,9 @@ export default function AdsManager({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-border-subtle)',
+                    border: '1px solid var(--vy-border-strong)',
+                    color: 'var(--vy-text-primary)',
                     fontWeight: '700',
                     fontSize: '0.8rem',
                     cursor: 'pointer',
@@ -1308,8 +1308,8 @@ export default function AdsManager({
           ) : previewPlatform === 'META_FEED' ? (
             /* 1. FACEBOOK & INSTAGRAM FEED AD MOCKUP */
             <div style={{
-              background: '#0B1120',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '12px',
               padding: '16px',
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
@@ -1319,30 +1319,30 @@ export default function AdsManager({
                   width: '40px',
                   height: '40px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontWeight: '800',
-                  color: '#040710',
+                  color: 'var(--vy-bg-canvas)',
                   fontSize: '0.9rem',
                 }}>
                   {activeWorkspace?.name?.charAt(0) || 'H'}
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       {activeWorkspace?.name || 'Enterprise Workspace'}
                     </span>
-                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#DAAE62', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.5rem', color: '#FFF' }}>✓</span>
+                    <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--vy-accent-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.5rem', color: 'var(--vy-text-primary)' }}>✓</span>
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span>Sponsored</span> • <Globe size={11} />
                   </div>
                 </div>
               </div>
 
-              <p style={{ fontSize: '0.82rem', color: '#E2E8F0', lineHeight: '1.45', margin: '0 0 12px' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', lineHeight: '1.45', margin: '0 0 12px' }}>
                 {activeCreative.primaryText}
               </p>
 
@@ -1350,7 +1350,7 @@ export default function AdsManager({
                 borderRadius: '8px',
                 overflow: 'hidden',
                 background: '#020617',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                border: '1px solid var(--vy-border-subtle)',
                 marginBottom: '10px',
               }}>
                 <img
@@ -1364,25 +1364,25 @@ export default function AdsManager({
                 />
                 <div style={{
                   padding: '12px 14px',
-                  background: '#0F172A',
+                  background: 'var(--vy-bg-surface)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}>
                   <div>
-                    <div style={{ fontSize: '0.68rem', color: '#94A3B8', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>
                       {activeWorkspace?.domain || 'COMPANY.COM'}
                     </div>
-                    <div style={{ fontSize: '0.84rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                       {activeCreative.headline}
                     </div>
                   </div>
                   <button style={{
                     padding: '8px 14px',
                     borderRadius: '6px',
-                    background: '#DAAE62',
+                    background: 'var(--vy-accent-primary)',
                     border: 'none',
-                    color: '#FFF',
+                    color: 'var(--vy-text-primary)',
                     fontWeight: '700',
                     fontSize: '0.75rem',
                     cursor: 'pointer',
@@ -1393,17 +1393,17 @@ export default function AdsManager({
               </div>
 
               {/* Social Engagement Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(244, 241, 234, 0.08)', paddingTop: '10px', fontSize: '0.72rem', color: '#A1A1AA' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '10px', fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                 <span>Status: <strong style={{ color: '#22C58B' }}>{activeCampaign?.status || 'LIVE'}</strong></span>
-                <span>Placement: <strong style={{ color: '#ECC986' }}>{previewPlatform}</strong></span>
-                <span>Target: <strong style={{ color: '#F4F1EA' }}>{activeCampaign?.objective || 'CONVERSIONS'}</strong></span>
+                <span>Placement: <strong style={{ color: 'var(--vy-accent-hi)' }}>{previewPlatform}</strong></span>
+                <span>Target: <strong style={{ color: 'var(--vy-text-primary)' }}>{activeCampaign?.objective || 'CONVERSIONS'}</strong></span>
               </div>
             </div>
           ) : previewPlatform === 'META_REELS' ? (
             /* 2. INSTAGRAM REELS & STORIES (9:16 VERTICAL IMMERSIVE) */
             <div style={{
               background: '#000000',
-              border: '2px solid rgba(218, 174, 98, 0.4)',
+              border: '2px solid var(--vy-border-accent)',
               borderRadius: '24px',
               padding: '16px',
               maxWidth: '340px',
@@ -1414,7 +1414,7 @@ export default function AdsManager({
               minHeight: '420px',
             }}>
               {/* Simulated Phone Status Bar */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: '#FFF', marginBottom: '10px', opacity: 0.8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: 'var(--vy-text-primary)', marginBottom: '10px', opacity: 0.8 }}>
                 <span>9:41</span>
                 <span>●●● 5G 100%</span>
               </div>
@@ -1447,38 +1447,38 @@ export default function AdsManager({
                   gap: '14px',
                   alignItems: 'center',
                 }}>
-                  <div style={{ textAlign: 'center', color: '#FFF' }}>
+                  <div style={{ textAlign: 'center', color: 'var(--vy-text-primary)' }}>
                     <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Heart size={18} fill="#F43F5E" color="#F43F5E" />
                     </div>
                     <span style={{ fontSize: '0.62rem', fontWeight: '700' }}>14.8k</span>
                   </div>
-                  <div style={{ textAlign: 'center', color: '#FFF' }}>
+                  <div style={{ textAlign: 'center', color: 'var(--vy-text-primary)' }}>
                     <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <MessageSquare size={16} />
                     </div>
                     <span style={{ fontSize: '0.62rem', fontWeight: '700' }}>312</span>
                   </div>
-                  <div style={{ textAlign: 'center', color: '#FFF' }}>
+                  <div style={{ textAlign: 'center', color: 'var(--vy-text-primary)' }}>
                     <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Send size={15} />
                     </div>
                     <span style={{ fontSize: '0.62rem', fontWeight: '700' }}>890</span>
                   </div>
-                  <div style={{ width: '30px', height: '30px', borderRadius: '50%', border: '2px solid #FFF', background: '#0F172A', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'spin 4s linear infinite' }}>
+                  <div style={{ width: '30px', height: '30px', borderRadius: '50%', border: '2px solid #FFF', background: 'var(--vy-bg-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'spin 4s linear infinite' }}>
                     <Volume2 size={13} color="#FFF" />
                   </div>
                 </div>
 
                 {/* Bottom Profile Info & Caption Overlay */}
-                <div style={{ position: 'absolute', bottom: '12px', left: '12px', right: '60px', color: '#FFF' }}>
+                <div style={{ position: 'absolute', bottom: '12px', left: '12px', right: '60px', color: 'var(--vy-text-primary)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <div style={{
                       width: '28px',
                       height: '28px',
                       borderRadius: '50%',
                       padding: '2px',
-                      background: 'linear-gradient(45deg, #F59E0B, #DAAE62, #ECC986)',
+                      background: 'linear-gradient(45deg, #F59E0B, var(--vy-accent-primary), var(--vy-accent-hi))',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1490,7 +1490,7 @@ export default function AdsManager({
                     <span style={{ fontSize: '0.78rem', fontWeight: '800' }}>
                       @{activeWorkspace?.domain ? activeWorkspace.domain.split('.')[0] : 'quantumshield'}
                     </span>
-                    <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '4px', background: 'rgba(255,255,255,0.2)', fontWeight: '700' }}>
+                    <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '4px', background: 'var(--vy-border-strong)', fontWeight: '700' }}>
                       Sponsored
                     </span>
                   </div>
@@ -1503,7 +1503,7 @@ export default function AdsManager({
                   <div style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)',
+                    background: 'var(--vy-cta-gradient)',
                     textAlign: 'center',
                     fontSize: '0.75rem',
                     fontWeight: '800',
@@ -1518,16 +1518,16 @@ export default function AdsManager({
           ) : previewPlatform === 'META_LEAD_FORM' ? (
             /* 3. META INSTANT LEAD GENERATION FORM MOCKUP */
             <div style={{
-              background: '#0B1120',
-              border: '1px solid rgba(218, 174, 98, 0.4)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-accent)',
               borderRadius: '14px',
               padding: '20px',
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '12px', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <FileText size={18} color="#DAAE62" />
-                  <span style={{ fontSize: '0.82rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <FileText size={18} color='var(--vy-accent-primary)' />
+                  <span style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Meta Instant Form • Native Zero-Exit Capture
                   </span>
                 </div>
@@ -1536,11 +1536,11 @@ export default function AdsManager({
                 </span>
               </div>
 
-              <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC', marginBottom: '4px' }}>
+              <div style={{ background: 'var(--vy-bg-subtle)', padding: '14px', borderRadius: '10px', border: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '4px' }}>
                   Apply for Enterprise Access: {activeWorkspace?.name || 'Platform'}
                 </div>
-                <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: '0 0 14px', lineHeight: '1.4' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', margin: '0 0 14px', lineHeight: '1.4' }}>
                   Fast-track your onboarding pipeline. Pre-filled with your verified corporate profile.
                 </p>
 
@@ -1551,11 +1551,11 @@ export default function AdsManager({
                     { label: 'Direct Phone / Mobile', val: '+91 98765 43210' },
                     { label: 'Enterprise Organization', val: activeWorkspace?.name || 'Valmiki Softwares' },
                   ].map((field, idx) => (
-                    <div key={idx} style={{ background: '#0F172A', padding: '8px 12px', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                      <div style={{ fontSize: '0.65rem', color: '#64748B', textTransform: 'uppercase', fontWeight: '700' }}>
+                    <div key={idx} style={{ background: 'var(--vy-bg-surface)', padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--vy-border-subtle)' }}>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', fontWeight: '700' }}>
                         {field.label}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: '#ECC986', fontWeight: '600', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--vy-accent-hi)', fontWeight: '600', marginTop: '2px' }}>
                         {field.val}
                       </div>
                     </div>
@@ -1563,15 +1563,15 @@ export default function AdsManager({
                 </div>
 
                 <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>
                     🔒 256-Bit Encrypted • Never shared
                   </span>
                   <button style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: '#DAAE62',
+                    background: 'var(--vy-accent-primary)',
                     border: 'none',
-                    color: '#FFF',
+                    color: 'var(--vy-text-primary)',
                     fontWeight: '800',
                     fontSize: '0.78rem',
                     cursor: 'pointer',
@@ -1594,7 +1594,7 @@ export default function AdsManager({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <MessageSquare size={18} color="#25D366" />
-                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Click-To-WhatsApp (CTWA) Direct Conversational Ad
                   </span>
                 </div>
@@ -1604,7 +1604,7 @@ export default function AdsManager({
               </div>
 
               <div style={{ background: '#0B1F19', padding: '14px', borderRadius: '10px', border: '1px solid rgba(37, 211, 102, 0.2)' }}>
-                <div style={{ fontSize: '0.82rem', color: '#E2E8F0', marginBottom: '10px', lineHeight: '1.4' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', marginBottom: '10px', lineHeight: '1.4' }}>
                   {activeCreative.primaryText}
                 </div>
 
@@ -1645,8 +1645,8 @@ export default function AdsManager({
           ) : previewPlatform === 'GOOGLE_SEARCH' ? (
             /* 5. GOOGLE SEARCH RESPONSIVE AD (RSA) */
             <div style={{
-              background: '#0B1120',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '12px',
               padding: '18px 20px',
               display: 'flex',
@@ -1655,7 +1655,7 @@ export default function AdsManager({
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.74rem' }}>
-                <span style={{ fontWeight: '800', color: '#F8FAFC', padding: '1px 6px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.1)' }}>
+                <span style={{ fontWeight: '800', color: 'var(--vy-text-primary)', padding: '1px 6px', borderRadius: '4px', background: 'var(--vy-border-subtle)' }}>
                   Sponsored
                 </span>
                 <span style={{ color: '#10B981' }}>https://{activeWorkspace?.domain || 'company.com'} › demo</span>
@@ -1665,7 +1665,7 @@ export default function AdsManager({
                 margin: 0,
                 fontSize: '1.05rem',
                 fontWeight: '700',
-                color: '#ECC986',
+                color: 'var(--vy-accent-hi)',
                 lineHeight: '1.3',
                 cursor: 'pointer',
                 textDecoration: 'underline',
@@ -1673,35 +1673,35 @@ export default function AdsManager({
                 {activeCreative.headline} | {activeWorkspace?.name || 'Official Showcase'} | VYUHOX
               </h3>
 
-              <p style={{ margin: 0, fontSize: '0.8rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                 {activeCreative.primaryText || `Experience bespoke solutions by ${activeWorkspace?.name || 'our team'} tailored to deliver exceptional quality and customer satisfaction.`}
               </p>
 
               {/* Sitelink Extensions (4 Rich Sub-Links) */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px', paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600', cursor: 'pointer' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '600', cursor: 'pointer' }}>
                   ▸ View Full Portfolio &amp; Reviews
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600', cursor: 'pointer' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '600', cursor: 'pointer' }}>
                   ▸ Direct Consultation &amp; Booking
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600', cursor: 'pointer' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '600', cursor: 'pointer' }}>
                   ▸ Custom Packages &amp; Pricing
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600', cursor: 'pointer' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '600', cursor: 'pointer' }}>
                   ▸ Verified Client Satisfaction
                 </div>
               </div>
 
               {/* Callout Pills */}
               <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.68rem', color: '#94A3B8', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.03)' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', padding: '2px 6px', borderRadius: '4px', background: 'var(--vy-bg-subtle)' }}>
                   ✓ 24/7 Priority Support
                 </span>
-                <span style={{ fontSize: '0.68rem', color: '#94A3B8', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.03)' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', padding: '2px 6px', borderRadius: '4px', background: 'var(--vy-bg-subtle)' }}>
                   ✓ SOC-2 Type II Certified
                 </span>
-                <span style={{ fontSize: '0.68rem', color: '#94A3B8', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.03)' }}>
+                <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', padding: '2px 6px', borderRadius: '4px', background: 'var(--vy-bg-subtle)' }}>
                   ✓ Instant Server-Side CAPI
                 </span>
               </div>
@@ -1709,7 +1709,7 @@ export default function AdsManager({
           ) : previewPlatform === 'GOOGLE_SHOPPING' ? (
             /* 6. GOOGLE SHOPPING FEED MOCKUP */
             <div style={{
-              background: '#0B1120',
+              background: 'var(--vy-bg-surface)',
               border: '1px solid rgba(16, 185, 129, 0.3)',
               borderRadius: '12px',
               padding: '18px 20px',
@@ -1723,18 +1723,18 @@ export default function AdsManager({
                   <span style={{ fontWeight: '800', color: '#10B981', padding: '1px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)' }}>
                     Google Merchant Verified
                   </span>
-                  <span style={{ color: '#94A3B8' }}>Shopping Feed • In Stock</span>
+                  <span style={{ color: 'var(--vy-text-secondary)' }}>Shopping Feed • In Stock</span>
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#ECC986', fontWeight: '700' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                   Tax ID: GSTIN/EIN Verified
                 </span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '16px', background: 'rgba(255, 255, 255, 0.02)', padding: '12px', borderRadius: '8px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '16px', background: 'var(--vy-bg-subtle)', padding: '12px', borderRadius: '8px' }}>
                 <img
                   src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
                   alt="Product"
-                  style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '6px', border: '1px solid rgba(255, 255, 255, 0.08)' }}
+                  style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--vy-border-subtle)' }}
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
@@ -1742,10 +1742,10 @@ export default function AdsManager({
                 />
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '0.92rem', color: '#F8FAFC', fontWeight: '700' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.92rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
                       {activeCreative.headline || 'Autonomous Outbound Growth License'}
                     </h4>
-                    <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                    <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                       {activeCreative.primaryText || 'High-volume buyer prospecting and verified DNS deliverability.'}
                     </p>
                     <div style={{ fontSize: '0.7rem', color: '#F59E0B', marginTop: '4px' }}>
@@ -1754,16 +1754,16 @@ export default function AdsManager({
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
                     <div style={{ fontSize: '1.1rem', fontWeight: '800', color: '#10B981' }}>
-                      {formatMoney(499)} <span style={{ fontSize: '0.7rem', color: '#64748B' }}>/ mo</span>
+                      {formatMoney(499)} <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>/ mo</span>
                     </div>
-                    <span style={{ fontSize: '0.7rem', color: '#CBD5E1', padding: '3px 8px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.06)' }}>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', padding: '3px 8px', borderRadius: '4px', background: 'var(--vy-border-subtle)' }}>
                       Free Delivery
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#64748B', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '8px' }}>
                 <span>Brand: {activeWorkspace?.name || 'VYUHOX'}</span>
                 <span>Feed URL: {resolveApiUrl('/api/ads/google/merchant-feed.xml')}</span>
                 <span style={{ color: '#10B981' }}>● RSS 2.0 Live</span>
@@ -1772,18 +1772,18 @@ export default function AdsManager({
           ) : previewPlatform === 'GOOGLE_PMAX' ? (
             /* 7. GOOGLE PERFORMANCE MAX (PMAX MULTI-CHANNEL UNIFIED) */
             <div style={{
-              background: '#0B1120',
-              border: '1px solid rgba(218, 174, 98, 0.4)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-accent)',
               borderRadius: '14px',
               padding: '18px 20px',
               boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                 <div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     🚀 Google Performance Max (PMax) Asset Group
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                     Single AI campaign serving Search, YouTube, Gmail, Maps &amp; Discover
                   </div>
                 </div>
@@ -1797,8 +1797,8 @@ export default function AdsManager({
                         padding: '3px 8px',
                         borderRadius: '4px',
                         border: 'none',
-                        background: pmaxSubTab === sub ? '#ECC986' : 'rgba(255,255,255,0.06)',
-                        color: pmaxSubTab === sub ? '#FFF' : '#94A3B8',
+                        background: pmaxSubTab === sub ? 'var(--vy-accent-hi)' : 'var(--vy-border-subtle)',
+                        color: pmaxSubTab === sub ? '#FFF' : 'var(--vy-text-secondary)',
                         fontSize: '0.68rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -1811,30 +1811,30 @@ export default function AdsManager({
               </div>
 
               {pmaxSubTab === 'GMAIL' ? (
-                <div style={{ background: '#0F172A', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ background: 'var(--vy-bg-surface)', padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--vy-border-subtle)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontSize: '0.7rem', fontWeight: '800' }}>
                         M
                       </div>
-                      <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                         {activeWorkspace?.name || 'Platform'}
                       </span>
-                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '4px', background: '#DAAE62', color: '#FFF', fontWeight: '700' }}>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '4px', background: 'var(--vy-accent-primary)', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
                         Ad
                       </span>
                     </div>
-                    <span style={{ fontSize: '0.68rem', color: '#64748B' }}>Promotions Tab</span>
+                    <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>Promotions Tab</span>
                   </div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     {activeCreative.headline}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                     {activeCreative.primaryText}
                   </div>
                 </div>
               ) : pmaxSubTab === 'DISCOVER' ? (
-                <div style={{ background: '#0F172A', borderRadius: '8px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ background: 'var(--vy-bg-surface)', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--vy-border-subtle)' }}>
                   <img
                     src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
                     alt="Discover"
@@ -1845,22 +1845,22 @@ export default function AdsManager({
                     }}
                   />
                   <div style={{ padding: '12px 14px' }}>
-                    <div style={{ fontSize: '0.84rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       {activeCreative.headline}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '3px' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '3px' }}>
                       {activeWorkspace?.domain || 'company.com'} • Sponsored
                     </div>
                   </div>
                 </div>
               ) : (
-                <div style={{ background: '#0F172A', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ background: 'var(--vy-bg-surface)', padding: '14px', borderRadius: '8px', border: '1px solid var(--vy-border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF' }}>
                       <MapPin size={20} />
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.84rem', fontWeight: '700', color: '#F8FAFC' }}>
+                      <div style={{ fontSize: '0.84rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                         {activeWorkspace?.name || 'Headquarters'}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: '#10B981' }}>
@@ -1868,7 +1868,7 @@ export default function AdsManager({
                       </div>
                     </div>
                   </div>
-                  <button style={{ padding: '6px 12px', borderRadius: '6px', background: '#DAAE62', border: 'none', color: '#FFF', fontSize: '0.75rem', fontWeight: '700' }}>
+                  <button style={{ padding: '6px 12px', borderRadius: '6px', background: 'var(--vy-accent-primary)', border: 'none', color: 'var(--vy-text-primary)', fontSize: '0.75rem', fontWeight: '700' }}>
                     Visit
                   </button>
                 </div>
@@ -1877,7 +1877,7 @@ export default function AdsManager({
           ) : previewPlatform === 'GOOGLE_YOUTUBE' ? (
             /* 8. YOUTUBE IN-STREAM & SHORTS VIDEO AD */
             <div style={{
-              background: '#0B1120',
+              background: 'var(--vy-bg-surface)',
               border: '1px solid rgba(239, 68, 68, 0.4)',
               borderRadius: '14px',
               padding: '16px',
@@ -1886,7 +1886,7 @@ export default function AdsManager({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Video size={18} color="#EF4444" />
-                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     YouTube In-Stream Skippable Video Ad
                   </span>
                 </div>
@@ -1914,7 +1914,7 @@ export default function AdsManager({
                 />
 
                 {/* Yellow Timeline Progress */}
-                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '4px', background: 'rgba(255,255,255,0.2)' }}>
+                <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '4px', background: 'var(--vy-border-strong)' }}>
                   <div style={{ width: '35%', height: '100%', background: '#F59E0B' }} />
                 </div>
 
@@ -1927,7 +1927,7 @@ export default function AdsManager({
                   borderRadius: '4px',
                   background: 'rgba(0, 0, 0, 0.8)',
                   border: '1px solid rgba(255, 255, 255, 0.3)',
-                  color: '#FFF',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.75rem',
                   fontWeight: '700',
                   display: 'flex',
@@ -1951,18 +1951,18 @@ export default function AdsManager({
                   borderRadius: '6px',
                   backdropFilter: 'blur(6px)',
                 }}>
-                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#040710', fontWeight: '800', fontSize: '0.75rem' }}>
+                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--vy-bg-canvas)', fontWeight: '800', fontSize: '0.75rem' }}>
                     {activeWorkspace?.name?.charAt(0) || 'V'}
                   </div>
                   <div>
                     <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#FFF' }}>
                       {activeWorkspace?.name || 'Company'}
                     </div>
-                    <div style={{ fontSize: '0.65rem', color: '#ECC986' }}>
+                    <div style={{ fontSize: '0.65rem', color: 'var(--vy-accent-hi)' }}>
                       {activeWorkspace?.domain || 'company.com'}
                     </div>
                   </div>
-                  <button style={{ padding: '4px 10px', borderRadius: '4px', background: '#ECC986', border: 'none', color: '#040710', fontSize: '0.7rem', fontWeight: '800' }}>
+                  <button style={{ padding: '4px 10px', borderRadius: '4px', background: 'var(--vy-accent-hi)', border: 'none', color: 'var(--vy-bg-canvas)', fontSize: '0.7rem', fontWeight: '800' }}>
                     Visit Site
                   </button>
                 </div>
@@ -1971,7 +1971,7 @@ export default function AdsManager({
           ) : previewPlatform.startsWith('LINKEDIN') ? (
             /* 9. LINKEDIN MARKETING API EXECUTIVE FEED PREVIEW */
             <div style={{
-              background: '#0B1120',
+              background: 'var(--vy-bg-surface)',
               border: '1px solid rgba(10, 102, 194, 0.45)',
               borderRadius: '14px',
               padding: '16px',
@@ -1979,14 +1979,14 @@ export default function AdsManager({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '32px', height: '32px', borderRadius: '4px', background: '#0A66C2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '900', fontSize: '0.85rem' }}>
+                  <div style={{ width: '32px', height: '32px', borderRadius: '4px', background: '#0A66C2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--vy-text-primary)', fontWeight: '900', fontSize: '0.85rem' }}>
                     in
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       {activeWorkspace?.name || 'Enterprise Sovereign'}
                     </div>
-                    <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>
                       Promoted &bull; Executive B2B Sponsored
                     </div>
                   </div>
@@ -1996,11 +1996,11 @@ export default function AdsManager({
                 </span>
               </div>
 
-              <div style={{ fontSize: '0.82rem', color: '#E2E8F0', marginBottom: '12px', lineHeight: '1.45' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', marginBottom: '12px', lineHeight: '1.45' }}>
                 {activeCreative.primaryText || `Transform business growth with autonomous intelligence engineered by ${activeWorkspace?.name || 'VYUHOX'}.`}
               </div>
 
-              <div style={{ borderRadius: '8px', overflow: 'hidden', height: '200px', background: '#040710', marginBottom: '12px' }}>
+              <div style={{ borderRadius: '8px', overflow: 'hidden', height: '200px', background: 'var(--vy-bg-canvas)', marginBottom: '12px' }}>
                 <img
                   src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
                   alt="LinkedIn Ad"
@@ -2012,16 +2012,16 @@ export default function AdsManager({
                 />
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '8px' }}>
                 <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC' }}>
+                  <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     {activeCreative.headline || 'Institutional Scale & Autonomy'}
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>
                     {activeWorkspace?.domain || 'vyuhox.com'}
                   </div>
                 </div>
-                <button style={{ padding: '6px 14px', borderRadius: '6px', background: '#0A66C2', border: 'none', color: '#FFF', fontSize: '0.74rem', fontWeight: '800' }}>
+                <button style={{ padding: '6px 14px', borderRadius: '6px', background: '#0A66C2', border: 'none', color: 'var(--vy-text-primary)', fontSize: '0.74rem', fontWeight: '800' }}>
                   {activeCreative.callToAction || 'Learn More'}
                 </button>
               </div>
@@ -2029,7 +2029,7 @@ export default function AdsManager({
           ) : previewPlatform.startsWith('SNAPCHAT') ? (
             /* 10. SNAPCHAT MARKETING API (9:16 SPONSORED SNAP) */
             <div style={{
-              background: '#040710',
+              background: 'var(--vy-bg-canvas)',
               border: '1px solid rgba(255, 252, 0, 0.45)',
               borderRadius: '14px',
               padding: '16px',
@@ -2060,14 +2060,14 @@ export default function AdsManager({
                 {/* Top Overlay */}
                 <div style={{ position: 'absolute', top: '12px', left: '12px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(0,0,0,0.6)', padding: '3px 8px', borderRadius: '12px' }}>
                   <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#FFFC00' }}>👻</span>
-                  <span style={{ fontSize: '0.68rem', fontWeight: '700', color: '#FFF' }}>{activeWorkspace?.name || 'Brand'}</span>
-                  <span style={{ fontSize: '0.55rem', color: '#94A3B8' }}>AD</span>
+                  <span style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>{activeWorkspace?.name || 'Brand'}</span>
+                  <span style={{ fontSize: '0.55rem', color: 'var(--vy-text-secondary)' }}>AD</span>
                 </div>
 
                 {/* Bottom Swipe Up */}
                 <div style={{ position: 'absolute', bottom: '12px', left: '12px', right: '12px', textAlign: 'center', background: 'rgba(0,0,0,0.7)', padding: '6px', borderRadius: '8px', backdropFilter: 'blur(6px)' }}>
                   <div style={{ fontSize: '0.68rem', color: '#FFFC00', fontWeight: '800' }}>▲ SWIPE UP</div>
-                  <div style={{ fontSize: '0.72rem', color: '#FFF', fontWeight: '700' }}>{activeCreative.headline || 'Explore Offer'}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>{activeCreative.headline || 'Explore Offer'}</div>
                 </div>
               </div>
             </div>
@@ -2076,8 +2076,8 @@ export default function AdsManager({
 
         {/* Right Card: Autonomous Action Log Card */}
         <div style={{
-          background: 'rgba(11, 17, 32, 0.85)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-glass)',
+          border: '1px solid var(--vy-border-subtle)',
           borderRadius: '16px',
           padding: '20px',
           display: 'flex',
@@ -2098,7 +2098,7 @@ export default function AdsManager({
                 Autonomous Action Log Feed
               </h2>
             </div>
-            <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
+            <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>
               24/7 Algorithmic Audits
             </span>
           </div>
@@ -2106,7 +2106,7 @@ export default function AdsManager({
           {/* Scrollable Audit Feed */}
           <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px' }}>
             {logs.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '30px 20px', color: '#64748B', fontSize: '0.8rem' }}>
+              <div style={{ textAlign: 'center', padding: '30px 20px', color: 'var(--vy-text-tertiary)', fontSize: '0.8rem' }}>
                 <Zap size={24} style={{ opacity: 0.5, margin: '0 auto 8px' }} />
                 Click "⚡ Trigger AI Optimizer" to run Kill, Scale, and Fatigue rule evaluation.
               </div>
@@ -2121,7 +2121,7 @@ export default function AdsManager({
                 const badgeBg = isHeal
                   ? 'rgba(236, 72, 153, 0.2)'
                   : isAudit
-                  ? 'rgba(218, 174, 98, 0.2)'
+                  ? 'var(--vy-accent-soft)'
                   : isKill
                   ? 'rgba(239, 68, 68, 0.15)'
                   : isScale
@@ -2130,16 +2130,16 @@ export default function AdsManager({
                 const badgeColor = isHeal
                   ? '#F472B6'
                   : isAudit
-                  ? '#ECC986'
+                  ? 'var(--vy-accent-hi)'
                   : isKill
                   ? '#EF4444'
                   : isScale
                   ? '#10B981'
                   : '#F59E0B';
                 const badgeBorder = isHeal
-                  ? 'rgba(218, 174, 98, 0.4)'
+                  ? 'var(--vy-border-accent)'
                   : isAudit
-                  ? 'rgba(218, 174, 98, 0.4)'
+                  ? 'var(--vy-border-accent)'
                   : isKill
                   ? 'rgba(239, 68, 68, 0.3)'
                   : isScale
@@ -2150,8 +2150,8 @@ export default function AdsManager({
                   <div
                     key={log._id || Math.random()}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '10px',
                       padding: '12px 14px',
                       display: 'flex',
@@ -2171,16 +2171,16 @@ export default function AdsManager({
                       }}>
                         {log.ruleTriggered?.replace(/_/g, ' ')}
                       </span>
-                      <span style={{ fontSize: '0.68rem', color: '#64748B' }}>
+                      <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>
                         {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
 
-                    <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                       {formatLogText(log.actionTaken)}
                     </div>
 
-                    <div style={{ fontSize: '0.72rem', color: '#94A3B8', lineHeight: '1.35' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', lineHeight: '1.35' }}>
                       {formatLogText(log.rationale)}
                     </div>
                   </div>
@@ -2193,14 +2193,14 @@ export default function AdsManager({
 
       {/* 3. ACTIVE CAMPAIGNS TABLE */}
       <div style={{
-        background: 'rgba(11, 17, 32, 0.85)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'var(--vy-bg-glass)',
+        border: '1px solid var(--vy-border-subtle)',
         borderRadius: '16px',
         overflow: 'hidden',
       }}>
         <div style={{
           padding: '18px 24px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -2209,11 +2209,11 @@ export default function AdsManager({
             <h2 style={{ fontSize: '1.1rem', fontWeight: '800', margin: 0 }}>
               Live Paid Ad Campaigns (Meta &amp; Google Ads)
             </h2>
-            <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
               Real-time telemetry, automated CPA guardrails &amp; ROAS optimization
             </span>
           </div>
-          <span style={{ fontSize: '0.75rem', color: '#94A3B8', padding: '4px 10px', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.04)' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', padding: '4px 10px', borderRadius: '6px', background: 'var(--vy-bg-subtle)' }}>
             {campaigns.length} Active Placements
           </span>
         </div>
@@ -2221,7 +2221,7 @@ export default function AdsManager({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
             <thead>
-              <tr style={{ background: 'rgba(255, 255, 255, 0.02)', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', color: '#64748B' }}>
+              <tr style={{ background: 'var(--vy-bg-subtle)', borderBottom: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-tertiary)' }}>
                 <th style={{ padding: '14px 24px' }}>Campaign &amp; Platform</th>
                 <th style={{ padding: '14px 16px' }}>Status</th>
                 <th style={{ padding: '14px 16px' }}>Daily Budget</th>
@@ -2237,13 +2237,13 @@ export default function AdsManager({
                 <tr>
                   <td colSpan="8" style={{ padding: '48px 24px', textAlign: 'center' }}>
                     <div style={{ maxWidth: '420px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(218, 174, 98, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Megaphone size={24} color="#DAAE62" />
+                      <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--vy-accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <Megaphone size={24} color='var(--vy-accent-primary)' />
                       </div>
-                      <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC', margin: 0 }}>
+                      <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0 }}>
                         No Active Campaigns Yet
                       </h3>
-                      <p style={{ fontSize: '0.82rem', color: '#94A3B8', margin: 0, lineHeight: 1.5 }}>
+                      <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.5 }}>
                         Provision your first autonomous Meta or Google Ads campaign to begin capturing high-intent leads and tracking conversions.
                       </p>
                       <button
@@ -2252,8 +2252,8 @@ export default function AdsManager({
                           marginTop: '8px',
                           padding: '8px 18px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, #DAAE62, #DAAE62)',
-                          color: '#FFF',
+                          background: 'var(--vy-cta-gradient)',
+                          color: 'var(--vy-text-primary)',
                           fontSize: '0.82rem',
                           fontWeight: '700',
                           border: 'none',
@@ -2284,8 +2284,8 @@ export default function AdsManager({
                     key={camp._id}
                     onClick={() => setSelectedCampaignForPreview(camp)}
                     style={{
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                      background: selectedCampaignForPreview?._id === camp._id ? 'rgba(218, 174, 98, 0.04)' : 'transparent',
+                      borderBottom: '1px solid var(--vy-bg-subtle)',
+                      background: selectedCampaignForPreview?._id === camp._id ? 'var(--vy-accent-soft)' : 'transparent',
                       cursor: 'pointer',
                       transition: 'background 0.15s ease',
                     }}
@@ -2301,27 +2301,27 @@ export default function AdsManager({
                             : isWhatsapp
                             ? '#25D366'
                             : isMeta
-                            ? '#DAAE62'
+                            ? 'var(--vy-accent-primary)'
                             : isYoutube
                             ? '#EF4444'
                             : isShopping
                             ? '#10B981'
-                            : '#DAAE62',
+                            : 'var(--vy-accent-primary)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontWeight: '800',
                           fontSize: '0.62rem',
-                          color: '#FFFFFF',
+                          color: 'var(--vy-text-primary)',
                           flexShrink: 0,
                         }}>
                           {isReels ? 'REEL' : isWhatsapp ? 'WA' : isMeta ? 'META' : isYoutube ? 'YT' : isShopping ? 'SHOP' : 'GOOG'}
                         </div>
                         <div>
-                          <div style={{ fontWeight: '700', color: '#F8FAFC' }}>
+                          <div style={{ fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                             {camp.campaignName}
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                             {camp.objective?.replace(/_/g, ' ')} • Target CPA: {formatMoney(camp.targetCpa || 35)}
                           </div>
                         </div>
@@ -2383,8 +2383,8 @@ export default function AdsManager({
                             display: 'flex',
                             alignItems: 'center',
                             gap: '5px',
-                            background: camp.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-                            color: camp.status === 'ACTIVE' ? '#10B981' : '#94A3B8',
+                            background: camp.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-border-subtle)',
+                            color: camp.status === 'ACTIVE' ? '#10B981' : 'var(--vy-text-secondary)',
                           }}
                         >
                           {camp.status === 'ACTIVE' ? <Play size={10} fill="#10B981" /> : <Pause size={10} />}
@@ -2393,22 +2393,22 @@ export default function AdsManager({
                       )}
                     </td>
 
-                    <td style={{ padding: '16px 16px', fontWeight: '700', color: '#F8FAFC' }}>
+                    <td style={{ padding: '16px 16px', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                       {formatMoney(camp.dailyBudget)}/day
                     </td>
 
-                    <td style={{ padding: '16px 16px', color: '#CBD5E1' }}>
+                    <td style={{ padding: '16px 16px', color: 'var(--vy-text-secondary)' }}>
                       {formatMoney(camp.metrics?.spend || camp.totalSpend || 0)}
                     </td>
 
                     <td style={{ padding: '16px 16px' }}>
                       <strong style={{ color: '#10B981' }}>{camp.metrics?.conversions || 0}</strong>
-                      <span style={{ fontSize: '0.7rem', color: '#64748B', marginLeft: '4px' }}>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', marginLeft: '4px' }}>
                         ({formatMoney(camp.metrics?.cpa || 32, 1)}/ea)
                       </span>
                     </td>
 
-                    <td style={{ padding: '16px 16px', color: (camp.metrics?.ctr || 0) < 1.0 ? '#EF4444' : '#CBD5E1' }}>
+                    <td style={{ padding: '16px 16px', color: (camp.metrics?.ctr || 0) < 1.0 ? '#EF4444' : 'var(--vy-text-secondary)' }}>
                       {camp.metrics?.ctr || 3.2}%
                       {(camp.metrics?.ctr || 0) < 1.0 && (
                         <span style={{ fontSize: '0.62rem', color: '#EF4444', display: 'block', fontWeight: '800' }}>
@@ -2512,9 +2512,9 @@ export default function AdsManager({
                           style={{
                             padding: '5px 10px',
                             borderRadius: '6px',
-                            background: 'rgba(255, 255, 255, 0.06)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
-                            color: '#F8FAFC',
+                            background: 'var(--vy-border-subtle)',
+                            border: '1px solid var(--vy-border-subtle)',
+                            color: 'var(--vy-text-primary)',
                             fontSize: '0.74rem',
                             fontWeight: '600',
                             cursor: 'pointer',
@@ -2546,7 +2546,7 @@ export default function AdsManager({
           padding: '20px',
         }}>
           <div style={{
-            background: '#0B1120',
+            background: 'var(--vy-bg-surface)',
             border: '1px solid rgba(24, 119, 242, 0.4)',
             borderRadius: '20px',
             width: '100%',
@@ -2563,7 +2563,7 @@ export default function AdsManager({
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2571,10 +2571,10 @@ export default function AdsManager({
                   <Megaphone size={20} color="#FFFFFF" />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.18rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                  <h3 style={{ fontSize: '1.18rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                     Enterprise AI Campaign Provisioner
                   </h3>
-                  <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                     Full-funnel Meta (FB/IG) &amp; Google Ads deployment with autonomous CAPI &amp; CPA guardrails
                   </span>
                 </div>
@@ -2584,7 +2584,7 @@ export default function AdsManager({
                   setIsCreateModalOpen(false);
                   setWizardStep(1);
                 }}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '1.25rem', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '1.25rem', cursor: 'pointer' }}
               >
                 ✕
               </button>
@@ -2595,11 +2595,11 @@ export default function AdsManager({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: 'var(--vy-bg-subtle)',
               borderRadius: '10px',
               padding: '6px 8px',
               marginBottom: '20px',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              border: '1px solid var(--vy-border-subtle)',
             }}>
               {[
                 { step: 1, label: '1. Channel & Format' },
@@ -2621,11 +2621,11 @@ export default function AdsManager({
                       borderRadius: '8px',
                       border: 'none',
                       background: isActive
-                        ? 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)'
+                        ? 'var(--vy-cta-gradient)'
                         : isPassed
                         ? 'rgba(16, 185, 129, 0.15)'
                         : 'transparent',
-                      color: isActive ? '#FFFFFF' : isPassed ? '#10B981' : '#64748B',
+                      color: isActive ? '#FFFFFF' : isPassed ? '#10B981' : 'var(--vy-text-tertiary)',
                       fontSize: '0.72rem',
                       fontWeight: isActive || isPassed ? '700' : '500',
                       cursor: 'pointer',
@@ -2643,7 +2643,7 @@ export default function AdsManager({
             {wizardStep === 1 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
-                  <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                     Select Advertising Network
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -2656,9 +2656,9 @@ export default function AdsManager({
                       style={{
                         padding: '12px 16px',
                         borderRadius: '10px',
-                        background: formPlatform === 'META' ? 'rgba(24, 119, 242, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `1.5px solid ${formPlatform === 'META' ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
-                        color: formPlatform === 'META' ? '#ECC986' : '#94A3B8',
+                        background: formPlatform === 'META' ? 'rgba(24, 119, 242, 0.18)' : 'var(--vy-bg-subtle)',
+                        border: `1.5px solid ${formPlatform === 'META' ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                        color: formPlatform === 'META' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                         cursor: 'pointer',
                         textAlign: 'left',
                         display: 'flex',
@@ -2666,10 +2666,10 @@ export default function AdsManager({
                         gap: '10px',
                       }}
                     >
-                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#DAAE62', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '800', fontSize: '0.75rem' }}>f</div>
+                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--vy-accent-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--vy-text-primary)', fontWeight: '800', fontSize: '0.75rem' }}>f</div>
                       <div>
-                        <div style={{ fontWeight: '700', fontSize: '0.85rem', color: '#F8FAFC' }}>Meta Advertising</div>
-                        <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Facebook, Instagram Feed &amp; Reels, WhatsApp</div>
+                        <div style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--vy-text-primary)' }}>Meta Advertising</div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>Facebook, Instagram Feed &amp; Reels, WhatsApp</div>
                       </div>
                     </button>
 
@@ -2682,9 +2682,9 @@ export default function AdsManager({
                       style={{
                         padding: '12px 16px',
                         borderRadius: '10px',
-                        background: formPlatform === 'GOOGLE_ADS' ? 'rgba(218, 174, 98, 0.18)' : 'rgba(255, 255, 255, 0.03)',
-                        border: `1.5px solid ${formPlatform === 'GOOGLE_ADS' ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
-                        color: formPlatform === 'GOOGLE_ADS' ? '#ECC986' : '#94A3B8',
+                        background: formPlatform === 'GOOGLE_ADS' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                        border: `1.5px solid ${formPlatform === 'GOOGLE_ADS' ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                        color: formPlatform === 'GOOGLE_ADS' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                         cursor: 'pointer',
                         textAlign: 'left',
                         display: 'flex',
@@ -2692,17 +2692,17 @@ export default function AdsManager({
                         gap: '10px',
                       }}
                     >
-                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#DAAE62', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFF', fontWeight: '800', fontSize: '0.75rem' }}>G</div>
+                      <div style={{ width: '28px', height: '28px', borderRadius: '6px', background: 'var(--vy-accent-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--vy-text-primary)', fontWeight: '800', fontSize: '0.75rem' }}>G</div>
                       <div>
-                        <div style={{ fontWeight: '700', fontSize: '0.85rem', color: '#F8FAFC' }}>Google Ads Ecosystem</div>
-                        <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Search SERP, Performance Max, YouTube, Shopping</div>
+                        <div style={{ fontWeight: '700', fontSize: '0.85rem', color: 'var(--vy-text-primary)' }}>Google Ads Ecosystem</div>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>Search SERP, Performance Max, YouTube, Shopping</div>
                       </div>
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                     Choose Campaign &amp; Placement Format
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
@@ -2720,15 +2720,15 @@ export default function AdsManager({
                           style={{
                             padding: '12px',
                             borderRadius: '10px',
-                            background: formFormat === fmt.id ? 'rgba(24, 119, 242, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                            border: `1.5px solid ${formFormat === fmt.id ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
+                            background: formFormat === fmt.id ? 'rgba(24, 119, 242, 0.15)' : 'var(--vy-bg-subtle)',
+                            border: `1.5px solid ${formFormat === fmt.id ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
                             cursor: 'pointer',
                           }}
                         >
-                          <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formFormat === fmt.id ? '#ECC986' : '#F8FAFC' }}>
+                          <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formFormat === fmt.id ? 'var(--vy-accent-hi)' : 'var(--vy-text-primary)' }}>
                             {fmt.title}
                           </div>
-                          <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px', lineHeight: '1.3' }}>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '4px', lineHeight: '1.3' }}>
                             {fmt.desc}
                           </div>
                         </div>
@@ -2747,15 +2747,15 @@ export default function AdsManager({
                           style={{
                             padding: '12px',
                             borderRadius: '10px',
-                            background: formFormat === fmt.id ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                            border: `1.5px solid ${formFormat === fmt.id ? '#DAAE62' : 'rgba(255, 255, 255, 0.08)'}`,
+                            background: formFormat === fmt.id ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                            border: `1.5px solid ${formFormat === fmt.id ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
                             cursor: 'pointer',
                           }}
                         >
-                          <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formFormat === fmt.id ? '#ECC986' : '#F8FAFC' }}>
+                          <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formFormat === fmt.id ? 'var(--vy-accent-hi)' : 'var(--vy-text-primary)' }}>
                             {fmt.title}
                           </div>
-                          <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px', lineHeight: '1.3' }}>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '4px', lineHeight: '1.3' }}>
                             {fmt.desc}
                           </div>
                         </div>
@@ -2765,7 +2765,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Campaign Identifier / Name
                   </label>
                   <input
@@ -2778,9 +2778,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.84rem',
                       boxSizing: 'border-box',
                     }}
@@ -2797,9 +2797,9 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#DAAE62',
+                      background: 'var(--vy-accent-primary)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '700',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -2819,7 +2819,7 @@ export default function AdsManager({
             {wizardStep === 2 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
-                  <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                     Campaign Marketing Objective
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
@@ -2836,15 +2836,15 @@ export default function AdsManager({
                         style={{
                           padding: '12px',
                           borderRadius: '10px',
-                          background: formObjective === obj.id ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                          border: `1.5px solid ${formObjective === obj.id ? '#10B981' : 'rgba(255, 255, 255, 0.08)'}`,
+                          background: formObjective === obj.id ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
+                          border: `1.5px solid ${formObjective === obj.id ? '#10B981' : 'var(--vy-border-subtle)'}`,
                           cursor: 'pointer',
                         }}
                       >
-                        <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formObjective === obj.id ? '#34D399' : '#F8FAFC' }}>
+                        <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formObjective === obj.id ? '#34D399' : 'var(--vy-text-primary)' }}>
                           {obj.title}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px', lineHeight: '1.3' }}>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '4px', lineHeight: '1.3' }}>
                           {obj.desc}
                         </div>
                       </div>
@@ -2853,7 +2853,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                     Algorithmic Bidding Strategy
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '10px' }}>
@@ -2869,15 +2869,15 @@ export default function AdsManager({
                         style={{
                           padding: '12px',
                           borderRadius: '10px',
-                          background: formBiddingStrategy === strat.id ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.02)',
-                          border: `1.5px solid ${formBiddingStrategy === strat.id ? '#F59E0B' : 'rgba(255, 255, 255, 0.08)'}`,
+                          background: formBiddingStrategy === strat.id ? 'rgba(245, 158, 11, 0.15)' : 'var(--vy-bg-subtle)',
+                          border: `1.5px solid ${formBiddingStrategy === strat.id ? '#F59E0B' : 'var(--vy-border-subtle)'}`,
                           cursor: 'pointer',
                         }}
                       >
-                        <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formBiddingStrategy === strat.id ? '#FBBF24' : '#F8FAFC' }}>
+                        <div style={{ fontWeight: '700', fontSize: '0.82rem', color: formBiddingStrategy === strat.id ? '#FBBF24' : 'var(--vy-text-primary)' }}>
                           {strat.title}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px', lineHeight: '1.3' }}>
+                        <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '4px', lineHeight: '1.3' }}>
                           {strat.desc}
                         </div>
                       </div>
@@ -2889,7 +2889,7 @@ export default function AdsManager({
                   <button
                     type="button"
                     onClick={() => setWizardStep(1)}
-                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', color: '#CBD5E1', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-secondary)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Back
                   </button>
@@ -2899,9 +2899,9 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#DAAE62',
+                      background: 'var(--vy-accent-primary)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '700',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -2922,28 +2922,28 @@ export default function AdsManager({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>
+                    <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>
                       Target Geographies &amp; Territories
                     </label>
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <button
                         type="button"
                         onClick={() => setFormLocations('Bengaluru, Mumbai, Delhi NCR, Hyderabad, Pune, Chennai')}
-                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ECC986', fontSize: '0.7rem', cursor: 'pointer' }}
+                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'var(--vy-border-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-accent-hi)', fontSize: '0.7rem', cursor: 'pointer' }}
                       >
                         🇮🇳 India Tech Metros
                       </button>
                       <button
                         type="button"
                         onClick={() => setFormLocations('San Francisco, New York, Austin, Boston, Seattle')}
-                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ECC986', fontSize: '0.7rem', cursor: 'pointer' }}
+                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'var(--vy-border-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-accent-hi)', fontSize: '0.7rem', cursor: 'pointer' }}
                       >
                         🇺🇸 US Tier-1
                       </button>
                       <button
                         type="button"
                         onClick={() => setFormLocations('United States, United Kingdom, Singapore, Switzerland, Germany')}
-                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#ECC986', fontSize: '0.7rem', cursor: 'pointer' }}
+                        style={{ padding: '3px 8px', borderRadius: '5px', background: 'var(--vy-border-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-accent-hi)', fontSize: '0.7rem', cursor: 'pointer' }}
                       >
                         🌐 Global B2B Hubs
                       </button>
@@ -2957,9 +2957,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.82rem',
                       boxSizing: 'border-box',
                     }}
@@ -2968,10 +2968,10 @@ export default function AdsManager({
 
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>
+                    <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>
                       Keywords &amp; High-Intent Search Queries
                     </label>
-                    <div style={{ display: 'flex', gap: '6px', fontSize: '0.68rem', color: '#64748B' }}>
+                    <div style={{ display: 'flex', gap: '6px', fontSize: '0.68rem', color: 'var(--vy-text-tertiary)' }}>
                       <span>Supports: <code>[Exact]</code>, <code>"Phrase"</code>, <code>Broad</code>, <code>-Negative</code></span>
                     </div>
                   </div>
@@ -2983,9 +2983,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.82rem',
                       boxSizing: 'border-box',
                     }}
@@ -2993,13 +2993,13 @@ export default function AdsManager({
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F8FAFC' }}>Demographic Age Bracket</div>
+                  <div style={{ background: 'var(--vy-bg-subtle)', padding: '12px', borderRadius: '10px', border: '1px solid var(--vy-border-subtle)' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>Demographic Age Bracket</div>
                     <div style={{ fontSize: '0.72rem', color: '#10B981', marginTop: '4px' }}>25 - 65 Years (Senior Decision Makers)</div>
                   </div>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F8FAFC' }}>Target ICP Personas</div>
-                    <div style={{ fontSize: '0.72rem', color: '#ECC986', marginTop: '4px' }}>Founders, CTO, VP Engineering, IT Directors</div>
+                  <div style={{ background: 'var(--vy-bg-subtle)', padding: '12px', borderRadius: '10px', border: '1px solid var(--vy-border-subtle)' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>Target ICP Personas</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-accent-hi)', marginTop: '4px' }}>Founders, CTO, VP Engineering, IT Directors</div>
                   </div>
                 </div>
 
@@ -3007,7 +3007,7 @@ export default function AdsManager({
                   <button
                     type="button"
                     onClick={() => setWizardStep(2)}
-                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', color: '#CBD5E1', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-secondary)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Back
                   </button>
@@ -3020,9 +3020,9 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#DAAE62',
+                      background: 'var(--vy-accent-primary)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '700',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -3044,8 +3044,8 @@ export default function AdsManager({
                 <div style={{
                   padding: '12px 16px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(218, 174, 98, 0.15) 100%)',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, var(--vy-accent-soft) 100%)',
+                  border: '1px solid var(--vy-border-accent)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -3054,7 +3054,7 @@ export default function AdsManager({
                     <div style={{ fontWeight: '800', fontSize: '0.84rem', color: '#F472B6' }}>
                       AI Creative Studio for {activeWorkspace?.name || 'Workspace'}
                     </div>
-                    <div style={{ fontSize: '0.7rem', color: '#E2E8F0', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                       Auto-generating high-CTR headlines, hooks, and CTAs tailored to {formFormat.replace(/_/g, ' ')}
                     </div>
                   </div>
@@ -3065,9 +3065,9 @@ export default function AdsManager({
                     style={{
                       padding: '6px 14px',
                       borderRadius: '8px',
-                      background: '#DAAE62',
+                      background: 'var(--vy-accent-primary)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.74rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -3082,7 +3082,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                     Headline / SERP Title
                   </label>
                   <input
@@ -3094,9 +3094,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.82rem',
                       boxSizing: 'border-box',
                     }}
@@ -3104,7 +3104,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                     Primary Copy / Narrative Hook
                   </label>
                   <textarea
@@ -3116,9 +3116,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.82rem',
                       boxSizing: 'border-box',
                     }}
@@ -3127,7 +3127,7 @@ export default function AdsManager({
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                       Call to Action (CTA)
                     </label>
                     <select
@@ -3137,9 +3137,9 @@ export default function AdsManager({
                         width: '100%',
                         padding: '9px 12px',
                         borderRadius: '8px',
-                        background: '#0F172A',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-surface)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8rem',
                       }}
                     >
@@ -3156,7 +3156,7 @@ export default function AdsManager({
 
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>
+                      <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>
                         Media Asset URL
                       </label>
                       <button
@@ -3164,9 +3164,9 @@ export default function AdsManager({
                         onClick={() => setMediaPickerOpen(true)}
                         style={{
                           fontSize: '0.7rem',
-                          color: '#ECC986',
-                          background: 'rgba(218, 174, 98, 0.1)',
-                          border: '1px solid rgba(218, 174, 98, 0.3)',
+                          color: 'var(--vy-accent-hi)',
+                          background: 'var(--vy-accent-soft)',
+                          border: '1px solid var(--vy-border-accent)',
                           borderRadius: '4px',
                           padding: '2px 8px',
                           cursor: 'pointer',
@@ -3185,9 +3185,9 @@ export default function AdsManager({
                         width: '100%',
                         padding: '9px 12px',
                         borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8rem',
                         boxSizing: 'border-box',
                       }}
@@ -3211,7 +3211,7 @@ export default function AdsManager({
                         borderRadius: '8px',
                         background: 'rgba(37, 211, 102, 0.05)',
                         border: '1px solid rgba(37, 211, 102, 0.3)',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8rem',
                         boxSizing: 'border-box',
                       }}
@@ -3223,7 +3223,7 @@ export default function AdsManager({
                   <button
                     type="button"
                     onClick={() => setWizardStep(3)}
-                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', color: '#CBD5E1', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-secondary)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Back
                   </button>
@@ -3233,9 +3233,9 @@ export default function AdsManager({
                     style={{
                       padding: '10px 20px',
                       borderRadius: '8px',
-                      background: '#DAAE62',
+                      background: 'var(--vy-accent-primary)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '700',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -3255,9 +3255,9 @@ export default function AdsManager({
             {wizardStep === 5 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                  <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                  <div style={{ background: 'var(--vy-bg-subtle)', padding: '16px', borderRadius: '12px', border: '1px solid var(--vy-border-subtle)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span style={{ fontSize: '0.74rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Daily Ad Budget</span>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase' }}>Daily Ad Budget</span>
                       <strong style={{ fontSize: '1.05rem', color: '#10B981' }}>{formatMoney(formBudget)}/day</strong>
                     </div>
                     <input
@@ -3269,14 +3269,14 @@ export default function AdsManager({
                       onChange={(e) => setFormBudget(Number(e.target.value))}
                       style={{ width: '100%' }}
                     />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: '#64748B', marginTop: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', marginTop: '4px' }}>
                       <span>Min: {formatMoney(50)}</span>
                       <span>Scale: {formatMoney(1500)}</span>
                     </div>
                   </div>
 
-                  <div style={{ background: 'rgba(255, 255, 255, 0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    <span style={{ fontSize: '0.74rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <div style={{ background: 'var(--vy-bg-subtle)', padding: '16px', borderRadius: '12px', border: '1px solid var(--vy-border-subtle)' }}>
+                    <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                       Target CPA Guardrail ({currencySymbol})
                     </span>
                     <input
@@ -3287,14 +3287,14 @@ export default function AdsManager({
                         width: '100%',
                         padding: '9px 12px',
                         borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.84rem',
                         boxSizing: 'border-box',
                       }}
                     />
-                    <div style={{ fontSize: '0.68rem', color: '#ECC986', marginTop: '6px' }}>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--vy-accent-hi)', marginTop: '6px' }}>
                       AI kill rule pauses ad if CPA exceeds 2x {formatMoney(formTargetCpa)}
                     </div>
                   </div>
@@ -3313,7 +3313,7 @@ export default function AdsManager({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10B981', fontWeight: '700', fontSize: '0.82rem' }}>
                     <ShieldCheck size={16} /> Pre-Flight Platform Policy &amp; Tracking Verification
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.72rem', color: '#CBD5E1' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <Check size={12} color="#10B981" /> Meta CAPI Server Pipeline: <strong>Ready</strong>
                     </div>
@@ -3331,23 +3331,23 @@ export default function AdsManager({
 
                 {/* Campaign Launch Summary Card */}
                 <div style={{
-                  background: '#040710',
+                  background: 'var(--vy-bg-canvas)',
                   borderRadius: '10px',
                   padding: '12px 16px',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  border: '1px solid var(--vy-border-subtle)',
                   fontSize: '0.75rem',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}>
                   <div>
-                    <div style={{ color: '#94A3B8' }}>Ready to launch:</div>
-                    <div style={{ fontWeight: '800', color: '#F8FAFC', marginTop: '2px' }}>
+                    <div style={{ color: 'var(--vy-text-secondary)' }}>Ready to launch:</div>
+                    <div style={{ fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                       {formName || 'Enterprise Campaign'} • {formFormat.replace(/_/g, ' ')}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ color: '#94A3B8' }}>Allocated Daily Spend:</div>
+                    <div style={{ color: 'var(--vy-text-secondary)' }}>Allocated Daily Spend:</div>
                     <div style={{ fontWeight: '800', color: '#10B981', marginTop: '2px' }}>
                       {formatMoney(formBudget)}/day
                     </div>
@@ -3359,7 +3359,7 @@ export default function AdsManager({
                   <button
                     type="button"
                     onClick={() => setWizardStep(4)}
-                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', color: '#CBD5E1', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '9px 16px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-secondary)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Back
                   </button>
@@ -3370,9 +3370,9 @@ export default function AdsManager({
                     style={{
                       padding: '11px 28px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
+                      background: 'var(--vy-cta-gradient)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '800',
                       fontSize: '0.85rem',
                       cursor: creating ? 'not-allowed' : 'pointer',
@@ -3406,7 +3406,7 @@ export default function AdsManager({
           padding: '20px',
         }}>
           <div style={{
-            background: '#0B1120',
+            background: 'var(--vy-bg-surface)',
             border: '1px solid rgba(16, 185, 129, 0.4)',
             borderRadius: '20px',
             width: '100%',
@@ -3420,10 +3420,10 @@ export default function AdsManager({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <ShieldCheck size={24} color="#10B981" />
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                     Google Shopping Merchant Audit
                   </h3>
-                  <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                     Mandatory Policy Pages &amp; Tax ID (GSTIN / EIN) Inspector
                   </span>
                 </div>
@@ -3433,7 +3433,7 @@ export default function AdsManager({
                   setIsStoreAuditModalOpen(false);
                   setStoreAuditResult(null);
                 }}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '1.25rem', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '1.25rem', cursor: 'pointer' }}
               >
                 ✕
               </button>
@@ -3441,7 +3441,7 @@ export default function AdsManager({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Store / Website URL to Audit
                 </label>
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -3454,9 +3454,9 @@ export default function AdsManager({
                       flex: 1,
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.85rem',
                     }}
                   />
@@ -3468,7 +3468,7 @@ export default function AdsManager({
                       borderRadius: '8px',
                       background: '#10B981',
                       border: 'none',
-                      color: '#040710',
+                      color: 'var(--vy-bg-canvas)',
                       fontWeight: '800',
                       cursor: auditingStore ? 'not-allowed' : 'pointer',
                       display: 'flex',
@@ -3485,7 +3485,7 @@ export default function AdsManager({
               {/* Audit Results Card */}
               {storeAuditResult && (
                 <div style={{
-                  background: 'rgba(255, 255, 255, 0.02)',
+                  background: 'var(--vy-bg-subtle)',
                   border: `1px solid ${storeAuditResult.isCompliant ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`,
                   borderRadius: '12px',
                   padding: '18px',
@@ -3502,7 +3502,7 @@ export default function AdsManager({
                       {storeAuditResult.isCompliant ? '✅ COMPLIANT WITH GOOGLE SHOPPING' : '⚠️ SUSPENSION RISK: REQUIREMENTS MISSING'}
                     </span>
                     {storeAuditResult.taxIdFound && (
-                      <span style={{ fontSize: '0.72rem', color: '#ECC986', fontWeight: '700' }}>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                         Tax ID: {storeAuditResult.taxIdFound}
                       </span>
                     )}
@@ -3510,7 +3510,7 @@ export default function AdsManager({
 
                   {storeAuditResult.missingRequirements?.length > 0 ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <span style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700' }}>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700' }}>
                         Missing mandatory Google Merchant requirements:
                       </span>
                       {storeAuditResult.missingRequirements.map((req, idx) => (
@@ -3558,9 +3558,9 @@ export default function AdsManager({
                   style={{
                     padding: '8px 20px',
                     borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.08)',
+                    background: 'var(--vy-border-subtle)',
                     border: 'none',
-                    color: '#FFF',
+                    color: 'var(--vy-text-primary)',
                     fontWeight: '700',
                     cursor: 'pointer',
                   }}
@@ -3595,13 +3595,13 @@ export default function AdsManager({
             maxHeight: '92vh',
             display: 'flex',
             flexDirection: 'column',
-            boxShadow: '0 25px 60px -15px rgba(236, 72, 153, 0.25), 0 0 40px rgba(218, 174, 98, 0.15)',
+            boxShadow: '0 25px 60px -15px rgba(236, 72, 153, 0.25), 0 0 40px var(--vy-accent-soft)',
             overflow: 'hidden',
           }}>
             {/* Modal Header */}
             <div style={{
               padding: '18px 26px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -3612,19 +3612,19 @@ export default function AdsManager({
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(218, 174, 98, 0.4)',
+                  boxShadow: '0 4px 12px var(--vy-border-accent)',
                 }}>
                   <BrainCircuit size={20} color="#FFFFFF" />
                 </div>
                 <div>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                     Strategic AI Creative Director &amp; Multi-Engine Studio
                   </h2>
-                  <div style={{ fontSize: '0.74rem', color: '#CBD5E1', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                     Universal Business Context • SWOT Research • Multi-Provider Visual Rotation (Nano Banana, Google Flow, Flux) • Client Approval Gate
                   </div>
                 </div>
@@ -3632,10 +3632,10 @@ export default function AdsManager({
               <button
                 onClick={() => setIsAiDirectorModalOpen(false)}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.06)',
+                  background: 'var(--vy-border-subtle)',
                   border: 'none',
                   borderRadius: '8px',
-                  color: '#94A3B8',
+                  color: 'var(--vy-text-secondary)',
                   width: '32px',
                   height: '32px',
                   display: 'flex',
@@ -3652,8 +3652,8 @@ export default function AdsManager({
             <div style={{ padding: '24px 26px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '22px' }}>
               {/* Strategic Control Parameters */}
               <div style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '14px',
                 padding: '18px 20px',
                 display: 'grid',
@@ -3662,7 +3662,7 @@ export default function AdsManager({
                 alignItems: 'end',
               }}>
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Target Platform &amp; Specs
                   </label>
                   <select
@@ -3672,9 +3672,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                     }}
                   >
@@ -3687,7 +3687,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Campaign Objective
                   </label>
                   <select
@@ -3697,9 +3697,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                     }}
                   >
@@ -3711,7 +3711,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Offer / Product Focus
                   </label>
                   <input
@@ -3723,9 +3723,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       boxSizing: 'border-box',
                     }}
@@ -3733,7 +3733,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Visual AI Engine Preference
                   </label>
                   <select
@@ -3743,9 +3743,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                     }}
                   >
@@ -3761,7 +3761,7 @@ export default function AdsManager({
                   </select>
 
                   {/* Dynamic Visual Engine Intelligence Notice */}
-                  <div style={{ marginTop: '6px', fontSize: '0.7rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                  <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                     {aiDirectorPreferredVisualProvider === 'GOOGLE_FLOW_IMAGEN' && (
                       <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(66, 133, 244, 0.1)', border: '1px solid rgba(66, 133, 244, 0.25)', color: '#93C5FD' }}>
                         🎨 <strong>Google Flow Studio:</strong> Browser web studio (flow.google.com). On drafted creatives below, click "🎨 Open Google Flow" to launch Flow with pre-copied prompts. In autopilot, VYUHOX generates 8K visuals automatically.
@@ -3783,7 +3783,7 @@ export default function AdsManager({
                       </div>
                     )}
                     {aiDirectorPreferredVisualProvider === 'AUTO_ROTATE' && (
-                      <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.08)', border: '1px solid rgba(218, 174, 98, 0.2)', color: '#BAE6FD' }}>
+                      <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-accent-soft)', color: '#BAE6FD' }}>
                         ⚡ <strong>Autonomous Auto-Rotation:</strong> Intelligently rotates across active enterprise APIs and zero-cost clusters with zero-failure guarantee.
                       </div>
                     )}
@@ -3791,7 +3791,7 @@ export default function AdsManager({
                 </div>
 
                 <div>
-                  <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                     Variations to Draft
                   </label>
                   <select
@@ -3801,9 +3801,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '9px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                     }}
                   >
@@ -3821,9 +3821,9 @@ export default function AdsManager({
                       width: '100%',
                       padding: '11px 18px',
                       borderRadius: '9px',
-                      background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                      background: 'var(--vy-cta-gradient)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '800',
                       fontSize: '0.82rem',
                       cursor: aiDirectorLoading ? 'not-allowed' : 'pointer',
@@ -3831,7 +3831,7 @@ export default function AdsManager({
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '8px',
-                      boxShadow: '0 4px 18px rgba(218, 174, 98, 0.4)',
+                      boxShadow: '0 4px 18px var(--vy-border-accent)',
                     }}
                   >
                     <Sparkles size={16} className={aiDirectorLoading ? 'animate-spin' : ''} />
@@ -3856,7 +3856,7 @@ export default function AdsManager({
                     width: '32px',
                     height: '32px',
                     border: '3px solid rgba(236, 72, 153, 0.2)',
-                    borderTop: '3px solid #DAAE62',
+                    borderTop: '3px solid var(--vy-accent-primary)',
                     borderRadius: '50%',
                     animation: 'spin 1s linear infinite',
                   }} />
@@ -3866,7 +3866,7 @@ export default function AdsManager({
                     {aiDirectorStepIndex === 3 && '3/3: Synthesizing Multi-Provider Visual Assets via Rotating AI Gateway...'}
                     {aiDirectorStepIndex === 0 && 'Executing Autonomous Creative Director Pipeline...'}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                     Calibrating imagery style, resolution safe-zones, and copy persuasion angles pin-to-pin...
                   </div>
                 </div>
@@ -3877,8 +3877,8 @@ export default function AdsManager({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                   {/* Strategic Research & SWOT Drawer */}
                   <div style={{
-                    background: 'rgba(15, 23, 42, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '16px',
                     padding: '20px 24px',
                   }}>
@@ -3900,7 +3900,7 @@ export default function AdsManager({
                         <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#34D399', marginBottom: '6px' }}>
                           🟢 Strengths &amp; Proprietary Moat
                         </div>
-                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                           {(aiDirectorResult.strategy?.swotAnalysis?.strengths || []).map((s, idx) => (
                             <li key={idx}>{s}</li>
                           ))}
@@ -3912,7 +3912,7 @@ export default function AdsManager({
                         <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#FBBF24', marginBottom: '6px' }}>
                           🟡 Buyer Objections Addressed
                         </div>
-                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                           {(aiDirectorResult.strategy?.swotAnalysis?.weaknesses || []).map((w, idx) => (
                             <li key={idx}>{w}</li>
                           ))}
@@ -3920,11 +3920,11 @@ export default function AdsManager({
                       </div>
 
                       {/* Opportunities */}
-                      <div style={{ background: 'rgba(218, 174, 98, 0.05)', border: '1px solid rgba(218, 174, 98, 0.2)', borderRadius: '10px', padding: '12px' }}>
-                        <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#ECC986', marginBottom: '6px' }}>
+                      <div style={{ background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-accent-soft)', borderRadius: '10px', padding: '12px' }}>
+                        <div style={{ fontSize: '0.75rem', fontWeight: '800', color: 'var(--vy-accent-hi)', marginBottom: '6px' }}>
                           🔵 High-Converting Opportunities
                         </div>
-                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                           {(aiDirectorResult.strategy?.swotAnalysis?.opportunities || []).map((o, idx) => (
                             <li key={idx}>{o}</li>
                           ))}
@@ -3936,7 +3936,7 @@ export default function AdsManager({
                         <div style={{ fontSize: '0.75rem', fontWeight: '800', color: '#F87171', marginBottom: '6px' }}>
                           🔴 Fatigue Threats &amp; Mitigations
                         </div>
-                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                        <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.72rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                           {(aiDirectorResult.strategy?.swotAnalysis?.threats || []).map((t, idx) => (
                             <li key={idx}>{t}</li>
                           ))}
@@ -3944,7 +3944,7 @@ export default function AdsManager({
                       </div>
                     </div>
 
-                    <div style={{ fontSize: '0.74rem', color: '#94A3B8', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '10px' }}>
                       <strong>Target Audience Persona:</strong> {aiDirectorResult.strategy?.targetAudienceSummary || 'Growth decision makers'}
                     </div>
                   </div>
@@ -3952,7 +3952,7 @@ export default function AdsManager({
                   {/* Multi-Variation Generated Ad Creatives Grid */}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                      <h3 style={{ fontSize: '0.95rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                      <h3 style={{ fontSize: '0.95rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                         Generated Strategic Ad Variations ({aiDirectorResult.creatives?.length || 0})
                       </h3>
                       <span style={{ fontSize: '0.72rem', color: '#F472B6' }}>
@@ -3969,8 +3969,8 @@ export default function AdsManager({
                           <div
                             key={creative._id || cIdx}
                             style={{
-                              background: '#040710',
-                              border: isApproved ? '2px solid #10B981' : '1px solid rgba(255, 255, 255, 0.1)',
+                              background: 'var(--vy-bg-canvas)',
+                              border: isApproved ? '2px solid #10B981' : '1px solid var(--vy-border-subtle)',
                               borderRadius: '16px',
                               overflow: 'hidden',
                               display: 'flex',
@@ -3982,8 +3982,8 @@ export default function AdsManager({
                             {/* Variation Top Bar */}
                             <div style={{
                               padding: '12px 16px',
-                              background: 'rgba(255, 255, 255, 0.03)',
-                              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                              background: 'var(--vy-bg-subtle)',
+                              borderBottom: '1px solid var(--vy-border-subtle)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -4001,14 +4001,14 @@ export default function AdsManager({
                                   }}
                                   style={{ cursor: 'pointer', accentColor: '#10B981' }}
                                 />
-                                <span style={{ fontSize: '0.76rem', fontWeight: '800', color: '#F8FAFC' }}>
+                                <span style={{ fontSize: '0.76rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                                   Variation #{cIdx + 1}
                                 </span>
                               </div>
                               <span style={{
                                 fontSize: '0.66rem',
                                 fontWeight: '800',
-                                color: '#ECC986',
+                                color: 'var(--vy-accent-hi)',
                                 background: 'rgba(168, 85, 247, 0.15)',
                                 padding: '2px 8px',
                                 borderRadius: '6px',
@@ -4044,7 +4044,7 @@ export default function AdsManager({
                                     padding: '8px 14px',
                                     borderRadius: '20px',
                                     background: 'rgba(0,0,0,0.65)',
-                                    color: '#FFF',
+                                    color: 'var(--vy-text-primary)',
                                     fontSize: '0.72rem',
                                     fontWeight: '700',
                                     display: 'flex',
@@ -4052,7 +4052,7 @@ export default function AdsManager({
                                     gap: '6px',
                                     backdropFilter: 'blur(6px)',
                                   }}>
-                                    <Video size={13} color="#DAAE62" />
+                                    <Video size={13} color='var(--vy-accent-primary)' />
                                     <span>Motion Reel Creative (9:16)</span>
                                   </div>
                                 </div>
@@ -4084,8 +4084,8 @@ export default function AdsManager({
                                 padding: '3px 8px',
                                 borderRadius: '5px',
                                 background: creative.metadata?.isAiGenerated ? 'rgba(16, 185, 129, 0.9)' : 'rgba(3, 7, 18, 0.88)',
-                                border: `1px solid ${creative.metadata?.isAiGenerated ? '#10B981' : 'rgba(255, 255, 255, 0.15)'}`,
-                                color: creative.metadata?.isAiGenerated ? '#FFFFFF' : '#ECC986',
+                                border: `1px solid ${creative.metadata?.isAiGenerated ? '#10B981' : 'var(--vy-border-strong)'}`,
+                                color: creative.metadata?.isAiGenerated ? '#FFFFFF' : 'var(--vy-accent-hi)',
                                 fontSize: '0.64rem',
                                 fontWeight: '700',
                                 backdropFilter: 'blur(4px)',
@@ -4104,8 +4104,8 @@ export default function AdsManager({
                             {/* Re-Roll Visual Controls */}
                             <div style={{
                               padding: '8px 12px',
-                              background: 'rgba(255, 255, 255, 0.02)',
-                              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                              background: 'var(--vy-bg-subtle)',
+                              borderBottom: '1px solid var(--vy-border-subtle)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -4114,7 +4114,7 @@ export default function AdsManager({
                               flexWrap: 'wrap',
                             }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                                <span style={{ color: '#94A3B8', fontSize: '0.66rem' }}>AI Engine:</span>
+                                <span style={{ color: 'var(--vy-text-secondary)', fontSize: '0.66rem' }}>AI Engine:</span>
                                 <button
                                   type="button"
                                   onClick={() => handleRerollVisual(cIdx, 'GOOGLE_FLOW_IMAGEN')}
@@ -4187,29 +4187,29 @@ export default function AdsManager({
                             {/* Authentic Platform Schema Boxes */}
                             <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
                               <div>
-                                <span style={{ fontSize: '0.66rem', color: '#64748B', fontWeight: '800', textTransform: 'uppercase' }}>
+                                <span style={{ fontSize: '0.66rem', color: 'var(--vy-text-tertiary)', fontWeight: '800', textTransform: 'uppercase' }}>
                                   Headline
                                 </span>
-                                <div style={{ fontSize: '0.84rem', fontWeight: '800', color: '#F8FAFC', marginTop: '2px' }}>
+                                <div style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                                   {creative.headline}
                                 </div>
                               </div>
 
                               <div>
-                                <span style={{ fontSize: '0.66rem', color: '#64748B', fontWeight: '800', textTransform: 'uppercase' }}>
+                                <span style={{ fontSize: '0.66rem', color: 'var(--vy-text-tertiary)', fontWeight: '800', textTransform: 'uppercase' }}>
                                   Primary Text / Copy Hook
                                 </span>
-                                <div style={{ fontSize: '0.76rem', color: '#CBD5E1', lineHeight: '1.4', marginTop: '2px', whiteSpace: 'pre-line' }}>
+                                <div style={{ fontSize: '0.76rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4', marginTop: '2px', whiteSpace: 'pre-line' }}>
                                   {creative.primaryText || creative.bodyCopy}
                                 </div>
                               </div>
 
                               {creative.description && (
                                 <div>
-                                  <span style={{ fontSize: '0.66rem', color: '#64748B', fontWeight: '800', textTransform: 'uppercase' }}>
+                                  <span style={{ fontSize: '0.66rem', color: 'var(--vy-text-tertiary)', fontWeight: '800', textTransform: 'uppercase' }}>
                                     Urgency Description
                                   </span>
-                                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px' }}>
+                                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                                     {creative.description}
                                   </div>
                                 </div>
@@ -4220,15 +4220,15 @@ export default function AdsManager({
                                   <span style={{ fontSize: '0.64rem', color: '#25D366', fontWeight: '800', display: 'block' }}>
                                     💬 WhatsApp Click-To-Chat Pre-Filled Greeting:
                                   </span>
-                                  <span style={{ fontSize: '0.7rem', color: '#E2E8F0', fontStyle: 'italic' }}>
+                                  <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-primary)', fontStyle: 'italic' }}>
                                     "{creative.metadata.whatsAppGreeting}"
                                   </span>
                                 </div>
                               )}
 
                               <div style={{ marginTop: 'auto', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>CTA Button:</span>
-                                <span style={{ padding: '4px 10px', borderRadius: '6px', background: '#DAAE62', color: '#FFF', fontSize: '0.7rem', fontWeight: '700' }}>
+                                <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>CTA Button:</span>
+                                <span style={{ padding: '4px 10px', borderRadius: '6px', background: 'var(--vy-accent-primary)', color: 'var(--vy-text-primary)', fontSize: '0.7rem', fontWeight: '700' }}>
                                   {creative.callToAction || creative.ctaText || 'LEARN_MORE'}
                                 </span>
                               </div>
@@ -4264,10 +4264,10 @@ export default function AdsManager({
                         <Lock size={18} />
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.84rem', fontWeight: '800', color: '#F8FAFC' }}>
+                        <div style={{ fontSize: '0.84rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                           Client Permission &amp; Approval Safeguard
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#CBD5E1', marginTop: '2px' }}>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                           Campaign is currently saved as DRAFT in MongoDB. Ad spend will NOT be activated until you click Authorize below.
                         </div>
                       </div>
@@ -4279,9 +4279,9 @@ export default function AdsManager({
                         style={{
                           padding: '10px 18px',
                           borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.08)',
+                          background: 'var(--vy-border-subtle)',
                           border: 'none',
-                          color: '#CBD5E1',
+                          color: 'var(--vy-text-secondary)',
                           fontWeight: '600',
                           fontSize: '0.78rem',
                           cursor: 'pointer',
@@ -4296,7 +4296,7 @@ export default function AdsManager({
                         style={{
                           padding: '11px 24px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, #10B981 0%, #DAAE62 100%)',
+                          background: 'linear-gradient(135deg, #10B981 0%, var(--vy-accent-primary) 100%)',
                           border: 'none',
                           color: '#FFFFFF',
                           fontWeight: '800',
@@ -4334,8 +4334,8 @@ export default function AdsManager({
           padding: '20px',
         }}>
           <div style={{
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.35)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '750px',
@@ -4349,7 +4349,7 @@ export default function AdsManager({
               </div>
               <button
                 onClick={() => setViewingSwotModal(null)}
-                style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
               >
                 <X size={18} />
               </button>
@@ -4358,7 +4358,7 @@ export default function AdsManager({
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
               <div style={{ background: 'rgba(16, 185, 129, 0.06)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: '10px', padding: '12px' }}>
                 <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#34D399', marginBottom: '6px' }}>🟢 Strengths</div>
-                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                   {(viewingSwotModal.swotAnalysis?.strengths || []).map((s, idx) => (
                     <li key={idx}>{s}</li>
                   ))}
@@ -4367,16 +4367,16 @@ export default function AdsManager({
 
               <div style={{ background: 'rgba(245, 158, 11, 0.06)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '10px', padding: '12px' }}>
                 <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#FBBF24', marginBottom: '6px' }}>🟡 Objections Addressed</div>
-                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                   {(viewingSwotModal.swotAnalysis?.weaknesses || []).map((w, idx) => (
                     <li key={idx}>{w}</li>
                   ))}
                 </ul>
               </div>
 
-              <div style={{ background: 'rgba(218, 174, 98, 0.06)', border: '1px solid rgba(218, 174, 98, 0.25)', borderRadius: '10px', padding: '12px' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#ECC986', marginBottom: '6px' }}>🔵 Growth Opportunities</div>
-                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+              <div style={{ background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-border-accent)', borderRadius: '10px', padding: '12px' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--vy-accent-hi)', marginBottom: '6px' }}>🔵 Growth Opportunities</div>
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                   {(viewingSwotModal.swotAnalysis?.opportunities || []).map((o, idx) => (
                     <li key={idx}>{o}</li>
                   ))}
@@ -4385,7 +4385,7 @@ export default function AdsManager({
 
               <div style={{ background: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '10px', padding: '12px' }}>
                 <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F87171', marginBottom: '6px' }}>🔴 Fatigue &amp; Competitor Threats</div>
-                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: '#CBD5E1', lineHeight: '1.45' }}>
+                <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                   {(viewingSwotModal.swotAnalysis?.threats || []).map((t, idx) => (
                     <li key={idx}>{t}</li>
                   ))}
@@ -4394,7 +4394,7 @@ export default function AdsManager({
             </div>
 
             {viewingSwotModal.competitiveMoat && (
-              <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '0.78rem', color: '#E2E8F0', marginBottom: '14px' }}>
+              <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', fontSize: '0.78rem', color: 'var(--vy-text-primary)', marginBottom: '14px' }}>
                 <strong style={{ color: '#F472B6' }}>Competitive Moat:</strong> {viewingSwotModal.competitiveMoat}
               </div>
             )}
@@ -4402,7 +4402,7 @@ export default function AdsManager({
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 onClick={() => setViewingSwotModal(null)}
-                style={{ padding: '8px 18px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.08)', border: 'none', color: '#FFF', fontWeight: '700', fontSize: '0.78rem', cursor: 'pointer' }}
+                style={{ padding: '8px 18px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-primary)', fontWeight: '700', fontSize: '0.78rem', cursor: 'pointer' }}
               >
                 Close
               </button>

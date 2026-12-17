@@ -194,7 +194,7 @@ export default function OnboardingWizard({
         maxWidth: '900px',
         margin: '0 auto',
         padding: '32px 20px',
-        color: '#F4F1EA',
+        color: 'var(--vy-text-primary)',
       }}
     >
       {/* Header */}
@@ -206,9 +206,9 @@ export default function OnboardingWizard({
             gap: '8px',
             padding: '4px 12px',
             borderRadius: '9999px',
-            background: 'rgba(218, 174, 98, 0.12)',
-            border: '1px solid rgba(218, 174, 98, 0.3)',
-            color: '#ECC986',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-border-accent)',
+            color: 'var(--vy-accent-hi)',
             fontSize: '0.78rem',
             fontWeight: '800',
             marginBottom: '12px',
@@ -222,12 +222,12 @@ export default function OnboardingWizard({
             fontWeight: '800',
             letterSpacing: '-0.03em',
             margin: '0 0 8px 0',
-            color: '#FFFFFF',
+            color: 'var(--vy-text-primary)',
           }}
         >
           Deploy Your Autonomous Enterprise Brain
         </h1>
-        <p style={{ fontSize: '0.9rem', color: '#94A3B8', maxWidth: '640px', margin: '0 auto' }}>
+        <p style={{ fontSize: '0.9rem', color: 'var(--vy-text-secondary)', maxWidth: '640px', margin: '0 auto' }}>
           Zero manual prompt engineering. Our deep multi-page crawler, visual extractor, and 4-pass intelligence pipeline ground your digital workforce in minutes.
         </p>
       </div>
@@ -237,10 +237,10 @@ export default function OnboardingWizard({
         <div
           style={{
             display: 'flex',
-            background: '#111114',
+            background: 'var(--vy-bg-surface)',
             borderRadius: '12px',
             padding: '6px',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid var(--vy-border-subtle)',
             marginBottom: '28px',
             gap: '8px',
           }}
@@ -256,9 +256,9 @@ export default function OnboardingWizard({
               gap: '8px',
               padding: '12px',
               borderRadius: '8px',
-              background: mode === 'URL' ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-              border: mode === 'URL' ? '1px solid #DAAE62' : 'none',
-              color: mode === 'URL' ? '#ECC986' : '#94A3B8',
+              background: mode === 'URL' ? 'var(--vy-accent-soft)' : 'transparent',
+              border: mode === 'URL' ? '1px solid var(--vy-accent-primary)' : 'none',
+              color: mode === 'URL' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
               fontSize: '0.85rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -278,9 +278,9 @@ export default function OnboardingWizard({
               gap: '8px',
               padding: '12px',
               borderRadius: '8px',
-              background: mode === 'BROCHURE' ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-              border: mode === 'BROCHURE' ? '1px solid #DAAE62' : 'none',
-              color: mode === 'BROCHURE' ? '#ECC986' : '#94A3B8',
+              background: mode === 'BROCHURE' ? 'var(--vy-accent-soft)' : 'transparent',
+              border: mode === 'BROCHURE' ? '1px solid var(--vy-accent-primary)' : 'none',
+              color: mode === 'BROCHURE' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
               fontSize: '0.85rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -300,9 +300,9 @@ export default function OnboardingWizard({
               gap: '8px',
               padding: '12px',
               borderRadius: '8px',
-              background: mode === 'INTERVIEW' ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-              border: mode === 'INTERVIEW' ? '1px solid #DAAE62' : 'none',
-              color: mode === 'INTERVIEW' ? '#ECC986' : '#94A3B8',
+              background: mode === 'INTERVIEW' ? 'var(--vy-accent-soft)' : 'transparent',
+              border: mode === 'INTERVIEW' ? '1px solid var(--vy-accent-primary)' : 'none',
+              color: mode === 'INTERVIEW' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
               fontSize: '0.85rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -338,8 +338,8 @@ export default function OnboardingWizard({
       {isAssembling && (
         <div
           style={{
-            background: '#111114',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             padding: '32px 24px',
             textAlign: 'center',
@@ -353,21 +353,21 @@ export default function OnboardingWizard({
                 width: '48px',
                 height: '48px',
                 borderRadius: '50%',
-                background: 'rgba(218, 174, 98, 0.15)',
-                border: '1px solid #DAAE62',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-accent-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <RefreshCw size={24} color="#DAAE62" className="spin" />
+              <RefreshCw size={24} color='var(--vy-accent-primary)' className="spin" />
             </div>
           </div>
 
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: '800', color: '#F4F1EA' }}>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
             Live Socket.IO Assembly Theater
           </h3>
-          <p style={{ fontSize: '0.85rem', color: '#94A3B8', margin: '0 0 24px 0' }}>
+          <p style={{ fontSize: '0.85rem', color: 'var(--vy-text-secondary)', margin: '0 0 24px 0' }}>
             {assemblyLabel}
           </p>
 
@@ -376,7 +376,7 @@ export default function OnboardingWizard({
             style={{
               height: '8px',
               borderRadius: '4px',
-              background: '#18181D',
+              background: 'var(--vy-bg-elevated)',
               overflow: 'hidden',
               marginBottom: '24px',
             }}
@@ -385,7 +385,7 @@ export default function OnboardingWizard({
               style={{
                 height: '100%',
                 width: `${assemblyProgress}%`,
-                background: 'linear-gradient(90deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 transition: 'width 0.4s ease',
               }}
             />
@@ -403,44 +403,44 @@ export default function OnboardingWizard({
           >
             <div
               style={{
-                background: '#0C0C0F',
+                background: 'var(--vy-bg-input)',
                 borderRadius: '8px',
                 padding: '8px 14px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
                 fontSize: '0.78rem',
               }}
             >
-              <span style={{ color: '#64748B' }}>Pages Crawled: </span>
+              <span style={{ color: 'var(--vy-text-tertiary)' }}>Pages Crawled: </span>
               <strong style={{ color: '#22C58B' }}>{pagesCrawledCount || 1} / 10</strong>
             </div>
 
             <div
               style={{
-                background: '#0C0C0F',
+                background: 'var(--vy-bg-input)',
                 borderRadius: '8px',
                 padding: '8px 14px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
                 fontSize: '0.78rem',
               }}
             >
-              <span style={{ color: '#64748B' }}>Crawl Engine: </span>
-              <strong style={{ color: '#DAAE62' }}>{crawlEngineUsed}</strong>
+              <span style={{ color: 'var(--vy-text-tertiary)' }}>Crawl Engine: </span>
+              <strong style={{ color: 'var(--vy-accent-primary)' }}>{crawlEngineUsed}</strong>
             </div>
 
             {extractedBrandKit?.colors && (
               <div
                 style={{
-                  background: '#0C0C0F',
+                  background: 'var(--vy-bg-input)',
                   borderRadius: '8px',
                   padding: '8px 14px',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  border: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
                   fontSize: '0.78rem',
                 }}
               >
-                <span style={{ color: '#64748B' }}>Brand Swatches: </span>
+                <span style={{ color: 'var(--vy-text-tertiary)' }}>Brand Swatches: </span>
                 {extractedBrandKit.colors.slice(0, 3).map((c, i) => (
                   <div
                     key={i}
@@ -462,13 +462,13 @@ export default function OnboardingWizard({
       {!calibrationReady && !isAssembling && mode === 'URL' && (
         <div
           style={{
-            background: '#111114',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             padding: '24px',
           }}
         >
-          <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F4F1EA', display: 'block', marginBottom: '8px' }}>
+          <label style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)', display: 'block', marginBottom: '8px' }}>
             Company or Storefront Website URL
           </label>
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -479,11 +479,11 @@ export default function OnboardingWizard({
               onChange={(e) => setUrlInput(e.target.value)}
               style={{
                 flex: 1,
-                background: '#0C0C0F',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--vy-bg-input)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 padding: '10px 14px',
-                color: '#F4F1EA',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.9rem',
               }}
             />
@@ -497,9 +497,9 @@ export default function OnboardingWizard({
                 gap: '8px',
                 padding: '10px 22px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 border: 'none',
-                color: '#09090B',
+                color: 'var(--vy-on-accent)',
                 fontSize: '0.85rem',
                 fontWeight: '800',
                 cursor: urlInput.trim() ? 'pointer' : 'not-allowed',
@@ -509,7 +509,7 @@ export default function OnboardingWizard({
               <Sparkles size={16} /> Launch Deep Crawl
             </button>
           </div>
-          <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '8px' }}>
+          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '8px' }}>
             Scans up to 10 high-signal pages with automatic Jina Reader &amp; Firecrawl SPA fallback.
           </div>
         </div>
@@ -519,8 +519,8 @@ export default function OnboardingWizard({
       {!calibrationReady && !isAssembling && mode === 'BROCHURE' && (
         <div
           style={{
-            background: '#111114',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             padding: '24px',
             textAlign: 'center',
@@ -537,18 +537,18 @@ export default function OnboardingWizard({
             htmlFor="brochureUploadInput"
             style={{
               display: 'block',
-              border: '2px dashed rgba(218, 174, 98, 0.35)',
+              border: '2px dashed var(--vy-border-accent)',
               borderRadius: '12px',
               padding: '36px 20px',
               cursor: 'pointer',
               marginBottom: '16px',
             }}
           >
-            <Upload size={32} color="#DAAE62" style={{ margin: '0 auto 12px auto' }} />
-            <div style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F4F1EA' }}>
+            <Upload size={32} color='var(--vy-accent-primary)' style={{ margin: '0 auto 12px auto' }} />
+            <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
               {brochureFile ? brochureFile.name : 'Upload Company Brochure or Pitch Deck (PDF)'}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '4px' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '4px' }}>
               Server-side text stream extraction feeds directly into 4-Pass Strategy Brain
             </div>
           </label>
@@ -560,9 +560,9 @@ export default function OnboardingWizard({
             style={{
               padding: '10px 24px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontSize: '0.85rem',
               fontWeight: '800',
               cursor: brochureFile ? 'pointer' : 'not-allowed',
@@ -578,15 +578,15 @@ export default function OnboardingWizard({
       {!calibrationReady && !isAssembling && mode === 'INTERVIEW' && (
         <div
           style={{
-            background: '#111114',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             padding: '24px',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: '#ECC986', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'block', marginBottom: '6px' }}>
                 1. What do you sell &amp; what is your typical deal price in {currencySymbol}?
               </label>
               <input
@@ -596,18 +596,18 @@ export default function OnboardingWizard({
                 onChange={(e) => setInterviewForm((prev) => ({ ...prev, productsAndPricing: e.target.value }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '8px 12px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: '#ECC986', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'block', marginBottom: '6px' }}>
                 2. Who is your ideal buyer persona &amp; target city/region?
               </label>
               <input
@@ -617,18 +617,18 @@ export default function OnboardingWizard({
                 onChange={(e) => setInterviewForm((prev) => ({ ...prev, idealBuyerAndCity: e.target.value }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '8px 12px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: '#ECC986', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'block', marginBottom: '6px' }}>
                 3. What makes you 10x better than existing alternatives?
               </label>
               <input
@@ -638,18 +638,18 @@ export default function OnboardingWizard({
                 onChange={(e) => setInterviewForm((prev) => ({ ...prev, competitiveEdge: e.target.value }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '8px 12px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: '#ECC986', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'block', marginBottom: '6px' }}>
                 4. What is your #1 business goal over the next 90 days?
               </label>
               <input
@@ -659,11 +659,11 @@ export default function OnboardingWizard({
                 onChange={(e) => setInterviewForm((prev) => ({ ...prev, goal90Days: e.target.value }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '8px 12px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
@@ -677,9 +677,9 @@ export default function OnboardingWizard({
                 marginTop: '8px',
                 padding: '10px 24px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 border: 'none',
-                color: '#09090B',
+                color: 'var(--vy-on-accent)',
                 fontSize: '0.85rem',
                 fontWeight: '800',
                 cursor: interviewForm.productsAndPricing && interviewForm.idealBuyerAndCity ? 'pointer' : 'not-allowed',
@@ -696,8 +696,8 @@ export default function OnboardingWizard({
       {calibrationReady && (
         <div
           style={{
-            background: '#111114',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             padding: '28px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8)',
@@ -706,10 +706,10 @@ export default function OnboardingWizard({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
             <CheckCircle2 size={24} color="#22C58B" />
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: '#F4F1EA' }}>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 60-Second Founder Calibration
               </h3>
-              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                 Review and confirm AI-discovered ground truth to lock target presets across all 6 agents.
               </div>
             </div>
@@ -717,7 +717,7 @@ export default function OnboardingWizard({
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '24px' }}>
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                 TARGET CITIES / TERRITORIES
               </label>
               <input
@@ -726,18 +726,18 @@ export default function OnboardingWizard({
                 onChange={(e) => setCalibrationData((prev) => ({ ...prev, targetLocations: e.target.value.split(',').map((s) => s.trim()) }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '6px',
                   padding: '8px 10px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                 AVERAGE DEAL SIZE ({currencySymbol})
               </label>
               <input
@@ -746,18 +746,18 @@ export default function OnboardingWizard({
                 onChange={(e) => setCalibrationData((prev) => ({ ...prev, averageDealValue: parseFloat(e.target.value) || 0 }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '6px',
                   padding: '8px 10px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                 PRIMARY BUYER DECISION-MAKER TITLE
               </label>
               <input
@@ -766,11 +766,11 @@ export default function OnboardingWizard({
                 onChange={(e) => setCalibrationData((prev) => ({ ...prev, targetIcpTitle: e.target.value }))}
                 style={{
                   width: '100%',
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '6px',
                   padding: '8px 10px',
-                  color: '#F4F1EA',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.85rem',
                 }}
               />
@@ -785,9 +785,9 @@ export default function OnboardingWizard({
               width: '100%',
               padding: '12px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontSize: '0.9rem',
               fontWeight: '800',
               cursor: calibrating ? 'not-allowed' : 'pointer',

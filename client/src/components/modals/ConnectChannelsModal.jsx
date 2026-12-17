@@ -28,7 +28,7 @@ const CHANNEL_METADATA = [
     serviceName: 'google_workspace',
     label: 'Google Workspace / Gmail OAuth',
     logo: GoogleLogo,
-    color: '#DAAE62',
+    color: 'var(--vy-accent-primary)',
     inputType: 'email',
     description: 'Corporate Gmail OAuth sender & reply tracking for outbound email cadences.',
   },
@@ -36,7 +36,7 @@ const CHANNEL_METADATA = [
     serviceName: 'meta_ads',
     label: 'Meta Marketing & Instagram Lead Gen',
     logo: MetaLogo,
-    color: '#ECC986',
+    color: 'var(--vy-accent-hi)',
     inputType: 'apiKey',
     description: 'Meta Graph API campaign publishing, Lead Ads webhook, and attribution sync.',
   },
@@ -44,7 +44,7 @@ const CHANNEL_METADATA = [
     serviceName: 'google_ads',
     label: 'Google Ads & Search Conversions',
     logo: GoogleLogo,
-    color: '#ECC986',
+    color: 'var(--vy-accent-hi)',
     inputType: 'apiKey',
     description: 'Search, Performance Max, and offline conversion synchronization.',
   },
@@ -212,7 +212,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(9, 9, 11, 0.85)',
+        background: 'var(--vy-bg-glass)',
         backdropFilter: 'blur(12px)',
         zIndex: 100,
         display: 'flex',
@@ -229,8 +229,8 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
           maxHeight: '90vh',
           overflow: 'hidden',
           padding: 0,
-          background: 'var(--vy-bg-surface, #111114)',
-          border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.1))',
+          background: 'var(--vy-bg-surface)',
+          border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.7)',
           display: 'flex',
           flexDirection: 'column',
@@ -240,24 +240,24 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+            borderBottom: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
           }}
         >
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
               Connect Channels &amp; Integrations
             </h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #9E9B93)', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
               Link verified messaging and advertising credentials scoped strictly to {activeWorkspace?.name || 'your workspace'}.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary, #9E9B93)', cursor: 'pointer', padding: '6px' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer', padding: '6px' }}
           >
             <X size={20} />
           </button>
@@ -272,16 +272,16 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                   ? 'rgba(229, 72, 77, 0.15)'
                   : statusBanner.type === 'success'
                   ? 'rgba(34, 197, 139, 0.15)'
-                  : 'rgba(218, 174, 98, 0.15)',
+                  : 'var(--vy-accent-soft)',
               borderBottom: '1px solid var(--vy-border-subtle)',
               padding: '10px 24px',
               fontSize: '0.84rem',
               color:
                 statusBanner.type === 'error'
-                  ? 'var(--vy-status-danger, #E5484D)'
+                  ? 'var(--vy-status-danger)'
                   : statusBanner.type === 'success'
-                  ? 'var(--vy-status-live, #22C58B)'
-                  : 'var(--vy-accent-gold-hi, #ECC986)',
+                  ? 'var(--vy-status-live)'
+                  : 'var(--vy-accent-gold-hi)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -297,8 +297,8 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
           {/* Left Channel List */}
           <div
             style={{
-              background: 'rgba(244, 241, 234, 0.02)',
-              borderRight: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+              background: 'var(--vy-bg-subtle)',
+              borderRight: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
               padding: '12px',
               display: 'flex',
               flexDirection: 'column',
@@ -324,8 +324,8 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                     justifyContent: 'space-between',
                     padding: '12px 14px',
                     borderRadius: '10px',
-                    background: isSelected ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
-                    border: isSelected ? '1px solid rgba(218, 174, 98, 0.35)' : '1px solid transparent',
+                    background: isSelected ? 'var(--vy-accent-soft)' : 'transparent',
+                    border: isSelected ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
@@ -333,10 +333,10 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Logo size={22} />
                     <div>
-                      <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                         {ch.label}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: isConn ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-secondary, #9E9B93)' }}>
+                      <div style={{ fontSize: '0.7rem', color: isConn ? 'var(--vy-status-live)' : 'var(--vy-text-secondary)' }}>
                         {loading ? 'Checking...' : isConn ? 'Connected' : 'Not Connected'}
                       </div>
                     </div>
@@ -346,7 +346,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                       width: '8px',
                       height: '8px',
                       borderRadius: '50%',
-                      background: isConn ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-tertiary, #6E6B64)',
+                      background: isConn ? 'var(--vy-status-live)' : 'var(--vy-text-tertiary)',
                     }}
                   />
                 </button>
@@ -360,10 +360,10 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <LogoComp size={30} />
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     {selectedMeta.label}
                   </h3>
-                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+                  <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                     {selectedMeta.description}
                   </p>
                 </div>
@@ -374,8 +374,8 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                   fontWeight: '700',
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  background: isSelectedConnected ? 'rgba(34, 197, 139, 0.12)' : 'rgba(244, 241, 234, 0.06)',
-                  color: isSelectedConnected ? 'var(--vy-status-live, #22C58B)' : 'var(--vy-text-secondary, #9E9B93)',
+                  background: isSelectedConnected ? 'rgba(34, 197, 139, 0.12)' : 'var(--vy-border-subtle)',
+                  color: isSelectedConnected ? 'var(--vy-status-live)' : 'var(--vy-text-secondary)',
                   border: '1px solid var(--vy-border-subtle)',
                 }}
               >
@@ -405,7 +405,7 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                         currentRecord?.oauthDetails?.phoneNumberId ||
                         'Credentials Saved in Encrypted Vault'}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                       Workspace-isolated integration active
                     </div>
                   </div>
@@ -425,13 +425,13 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
                 style={{
                   padding: '14px',
                   borderRadius: '10px',
-                  background: 'rgba(244, 241, 234, 0.03)',
+                  background: 'var(--vy-bg-subtle)',
                   border: '1px solid var(--vy-border-subtle)',
                   marginBottom: '20px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '10px',
-                  color: 'var(--vy-text-secondary, #9E9B93)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.8rem',
                 }}
               >
@@ -535,14 +535,14 @@ export default function ConnectChannelsModal({ isOpen, onClose, activeWorkspace 
         <div
           style={{
             padding: '16px 24px',
-            borderTop: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
-            background: 'var(--vy-bg-canvas, #09090B)',
+            borderTop: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
+            background: 'var(--vy-bg-canvas)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #9E9B93)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldCheck size={14} color="#22C58B" />
             <span>AES-256-GCM Encrypted Vaults • Strict 1:1 Tenant Isolation</span>
           </div>

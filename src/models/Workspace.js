@@ -147,9 +147,22 @@ const workspaceSchema = new mongoose.Schema(
       default: '',
     },
     branding: {
-      primaryColor: { type: String, default: '#06B6D4' },
+      primaryColor: { type: String, default: '#18B77E' },
       secondaryColor: { type: String, default: '#10B981' },
       companyName: { type: String, default: '' },
+    },
+    uiPreferences: {
+      theme: {
+        type: String,
+        enum: ['jade-titanium', 'ivory-daylight', 'sovereign-carbon'],
+        default: 'jade-titanium',
+      },
+      density: {
+        type: String,
+        enum: ['comfortable', 'compact'],
+        default: 'comfortable',
+      },
+      updatedAt: { type: Date, default: Date.now },
     },
     currentStrategyId: {
       type: mongoose.Schema.Types.ObjectId,

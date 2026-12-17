@@ -48,9 +48,9 @@ export default function DashboardView({
   const autonomousActions = stats?.autonomousActions || stats?.actionCount || (leads.length > 0 ? leads.length * 2 : 0);
 
   const stageKeys = [
-    { key: 'Prospect', label: 'Prospects', color: '#94A3B8' },
-    { key: 'Contacted', label: 'Contacted', color: '#ECC986' },
-    { key: 'Qualified', label: 'Qualified', color: '#ECC986' },
+    { key: 'Prospect', label: 'Prospects', color: 'var(--vy-text-secondary)' },
+    { key: 'Contacted', label: 'Contacted', color: 'var(--vy-accent-hi)' },
+    { key: 'Qualified', label: 'Qualified', color: 'var(--vy-accent-hi)' },
     { key: 'Demo_Booked', label: 'Demo Booked', color: '#FBBF24' },
     { key: 'Won', label: 'Won / Closed', color: '#34D399' },
   ];
@@ -65,7 +65,7 @@ export default function DashboardView({
         desc: `${l.name} (${l.company || industryName}) — Stage: ${l.stage || 'Prospect'}.`,
         time: `${(idx + 1) * 8} mins ago`,
         icon: idx % 2 === 0 ? MessageCircle : PhoneCall,
-        color: idx % 2 === 0 ? '#10B981' : '#ECC986',
+        color: idx % 2 === 0 ? '#10B981' : 'var(--vy-accent-hi)',
       }))
     : [];
 
@@ -81,9 +81,9 @@ export default function DashboardView({
               fontWeight: '700',
               padding: '2px 8px',
               borderRadius: '9999px',
-              background: isAiMode ? 'rgba(218, 174, 98, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-              color: isAiMode ? '#ECC986' : '#10B981',
-              border: isAiMode ? '1px solid rgba(218, 174, 98, 0.3)' : '1px solid rgba(16, 185, 129, 0.3)',
+              background: isAiMode ? 'var(--vy-accent-soft)' : 'rgba(16, 185, 129, 0.15)',
+              color: isAiMode ? 'var(--vy-accent-hi)' : '#10B981',
+              border: isAiMode ? '1px solid var(--vy-border-accent)' : '1px solid rgba(16, 185, 129, 0.3)',
             }}
           >
             {isAiMode ? 'Autonomous AI Company' : 'Modular Tool Mode'}
@@ -102,7 +102,7 @@ export default function DashboardView({
                 padding: '8px 16px',
                 fontSize: '0.8125rem',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 cursor: 'pointer',
@@ -122,9 +122,9 @@ export default function DashboardView({
                 padding: '8px 14px',
                 fontSize: '0.8125rem',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                color: '#EDEDED',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--vy-bg-subtle)',
+                color: 'var(--vy-text-primary)',
+                border: '1px solid var(--vy-border-subtle)',
                 cursor: 'pointer',
                 fontWeight: '600',
               }}
@@ -156,7 +156,7 @@ export default function DashboardView({
           gap: '16px',
         }}
       >
-        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(218, 174, 98, 0.25)', padding: '16px' }}>
+        <div style={{ background: 'var(--vy-bg-surface)', borderRadius: '12px', border: '1px solid var(--vy-border-accent)', padding: '16px' }}>
           <KpiCard
             title="Total Pipeline Leads"
             value={totalLeads}
@@ -164,15 +164,15 @@ export default function DashboardView({
             isPositive={totalLeads > 0}
             subtitle={totalLeads > 0 ? `${totalLeads} verified prospects` : 'Awaiting first lead batch'}
             icon={Users}
-            accentColor="#ECC986"
+            accentColor='var(--vy-accent-hi)'
             onClick={onNavigateToLeads}
           />
           <div style={{ marginTop: '8px' }}>
-            <SparklineChart data={[0, Math.floor(totalLeads * 0.3), Math.floor(totalLeads * 0.7), totalLeads]} color="#ECC986" height={22} />
+            <SparklineChart data={[0, Math.floor(totalLeads * 0.3), Math.floor(totalLeads * 0.7), totalLeads]} color='var(--vy-accent-hi)' height={22} />
           </div>
         </div>
 
-        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '16px' }}>
+        <div style={{ background: 'var(--vy-bg-surface)', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '16px' }}>
           <KpiCard
             title="Conversion Rate"
             value={`${conversionRate}%`}
@@ -187,7 +187,7 @@ export default function DashboardView({
           </div>
         </div>
 
-        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)', padding: '16px' }}>
+        <div style={{ background: 'var(--vy-bg-surface)', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.25)', padding: '16px' }}>
           <KpiCard
             title="Estimated Pipeline"
             value={`${currencySymbol}${(pipelineValue).toLocaleString()}`}
@@ -195,14 +195,14 @@ export default function DashboardView({
             isPositive={pipelineValue > 0}
             subtitle={pipelineValue > 0 ? 'Active deal potential' : 'Calculates as leads advance'}
             icon={DollarSign}
-            accentColor="#ECC986"
+            accentColor='var(--vy-accent-hi)'
           />
           <div style={{ marginTop: '8px' }}>
-            <SparklineChart data={[0, Math.floor(pipelineValue * 0.3), Math.floor(pipelineValue * 0.7), pipelineValue]} color="#ECC986" height={22} />
+            <SparklineChart data={[0, Math.floor(pipelineValue * 0.3), Math.floor(pipelineValue * 0.7), pipelineValue]} color='var(--vy-accent-hi)' height={22} />
           </div>
         </div>
 
-        <div style={{ background: '#0D1119', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '16px' }}>
+        <div style={{ background: 'var(--vy-bg-surface)', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '16px' }}>
           <KpiCard
             title="Autonomous AI Actions"
             value={autonomousActions}
@@ -232,10 +232,10 @@ export default function DashboardView({
           <SurfaceCard padding="20px" variant="base">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   Pipeline Stages &amp; Deal Progression
                 </h3>
-                <p style={{ fontSize: '0.75rem', color: '#64748B', margin: '2px 0 0 0' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', margin: '2px 0 0 0' }}>
                   Distribution across sales qualification stages
                 </p>
               </div>
@@ -243,9 +243,9 @@ export default function DashboardView({
                 style={{
                   fontSize: '0.72rem',
                   fontWeight: '600',
-                  color: '#ECC986',
-                  background: 'rgba(218, 174, 98, 0.1)',
-                  border: '1px solid rgba(218, 174, 98, 0.25)',
+                  color: 'var(--vy-accent-hi)',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
                   padding: '2px 8px',
                   borderRadius: '9999px',
                 }}
@@ -269,22 +269,22 @@ export default function DashboardView({
                   <div
                     key={stage.key}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.02)',
+                      background: 'var(--vy-bg-subtle)',
                       borderRadius: '8px',
                       padding: '10px 12px',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      border: '1px solid var(--vy-border-subtle)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
                       <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: stage.color }} />
-                      <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>{stage.label}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>{stage.label}</span>
                     </div>
                     <div
                       className="tabular-nums"
                       style={{
                         fontSize: '1.25rem',
                         fontWeight: '700',
-                        color: '#FFFFFF',
+                        color: 'var(--vy-text-primary)',
                         fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
                       }}
                     >
@@ -300,10 +300,10 @@ export default function DashboardView({
           <SurfaceCard padding="20px" variant="base">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   High-Priority Leads
                 </h3>
-                <p style={{ fontSize: '0.75rem', color: '#64748B', margin: '2px 0 0 0' }}>
+                <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', margin: '2px 0 0 0' }}>
                   Enriched contacts ready for closing
                 </p>
               </div>
@@ -312,7 +312,7 @@ export default function DashboardView({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#ECC986',
+                  color: 'var(--vy-accent-hi)',
                   fontSize: '0.75rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -335,9 +335,9 @@ export default function DashboardView({
                   <button
                     onClick={onNavigateToLeads}
                     style={{
-                      background: 'rgba(218, 174, 98, 0.15)',
-                      color: '#ECC986',
-                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                      background: 'var(--vy-accent-soft)',
+                      color: 'var(--vy-accent-hi)',
+                      border: '1px solid var(--vy-border-accent)',
                       borderRadius: '6px',
                       padding: '5px 12px',
                       fontSize: '0.75rem',
@@ -360,8 +360,8 @@ export default function DashboardView({
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-bg-subtle)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -370,11 +370,11 @@ export default function DashboardView({
                           width: '32px',
                           height: '32px',
                           borderRadius: '6px',
-                          background: 'rgba(218, 174, 98, 0.12)',
+                          background: 'var(--vy-accent-soft)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: '#ECC986',
+                          color: 'var(--vy-accent-hi)',
                           fontWeight: '700',
                           fontSize: '0.8rem',
                         }}
@@ -382,10 +382,10 @@ export default function DashboardView({
                         {(lead.name || 'L').substring(0, 1)}
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.825rem', fontWeight: '600', color: '#FFFFFF' }}>
+                        <div style={{ fontSize: '0.825rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
                           {lead.name}
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                           {lead.title ? `${lead.title} • ` : ''}{lead.company || 'Enterprise'}
                         </div>
                       </div>
@@ -393,7 +393,7 @@ export default function DashboardView({
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '0.6875rem', color: '#64748B' }}>Score</div>
+                        <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)' }}>Score</div>
                         <div
                           className="tabular-nums"
                           style={{
@@ -412,9 +412,9 @@ export default function DashboardView({
                           fontWeight: '600',
                           padding: '2px 8px',
                           borderRadius: '4px',
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          color: '#94A3B8',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          background: 'var(--vy-bg-subtle)',
+                          color: 'var(--vy-text-secondary)',
+                          border: '1px solid var(--vy-border-subtle)',
                         }}
                       >
                         {(lead.stage || 'Prospect').replace('_', ' ')}
@@ -436,15 +436,15 @@ export default function DashboardView({
                   width: '6px',
                   height: '6px',
                   borderRadius: '50%',
-                  background: '#ECC986',
-                  boxShadow: '0 0 6px #ECC986',
+                  background: 'var(--vy-accent-hi)',
+                  boxShadow: '0 0 6px var(--vy-accent-hi)',
                 }}
               />
-              <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+              <h3 style={{ fontSize: '0.98rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                 Autonomous Activity Feed
               </h3>
             </div>
-            <span style={{ fontSize: '0.6875rem', color: '#64748B', fontFamily: 'var(--font-mono, monospace)' }}>
+            <span style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)', fontFamily: 'var(--font-mono, monospace)' }}>
               WORKSPACE STREAM
             </span>
           </div>
@@ -468,8 +468,8 @@ export default function DashboardView({
                       gap: '10px',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-bg-subtle)',
                     }}
                   >
                     <div
@@ -477,7 +477,7 @@ export default function DashboardView({
                         width: '30px',
                         height: '30px',
                         borderRadius: '6px',
-                        background: `${item.color}18`,
+                        background: `color-mix(in srgb, ${item.color} 12%, transparent)`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -489,12 +489,12 @@ export default function DashboardView({
                     </div>
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                        <span style={{ fontSize: '0.7875rem', fontWeight: '600', color: '#FFFFFF' }}>
+                        <span style={{ fontSize: '0.7875rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
                           {item.title}
                         </span>
-                        <span style={{ fontSize: '0.65rem', color: '#64748B' }}>{item.time}</span>
+                        <span style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)' }}>{item.time}</span>
                       </div>
-                      <p style={{ fontSize: '0.72rem', color: '#94A3B8', margin: 0, lineHeight: 1.4 }}>
+                      <p style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.4 }}>
                         {item.desc}
                       </p>
                     </div>
@@ -509,14 +509,14 @@ export default function DashboardView({
             style={{
               marginTop: '16px',
               paddingTop: '14px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              borderTop: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
             <div>
-              <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)', fontWeight: '600', textTransform: 'uppercase' }}>
                 Pre-paid Compute Balance
               </div>
               <div

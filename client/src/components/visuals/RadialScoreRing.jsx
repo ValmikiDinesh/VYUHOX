@@ -1,22 +1,23 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
  * RadialScoreRing
- * SVG Radial Progress / Score Gauge
- * Smooth stroke-dashoffset, burnished gold gradient, central metric typography
+ * SVG Radial Progress / Score Gauge (Theme-Adaptive)
  * 100% SSR-safe (typeof window !== 'undefined')
  */
 export const RadialScoreRing = ({
-  score = 0, // 0 to 100
+  score = 0,
   maxScore = 100,
   size = 120,
   strokeWidth = 9,
   label = 'AEO Score',
   sublabel = 'Verified',
-  statusColor = '#DAAE62',
+  statusColor = 'var(--vy-accent-primary)',
   className = '',
   style = {},
 }) => {
+  const reactId = useId();
+  const gradId = `radialJadeGrad-${String(reactId).replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const normalized = Math.max(0, Math.min(maxScore, Number(score) || 0));
   const percentage = (normalized / maxScore) * 100;
 
@@ -27,6 +28,7 @@ export const RadialScoreRing = ({
   return (
     <div
       className={`radial-score-ring ${className}`}
+      title={sublabel}
       style={{
         position: 'relative',
         width: `${size}px`,
@@ -44,30 +46,28 @@ export const RadialScoreRing = ({
         style={{ transform: 'rotate(-90deg)' }}
       >
         <defs>
-          <linearGradient id="radialGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#DAAE62" />
-            <stop offset="60%" stopColor="#ECC986" />
-            <stop offset="100%" stopColor="#22C58B" />
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={statusColor} />
+            <stop offset="60%" stopColor="var(--vy-accent-hi)" />
+            <stop offset="100%" stopColor="var(--vy-status-live)" />
           </linearGradient>
         </defs>
 
-        {/* Background Track Ring */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(244, 241, 234, 0.08)"
+          stroke="var(--vy-border-subtle)"
           strokeWidth={strokeWidth}
         />
 
-        {/* Animated Progress Stroke */}
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#radialGoldGrad)"
+          stroke={`url(#${gradId})`}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
@@ -76,7 +76,6 @@ export const RadialScoreRing = ({
         />
       </svg>
 
-      {/* Central Metric Typography */}
       <div
         style={{
           position: 'absolute',
@@ -93,7 +92,7 @@ export const RadialScoreRing = ({
             fontFamily: 'var(--font-mono, monospace)',
             fontSize: size > 100 ? '1.5rem' : '1.125rem',
             fontWeight: '700',
-            color: 'var(--vy-text-primary, #F4F1EA)',
+            color: 'var(--vy-text-primary)',
             lineHeight: 1,
           }}
         >
@@ -104,7 +103,7 @@ export const RadialScoreRing = ({
             style={{
               fontSize: '0.625rem',
               fontWeight: '600',
-              color: '#9E9B93',
+              color: 'var(--vy-text-secondary)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
               marginTop: '2px',

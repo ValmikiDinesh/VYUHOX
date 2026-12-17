@@ -20,7 +20,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'AI GTM Strategist & Real-Time Business Scanner',
       subtitle: 'Autonomous market intelligence, competitor teardown & ICP synthesis',
       icon: Target,
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
       features: [
         'Real-time deep crawling of company website and products',
         'Competitor analysis & differentiation angle extraction',
@@ -48,7 +48,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Sub-Second Voice AI Engine with Live Call Takeover',
       subtitle: 'Ultra-low latency phone conversation with WebRTC human barge-in',
       icon: Mic,
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       features: [
         'Sub-800ms latency voice response via Bland.ai / Twilio WebRTC',
         'Dynamic conversational objection handling & demo qualification',
@@ -62,7 +62,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Social Media Studio & Automated Reels / Shorts Pipeline',
       subtitle: 'Autonomous video generation, TTS narration & viral social distribution',
       icon: Video,
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
       features: [
         'Programmatic scriptwriting with viral hook formulas',
         'TTS Voice synthesis with emotional cadence',
@@ -90,7 +90,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
       title: 'Calendar Sync & Telecom/Email Deliverability Safeguards',
       subtitle: 'Cal.com/Google sync, A2P 10DLC verification & DNC registry scrub',
       icon: Calendar,
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
       features: [
         'Automated real-time calendar round-robin demo booking',
         'Telecom A2P 10DLC campaign compliance verification',
@@ -122,15 +122,15 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
     <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div className="glass-panel" style={{
         padding: '36px',
-        background: `radial-gradient(circle at 10% 20%, ${details.color}15 0%, rgba(15, 23, 42, 0.9) 100%)`,
-        border: `1px solid ${details.color}35`,
+        background: `radial-gradient(circle at 10% 20%, color-mix(in srgb, ${details.color} 11%, transparent) 0%, var(--vy-bg-glass) 100%)`,
+        border: `1px solid color-mix(in srgb, ${details.color} 26%, transparent)`,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
           <div style={{
             width: '48px',
             height: '48px',
             borderRadius: '12px',
-            background: `${details.color}25`,
+            background: `color-mix(in srgb, ${details.color} 18%, transparent)`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -139,9 +139,9 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
           </div>
           <div>
             <span className="badge" style={{
-              background: `${details.color}18`,
+              background: `color-mix(in srgb, ${details.color} 12%, transparent)`,
               color: details.color,
-              border: `1px solid ${details.color}40`,
+              border: `1px solid color-mix(in srgb, ${details.color} 30%, transparent)`,
             }}>
               ROADMAP PHASE {details.phase}
             </span>
@@ -171,12 +171,12 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
                 gap: '12px',
                 padding: '16px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
               <CheckCircle size={18} color={details.color} style={{ flexShrink: 0, marginTop: '2px' }} />
-              <span style={{ fontSize: '0.85rem', color: '#F8FAFC', lineHeight: '1.4' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--vy-text-primary)', lineHeight: '1.4' }}>
                 {feature}
               </span>
             </div>
@@ -188,7 +188,7 @@ export default function PhaseRoadmapPreview({ phaseId, activeWorkspace, onActiva
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: '20px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           flexWrap: 'wrap',
           gap: '12px',
         }}>

@@ -248,7 +248,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
       <SurfaceCard padding="18px 24px" variant="base">
         <form onSubmit={handleRunAudit} style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: 1, minWidth: '280px' }}>
-            <div style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }}>
+            <div style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--vy-text-tertiary)' }}>
               <Globe size={16} />
             </div>
             <input
@@ -261,9 +261,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 width: '100%',
                 padding: '10px 14px 10px 38px',
                 borderRadius: '8px',
-                background: 'rgba(6, 8, 13, 0.7)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                color: '#F8FAFC',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-primary)',
                 fontSize: '0.85rem',
                 boxSizing: 'border-box',
                 outline: 'none',
@@ -281,13 +281,13 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               gap: '8px',
               padding: '10px 22px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+              background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
               color: '#FFFFFF',
               border: 'none',
               fontSize: '0.8125rem',
               fontWeight: '700',
               cursor: isAuditing ? 'wait' : 'pointer',
-              boxShadow: '0 4px 14px rgba(218, 174, 98, 0.35)',
+              boxShadow: '0 4px 14px var(--vy-border-accent)',
               whiteSpace: 'nowrap',
             }}
           >
@@ -360,7 +360,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           paddingBottom: '10px',
         }}
       >
@@ -383,15 +383,15 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: isActive ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
-                color: isActive ? '#FFFFFF' : '#94A3B8',
+                background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
+                color: isActive ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 fontSize: '0.8125rem',
                 fontWeight: isActive ? '700' : '500',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
               }}
             >
-              <Icon size={15} style={{ color: isActive ? '#ECC986' : '#64748B' }} />
+              <Icon size={15} style={{ color: isActive ? 'var(--vy-accent-hi)' : 'var(--vy-text-tertiary)' }} />
               <span>{tab.label}</span>
             </button>
           );
@@ -412,31 +412,31 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px' }}>
                 {/* Meta & Heading Architecture */}
                 <SurfaceCard padding="20px" variant="base">
-                  <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <FileText size={16} color="#ECC986" /> Meta &amp; Document Architecture
+                  <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: 'var(--vy-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <FileText size={16} color='var(--vy-accent-hi)' /> Meta &amp; Document Architecture
                   </h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8rem' }}>
                     <div>
-                      <span style={{ color: '#64748B', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Page Title ({metrics.titleLength} chars)</span>
-                      <strong style={{ color: '#E2E8F0' }}>{metrics.title || '(Missing)'}</strong>
+                      <span style={{ color: 'var(--vy-text-tertiary)', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Page Title ({metrics.titleLength} chars)</span>
+                      <strong style={{ color: 'var(--vy-text-primary)' }}>{metrics.title || '(Missing)'}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Meta Description ({metrics.metaDescriptionLength} chars)</span>
-                      <span style={{ color: '#94A3B8' }}>{metrics.metaDescription || '(Missing)'}</span>
+                      <span style={{ color: 'var(--vy-text-tertiary)', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Meta Description ({metrics.metaDescriptionLength} chars)</span>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>{metrics.metaDescription || '(Missing)'}</span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Canonical URL</span>
-                      <span style={{ color: '#ECC986', fontFamily: 'monospace', fontSize: '0.75rem' }}>{metrics.canonicalUrl || metrics.finalUrl}</span>
+                      <span style={{ color: 'var(--vy-text-tertiary)', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Canonical URL</span>
+                      <span style={{ color: 'var(--vy-accent-hi)', fontFamily: 'monospace', fontSize: '0.75rem' }}>{metrics.canonicalUrl || metrics.finalUrl}</span>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Primary &lt;h1&gt; ({metrics.h1Count})</span>
-                      <strong style={{ color: '#F8FAFC' }}>{metrics.h1Headings?.[0] || '(No H1 detected)'}</strong>
+                      <span style={{ color: 'var(--vy-text-tertiary)', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Primary &lt;h1&gt; ({metrics.h1Count})</span>
+                      <strong style={{ color: 'var(--vy-text-primary)' }}>{metrics.h1Headings?.[0] || '(No H1 detected)'}</strong>
                     </div>
                     <div>
-                      <span style={{ color: '#64748B', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Sample &lt;h2&gt; Headings ({metrics.h2Count})</span>
+                      <span style={{ color: 'var(--vy-text-tertiary)', display: 'block', fontSize: '0.7rem', textTransform: 'uppercase' }}>Sample &lt;h2&gt; Headings ({metrics.h2Count})</span>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
                         {metrics.h2Headings?.slice(0, 3).map((h, hIdx) => (
-                          <span key={hIdx} style={{ color: '#CBD5E1', fontSize: '0.75rem' }}>• {h}</span>
+                          <span key={hIdx} style={{ color: 'var(--vy-text-secondary)', fontSize: '0.75rem' }}>• {h}</span>
                         ))}
                       </div>
                     </div>
@@ -445,38 +445,38 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
 
                 {/* Content, Media & Auxiliary Files */}
                 <SurfaceCard padding="20px" variant="base">
-                  <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: 'var(--vy-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Activity size={16} color="#10B981" /> Media, Content &amp; AI Bot Files
                   </h4>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: '6px' }}>
-                      <span style={{ color: '#94A3B8' }}>Visible Word Count:</span>
-                      <strong style={{ color: '#FFFFFF' }}>{metrics.wordCount || 0} words</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-bg-subtle)', paddingBottom: '6px' }}>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>Visible Word Count:</span>
+                      <strong style={{ color: 'var(--vy-text-primary)' }}>{metrics.wordCount || 0} words</strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: '6px' }}>
-                      <span style={{ color: '#94A3B8' }}>Image Alt Tag Coverage:</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-bg-subtle)', paddingBottom: '6px' }}>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>Image Alt Tag Coverage:</span>
                       <strong style={{ color: metrics.missingAltCount === 0 ? '#34D399' : '#FBBF24' }}>
                         {metrics.totalImages - metrics.missingAltCount} / {metrics.totalImages} images
                       </strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: '6px' }}>
-                      <span style={{ color: '#94A3B8' }}>Internal / External Links:</span>
-                      <strong style={{ color: '#FFFFFF' }}>{metrics.internalLinksCount} internal / {metrics.externalLinksCount} external</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-bg-subtle)', paddingBottom: '6px' }}>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>Internal / External Links:</span>
+                      <strong style={{ color: 'var(--vy-text-primary)' }}>{metrics.internalLinksCount} internal / {metrics.externalLinksCount} external</strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: '6px' }}>
-                      <span style={{ color: '#94A3B8' }}>sitemap.xml at /sitemap.xml:</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-bg-subtle)', paddingBottom: '6px' }}>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>sitemap.xml at /sitemap.xml:</span>
                       <strong style={{ color: metrics.sitemapXml?.found ? '#34D399' : '#EF4444' }}>
                         {metrics.sitemapXml?.found ? 'Found & Active' : 'Not Found'}
                       </strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.05)', paddingBottom: '6px' }}>
-                      <span style={{ color: '#94A3B8' }}>/llms.txt AI Declaration:</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-bg-subtle)', paddingBottom: '6px' }}>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>/llms.txt AI Declaration:</span>
                       <strong style={{ color: metrics.llmsTxt?.found ? '#34D399' : '#FBBF24' }}>
                         {metrics.llmsTxt?.found ? 'Published' : 'Missing (Copy from Tab 2)'}
                       </strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ color: '#94A3B8' }}>AI Search Bots in robots.txt:</span>
+                      <span style={{ color: 'var(--vy-text-secondary)' }}>AI Search Bots in robots.txt:</span>
                       <strong style={{ color: (metrics.robotsTxt?.gptBotBlocked || metrics.robotsTxt?.perplexityBotBlocked) ? '#EF4444' : '#34D399' }}>
                         {(metrics.robotsTxt?.gptBotBlocked || metrics.robotsTxt?.perplexityBotBlocked) ? 'Blocked' : 'Allowed'}
                       </strong>
@@ -487,7 +487,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
 
               {/* Verified Issues & Checks List */}
               <SurfaceCard padding="20px" variant="base">
-                <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <h4 style={{ margin: '0 0 14px', fontSize: '0.9rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   Verified Technical Signals &amp; Audit Breakdown ({issues.length} Checks)
                 </h4>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -497,8 +497,8 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       style={{
                         padding: '12px 16px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-bg-subtle)',
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: '12px',
@@ -515,7 +515,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <strong style={{ fontSize: '0.8125rem', color: '#F8FAFC' }}>{issue.title}</strong>
+                          <strong style={{ fontSize: '0.8125rem', color: 'var(--vy-text-primary)' }}>{issue.title}</strong>
                           <span
                             style={{
                               fontSize: '0.62rem',
@@ -539,11 +539,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                             {issue.severity}
                           </span>
                         </div>
-                        <p style={{ margin: '3px 0 0 0', fontSize: '0.75rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                        <p style={{ margin: '3px 0 0 0', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                           {issue.message}
                         </p>
                         {issue.evidence && (
-                          <div style={{ marginTop: '4px', fontSize: '0.7rem', color: '#64748B', fontFamily: 'monospace' }}>
+                          <div style={{ marginTop: '4px', fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', fontFamily: 'monospace' }}>
                             Evidence: {issue.evidence}
                           </div>
                         )}
@@ -573,10 +573,10 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               <SurfaceCard padding="20px" variant="highlight">
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
                   <div>
-                    <h4 style={{ margin: '0 0 6px', fontSize: '0.95rem', fontWeight: '800', color: '#FFFFFF' }}>
+                    <h4 style={{ margin: '0 0 6px', fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       AI Citation Readiness Assessment
                     </h4>
-                    <p style={{ margin: 0, fontSize: '0.8125rem', color: '#CBD5E1', lineHeight: '1.5', maxWidth: '780px' }}>
+                    <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: '1.5', maxWidth: '780px' }}>
                       {aeo.summary || 'AI answer engines require explicit structured entity signals and direct answer blocks to cite this business accurately.'}
                     </p>
                   </div>
@@ -596,8 +596,8 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   { name: 'Claude Citations', status: aeo.aiEngineVisibility?.claude || 'MODERATE' },
                 ].map((eng, eIdx) => (
                   <SurfaceCard key={eIdx} padding="14px 18px" variant="base">
-                    <span style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>Answer Engine</span>
-                    <strong style={{ color: '#FFFFFF', fontSize: '0.85rem' }}>{eng.name}</strong>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>Answer Engine</span>
+                    <strong style={{ color: 'var(--vy-text-primary)', fontSize: '0.85rem' }}>{eng.name}</strong>
                     <div style={{ marginTop: '6px' }}>
                       <StatusPill
                         variant={eng.status === 'STRONG' ? 'active' : eng.status === 'MODERATE' ? 'warning' : 'neutral'}
@@ -617,7 +617,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   </h4>
                   <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {(aeo.entityGaps || []).map((gap, gIdx) => (
-                      <li key={gIdx} style={{ fontSize: '0.78rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                      <li key={gIdx} style={{ fontSize: '0.78rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                         {gap}
                       </li>
                     ))}
@@ -626,12 +626,12 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
 
                 {/* Unanswered Buyer Questions */}
                 <SurfaceCard padding="20px" variant="base">
-                  <h4 style={{ margin: '0 0 12px', fontSize: '0.85rem', fontWeight: '700', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <h4 style={{ margin: '0 0 12px', fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Bot size={15} /> High-Intent Questions Buyers Ask AI Engines
                   </h4>
                   <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     {(aeo.unansweredBuyerQuestions || []).map((q, qIdx) => (
-                      <li key={qIdx} style={{ fontSize: '0.78rem', color: '#E2E8F0', lineHeight: '1.45' }}>
+                      <li key={qIdx} style={{ fontSize: '0.78rem', color: 'var(--vy-text-primary)', lineHeight: '1.45' }}>
                         "{q}"
                       </li>
                     ))}
@@ -643,11 +643,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
               <SurfaceCard padding="20px" variant="base">
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
-                    <h4 style={{ margin: '0 0 3px', fontSize: '0.9rem', fontWeight: '700', color: '#F8FAFC' }}>
-                      Copy-Ready <span style={{ color: '#ECC986', fontFamily: 'monospace' }}>/llms.txt</span> File
+                    <h4 style={{ margin: '0 0 3px', fontSize: '0.9rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
+                      Copy-Ready <span style={{ color: 'var(--vy-accent-hi)', fontFamily: 'monospace' }}>/llms.txt</span> File
                     </h4>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#94A3B8' }}>
-                      Publish this file at <code style={{ color: '#ECC986' }}>{metrics.finalUrl ? new URL(metrics.finalUrl).origin : 'https://yourdomain.com'}/llms.txt</code> to guide LLM search crawlers.
+                    <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
+                      Publish this file at <code style={{ color: 'var(--vy-accent-hi)' }}>{metrics.finalUrl ? new URL(metrics.finalUrl).origin : 'https://yourdomain.com'}/llms.txt</code> to guide LLM search crawlers.
                     </p>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -656,9 +656,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       style={{
                         padding: '6px 12px',
                         borderRadius: '6px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.3)',
-                        color: copiedKey === 'llms_txt' ? '#34D399' : '#ECC986',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
+                        color: copiedKey === 'llms_txt' ? '#34D399' : 'var(--vy-accent-hi)',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -675,9 +675,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       style={{
                         padding: '6px 12px',
                         borderRadius: '6px',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-border-subtle)',
+                        border: '1px solid var(--vy-border-strong)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -696,11 +696,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   style={{
                     padding: '14px 18px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.85)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
                     fontFamily: 'var(--font-mono, monospace)',
                     fontSize: '0.78rem',
-                    color: '#E2E8F0',
+                    color: 'var(--vy-text-primary)',
                     lineHeight: '1.5',
                     maxHeight: '340px',
                     overflowY: 'auto',
@@ -723,11 +723,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <ShieldCheck size={18} color="#ECC986" />
-                  <strong style={{ fontSize: '0.95rem', color: '#F4F1EA' }}>Verified Local Authority &amp; AggregateRating Bridge</strong>
+                  <ShieldCheck size={18} color='var(--vy-accent-hi)' />
+                  <strong style={{ fontSize: '0.95rem', color: 'var(--vy-text-primary)' }}>Verified Local Authority &amp; AggregateRating Bridge</strong>
                   <StatusPill variant="gold" label="WP-07 Authority Engine" />
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#A1A1AA', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Live Google Local Pack boost derived from verified client payments and authentic testimonials.
                 </div>
               </div>
@@ -755,9 +755,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(218, 174, 98, 0.12)',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
-                  color: copiedKey === 'authority_schema' ? '#22C58B' : '#ECC986',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  color: copiedKey === 'authority_schema' ? '#22C58B' : 'var(--vy-accent-hi)',
                   fontSize: '0.78rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -772,22 +772,22 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input, #0C0C0F)', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
-                <div style={{ fontSize: '0.7rem', color: '#A1A1AA', textTransform: 'uppercase', fontWeight: '700' }}>Average Rating</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#ECC986', marginTop: '2px' }}>
+              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input)', border: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Average Rating</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>
                   {currentAudit?.localAuthoritySignals?.averageRating ? Number(currentAudit.localAuthoritySignals.averageRating).toFixed(1) : '5.0'} ★
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input, #0C0C0F)', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
-                <div style={{ fontSize: '0.7rem', color: '#A1A1AA', textTransform: 'uppercase', fontWeight: '700' }}>Verified Reviews</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#F4F1EA', marginTop: '2px' }}>
+              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input)', border: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Verified Reviews</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--vy-text-primary)', marginTop: '2px' }}>
                   {currentAudit?.localAuthoritySignals?.totalVerifiedReviews || 0} Authenticated
                 </div>
               </div>
 
-              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input, #0C0C0F)', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
-                <div style={{ fontSize: '0.7rem', color: '#A1A1AA', textTransform: 'uppercase', fontWeight: '700' }}>Verified Revenue</div>
+              <div style={{ padding: '12px 14px', borderRadius: '8px', background: 'var(--vy-bg-input)', border: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Verified Revenue</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#22C58B', marginTop: '2px' }}>
                   ${(currentAudit?.localAuthoritySignals?.verifiedRevenueUSD || 0).toLocaleString()}
                 </div>
@@ -800,11 +800,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Sparkles size={16} color="#ECC986" />
-                  <strong style={{ fontSize: '0.92rem', color: '#FFFFFF' }}>OpenGraph og:image &amp; Schema ImageObject Generator</strong>
+                  <Sparkles size={16} color='var(--vy-accent-hi)' />
+                  <strong style={{ fontSize: '0.92rem', color: 'var(--vy-text-primary)' }}>OpenGraph og:image &amp; Schema ImageObject Generator</strong>
                   <StatusPill variant="gold" label="Zero-Key Media" />
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Generate high-impact social preview images and structured ImageObject schemas aligned to your Visual Brand Kit.
                 </div>
               </div>
@@ -816,9 +816,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 style={{
                   padding: '8px 16px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   border: 'none',
-                  color: '#09090B',
+                  color: 'var(--vy-on-accent)',
                   fontSize: '0.78rem',
                   fontWeight: '700',
                   cursor: isGeneratingSeoMedia || !currentAudit ? 'not-allowed' : 'pointer',
@@ -839,7 +839,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 )}
                 <div>
                   <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#10B981' }}>Generated og:image Active</div>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8', fontFamily: 'monospace' }}>{seoMediaResult.imageUrl}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontFamily: 'monospace' }}>{seoMediaResult.imageUrl}</div>
                 </div>
               </div>
             )}
@@ -854,10 +854,10 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <strong style={{ fontSize: '0.9rem', color: '#F8FAFC' }}>{s.title || s.schemaType}</strong>
+                      <strong style={{ fontSize: '0.9rem', color: 'var(--vy-text-primary)' }}>{s.title || s.schemaType}</strong>
                       <StatusPill variant="gold" label={`@type: ${s.schemaType}`} />
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                       Paste directly into your website &lt;head&gt; or tag manager.
                     </span>
                   </div>
@@ -869,9 +869,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                     style={{
                       padding: '6px 12px',
                       borderRadius: '6px',
-                      background: 'rgba(218, 174, 98, 0.12)',
-                      border: '1px solid rgba(218, 174, 98, 0.35)',
-                      color: copiedKey === `schema_${idx}` ? '#22C58B' : '#ECC986',
+                      background: 'var(--vy-accent-soft)',
+                      border: '1px solid var(--vy-border-accent)',
+                      color: copiedKey === `schema_${idx}` ? '#22C58B' : 'var(--vy-accent-hi)',
                       fontSize: '0.75rem',
                       fontWeight: '700',
                       cursor: 'pointer',
@@ -889,11 +889,11 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   style={{
                     padding: '14px 18px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.85)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
                     fontFamily: 'var(--font-mono, monospace)',
                     fontSize: '0.75rem',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     lineHeight: '1.45',
                     maxHeight: '260px',
                     overflowY: 'auto',
@@ -933,7 +933,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.75rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -948,7 +948,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
 
           {/* Topical Clusters Grid */}
           <div>
-            <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Topical Content Clusters (Generated from Crawl &amp; Business Intel)
             </h4>
             {clusters.length === 0 ? (
@@ -958,36 +958,36 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                 {clusters.map((c, cIdx) => (
                   <SurfaceCard key={cIdx} padding="20px" variant="base" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <strong style={{ fontSize: '0.95rem', color: '#FFFFFF' }}>{c.pillarTopic}</strong>
+                      <strong style={{ fontSize: '0.95rem', color: 'var(--vy-text-primary)' }}>{c.pillarTopic}</strong>
                       <StatusPill variant="gold" label="Pillar Cluster" />
                     </div>
 
                     <div>
-                      <span style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>
                         Cluster Articles
                       </span>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
                         {(c.clusterArticles || []).map((art, aIdx) => (
-                          <span key={aIdx} style={{ fontSize: '0.78rem', color: '#CBD5E1' }}>• {art}</span>
+                          <span key={aIdx} style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>• {art}</span>
                         ))}
                       </div>
                     </div>
 
                     {c.buyerQuestions && c.buyerQuestions.length > 0 && (
                       <div>
-                        <span style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>
                           Conversational AI Queries
                         </span>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
                           {c.buyerQuestions.slice(0, 2).map((bq, bqIdx) => (
-                            <span key={bqIdx} style={{ fontSize: '0.75rem', color: '#94A3B8', fontStyle: 'italic' }}>"{bq}"</span>
+                            <span key={bqIdx} style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontStyle: 'italic' }}>"{bq}"</span>
                           ))}
                         </div>
                       </div>
                     )}
 
                     {/* 1-Click Handoff Button */}
-                    <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <div style={{ marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid var(--vy-border-subtle)' }}>
                       <button
                         onClick={() => handleGenerateClusterCampaign(currentAudit._id, cIdx)}
                         disabled={draftingClusterIdx === cIdx}
@@ -995,8 +995,8 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                           width: '100%',
                           padding: '9px 14px',
                           borderRadius: '8px',
-                          background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)',
-                          color: '#FFFFFF',
+                          background: 'var(--vy-cta-gradient)',
+                          color: 'var(--vy-text-primary)',
                           border: 'none',
                           fontSize: '0.78rem',
                           fontWeight: '700',
@@ -1028,7 +1028,7 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
 
           {/* Historical Audits Comparison Table */}
           <div style={{ marginTop: '16px' }}>
-            <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h4 style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Historical Workspace Audits
             </h4>
             <DataTableShell
@@ -1047,15 +1047,15 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                   key={a._id}
                   onClick={() => setCurrentAudit(a)}
                   style={{
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                    background: currentAudit?._id === a._id ? 'rgba(218, 174, 98, 0.08)' : 'transparent',
+                    borderBottom: '1px solid var(--vy-bg-subtle)',
+                    background: currentAudit?._id === a._id ? 'var(--vy-accent-soft)' : 'transparent',
                     cursor: 'pointer',
                   }}
                 >
-                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: '#E2E8F0', fontFamily: 'monospace' }}>
+                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: 'var(--vy-text-primary)', fontFamily: 'monospace' }}>
                     {new Date(a.crawledAt).toLocaleString()}
                   </td>
-                  <td style={{ padding: '12px 16px', fontSize: '0.8rem', color: '#F8FAFC', fontWeight: '600' }}>
+                  <td style={{ padding: '12px 16px', fontSize: '0.8rem', color: 'var(--vy-text-primary)', fontWeight: '600' }}>
                     {a.url}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
@@ -1064,10 +1064,10 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       label={`${a.technicalScore}/100`}
                     />
                   </td>
-                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: '#94A3B8' }}>
+                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
                     {a.technicalMetrics?.isHttps ? 'HTTPS' : 'HTTP'} • {a.technicalMetrics?.httpStatus || 200}
                   </td>
-                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: '#CBD5E1' }}>
+                  <td style={{ padding: '12px 16px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
                     {a.jsonLdSchemas?.length || 0} blocks
                   </td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
@@ -1080,9 +1080,9 @@ export default function SeoAeoStudio({ activeWorkspace, socket, onNavigateTab })
                       style={{
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-border-subtle)',
+                        border: '1px solid var(--vy-border-strong)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.72rem',
                         fontWeight: '700',
                         cursor: 'pointer',

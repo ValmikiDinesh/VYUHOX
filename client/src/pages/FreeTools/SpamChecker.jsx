@@ -37,7 +37,7 @@ export default function SpamChecker({ onNavigateHome }) {
     <div style={{
       minHeight: '100vh',
       background: '#040810',
-      color: '#F8FAFC',
+      color: 'var(--vy-text-primary)',
       fontFamily: 'Outfit, -apple-system, sans-serif',
       padding: '40px 20px',
       display: 'flex',
@@ -51,12 +51,12 @@ export default function SpamChecker({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: '900',
-            color: '#04101A',
+            color: 'var(--vy-bg-canvas)',
           }}>
             V
           </div>
@@ -83,16 +83,16 @@ export default function SpamChecker({ onNavigateHome }) {
           <h1 style={{ fontSize: '2.4rem', fontWeight: '900', letterSpacing: '-0.03em', margin: '8px 0' }}>
             Cold Email Spam Score &amp; Deliverability Tester
           </h1>
-          <p style={{ color: '#94A3B8', fontSize: '0.95rem', maxWidth: '620px', margin: '0 auto' }}>
+          <p style={{ color: 'var(--vy-text-secondary)', fontSize: '0.95rem', maxWidth: '620px', margin: '0 auto' }}>
             Evaluate your outbound copy against 200+ spam keywords, spam filter tripwires, and 2026 Google &amp; Yahoo primary inbox guidelines.
           </p>
         </div>
 
         {/* Input Form */}
-        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'var(--vy-bg-glass)', border: '1px solid var(--vy-border-subtle)' }}>
           <form onSubmit={handleAnalyze} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Subject Line (Optional)
               </label>
               <input
@@ -106,7 +106,7 @@ export default function SpamChecker({ onNavigateHome }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Email Body Copy
               </label>
               <textarea
@@ -144,19 +144,19 @@ export default function SpamChecker({ onNavigateHome }) {
           <div className="glass-panel" style={{
             padding: '28px',
             borderRadius: '16px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(218, 174, 98, 0.08) 100%)',
-            border: `1px solid ${getScoreColor(result.deliverabilityScore)}44`,
+            background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, var(--vy-accent-soft) 100%)',
+            border: `1px solid color-mix(in srgb, ${getScoreColor(result.deliverabilityScore)} 32%, transparent)`,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>
                   Inbox Deliverability Score
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '2px' }}>
                   <span style={{ fontSize: '3rem', fontWeight: '900', color: getScoreColor(result.deliverabilityScore) }}>
                     {result.deliverabilityScore}
                   </span>
-                  <span style={{ fontSize: '1.2rem', color: '#64748B' }}>/ 100</span>
+                  <span style={{ fontSize: '1.2rem', color: 'var(--vy-text-tertiary)' }}>/ 100</span>
                   <span className={`badge ${result.deliverabilityScore >= 80 ? 'badge-emerald' : result.deliverabilityScore >= 60 ? 'badge-amber' : 'badge-red'}`} style={{ marginLeft: '8px' }}>
                     {result.rating.replace(/_/g, ' ')}
                   </span>
@@ -164,8 +164,8 @@ export default function SpamChecker({ onNavigateHome }) {
               </div>
 
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block' }}>Word Count</span>
-                <span style={{ fontSize: '1.1rem', fontWeight: '700', color: '#CBD5E1' }}>{result.wordCount} words</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block' }}>Word Count</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--vy-text-secondary)' }}>{result.wordCount} words</span>
                 <span style={{ fontSize: '0.72rem', color: result.wordCount > 150 ? '#EF4444' : '#10B981', display: 'block', marginTop: '2px' }}>
                   {result.wordCount > 150 ? '⚠️ High Word Count (Ideal: 50-120)' : '✓ Concise Length'}
                 </span>
@@ -194,11 +194,11 @@ export default function SpamChecker({ onNavigateHome }) {
 
             {/* AI Optimization Suggestions */}
             {result.suggestions?.length > 0 && (
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)', marginBottom: '20px' }}>
-                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#ECC986', textTransform: 'uppercase', marginBottom: '8px' }}>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', marginBottom: '20px' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-accent-hi)', textTransform: 'uppercase', marginBottom: '8px' }}>
                   💡 Deliverability Optimization Tips
                 </div>
-                <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.6' }}>
+                <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.85rem', color: 'var(--vy-text-secondary)', lineHeight: '1.6' }}>
                   {result.suggestions.map((sug, i) => (
                     <li key={i}>{sug}</li>
                   ))}
@@ -210,8 +210,8 @@ export default function SpamChecker({ onNavigateHome }) {
             <div style={{
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
+              background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, rgba(16, 185, 129, 0.12) 100%)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -219,10 +219,10 @@ export default function SpamChecker({ onNavigateHome }) {
               gap: '14px',
             }}>
               <div>
-                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Never Land in Spam Again: Deploy VYUHOX Caleb SDR
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Autonomous 1-to-1 personalized copywriting with pre-flight anti-spam audit and sub-45s Maya Voice callbacks.
                 </div>
               </div>

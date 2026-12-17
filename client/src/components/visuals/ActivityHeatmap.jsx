@@ -2,17 +2,15 @@ import React from 'react';
 
 /**
  * ActivityHeatmap
- * 12-Week Execution & Telemetry Heatmap (7 days x 12 weeks)
- * Visualizes real workspace event activity with Burnished Gold intensity gradations
+ * 12-Week Execution & Telemetry Heatmap (Theme-Adaptive)
  * 100% SSR-safe (typeof window !== 'undefined')
  */
 export const ActivityHeatmap = ({
-  events = [], // array of { date: string (YYYY-MM-DD), count: number }
+  events = [],
   weeks = 12,
   className = '',
   style = {},
 }) => {
-  // Map events to date key
   const eventMap = {};
   if (Array.isArray(events)) {
     events.forEach((ev) => {
@@ -22,7 +20,6 @@ export const ActivityHeatmap = ({
     });
   }
 
-  // Generate 12-week grid ending today
   const totalDays = weeks * 7;
   const days = [];
   const now = new Date();
@@ -39,16 +36,14 @@ export const ActivityHeatmap = ({
     });
   }
 
-  // Color intensity based on count
   const getColor = (count) => {
-    if (count === 0) return 'rgba(244, 241, 234, 0.04)';
-    if (count <= 2) return 'rgba(218, 174, 98, 0.25)';
-    if (count <= 5) return 'rgba(218, 174, 98, 0.50)';
-    if (count <= 10) return '#DAAE62';
-    return '#ECC986';
+    if (count === 0) return 'var(--vy-bg-subtle)';
+    if (count <= 2) return 'color-mix(in srgb, var(--vy-accent-primary) 26%, transparent)';
+    if (count <= 5) return 'color-mix(in srgb, var(--vy-accent-primary) 54%, transparent)';
+    if (count <= 10) return 'var(--vy-accent-primary)';
+    return 'var(--vy-accent-hi)';
   };
 
-  // Group into 12 columns (weeks)
   const columns = [];
   for (let w = 0; w < weeks; w++) {
     columns.push(days.slice(w * 7, (w + 1) * 7));
@@ -67,10 +62,10 @@ export const ActivityHeatmap = ({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--vy-text-primary, #F4F1EA)' }}>
+        <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
           Autonomous Execution Velocity
         </span>
-        <span style={{ fontSize: '0.6875rem', color: '#DAAE62', fontFamily: 'var(--font-mono, monospace)' }}>
+        <span style={{ fontSize: '0.6875rem', color: 'var(--vy-accent-primary)', fontFamily: 'var(--font-mono, monospace)' }}>
           {totalActions} events / 12w
         </span>
       </div>
@@ -96,14 +91,13 @@ export const ActivityHeatmap = ({
         ))}
       </div>
 
-      {/* Legend */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', fontSize: '0.625rem', color: '#9E9B93' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', fontSize: '0.625rem', color: 'var(--vy-text-secondary)' }}>
         <span>Less</span>
-        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'rgba(244, 241, 234, 0.04)' }} />
-        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'rgba(218, 174, 98, 0.25)' }} />
-        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'rgba(218, 174, 98, 0.50)' }} />
-        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#DAAE62' }} />
-        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#ECC986' }} />
+        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'var(--vy-bg-subtle)' }} />
+        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'color-mix(in srgb, var(--vy-accent-primary) 26%, transparent)' }} />
+        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'color-mix(in srgb, var(--vy-accent-primary) 54%, transparent)' }} />
+        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'var(--vy-accent-primary)' }} />
+        <div style={{ width: '8px', height: '8px', borderRadius: '2px', background: 'var(--vy-accent-hi)' }} />
         <span>More</span>
       </div>
     </div>

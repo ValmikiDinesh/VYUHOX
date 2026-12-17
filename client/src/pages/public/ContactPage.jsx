@@ -79,7 +79,7 @@ export default function ContactPage({
         style={{
           padding: '80px 24px 40px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '780px', margin: '0 auto' }}>
@@ -94,14 +94,14 @@ export default function ContactPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 16px 0',
             }}
           >
             Schedule an{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -110,7 +110,7 @@ export default function ContactPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.05rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto' }}>
+          <p style={{ fontSize: '1.05rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto' }}>
             Speak with an enterprise solutions architect about migrating your GTM operations to an autonomous multi-agent workforce.
           </p>
         </div>
@@ -139,11 +139,11 @@ export default function ContactPage({
                   <CheckCircle2 size={32} color="#10B981" />
                 </div>
 
-                <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.5rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   Demo Request Received
                 </h3>
 
-                <p style={{ fontSize: '0.95rem', color: '#CBD5E1', lineHeight: 1.6, marginBottom: '24px' }}>
+                <p style={{ fontSize: '0.95rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, marginBottom: '24px' }}>
                   Thank you, <strong>{formData.fullName}</strong>. An enterprise solutions architect will review your company requirements and contact you at <strong>{formData.email}</strong> within 4 business hours.
                 </p>
 
@@ -153,13 +153,13 @@ export default function ContactPage({
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', margin: 0 }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0 }}>
                   Tell us about your organization
                 </h3>
 
                 {/* Full Name */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Full Name *
                   </label>
                   <input
@@ -169,11 +169,11 @@ export default function ContactPage({
                     placeholder="e.g. Sarah Connor"
                     style={{
                       width: '100%',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: errors.fullName ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: errors.fullName ? '1px solid #EF4444' : '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '10px 14px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.875rem',
                       outline: 'none',
                     }}
@@ -183,7 +183,7 @@ export default function ContactPage({
 
                 {/* Work Email */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Work Email *
                   </label>
                   <input
@@ -193,11 +193,11 @@ export default function ContactPage({
                     placeholder="sarah@company.com"
                     style={{
                       width: '100%',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: errors.email ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: errors.email ? '1px solid #EF4444' : '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '10px 14px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.875rem',
                       outline: 'none',
                     }}
@@ -208,7 +208,7 @@ export default function ContactPage({
                 {/* Company Name & Team Size */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                       Company Name *
                     </label>
                     <input
@@ -218,11 +218,11 @@ export default function ContactPage({
                       placeholder="Acme Corp"
                       style={{
                         width: '100%',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        border: errors.company ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--vy-bg-subtle)',
+                        border: errors.company ? '1px solid #EF4444' : '1px solid var(--vy-border-subtle)',
                         borderRadius: '8px',
                         padding: '10px 14px',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.875rem',
                         outline: 'none',
                       }}
@@ -230,7 +230,7 @@ export default function ContactPage({
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                       Team Size
                     </label>
                     <select
@@ -238,11 +238,11 @@ export default function ContactPage({
                       onChange={(e) => setFormData({ ...formData, teamSize: e.target.value })}
                       style={{
                         width: '100%',
-                        background: '#0D1119',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--vy-bg-surface)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '8px',
                         padding: '10px 14px',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.875rem',
                         outline: 'none',
                       }}
@@ -257,7 +257,7 @@ export default function ContactPage({
 
                 {/* Primary Interest */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Primary Objective
                   </label>
                   <select
@@ -265,11 +265,11 @@ export default function ContactPage({
                     onChange={(e) => setFormData({ ...formData, primaryInterest: e.target.value })}
                     style={{
                       width: '100%',
-                      background: '#0D1119',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '10px 14px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.875rem',
                       outline: 'none',
                     }}
@@ -283,7 +283,7 @@ export default function ContactPage({
 
                 {/* Message */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: '#CBD5E1', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     Notes or Questions (Optional)
                   </label>
                   <textarea
@@ -293,11 +293,11 @@ export default function ContactPage({
                     placeholder="Tell us about your current monthly lead volume or sales hurdles..."
                     style={{
                       width: '100%',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '10px 14px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.875rem',
                       outline: 'none',
                       resize: 'vertical',
@@ -321,42 +321,42 @@ export default function ContactPage({
           {/* Right: Direct Contact & SLA Badges */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <SurfaceCard variant="base" padding="28px">
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
                 Direct Communication Channels
               </h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <Mail size={18} color="#ECC986" style={{ marginTop: '2px' }} />
+                  <Mail size={18} color='var(--vy-accent-hi)' style={{ marginTop: '2px' }} />
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Enterprise Sales</div>
-                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>enterprise@vyuhox.com</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>Enterprise Sales</div>
+                    <div style={{ fontSize: '0.9375rem', color: 'var(--vy-text-primary)', fontWeight: '600' }}>enterprise@vyuhox.com</div>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                   <ShieldCheck size={18} color="#10B981" style={{ marginTop: '2px' }} />
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Security & Audit</div>
-                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>security@vyuhox.com</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>Security & Audit</div>
+                    <div style={{ fontSize: '0.9375rem', color: 'var(--vy-text-primary)', fontWeight: '600' }}>security@vyuhox.com</div>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
                   <Clock size={18} color="#F59E0B" style={{ marginTop: '2px' }} />
                   <div>
-                    <div style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase' }}>Guaranteed SLA Response</div>
-                    <div style={{ fontSize: '0.9375rem', color: '#F8FAFC', fontWeight: '600' }}>&lt; 4 Hours for Enterprise Inquiries</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>Guaranteed SLA Response</div>
+                    <div style={{ fontSize: '0.9375rem', color: 'var(--vy-text-primary)', fontWeight: '600' }}>&lt; 4 Hours for Enterprise Inquiries</div>
                   </div>
                 </div>
               </div>
             </SurfaceCard>
 
             <SurfaceCard variant="base" padding="28px">
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                 Corporate Presence
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#CBD5E1', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 16px 0' }}>
                 Operating globally with development and enterprise delivery hubs in Bangalore, India and San Francisco, California.
               </p>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

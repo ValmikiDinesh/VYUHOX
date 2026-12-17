@@ -121,8 +121,8 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
   return (
     <div
       style={{
-        background: '#111114',
-        border: '1px solid rgba(218, 174, 98, 0.2)',
+        background: 'var(--vy-bg-surface)',
+        border: '1px solid var(--vy-accent-soft)',
         borderRadius: '16px',
         padding: '24px',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
@@ -142,8 +142,8 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
       >
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <DollarSign size={22} color="#DAAE62" />
-            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: '#F4F1EA' }}>
+            <DollarSign size={22} color='var(--vy-accent-primary)' />
+            <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Dual Regional Price Book Editor
             </h3>
             <span
@@ -152,15 +152,15 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
                 fontWeight: '800',
                 padding: '2px 8px',
                 borderRadius: '4px',
-                background: 'rgba(218, 174, 98, 0.12)',
-                color: '#DAAE62',
-                border: '1px solid rgba(218, 174, 98, 0.25)',
+                background: 'var(--vy-accent-soft)',
+                color: 'var(--vy-accent-primary)',
+                border: '1px solid var(--vy-border-accent)',
               }}
             >
               Strict Regional Lock
             </span>
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '2px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
             Independent Unit Economics for India (Razorpay • INR ₹) and Global (Stripe • USD $)
           </div>
         </div>
@@ -170,10 +170,10 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
           <div
             style={{
               display: 'flex',
-              background: '#0C0C0F',
+              background: 'var(--vy-bg-input)',
               padding: '4px',
               borderRadius: '10px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid var(--vy-border-subtle)',
             }}
           >
             <button
@@ -182,9 +182,9 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               style={{
                 padding: '6px 14px',
                 borderRadius: '8px',
-                background: activeRegion === 'IN' ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                border: activeRegion === 'IN' ? '1px solid #DAAE62' : 'none',
-                color: activeRegion === 'IN' ? '#ECC986' : '#94A3B8',
+                background: activeRegion === 'IN' ? 'var(--vy-accent-soft)' : 'transparent',
+                border: activeRegion === 'IN' ? '1px solid var(--vy-accent-primary)' : 'none',
+                color: activeRegion === 'IN' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.78rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -198,9 +198,9 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               style={{
                 padding: '6px 14px',
                 borderRadius: '8px',
-                background: activeRegion === 'GLOBAL' ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                border: activeRegion === 'GLOBAL' ? '1px solid #DAAE62' : 'none',
-                color: activeRegion === 'GLOBAL' ? '#ECC986' : '#94A3B8',
+                background: activeRegion === 'GLOBAL' ? 'var(--vy-accent-soft)' : 'transparent',
+                border: activeRegion === 'GLOBAL' ? '1px solid var(--vy-accent-primary)' : 'none',
+                color: activeRegion === 'GLOBAL' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.78rem',
                 fontWeight: '700',
                 cursor: 'pointer',
@@ -220,9 +220,9 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               gap: '6px',
               padding: '8px 12px',
               borderRadius: '8px',
-              background: '#18181D',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#CBD5E1',
+              background: 'var(--vy-bg-elevated)',
+              border: '1px solid var(--vy-border-subtle)',
+              color: 'var(--vy-text-secondary)',
               fontSize: '0.8rem',
               fontWeight: '600',
               cursor: loading ? 'not-allowed' : 'pointer',
@@ -241,9 +241,9 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               gap: '6px',
               padding: '8px 18px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontSize: '0.8rem',
               fontWeight: '800',
               cursor: saving ? 'not-allowed' : 'pointer',
@@ -259,8 +259,8 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
       {activeRegion === 'IN' && (
         <div
           style={{
-            background: 'rgba(218, 174, 98, 0.08)',
-            border: '1px solid rgba(218, 174, 98, 0.2)',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-accent-soft)',
             borderRadius: '10px',
             padding: '12px 16px',
             display: 'flex',
@@ -270,19 +270,19 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Percent size={18} color="#DAAE62" />
+            <Percent size={18} color='var(--vy-accent-primary)' />
             <div>
-              <div style={{ fontSize: '0.82rem', fontWeight: '800', color: '#F4F1EA' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 India 18% Goods &amp; Services Tax (GST) Compliance
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#94A3B8' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>
                 HSN 998311 &bull; Reverse Charge / Tax Invoicing automatically generated via Razorpay
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.75rem', color: '#CBD5E1', fontWeight: '600' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>
               {inData.isGstInclusive ? '18% GST Inclusive' : '18% GST Exclusive (+18% added at checkout)'}
             </span>
             <button
@@ -291,9 +291,9 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               style={{
                 padding: '4px 12px',
                 borderRadius: '6px',
-                background: inData.isGstInclusive ? '#22C58B' : '#18181D',
-                border: inData.isGstInclusive ? '1px solid #22C58B' : '1px solid rgba(255, 255, 255, 0.1)',
-                color: inData.isGstInclusive ? '#09090B' : '#CBD5E1',
+                background: inData.isGstInclusive ? '#22C58B' : 'var(--vy-bg-elevated)',
+                border: inData.isGstInclusive ? '1px solid #22C58B' : '1px solid var(--vy-border-subtle)',
+                color: inData.isGstInclusive ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                 fontSize: '0.7rem',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -307,7 +307,7 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
 
       {/* Subscription Tiers Grid */}
       <div style={{ marginBottom: '20px' }}>
-        <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', fontWeight: '700', color: '#ECC986' }}>
+        <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
           Autonomous Subscription Tiers ({currSymbol})
         </h4>
         <div
@@ -321,22 +321,22 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
             <div
               key={plan.id || idx}
               style={{
-                background: '#0C0C0F',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-input)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '10px',
                 padding: '14px',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F4F1EA' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   {plan.name}
                 </span>
                 <span
                   style={{
                     fontSize: '0.65rem',
                     fontWeight: '700',
-                    color: '#DAAE62',
-                    background: 'rgba(218, 174, 98, 0.1)',
+                    color: 'var(--vy-accent-primary)',
+                    background: 'var(--vy-accent-soft)',
                     padding: '2px 6px',
                     borderRadius: '4px',
                   }}
@@ -347,20 +347,20 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                 <div>
-                  <div style={{ fontSize: '0.65rem', color: '#64748B', fontWeight: '700' }}>MONTHLY PRICE</div>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)', fontWeight: '700' }}>MONTHLY PRICE</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#DAAE62', fontWeight: '800' }}>{currSymbol}</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--vy-accent-primary)', fontWeight: '800' }}>{currSymbol}</span>
                     <input
                       type="number"
                       value={plan.priceMonthly ?? 0}
                       onChange={(e) => handlePlanPriceChange(activeRegion, idx, 'priceMonthly', e.target.value)}
                       style={{
                         width: '100%',
-                        background: '#18181D',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--vy-bg-elevated)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '6px',
                         padding: '4px 8px',
-                        color: '#F4F1EA',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.85rem',
                         fontWeight: '700',
                       }}
@@ -369,20 +369,20 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: '0.65rem', color: '#64748B', fontWeight: '700' }}>ANNUAL/MO PRICE</div>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-tertiary)', fontWeight: '700' }}>ANNUAL/MO PRICE</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#ECC986', fontWeight: '800' }}>{currSymbol}</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--vy-accent-hi)', fontWeight: '800' }}>{currSymbol}</span>
                     <input
                       type="number"
                       value={plan.priceAnnualMonthly ?? 0}
                       onChange={(e) => handlePlanPriceChange(activeRegion, idx, 'priceAnnualMonthly', e.target.value)}
                       style={{
                         width: '100%',
-                        background: '#18181D',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: 'var(--vy-bg-elevated)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '6px',
                         padding: '4px 8px',
-                        color: '#F4F1EA',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.85rem',
                         fontWeight: '700',
                       }}
@@ -391,7 +391,7 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.68rem', color: '#94A3B8' }}>{plan.description}</div>
+              <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>{plan.description}</div>
             </div>
           ))}
         </div>
@@ -399,7 +399,7 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
 
       {/* Per-Unit Carrier & AI Utility Rates */}
       <div style={{ marginBottom: '20px' }}>
-        <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', fontWeight: '700', color: '#ECC986' }}>
+        <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
           Per-Unit Carrier &amp; AI Utility Rates ({currSymbol})
         </h4>
         <div
@@ -422,17 +422,17 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
               <div
                 key={item.key}
                 style={{
-                  background: '#0C0C0F',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '10px',
                   padding: '10px 12px',
                 }}
               >
-                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#F4F1EA' }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   {item.label}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', margin: '4px 0' }}>
-                  <span style={{ fontSize: '0.85rem', color: '#DAAE62', fontWeight: '800' }}>{currSymbol}</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--vy-accent-primary)', fontWeight: '800' }}>{currSymbol}</span>
                   <input
                     type="number"
                     step="0.01"
@@ -440,17 +440,17 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
                     onChange={(e) => handleCarrierRateChange(activeRegion, item.key, e.target.value)}
                     style={{
                       width: '100%',
-                      background: '#18181D',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-elevated)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '6px',
                       padding: '4px 6px',
-                      color: '#F4F1EA',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.85rem',
                       fontWeight: '700',
                     }}
                   />
                 </div>
-                <div style={{ fontSize: '0.62rem', color: '#64748B' }}>{item.desc}</div>
+                <div style={{ fontSize: '0.62rem', color: 'var(--vy-text-tertiary)' }}>{item.desc}</div>
               </div>
             );
           })}
@@ -459,7 +459,7 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
 
       {/* Wallet Top-Up Packs */}
       <div>
-        <h4 style={{ margin: '0 0 8px', fontSize: '0.95rem', fontWeight: '700', color: '#ECC986' }}>
+        <h4 style={{ margin: '0 0 8px', fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
           Wallet Top-Up Packs ({currSymbol})
         </h4>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -469,16 +469,16 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
             onChange={(e) => handleTopUpPacksChange(activeRegion, e.target.value)}
             style={{
               flex: 1,
-              background: '#0C0C0F',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-input)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '8px',
               padding: '8px 12px',
-              color: '#F4F1EA',
+              color: 'var(--vy-text-primary)',
               fontSize: '0.82rem',
               fontFamily: 'monospace',
             }}
           />
-          <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
             Comma-delimited pack amounts (e.g. {activeRegion === 'IN' ? '1000, 5000, 15000, 50000' : '25, 100, 300, 1000'})
           </div>
         </div>

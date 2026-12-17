@@ -95,7 +95,7 @@ export const LayeredCanvasDesigner = ({
       scrimOpacity: 0.65,
       headlineColor: '#F4F1EA',
       subColor: '#A1A1AA',
-      accentColor: '#DAAE62',
+      accentColor: '#18B77E',
     },
   ]);
 
@@ -116,7 +116,7 @@ export const LayeredCanvasDesigner = ({
                   headline: initialHeadline || vbk.tagline || s.headline,
                   subheadline: initialSubheadline || vbk.brandBio || s.subheadline,
                   ctaText: initialCta || vbk.primaryCta || s.ctaText,
-                  accentColor: vbk.primaryColor || s.accentColor || '#DAAE62',
+                  accentColor: vbk.primaryColor || s.accentColor || '#18B77E',
                 };
               }
               return s;
@@ -160,7 +160,7 @@ export const LayeredCanvasDesigner = ({
       scrimOpacity: 0.65,
       headlineColor: '#F4F1EA',
       subColor: '#A1A1AA',
-      accentColor: currentSlide?.accentColor || '#DAAE62',
+      accentColor: currentSlide?.accentColor || '#18B77E',
     };
     setSlides([...slides, newSlide]);
     setActiveSlideIdx(slides.length);
@@ -236,7 +236,7 @@ export const LayeredCanvasDesigner = ({
 
     // Subtle atmospheric glow
     const glowGrad = ctx.createRadialGradient(width * 0.75, height * 0.25, 20, width * 0.75, height * 0.25, width * 0.6);
-    glowGrad.addColorStop(0, `${currentSlide.accentColor || '#DAAE62'}18`);
+    glowGrad.addColorStop(0, `${currentSlide.accentColor || '#18B77E'}18`);
     glowGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = glowGrad;
     ctx.fillRect(0, 0, width, height);
@@ -261,7 +261,7 @@ export const LayeredCanvasDesigner = ({
 
   const drawTemplateOverlays = (ctx, width, height) => {
     const padding = width * 0.08;
-    const accent = currentSlide.accentColor || '#DAAE62';
+    const accent = currentSlide.accentColor || '#18B77E';
 
     if (activeTemplate === 'EDITORIAL') {
       // 1. Readability Scrim
@@ -703,9 +703,9 @@ export const LayeredCanvasDesigner = ({
                   fontSize: '11px',
                   fontFamily: 'var(--font-mono, monospace)',
                   fontWeight: 600,
-                  border: aspectRatio === key ? '1px solid rgba(218, 174, 98, 0.45)' : '1px solid rgba(244, 241, 234, 0.08)',
-                  background: aspectRatio === key ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-                  color: aspectRatio === key ? '#ECC986' : '#A1A1AA',
+                  border: aspectRatio === key ? '1px solid rgba(24, 183, 126, 0.45)' : '1px solid rgba(244, 241, 234, 0.08)',
+                  background: aspectRatio === key ? 'rgba(24, 183, 126, 0.15)' : 'transparent',
+                  color: aspectRatio === key ? '#3FE0A6' : '#A1A1AA',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
@@ -732,7 +732,7 @@ export const LayeredCanvasDesigner = ({
               cursor: 'pointer',
             }}
           >
-            {renderSafeIcon(FileSpreadsheet, { size: 13, color: '#DAAE62' })}
+            {renderSafeIcon(FileSpreadsheet, { size: 13, color: '#18B77E' })}
             Export .pptx Deck
           </button>
         </div>
@@ -743,8 +743,8 @@ export const LayeredCanvasDesigner = ({
             style={{
               padding: '12px 14px',
               borderRadius: '10px',
-              background: 'rgba(218, 174, 98, 0.08)',
-              border: '1px solid rgba(218, 174, 98, 0.3)',
+              background: 'rgba(24, 183, 126, 0.08)',
+              border: '1px solid rgba(24, 183, 126, 0.3)',
               display: 'flex',
               alignItems: 'flex-start',
               gap: '10px',
@@ -753,7 +753,7 @@ export const LayeredCanvasDesigner = ({
               lineHeight: '1.45',
             }}
           >
-            <AlertCircle size={16} color="#DAAE62" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <AlertCircle size={16} color="#18B77E" style={{ flexShrink: 0, marginTop: '2px' }} />
             <div style={{ flex: 1 }}>{quotaErrorMsg}</div>
             <button
               onClick={() => setQuotaErrorMsg(null)}
@@ -787,7 +787,7 @@ export const LayeredCanvasDesigner = ({
               width: 'auto',
               height: 'auto',
               objectFit: 'contain',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(218, 174, 98, 0.1)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(24, 183, 126, 0.1)',
               borderRadius: '8px',
             }}
           />
@@ -836,9 +836,9 @@ export const LayeredCanvasDesigner = ({
                   fontSize: '12px',
                   fontFamily: 'var(--font-mono, monospace)',
                   fontWeight: 600,
-                  border: idx === activeSlideIdx ? '1px solid rgba(218, 174, 98, 0.5)' : '1px solid rgba(244, 241, 234, 0.08)',
-                  background: idx === activeSlideIdx ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                  color: idx === activeSlideIdx ? '#ECC986' : '#A1A1AA',
+                  border: idx === activeSlideIdx ? '1px solid rgba(24, 183, 126, 0.5)' : '1px solid rgba(244, 241, 234, 0.08)',
+                  background: idx === activeSlideIdx ? 'rgba(24, 183, 126, 0.2)' : 'transparent',
+                  color: idx === activeSlideIdx ? '#3FE0A6' : '#A1A1AA',
                   cursor: 'pointer',
                 }}
               >
@@ -871,9 +871,9 @@ export const LayeredCanvasDesigner = ({
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
-              background: 'rgba(218, 174, 98, 0.1)',
-              color: '#ECC986',
+              border: '1px solid rgba(24, 183, 126, 0.35)',
+              background: 'rgba(24, 183, 126, 0.1)',
+              color: '#3FE0A6',
               cursor: 'pointer',
               marginLeft: '8px',
               display: 'flex',
@@ -932,9 +932,9 @@ export const LayeredCanvasDesigner = ({
               style={{
                 padding: '9px 12px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(184, 139, 62, 0.25) 100%)',
-                border: '1px solid rgba(218, 174, 98, 0.45)',
-                color: '#ECC986',
+                background: 'linear-gradient(135deg, rgba(24, 183, 126, 0.2) 0%, rgba(184, 139, 62, 0.25) 100%)',
+                border: '1px solid rgba(24, 183, 126, 0.45)',
+                color: '#3FE0A6',
                 fontWeight: 700,
                 fontSize: '0.78rem',
                 cursor: isGeneratingAiBg ? 'wait' : 'pointer',
@@ -967,7 +967,7 @@ export const LayeredCanvasDesigner = ({
                   gap: '6px',
                 }}
               >
-                <FolderOpen size={13} color="#DAAE62" />
+                <FolderOpen size={13} color="#18B77E" />
                 📁 Pick from Library
               </button>
 
@@ -1021,9 +1021,9 @@ export const LayeredCanvasDesigner = ({
                   padding: '8px 10px',
                   borderRadius: '8px',
                   textAlign: 'left',
-                  background: activeTemplate === tmpl.id ? 'rgba(218, 174, 98, 0.18)' : 'rgba(244, 241, 234, 0.03)',
-                  border: `1px solid ${activeTemplate === tmpl.id ? 'rgba(218, 174, 98, 0.45)' : 'rgba(244, 241, 234, 0.08)'}`,
-                  color: activeTemplate === tmpl.id ? '#ECC986' : '#F4F1EA',
+                  background: activeTemplate === tmpl.id ? 'rgba(24, 183, 126, 0.18)' : 'rgba(244, 241, 234, 0.03)',
+                  border: `1px solid ${activeTemplate === tmpl.id ? 'rgba(24, 183, 126, 0.45)' : 'rgba(244, 241, 234, 0.08)'}`,
+                  color: activeTemplate === tmpl.id ? '#3FE0A6' : '#F4F1EA',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                 }}
@@ -1067,7 +1067,7 @@ export const LayeredCanvasDesigner = ({
                 margin: 0,
               }}
             >
-              {renderSafeIcon(Layers, { size: 15, color: '#DAAE62' })}
+              {renderSafeIcon(Layers, { size: 15, color: '#18B77E' })}
               Slide Content & Typography
             </h4>
             <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono, monospace)', color: '#A1A1AA' }}>
@@ -1222,7 +1222,7 @@ export const LayeredCanvasDesigner = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
             <h4 style={{ fontSize: '12px', fontWeight: 600, color: '#F4F1EA', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#18B77E' }} />
               Canva Connect Autofill
             </h4>
             <StatusPill
@@ -1275,9 +1275,9 @@ export const LayeredCanvasDesigner = ({
                         borderRadius: '4px',
                         fontSize: '10px',
                         fontFamily: 'var(--font-mono, monospace)',
-                        background: 'rgba(218, 174, 98, 0.2)',
-                        color: '#ECC986',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'rgba(24, 183, 126, 0.2)',
+                        color: '#3FE0A6',
+                        border: '1px solid rgba(24, 183, 126, 0.35)',
                         cursor: 'pointer',
                       }}
                     >
@@ -1318,7 +1318,7 @@ export const LayeredCanvasDesigner = ({
               maxWidth: '680px',
               maxHeight: '80vh',
               background: '#111114',
-              border: '1px solid rgba(218, 174, 98, 0.3)',
+              border: '1px solid rgba(24, 183, 126, 0.3)',
               borderRadius: '16px',
               padding: '20px',
               display: 'flex',

@@ -62,7 +62,7 @@ export const LinkedInLogo = ({ size = 20, className = '' }) => (
 
 export const TwitterXLogo = ({ size = 20, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
-    <rect width="48" height="48" rx="10" fill="#000000" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+    <rect width="48" height="48" rx="10" fill="#000000" stroke="var(--vy-border-strong)" strokeWidth="1" />
     <path
       d="M29.5 14H33.2L25.1 23.3L34.6 36H27.2L21.4 28.4L14.7 36H11L19.7 26.1L10.6 14H18.2L23.4 20.9L29.5 14ZM28.2 33.8H30.2L17.1 16.1H14.9L28.2 33.8Z"
       fill="white"

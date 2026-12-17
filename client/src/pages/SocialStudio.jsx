@@ -137,7 +137,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             subtext: 'Your manual follow-up is costing you pipeline.',
             durationSec: 3.5,
             bgColor: '#0B0F19',
-            accentColor: '#DAAE62',
+            accentColor: 'var(--vy-accent-primary)',
           },
           {
             id: 'scene-2',
@@ -145,8 +145,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             headline: 'Autonomous Speed & Scale',
             subtext: 'Instant 60-second outreach with human-grade empathy.',
             durationSec: 4.0,
-            bgColor: '#0F172A',
-            accentColor: '#ECC986',
+            bgColor: 'var(--vy-bg-surface)',
+            accentColor: 'var(--vy-accent-hi)',
           },
           {
             id: 'scene-3',
@@ -163,8 +163,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             headline: 'Scale Today',
             subtext: 'Get started in under 3 minutes.',
             durationSec: 3.0,
-            bgColor: '#0D1119',
-            accentColor: '#ECC986',
+            bgColor: 'var(--vy-bg-surface)',
+            accentColor: 'var(--vy-accent-hi)',
           },
         ],
       });
@@ -211,8 +211,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       speedX: (Math.random() - 0.5) * 0.4,
       alpha: Math.random() * 0.7 + 0.2,
       color: isWeddingOrLuxury
-        ? (Math.random() > 0.4 ? '#F59E0B' : Math.random() > 0.5 ? '#FBBF24' : '#DAAE62')
-        : (Math.random() > 0.4 ? '#DAAE62' : Math.random() > 0.5 ? '#10B981' : '#ECC986'),
+        ? (Math.random() > 0.4 ? '#F59E0B' : Math.random() > 0.5 ? '#FBBF24' : '#18B77E')
+        : (Math.random() > 0.4 ? '#18B77E' : Math.random() > 0.5 ? '#10B981' : '#3FE0A6'),
     }));
 
     const render = () => {
@@ -245,7 +245,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         const y = waveY + Math.sin(x * 0.02 + tick * 0.03) * 10 + Math.cos(x * 0.015 - tick * 0.02) * 5;
         ctx.lineTo(x, y);
       }
-      const waveStrokeColor = isWeddingOrLuxury ? '#F59E0B' : '#DAAE62';
+      const waveStrokeColor = isWeddingOrLuxury ? '#F59E0B' : '#18B77E';
       ctx.strokeStyle = waveStrokeColor;
       ctx.lineWidth = 2.0;
       ctx.shadowColor = waveStrokeColor;
@@ -259,7 +259,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       ctx.lineTo(0, canvas.height);
       ctx.closePath();
       const waveGrad = ctx.createLinearGradient(0, waveY, 0, canvas.height);
-      waveGrad.addColorStop(0, isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.18)' : 'rgba(218, 174, 98, 0.18)');
+      waveGrad.addColorStop(0, isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.18)' : 'rgba(24, 183, 126, 0.18)');
       waveGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
       ctx.fillStyle = waveGrad;
       ctx.globalAlpha = isPlayingReel ? 0.7 : 0.3;
@@ -277,8 +277,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         const bPhase = tick * 0.12 + b * 0.6;
         const rawHeight = (Math.sin(bPhase) * 0.5 + 0.5) * (isPlayingReel ? 22 : 8) + 4;
         ctx.fillStyle = isWeddingOrLuxury
-          ? (b % 2 === 0 ? '#F59E0B' : '#DAAE62')
-          : (b % 2 === 0 ? '#ECC986' : '#10B981');
+          ? (b % 2 === 0 ? '#F59E0B' : '#18B77E')
+          : (b % 2 === 0 ? '#3FE0A6' : '#10B981');
         ctx.globalAlpha = isPlayingReel ? 0.85 : 0.35;
         ctx.shadowColor = ctx.fillStyle;
         ctx.shadowBlur = 6;
@@ -821,7 +821,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       flexDirection: 'column',
       height: 'calc(100vh - 65px)',
       background: '#070C18',
-      color: '#F8FAFC',
+      color: 'var(--vy-text-primary)',
       fontFamily: 'Inter, sans-serif',
       overflow: 'hidden',
       position: 'relative',
@@ -832,13 +832,13 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           position: 'fixed',
           top: '20px',
           right: '24px',
-          background: 'rgba(218, 174, 98, 0.95)',
-          color: '#040710',
+          background: 'var(--vy-border-accent)',
+          color: 'var(--vy-bg-canvas)',
           padding: '12px 20px',
           borderRadius: '10px',
           fontWeight: '700',
           fontSize: '0.86rem',
-          boxShadow: '0 8px 30px rgba(218, 174, 98, 0.4)',
+          boxShadow: '0 8px 30px var(--vy-border-accent)',
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
@@ -855,8 +855,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       {/* ========================================================================= */}
       <div style={{
         padding: '16px 24px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-        background: 'rgba(11, 17, 32, 0.7)',
+        borderBottom: '1px solid var(--vy-border-subtle)',
+        background: 'var(--vy-bg-glass)',
         backdropFilter: 'blur(12px)',
         display: 'flex',
         alignItems: 'center',
@@ -869,17 +869,17 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             width: '42px',
             height: '42px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 50%, #DAAE62 100%)',
+            background: 'var(--vy-cta-gradient)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
+            boxShadow: '0 0 20px var(--vy-border-accent)',
           }}>
             <Video size={22} color="#FFFFFF" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', letterSpacing: '-0.02em', color: '#F8FAFC' }}>
+              <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800', letterSpacing: '-0.02em', color: 'var(--vy-text-primary)' }}>
                 Autonomous Social Studio
               </h2>
               <span style={{
@@ -887,8 +887,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 fontWeight: '700',
                 padding: '2px 8px',
                 borderRadius: '6px',
-                background: 'rgba(218, 174, 98, 0.15)',
-                color: '#ECC986',
+                background: 'var(--vy-accent-soft)',
+                color: 'var(--vy-accent-hi)',
                 border: '1px solid rgba(236, 72, 153, 0.3)',
                 display: 'flex',
                 alignItems: 'center',
@@ -898,7 +898,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 9:16 Video Engine
               </span>
             </div>
-            <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: '#94A3B8' }}>
+            <p style={{ margin: '2px 0 0', fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
               Automated viral reel scripting, AI voice narration, kinetic subtitles &amp; multi-channel distribution.
             </p>
           </div>
@@ -908,35 +908,35 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
             padding: '6px 14px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--vy-bg-subtle)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '8px',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Scheduled</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#ECC986' }}>{analytics.totalScheduled} Posts</div>
+            <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '600' }}>Scheduled</div>
+            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>{analytics.totalScheduled} Posts</div>
           </div>
 
           <div style={{
             padding: '6px 14px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--vy-bg-subtle)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '8px',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Live Published</div>
+            <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '600' }}>Live Published</div>
             <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#10B981' }}>{analytics.totalPublished} Posts</div>
           </div>
 
           <div style={{
             padding: '6px 14px',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '1px solid rgba(255, 255, 255, 0.06)',
+            background: 'var(--vy-bg-subtle)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '8px',
             textAlign: 'center',
           }}>
-            <div style={{ fontSize: '0.65rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '600' }}>Total Views</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: '#ECC986' }}>
+            <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '600' }}>Total Views</div>
+            <div style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
               {analytics.totalViews > 0 ? (analytics.totalViews >= 1000 ? `${(analytics.totalViews / 1000).toFixed(1)}k` : analytics.totalViews) : '0'}
             </div>
           </div>
@@ -950,9 +950,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              background: config?.autopilotEnabled ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-              border: `1px solid ${config?.autopilotEnabled ? '#10B981' : 'rgba(255, 255, 255, 0.15)'}`,
-              color: config?.autopilotEnabled ? '#10B981' : '#94A3B8',
+              background: config?.autopilotEnabled ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
+              border: `1px solid ${config?.autopilotEnabled ? '#10B981' : 'var(--vy-border-strong)'}`,
+              color: config?.autopilotEnabled ? '#10B981' : 'var(--vy-text-secondary)',
               cursor: 'pointer',
               fontSize: '0.74rem',
               fontWeight: '700',
@@ -967,7 +967,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: config?.autopilotEnabled ? '#10B981' : '#64748B',
+              background: config?.autopilotEnabled ? '#10B981' : 'var(--vy-text-tertiary)',
               boxShadow: config?.autopilotEnabled ? '0 0 8px #10B981' : 'none',
             }} />
             {config?.autopilotEnabled ? 'Autopilot: Enabled' : 'Review & Approve'}
@@ -979,16 +979,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              color: '#09090B',
+              color: 'var(--vy-on-accent)',
               fontWeight: '800',
               fontSize: '0.78rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 0 16px rgba(218, 174, 98, 0.4)',
+              boxShadow: '0 0 16px var(--vy-border-accent)',
             }}
           >
             <Plus size={14} />
@@ -1002,9 +1002,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               style={{
                 padding: '8px 14px',
                 borderRadius: '8px',
-                background: 'rgba(244, 241, 234, 0.05)',
-                border: '1px solid rgba(244, 241, 234, 0.15)',
-                color: '#F4F1EA',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-strong)',
+                color: 'var(--vy-text-primary)',
                 fontWeight: '700',
                 fontSize: '0.78rem',
                 cursor: 'pointer',
@@ -1022,8 +1022,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   top: '100%',
                   right: 0,
                   marginTop: '6px',
-                  background: '#111114',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
+                  background: 'var(--vy-bg-surface)',
+                  border: '1px solid var(--vy-border-accent)',
                   borderRadius: '10px',
                   padding: '6px',
                   display: 'flex',
@@ -1041,7 +1041,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     borderRadius: '6px',
                     background: 'transparent',
                     border: 'none',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.76rem',
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -1056,7 +1056,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     borderRadius: '6px',
                     background: 'transparent',
                     border: 'none',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.76rem',
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -1071,7 +1071,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     borderRadius: '6px',
                     background: 'transparent',
                     border: 'none',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.76rem',
                     textAlign: 'left',
                     cursor: 'pointer',
@@ -1093,7 +1093,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '10px 24px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+        borderBottom: '1px solid var(--vy-border-subtle)',
         background: 'rgba(8, 12, 22, 0.9)',
       }}>
         <div style={{ display: 'flex', gap: '8px' }}>
@@ -1112,9 +1112,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
-                  background: isActive ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-                  border: `1px solid ${isActive ? 'rgba(218, 174, 98, 0.45)' : 'transparent'}`,
-                  color: isActive ? '#ECC986' : '#94A3B8',
+                  background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
+                  border: `1px solid ${isActive ? 'var(--vy-border-accent)' : 'transparent'}`,
+                  color: isActive ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.78rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -1131,8 +1131,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     fontSize: '0.62rem',
                     padding: '1px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(218, 174, 98, 0.2)',
-                    color: '#ECC986',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
                   }}>
                     {tab.badge}
                   </span>
@@ -1144,7 +1144,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
         {/* Platform Filter Chips */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: '600', marginRight: '4px' }}>FILTER:</span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', fontWeight: '600', marginRight: '4px' }}>FILTER:</span>
           {['ALL', 'INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'YOUTUBE_SHORTS', 'LINKEDIN', 'TWITTER'].map((p) => (
             <button
               key={p}
@@ -1152,9 +1152,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               style={{
                 padding: '4px 8px',
                 borderRadius: '6px',
-                background: platformFilter === p ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                border: `1px solid ${platformFilter === p ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.05)'}`,
-                color: platformFilter === p ? '#F8FAFC' : '#64748B',
+                background: platformFilter === p ? 'var(--vy-border-subtle)' : 'var(--vy-bg-subtle)',
+                border: `1px solid ${platformFilter === p ? 'var(--vy-border-strong)' : 'var(--vy-bg-subtle)'}`,
+                color: platformFilter === p ? 'var(--vy-text-primary)' : 'var(--vy-text-tertiary)',
                 fontSize: '0.68rem',
                 fontWeight: '600',
                 cursor: 'pointer',
@@ -1168,7 +1168,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#94A3B8',
+              color: 'var(--vy-text-secondary)',
               cursor: 'pointer',
               padding: '4px 6px',
               display: 'flex',
@@ -1186,8 +1186,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               gap: '6px',
               padding: '4px 10px',
               borderRadius: '6px',
-              background: 'rgba(218, 174, 98, 0.15)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
+              background: 'var(--vy-accent-soft)',
+              border: '1px solid var(--vy-border-accent)',
               color: '#A5B4FC',
               fontSize: '0.72rem',
               fontWeight: '700',
@@ -1207,7 +1207,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', position: 'relative' }}>
         {/* TAB: LAYERED CANVAS STUDIO (WP-05.5) */}
         {activeTab === 'canvas_studio' && (
-          <div style={{ height: 'calc(100vh - 200px)', minHeight: '680px', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ height: 'calc(100vh - 200px)', minHeight: '680px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--vy-border-subtle)' }}>
             <LayeredCanvasDesigner activeWorkspace={activeWorkspace} />
           </div>
         )}
@@ -1219,10 +1219,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {/* Calendar Controls */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Content Calendar ({posts.length} Posts Planned)
                 </h3>
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                   Drag or click any card to inspect script, media, and publishing triggers.
                 </span>
               </div>
@@ -1232,9 +1232,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '5px 12px',
                     borderRadius: '6px',
-                    background: calendarView === 'monthly' ? '#DAAE62' : 'rgba(255, 255, 255, 0.05)',
+                    background: calendarView === 'monthly' ? 'var(--vy-accent-primary)' : 'var(--vy-bg-subtle)',
                     border: 'none',
-                    color: calendarView === 'monthly' ? '#040710' : '#94A3B8',
+                    color: calendarView === 'monthly' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -1247,9 +1247,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '5px 12px',
                     borderRadius: '6px',
-                    background: calendarView === 'weekly' ? '#DAAE62' : 'rgba(255, 255, 255, 0.05)',
+                    background: calendarView === 'weekly' ? 'var(--vy-accent-primary)' : 'var(--vy-bg-subtle)',
                     border: 'none',
-                    color: calendarView === 'weekly' ? '#040710' : '#94A3B8',
+                    color: calendarView === 'weekly' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                     fontSize: '0.72rem',
                     fontWeight: '700',
                     cursor: 'pointer',
@@ -1281,8 +1281,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       else setActiveTab('carousels');
                     }}
                     style={{
-                      background: 'rgba(11, 17, 32, 0.8)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '14px',
                       overflow: 'hidden',
                       cursor: 'pointer',
@@ -1292,11 +1292,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.4)';
+                      e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                      e.currentTarget.style.borderColor = 'var(--vy-border-subtle)';
                     }}
                   >
                     {/* Top Media / Thumbnail Preview */}
@@ -1336,8 +1336,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           borderRadius: '4px',
                           background: 'rgba(0, 0, 0, 0.75)',
                           backdropFilter: 'blur(4px)',
-                          color: '#ECC986',
-                          border: '1px solid rgba(218, 174, 98, 0.3)',
+                          color: 'var(--vy-accent-hi)',
+                          border: '1px solid var(--vy-border-accent)',
                         }}>
                           {post.platform}
                         </span>
@@ -1347,7 +1347,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                           padding: '2px 8px',
                           borderRadius: '4px',
                           background: 'rgba(0, 0, 0, 0.75)',
-                          color: isReel ? '#ECC986' : '#FACC15',
+                          color: isReel ? 'var(--vy-accent-hi)' : '#FACC15',
                           border: `1px solid ${isReel ? 'rgba(244, 114, 182, 0.3)' : 'rgba(250, 204, 21, 0.3)'}`,
                         }}>
                           {post.type}
@@ -1370,10 +1370,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             : isAwaitingOAuth
                             ? 'rgba(245, 158, 11, 0.25)'
                             : isScheduled
-                            ? 'rgba(218, 174, 98, 0.2)'
+                            ? 'var(--vy-accent-soft)'
                             : 'rgba(245, 158, 11, 0.2)',
-                          color: isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#ECC986' : '#F59E0B',
-                          border: `1px solid ${isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? '#ECC986' : '#F59E0B'}`,
+                          color: isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? 'var(--vy-accent-hi)' : '#F59E0B',
+                          border: `1px solid ${isPublished ? '#10B981' : isAwaitingOAuth ? '#F59E0B' : isScheduled ? 'var(--vy-accent-hi)' : '#F59E0B'}`,
                         }}>
                           {isAwaitingOAuth ? 'AWAITING OAUTH' : post.status}
                         </span>
@@ -1389,12 +1389,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         borderRadius: '6px',
                         fontSize: '0.7rem',
                         fontWeight: '700',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',
                       }}>
-                        {isReel ? <Play size={12} fill="#F8FAFC" /> : <Layers size={12} />}
+                        {isReel ? <Play size={12} fill='var(--vy-text-primary)' /> : <Layers size={12} />}
                         {isReel ? '0:35' : `${post.carouselSlides?.length || 5} Slides`}
                       </div>
                     </div>
@@ -1405,7 +1405,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         margin: '0 0 6px',
                         fontSize: '0.88rem',
                         fontWeight: '700',
-                        color: '#F8FAFC',
+                        color: 'var(--vy-text-primary)',
                         lineHeight: '1.35',
                         overflow: 'hidden',
                         display: '-webkit-box',
@@ -1418,7 +1418,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       <p style={{
                         margin: '0 0 12px',
                         fontSize: '0.74rem',
-                        color: '#94A3B8',
+                        color: 'var(--vy-text-secondary)',
                         overflow: 'hidden',
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
@@ -1432,7 +1432,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       <div style={{
                         marginTop: 'auto',
                         paddingTop: '10px',
-                        borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+                        borderTop: '1px solid var(--vy-bg-subtle)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -1453,7 +1453,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             OAuth Setup Required
                           </div>
                         ) : (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#ECC986' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--vy-accent-hi)' }}>
                             <Clock size={12} />
                             {post.scheduledAt
                               ? new Date(post.scheduledAt).toLocaleDateString('en-US', {
@@ -1477,9 +1477,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             style={{
                               padding: '4px 8px',
                               borderRadius: '4px',
-                              background: 'rgba(218, 174, 98, 0.15)',
-                              border: '1px solid rgba(218, 174, 98, 0.35)',
-                              color: '#ECC986',
+                              background: 'var(--vy-accent-soft)',
+                              border: '1px solid var(--vy-border-accent)',
+                              color: 'var(--vy-accent-hi)',
                               fontSize: '0.68rem',
                               fontWeight: '700',
                               cursor: 'pointer',
@@ -1497,9 +1497,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                             style={{
                               padding: '4px 8px',
                               borderRadius: '4px',
-                              background: 'rgba(244, 241, 234, 0.05)',
-                              border: '1px solid rgba(244, 241, 234, 0.15)',
-                              color: '#F4F1EA',
+                              background: 'var(--vy-bg-subtle)',
+                              border: '1px solid var(--vy-border-strong)',
+                              color: 'var(--vy-text-primary)',
                               fontSize: '0.68rem',
                               fontWeight: '700',
                               cursor: 'pointer',
@@ -1536,9 +1536,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                               style={{
                                 padding: '4px 8px',
                                 borderRadius: '4px',
-                                background: 'rgba(218, 174, 98, 0.15)',
-                                border: '1px solid #DAAE62',
-                                color: '#ECC986',
+                                background: 'var(--vy-accent-soft)',
+                                border: '1px solid var(--vy-accent-primary)',
+                                color: 'var(--vy-accent-hi)',
                                 fontSize: '0.68rem',
                                 fontWeight: '700',
                                 cursor: 'pointer',
@@ -1565,8 +1565,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {/* Top 1-Click Multi-Scene Generator Controls */}
             <div
               style={{
-                background: '#111114',
-                border: '1px solid rgba(244, 241, 234, 0.08)',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '16px',
                 padding: '18px 20px',
                 display: 'flex',
@@ -1576,10 +1576,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#F4F1EA' }}>
+                  <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Multi-Scene AI Motion Reel &amp; Live Voiceover Studio
                   </h3>
-                  <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: '#A1A1AA' }}>
+                  <p style={{ margin: '4px 0 0 0', fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
                     Autonomous storyboard architecture with real HTML5 Ken Burns canvas compositor and Gemini TTS voiceover.
                   </p>
                 </div>
@@ -1590,16 +1590,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '9px 18px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 50%, #B88B3E 100%)',
+                    background: 'var(--vy-cta-gradient)',
                     border: 'none',
-                    color: '#09090B',
+                    color: 'var(--vy-on-accent)',
                     fontWeight: '800',
                     fontSize: '0.8rem',
                     cursor: generatingReel ? 'wait' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
-                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
+                    boxShadow: '0 0 20px var(--vy-border-accent)',
                   }}
                 >
                   <Sparkles size={15} />
@@ -1614,9 +1614,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   value={reelBrief}
                   onChange={(e) => setReelBrief(e.target.value)}
                   style={{
-                    background: '#0C0C0F',
-                    color: '#F4F1EA',
-                    border: '1px solid rgba(244, 241, 234, 0.14)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-text-primary)',
+                    border: '1px solid var(--vy-border-strong)',
                     padding: '9px 14px',
                     borderRadius: '8px',
                     fontSize: '0.82rem',
@@ -1628,9 +1628,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   value={reelLanguage}
                   onChange={(e) => setReelLanguage(e.target.value)}
                   style={{
-                    background: '#0C0C0F',
-                    color: '#F4F1EA',
-                    border: '1px solid rgba(244, 241, 234, 0.14)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-text-primary)',
+                    border: '1px solid var(--vy-border-strong)',
                     padding: '9px 12px',
                     borderRadius: '8px',
                     fontSize: '0.8rem',
@@ -1644,7 +1644,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   <option value="ta-IN">Tamil (தமிழ்)</option>
                 </select>
 
-                <div style={{ display: 'flex', gap: '4px', background: 'rgba(255, 255, 255, 0.05)', padding: '2px', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', gap: '4px', background: 'var(--vy-bg-subtle)', padding: '2px', borderRadius: '8px' }}>
                   {['9:16', '16:9'].map((r) => (
                     <button
                       key={r}
@@ -1653,9 +1653,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       style={{
                         padding: '6px 12px',
                         borderRadius: '6px',
-                        background: reelAspectRatio === r ? '#DAAE62' : 'transparent',
+                        background: reelAspectRatio === r ? 'var(--vy-accent-primary)' : 'transparent',
                         border: 'none',
-                        color: reelAspectRatio === r ? '#09090B' : '#A1A1AA',
+                        color: reelAspectRatio === r ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                         fontSize: '0.74rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -1673,21 +1673,21 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '12px 14px',
                     borderRadius: '10px',
-                    background: 'rgba(218, 174, 98, 0.08)',
-                    border: '1px solid rgba(218, 174, 98, 0.35)',
+                    background: 'var(--vy-accent-soft)',
+                    border: '1px solid var(--vy-border-accent)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '10px',
                     fontSize: '0.78rem',
-                    color: '#F4F1EA',
+                    color: 'var(--vy-text-primary)',
                     lineHeight: '1.45',
                   }}
                 >
-                  <AlertCircle size={16} color="#DAAE62" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <AlertCircle size={16} color='var(--vy-accent-primary)' style={{ flexShrink: 0, marginTop: '2px' }} />
                   <div style={{ flex: 1 }}>{reelQuotaBanner}</div>
                   <button
                     onClick={() => setReelQuotaBanner(null)}
-                    style={{ background: 'transparent', border: 'none', color: '#A1A1AA', cursor: 'pointer', padding: 0 }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer', padding: 0 }}
                   >
                     <X size={14} />
                   </button>
@@ -1696,7 +1696,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             </div>
 
             {/* Motion Reel Studio Component */}
-            <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
+            <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--vy-border-subtle)' }}>
               <MotionReelStudio
                 reelPackage={activeReelPackage}
                 activeWorkspace={activeWorkspace}
@@ -1712,7 +1712,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         {/* TAB 3: LAYERED CANVAS & CAROUSEL STUDIO */}
         {/* ========================================================================= */}
         {activeTab === 'canvas_studio' && (
-          <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(244, 241, 234, 0.08)' }}>
+          <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--vy-border-subtle)' }}>
             <LayeredCanvasDesigner
               activeWorkspace={activeWorkspace}
               initialHeadline={selectedPost?.caption || ''}
@@ -1732,12 +1732,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           <div style={{ maxWidth: '820px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Connected Accounts Matrix */}
             <div style={{
-              background: 'rgba(11, 17, 32, 0.85)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '16px',
               padding: '20px',
             }}>
-              <h3 style={{ margin: '0 0 14px', fontSize: '0.94rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h3 style={{ margin: '0 0 14px', fontSize: '0.94rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 Connected Social Media Channels
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -1752,18 +1752,18 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       style={{
                         padding: '12px 14px',
                         borderRadius: '10px',
-                        background: 'rgba(255, 255, 255, 0.03)',
-                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.78rem', fontWeight: '700', color: '#F8FAFC', textTransform: 'capitalize' }}>
+                        <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)', textTransform: 'capitalize' }}>
                           {key === 'twitter' ? 'X (Twitter)' : key === 'facebook' ? 'Meta (Facebook)' : key}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: isConnected ? '#ECC986' : '#64748B' }}>
+                        <div style={{ fontSize: '0.7rem', color: isConnected ? 'var(--vy-accent-hi)' : 'var(--vy-text-tertiary)' }}>
                           {username ? `@${username.replace(/^@/, '')}` : (isConnected ? 'Account Connected' : 'Not Connected')}
                         </div>
                       </div>
@@ -1773,8 +1773,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                         padding: '2px 8px',
                         borderRadius: '4px',
                         background: isConnected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                        color: isConnected ? '#10B981' : 'var(--vy-text-secondary, #9E9B93)',
-                        border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(244, 241, 234, 0.12)'}`,
+                        color: isConnected ? '#10B981' : 'var(--vy-text-secondary)',
+                        border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'var(--vy-border-subtle)'}`,
                       }}>
                         {isConnected ? 'Connected' : 'Not Connected'}
                       </span>
@@ -1786,20 +1786,20 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Brand Voice Persona Settings */}
             <div style={{
-              background: 'rgba(11, 17, 32, 0.85)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '16px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
               gap: '14px',
             }}>
-              <h3 style={{ margin: 0, fontSize: '0.94rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h3 style={{ margin: 0, fontSize: '0.94rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 Autonomous Brand Voice Persona
               </h3>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Brand Tone &amp; Cadence
                 </label>
                 <input
@@ -1807,18 +1807,18 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   defaultValue={config.brandVoice?.tone || activeWorkspace?.brandVoiceAndProof?.tone || 'Strategic, Authoritative & Executive'}
                   style={{
                     width: '100%',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 12px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Default SEO Hashtags
                 </label>
                 <input
@@ -1826,11 +1826,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   defaultValue={config.defaultHashtags?.join(' ') || activeWorkspace?.brandVoiceAndProof?.hashtags?.join(' ') || '#Growth #BrandStrategy #Excellence'}
                   style={{
                     width: '100%',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 12px',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.8rem',
                   }}
                 />
@@ -1860,8 +1860,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           <div style={{
             width: '540px',
             maxWidth: '92vw',
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.45)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.9)',
             padding: '24px',
@@ -1871,20 +1871,20 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Sparkles size={18} color="#DAAE62" />
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <Sparkles size={18} color='var(--vy-accent-primary)' />
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   1-Click 30-Day Content Matrix
                 </h3>
               </div>
               <button
                 onClick={() => setIs30DayModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.1rem' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-tertiary)', cursor: 'pointer', fontSize: '1.1rem' }}
               >
                 ✕
               </button>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8', lineHeight: '1.45' }}>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
               Our AI Script Agent will generate 30 high-retention video reels, 5-slide carousels, and quote cards mapped systematically across your publishing calendar.
             </p>
 
@@ -1897,7 +1897,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               flexDirection: 'column',
               gap: '6px',
               fontSize: '0.76rem',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
             }}>
               <div>• 14 Vertical 9:16 Video Reels (Instagram &amp; TikTok)</div>
               <div>• 8 Educational 5-Slide Carousels (LinkedIn)</div>
@@ -1911,9 +1911,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 16px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#CBD5E1',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.78rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -1927,16 +1927,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 20px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.78rem',
                   fontWeight: '800',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 0 16px rgba(218, 174, 98, 0.45)',
+                  boxShadow: '0 0 16px var(--vy-border-accent)',
                 }}
               >
                 {isGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}
@@ -1967,8 +1967,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           <div style={{
             width: '520px',
             maxWidth: '92vw',
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.9)',
             padding: '24px',
@@ -1978,21 +1978,21 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Video size={18} color="#DAAE62" />
-                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <Video size={18} color='var(--vy-accent-primary)' />
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Create Viral Video Reel
                 </h3>
               </div>
               <button
                 onClick={() => setIsCreatingReelModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.1rem' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-tertiary)', cursor: 'pointer', fontSize: '1.1rem' }}
               >
                 ✕
               </button>
             </div>
 
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Reel Topic or Custom Hook Prompt (Optional)
               </label>
               <input
@@ -2002,11 +2002,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 onChange={(e) => setNewReelTopic(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '9px 12px',
-                  color: '#F8FAFC',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.8rem',
                 }}
               />
@@ -2030,9 +2030,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     style={{
                       padding: '3px 8px',
                       borderRadius: '6px',
-                      background: isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.12)' : 'rgba(218, 174, 98, 0.1)',
-                      border: `1px solid ${isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.3)' : 'rgba(218, 174, 98, 0.25)'}`,
-                      color: isWeddingOrLuxury ? '#FBBF24' : '#ECC986',
+                      background: isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.12)' : 'var(--vy-accent-soft)',
+                      border: `1px solid ${isWeddingOrLuxury ? 'rgba(245, 158, 11, 0.3)' : 'var(--vy-border-accent)'}`,
+                      color: isWeddingOrLuxury ? '#FBBF24' : 'var(--vy-accent-hi)',
                       fontSize: '0.66rem',
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
@@ -2046,7 +2046,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Target Platform
                 </label>
                 <select
@@ -2054,11 +2054,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setNewReelPlatform(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.78rem',
                   }}
                 >
@@ -2069,7 +2069,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   B-Roll Visual Style
                 </label>
                 <select
@@ -2077,11 +2077,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setNewReelTheme(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.78rem',
                   }}
                 >
@@ -2099,9 +2099,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#CBD5E1',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.78rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -2115,9 +2115,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '8px 18px',
                   borderRadius: '8px',
-                  background: '#DAAE62',
+                  background: 'var(--vy-accent-primary)',
                   border: 'none',
-                  color: '#040710',
+                  color: 'var(--vy-bg-canvas)',
                   fontSize: '0.78rem',
                   fontWeight: '800',
                   cursor: 'pointer',
@@ -2157,7 +2157,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             maxWidth: '96vw',
             maxHeight: '92vh',
             overflowY: 'auto',
-            background: '#0B1120',
+            background: 'var(--vy-bg-surface)',
             border: '1px solid rgba(16, 185, 129, 0.4)',
             borderRadius: '18px',
             boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(16, 185, 129, 0.2)',
@@ -2167,7 +2167,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             gap: '16px',
           }}>
             {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{
                   width: '34px',
@@ -2182,10 +2182,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   <UploadCloud size={18} color="#10B981" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Upload Media &amp; Automated Publishing
                   </h3>
-                  <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                     Upload your custom image, graphic, or video reel and publish automatically across your social channels.
                   </span>
                 </div>
@@ -2195,7 +2195,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   setIsUploadModalOpen(false);
                   handleClearUpload();
                 }}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.2rem' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-tertiary)', cursor: 'pointer', fontSize: '1.2rem' }}
               >
                 ✕
               </button>
@@ -2203,7 +2203,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Drag & Drop File Zone */}
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 1. Select or Drop Your Media File (Image / Video Reel)
               </label>
 
@@ -2239,10 +2239,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}>
                     <Upload size={20} color="#34D399" />
                   </div>
-                  <div style={{ fontSize: '0.86rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.86rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '4px' }}>
                     Click to browse or drag &amp; drop your media file
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                     Supports MP4, MOV, WebM (up to 100MB) for Reels • JPG, PNG, WebP for Graphics &amp; Carousels
                   </div>
                 </label>
@@ -2250,7 +2250,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 <div style={{
                   border: '1px solid rgba(16, 185, 129, 0.4)',
                   borderRadius: '12px',
-                  background: 'rgba(15, 23, 42, 0.8)',
+                  background: 'var(--vy-bg-glass)',
                   padding: '14px',
                   display: 'flex',
                   alignItems: 'center',
@@ -2269,10 +2269,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       </div>
                     )}
                     <div style={{ overflow: 'hidden' }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F8FAFC', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
                         {uploadFile.name}
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                         {(uploadFile.size / (1024 * 1024)).toFixed(2)} MB • {uploadIsVideo ? 'Vertical Video Reel' : 'Static Image Graphic'}
                       </div>
                     </div>
@@ -2302,7 +2302,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {/* Post Title & Caption */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Post Title / Video Hook
                 </label>
                 <input
@@ -2312,18 +2312,18 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setUploadTitle(e.target.value)}
                   style={{
                     width: '100%',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 12px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.78rem',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Target Platform &amp; Format
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -2332,11 +2332,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     onChange={(e) => setUploadPlatform(e.target.value)}
                     style={{
                       width: '100%',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '8px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.76rem',
                     }}
                   >
@@ -2353,11 +2353,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     onChange={(e) => setUploadPostType(e.target.value)}
                     style={{
                       width: '100%',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '8px',
                       padding: '8px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.76rem',
                     }}
                   >
@@ -2371,7 +2371,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Caption & Hashtags */}
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Caption &amp; Script Narration Text
               </label>
               <textarea
@@ -2381,11 +2381,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 onChange={(e) => setUploadCaption(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '9px 12px',
-                  color: '#F8FAFC',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.78rem',
                   resize: 'none',
                   fontFamily: 'inherit',
@@ -2394,7 +2394,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Hashtags
               </label>
               <input
@@ -2404,11 +2404,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 onChange={(e) => setUploadHashtags(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '8px 12px',
-                  color: '#F8FAFC',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.78rem',
                 }}
               />
@@ -2422,8 +2422,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 gap: '8px',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                background: 'rgba(218, 174, 98, 0.08)',
-                border: '1px solid rgba(218, 174, 98, 0.25)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
                 cursor: 'pointer',
               }}>
                 <input
@@ -2431,7 +2431,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   checked={uploadGenerateVoiceover}
                   onChange={(e) => setUploadGenerateVoiceover(e.target.checked)}
                 />
-                <span style={{ fontSize: '0.74rem', color: '#ECC986', fontWeight: '600' }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--vy-accent-hi)', fontWeight: '600' }}>
                   🎙️ Generate Studio Single-Voice Narration &amp; Kinetic Word-by-Word Subtitles
                 </span>
               </label>
@@ -2439,12 +2439,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Automated Publishing Trigger Selector */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
+              background: 'var(--vy-bg-glass)',
               borderRadius: '12px',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: '1px solid var(--vy-border-subtle)',
               padding: '14px',
             }}>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '10px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '10px' }}>
                 Automated Publishing Mode
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -2453,8 +2453,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${uploadPublishMode === 'AUTOMATIC_NOW' ? '#10B981' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: uploadPublishMode === 'AUTOMATIC_NOW' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${uploadPublishMode === 'AUTOMATIC_NOW' ? '#10B981' : 'var(--vy-border-subtle)'}`,
+                    background: uploadPublishMode === 'AUTOMATIC_NOW' ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2463,11 +2463,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10B981' }} />
-                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       Publish Automatically Now
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>
                     Instantly dispatches live to your connected platform and records real-time analytics.
                   </span>
                 </div>
@@ -2477,8 +2477,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                    background: uploadPublishMode === 'SCHEDULED_AUTOPILOT' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2486,12 +2486,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
-                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--vy-accent-primary)' }} />
+                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       Autopilot Smart Schedule
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>
                     Queues post to automatically publish at peak engagement times.
                   </span>
                 </div>
@@ -2499,7 +2499,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
               {uploadPublishMode === 'SCHEDULED_AUTOPILOT' && (
                 <div style={{ marginTop: '12px' }}>
-                  <label style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '600', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '600', display: 'block', marginBottom: '4px' }}>
                     Target Publishing Date &amp; Time (Leave empty for optimal AI peak hour)
                   </label>
                   <input
@@ -2508,11 +2508,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     onChange={(e) => setUploadScheduledDate(e.target.value)}
                     style={{
                       width: '100%',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-strong)',
                       borderRadius: '8px',
                       padding: '8px 12px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.78rem',
                     }}
                   />
@@ -2530,9 +2530,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 style={{
                   padding: '9px 16px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#CBD5E1',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.78rem',
                   fontWeight: '600',
                   cursor: 'pointer',
@@ -2548,9 +2548,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   borderRadius: '8px',
                   background: uploadPublishMode === 'AUTOMATIC_NOW'
                     ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                    : 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
+                    : 'var(--vy-cta-gradient)',
                   border: 'none',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.8rem',
                   fontWeight: '800',
                   cursor: 'pointer',
@@ -2559,7 +2559,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   gap: '8px',
                   boxShadow: uploadPublishMode === 'AUTOMATIC_NOW'
                     ? '0 0 18px rgba(16, 185, 129, 0.4)'
-                    : '0 0 18px rgba(218, 174, 98, 0.4)',
+                    : '0 0 18px var(--vy-border-accent)',
                 }}
               >
                 {isUploading ? <RefreshCw size={14} className="animate-spin" /> : (uploadPublishMode === 'AUTOMATIC_NOW' ? <Send size={14} /> : <CalendarIcon size={14} />)}
@@ -2593,8 +2593,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             maxWidth: '96vw',
             maxHeight: '92vh',
             overflowY: 'auto',
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.45)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '20px',
             boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(236, 72, 153, 0.25)',
             padding: '26px 30px',
@@ -2603,32 +2603,32 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             gap: '16px',
           }}>
             {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                  background: 'var(--vy-cta-gradient)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 0 16px rgba(218, 174, 98, 0.45)',
+                  boxShadow: '0 0 16px var(--vy-border-accent)',
                 }}>
                   <Sparkles size={20} color="#FFFFFF" />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     AI Prompt-to-Post Studio
                   </h3>
-                  <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                     Turn any raw idea or prompt into unique, high-retention video reels, carousels, or graphics customized with your business model.
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setIsPromptModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.25rem' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-tertiary)', cursor: 'pointer', fontSize: '1.25rem' }}
               >
                 ✕
               </button>
@@ -2636,8 +2636,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Business Intelligence Context Bar */}
             <div style={{
-              background: 'rgba(218, 174, 98, 0.06)',
-              border: '1px solid rgba(218, 174, 98, 0.2)',
+              background: 'var(--vy-accent-soft)',
+              border: '1px solid var(--vy-accent-soft)',
               borderRadius: '12px',
               padding: '12px 16px',
               display: 'flex',
@@ -2647,13 +2647,13 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               gap: '10px',
             }}>
               <div>
-                <div style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   🏢 Active Business Context Engine
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#F8FAFC', fontWeight: '600', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-primary)', fontWeight: '600', marginTop: '2px' }}>
                   {activeWorkspace?.name || 'Active Workspace'} • {activeWorkspace?.industry || 'Enterprise Technology'}
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Domain: {activeWorkspace?.domain || 'Configured via Workspace'} • Autonomous multi-channel optimization
                 </div>
               </div>
@@ -2670,7 +2670,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Prompt Input */}
             <div>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 1. Your Post Topic, Angle, or Custom Prompt
               </label>
               <textarea
@@ -2682,11 +2682,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 onChange={(e) => setPromptText(e.target.value)}
                 style={{
                   width: '100%',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '10px',
                   padding: '12px 14px',
-                  color: '#F8FAFC',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.84rem',
                   lineHeight: '1.4',
                   boxSizing: 'border-box',
@@ -2695,7 +2695,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
               {/* Quick Idea Pills */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
-                <span style={{ fontSize: '0.68rem', color: '#64748B', alignSelf: 'center', marginRight: '4px' }}>Ideas:</span>
+                <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', alignSelf: 'center', marginRight: '4px' }}>Ideas:</span>
                 {(isWeddingOrLuxury ? [
                   'Personalized invitations in family dialect',
                   'Behind the scenes of our royal invitation suite',
@@ -2712,10 +2712,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     type="button"
                     onClick={() => setPromptText(idea)}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       borderRadius: '6px',
-                      color: '#CBD5E1',
+                      color: 'var(--vy-text-secondary)',
                       fontSize: '0.68rem',
                       padding: '3px 8px',
                       cursor: 'pointer',
@@ -2730,7 +2730,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {/* Format & Platform */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Post Format
                 </label>
                 <select
@@ -2738,11 +2738,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptPostType(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '9px 12px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                   }}
                 >
@@ -2754,7 +2754,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   Target Distribution Channel
                 </label>
                 <select
@@ -2762,11 +2762,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptPlatform(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '9px 12px',
-                    color: '#F8FAFC',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                   }}
                 >
@@ -2783,7 +2783,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {/* Voice Talent, Language, Tone & Visual Engine Selectors */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   🎙️ Studio Voice Talent
                 </label>
                 <select
@@ -2791,11 +2791,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptVoiceId(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.76rem',
                     fontWeight: '700',
                   }}
@@ -2811,7 +2811,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   🌍 Local Language
                 </label>
                 <select
@@ -2819,8 +2819,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptLanguage(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
                     color: '#10B981',
@@ -2840,7 +2840,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   🔥 Tone of Voice
                 </label>
                 <select
@@ -2848,8 +2848,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptTone(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
                     color: '#FACC15',
@@ -2866,7 +2866,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                   🎨 Visual AI Engine
                 </label>
                 <select
@@ -2874,11 +2874,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   onChange={(e) => setPromptPreferredVisualProvider(e.target.value)}
                   style={{
                     width: '100%',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '8px 10px',
-                    color: '#DAAE62',
+                    color: 'var(--vy-accent-primary)',
                     fontSize: '0.76rem',
                     fontWeight: '700',
                   }}
@@ -2895,7 +2895,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 </select>
 
                 {/* Dynamic Visual Engine Intelligence Notice */}
-                <div style={{ marginTop: '6px', fontSize: '0.7rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                   {promptPreferredVisualProvider === 'GOOGLE_FLOW_IMAGEN' && (
                     <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(66, 133, 244, 0.1)', border: '1px solid rgba(66, 133, 244, 0.25)', color: '#93C5FD' }}>
                       🎨 <strong>Google Flow Studio:</strong> Browser web studio (flow.google.com). Use "🎨 Open Google Flow Studio ↗" button below to design interactively, or let VYUHOX generate 8K visuals automatically.
@@ -2917,7 +2917,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     </div>
                   )}
                   {promptPreferredVisualProvider === 'AUTO_ROTATE' && (
-                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(218, 174, 98, 0.08)', border: '1px solid rgba(218, 174, 98, 0.2)', color: '#BAE6FD' }}>
+                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-accent-soft)', color: '#BAE6FD' }}>
                       ⚡ <strong>Autonomous Auto-Rotation:</strong> Intelligently rotates across active enterprise APIs and zero-cost clusters with zero-failure guarantee.
                     </div>
                   )}
@@ -2927,12 +2927,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
             {/* Publishing Setting */}
             <div style={{
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '12px',
               padding: '14px',
             }}>
-              <label style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
+              <label style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '700', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>
                 Publishing Setting
               </label>
 
@@ -2942,8 +2942,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${promptPublishMode === 'AUTOMATIC_NOW' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: promptPublishMode === 'AUTOMATIC_NOW' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${promptPublishMode === 'AUTOMATIC_NOW' ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                    background: promptPublishMode === 'AUTOMATIC_NOW' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2951,12 +2951,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
-                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--vy-accent-primary)' }} />
+                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       Publish Immediately Now
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>
                     Dispatches live to platform feeds and immediately creates real-time metrics.
                   </span>
                 </div>
@@ -2966,8 +2966,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '10px 14px',
                     borderRadius: '10px',
-                    border: `2px solid ${promptPublishMode === 'SCHEDULED_AUTOPILOT' ? '#DAAE62' : 'rgba(255, 255, 255, 0.1)'}`,
-                    background: promptPublishMode === 'SCHEDULED_AUTOPILOT' ? 'rgba(218, 174, 98, 0.15)' : 'rgba(255, 255, 255, 0.02)',
+                    border: `2px solid ${promptPublishMode === 'SCHEDULED_AUTOPILOT' ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                    background: promptPublishMode === 'SCHEDULED_AUTOPILOT' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -2975,12 +2975,12 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#DAAE62' }} />
-                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--vy-accent-primary)' }} />
+                    <span style={{ fontSize: '0.8rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       Autopilot Smart Schedule
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.68rem', color: '#94A3B8' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)' }}>
                     Schedules post for peak audience time on the content calendar.
                   </span>
                 </div>
@@ -2988,7 +2988,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
               {promptPublishMode === 'SCHEDULED_AUTOPILOT' && (
                 <div style={{ marginTop: '12px' }}>
-                  <label style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: '600', display: 'block', marginBottom: '4px' }}>
+                  <label style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '600', display: 'block', marginBottom: '4px' }}>
                     Custom Publish Date &amp; Time (Optional)
                   </label>
                   <input
@@ -2997,11 +2997,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                     onChange={(e) => setPromptScheduledDate(e.target.value)}
                     style={{
                       width: '100%',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-strong)',
                       borderRadius: '8px',
                       padding: '8px 12px',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.78rem',
                     }}
                   />
@@ -3043,9 +3043,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '9px 16px',
                     borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#CBD5E1',
+                    background: 'var(--vy-border-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
                     fontSize: '0.78rem',
                     fontWeight: '600',
                     cursor: 'pointer',
@@ -3060,16 +3060,16 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   style={{
                     padding: '9px 24px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                    background: 'var(--vy-cta-gradient)',
                     border: 'none',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.82rem',
                     fontWeight: '800',
                     cursor: isPromptGenerating ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.45)',
+                    boxShadow: '0 0 20px var(--vy-border-accent)',
                   }}
                 >
                   {isPromptGenerating ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />}

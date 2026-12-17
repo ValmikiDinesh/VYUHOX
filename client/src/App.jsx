@@ -103,6 +103,8 @@ import SanjayaVoiceCommander from './components/SanjayaVoiceCommander';
 import SupportHelpWidget from './components/SupportHelpWidget';
 import TacticalCommandDock from './components/TacticalCommandDock';
 import UniversalCommandPalette from './components/UniversalCommandPalette';
+import HubContextBar from './components/HubContextBar';
+import { applyTheme, getActiveTheme } from './theme/themeEngine';
 import { Mic, Sparkles } from 'lucide-react';
 
 import { api } from './services/api';
@@ -145,6 +147,9 @@ export default function App() {
   const [leads, setLeads] = useState([]);
   const [stats, setStats] = useState(null);
   const [wallet, setWallet] = useState(null);
+  const [workspacePulse, setWorkspacePulse] = useState(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [activeTheme, setActiveTheme] = useState(() => getActiveTheme());
   const [operatingMode, setOperatingMode] = useState('AI_COMPANY');
   const [activeTab, setActiveTab] = useState(() => {
     try {
@@ -715,17 +720,32 @@ export default function App() {
   const refreshWorkspaceData = async () => {
     if (!activeWorkspace) return;
     try {
-      const [leadsRes, statsRes, walletRes] = await Promise.all([
+      const [leadsRes, statsRes, walletRes, pulseRes] = await Promise.all([
         api.getLeads(activeWorkspace._id),
         api.getWorkspaceStats(activeWorkspace._id),
         api.getWallet(activeWorkspace._id),
+        api.getWorkspacePulse(activeWorkspace._id).catch(() => ({ success: false })),
       ]);
 
       if (leadsRes.success) setLeads(leadsRes.leads || []);
       if (statsRes.success) setStats(statsRes.stats);
       if (walletRes.success) setWallet(walletRes.wallet);
+      const pulsePayload = pulseRes?.pulse || pulseRes;
+      if (pulsePayload?.success && Array.isArray(pulsePayload.stages)) {
+        setWorkspacePulse(pulsePayload);
+      }
     } catch (err) {
       console.error('Error fetching workspace data:', err);
+    }
+  };
+
+  const handleThemeChange = async (nextTheme) => {
+    const applied = applyTheme(nextTheme);
+    setActiveTheme(applied);
+    if (activeWorkspace?._id) {
+      try {
+        await api.updateWorkspacePreferences(activeWorkspace._id, { theme: applied });
+      } catch {}
     }
   };
 
@@ -1198,8 +1218,8 @@ export default function App() {
         <div
           style={{
             minHeight: '100vh',
-            background: 'var(--vy-bg-canvas, #09090B)',
-            color: 'var(--vy-text-primary, #F4F1EA)',
+            background: 'var(--vy-bg-canvas)',
+            color: 'var(--vy-text-primary)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -1213,12 +1233,12 @@ export default function App() {
               width: '36px',
               height: '36px',
               borderRadius: '50%',
-              border: '2px solid rgba(218, 174, 98, 0.25)',
-              borderTopColor: 'var(--vy-accent-gold, #DAAE62)',
+              border: '2px solid var(--vy-border-accent)',
+              borderTopColor: 'var(--vy-accent-gold)',
               animation: 'spin 0.9s linear infinite',
             }}
           />
-          <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--vy-text-secondary, #9E9B93)' }}>
+          <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--vy-text-secondary)' }}>
             Verifying Super Admin Mission Control...
           </div>
         </div>
@@ -1236,7 +1256,7 @@ export default function App() {
 
     if (!isAdminInspectionMode) {
       return (
-        <div className="app-container">
+        <div className="app-container vy-admin-shell" data-vy-theme-scope="admin">
           <SuperAdminSidebar
             activePillar={adminActivePillar}
             setActivePillar={setAdminActivePillar}
@@ -1262,9 +1282,9 @@ export default function App() {
             {sessionNotice && (
               <div
                 style={{
-                  background: 'rgba(218, 174, 98, 0.14)',
-                  borderBottom: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
-                  color: 'var(--vy-text-primary, #F4F1EA)',
+                  background: 'var(--vy-accent-soft)',
+                  borderBottom: '1px solid var(--vy-border-accent, var(--vy-border-accent))',
+                  color: 'var(--vy-text-primary)',
                   padding: '10px 24px',
                   fontSize: '0.82rem',
                   display: 'flex',
@@ -1301,8 +1321,8 @@ export default function App() {
                       ? 'linear-gradient(90deg, #DC2626 0%, #991B1B 100%)'
                       : globalAnnouncement.severity === 'WARNING'
                       ? 'linear-gradient(90deg, #D97706 0%, #B45309 100%)'
-                      : 'linear-gradient(90deg, #DAAE62 0%, #B88E3E 100%)',
-                  color: '#FFFFFF',
+                      : 'linear-gradient(90deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
+                  color: 'var(--vy-text-primary)',
                   padding: '10px 24px',
                   fontSize: '0.82rem',
                   fontWeight: '700',
@@ -1321,7 +1341,7 @@ export default function App() {
                   style={{
                     background: 'rgba(0,0,0,0.25)',
                     border: 'none',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     borderRadius: '4px',
                     padding: '2px 8px',
                     cursor: 'pointer',
@@ -1380,7 +1400,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-active-theme={activeTheme}>
       {/* Responsive Multi-Tenant Navigation Sidebar */}
       <Sidebar
         workspaces={workspaces}
@@ -1395,7 +1415,10 @@ export default function App() {
         operatingMode={operatingMode}
         onToggleOperatingMode={handleToggleOperatingMode}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          setActiveTab(tab);
+          setMobileSidebarOpen(false);
+        }}
         wallet={wallet}
         onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}
         rolePersona={rolePersona}
@@ -1403,6 +1426,8 @@ export default function App() {
         exchangeRate={exchangeRate}
         onViewLanding={handleViewLanding}
         onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
       {/* Main View Area */}
@@ -1430,18 +1455,33 @@ export default function App() {
           onToggleCurrency={(c) => setCurrency(c)}
           rolePersona={rolePersona}
           onChangeRolePersona={handleChangeRolePersona}
-          onNavigateTab={(tab) => setActiveTab(tab)}
+          onNavigateTab={(tab) => {
+            setActiveTab(tab);
+            setMobileSidebarOpen(false);
+          }}
           onOpenSanjayaVoiceModal={() => setIsSanjayaOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           activeTab={activeTab}
+          onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)}
+          onThemeChange={handleThemeChange}
+        />
+
+        <HubContextBar
+          activeTab={activeTab}
+          onNavigateTab={(tab) => {
+            setActiveTab(tab);
+            setMobileSidebarOpen(false);
+          }}
+          onOpenSanjaya={() => setIsSanjayaOpen(true)}
+          pulse={workspacePulse}
         />
 
         {sessionNotice && (
           <div
             style={{
-              background: 'rgba(218, 174, 98, 0.14)',
-              borderBottom: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
-              color: 'var(--vy-text-primary, #F4F1EA)',
+              background: 'var(--vy-accent-soft)',
+              borderBottom: '1px solid var(--vy-border-accent, var(--vy-border-accent))',
+              color: 'var(--vy-text-primary)',
               padding: '10px 24px',
               fontSize: '0.82rem',
               display: 'flex',
@@ -1480,8 +1520,8 @@ export default function App() {
                   ? 'linear-gradient(90deg, #DC2626 0%, #991B1B 100%)'
                   : globalAnnouncement.severity === 'WARNING'
                   ? 'linear-gradient(90deg, #D97706 0%, #B45309 100%)'
-                  : 'linear-gradient(90deg, #DAAE62 0%, #0369A1 100%)',
-              color: '#FFFFFF',
+                  : 'linear-gradient(90deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
+              color: 'var(--vy-text-primary)',
               padding: '10px 24px',
               fontSize: '0.82rem',
               fontWeight: '700',
@@ -1500,7 +1540,7 @@ export default function App() {
               style={{
                 background: 'rgba(0,0,0,0.25)',
                 border: 'none',
-                color: '#FFFFFF',
+                color: 'var(--vy-text-primary)',
                 borderRadius: '4px',
                 padding: '2px 8px',
                 cursor: 'pointer',
@@ -1517,7 +1557,7 @@ export default function App() {
           <div style={{
             position: 'sticky',
             top: 0,
-            background: 'linear-gradient(90deg, #B45309 0%, #D97706 50%, #DAAE62 100%)',
+            background: 'linear-gradient(90deg, #B45309 0%, #D97706 50%, var(--vy-accent-primary) 100%)',
             color: '#FFFFFF',
             padding: '10px 24px',
             display: 'flex',
@@ -1551,9 +1591,9 @@ export default function App() {
                 setActiveTab('dashboard');
               }}
               style={{
-                background: '#0F172A',
-                color: '#ECC986',
-                border: '1px solid #ECC986',
+                background: 'var(--vy-bg-surface)',
+                color: 'var(--vy-accent-hi)',
+                border: '1px solid var(--vy-accent-hi)',
                 borderRadius: '8px',
                 padding: '6px 14px',
                 fontWeight: '700',
@@ -1582,7 +1622,7 @@ export default function App() {
               onToggleOperatingMode={handleToggleOperatingMode}
               onUpdateActiveWorkspace={(updatedWs) => {
                 setActiveWorkspace(updatedWs);
-                authStorage.setActiveWorkspace(updatedWs);
+                authStorage.setActiveWorkspace(updatedWs, 'admin');
                 if (updatedWs.operatingMode) {
                   setOperatingMode(updatedWs.operatingMode);
                 }
@@ -1590,6 +1630,7 @@ export default function App() {
               onOpenPlanModal={() => setIsModeModalOpen(true)}
               currency={currency}
               exchangeRate={exchangeRate}
+              workspacePulse={workspacePulse}
             />
           ) : rolePersona === 'superadmin' ? (
             <SuperAdminDashboard
@@ -1617,7 +1658,7 @@ export default function App() {
               onToggleOperatingMode={handleToggleOperatingMode}
               onUpdateActiveWorkspace={(updatedWs) => {
                 setActiveWorkspace(updatedWs);
-                authStorage.setActiveWorkspace(updatedWs);
+                authStorage.setActiveWorkspace(updatedWs, 'client');
                 if (updatedWs.operatingMode) {
                   setOperatingMode(updatedWs.operatingMode);
                 }
@@ -1625,6 +1666,7 @@ export default function App() {
               onOpenPlanModal={() => setIsModeModalOpen(true)}
               currency={currency}
               exchangeRate={exchangeRate}
+              workspacePulse={workspacePulse}
             />
           )
         )}
@@ -1664,12 +1706,13 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'playbooks' && (
+        {(activeTab === 'playbooks' || activeTab === 'reviews') && (
           <RevenuePlaybooksStudio
             activeWorkspace={activeWorkspace}
             socket={socket}
             currency={currency}
             exchangeRate={exchangeRate}
+            initialSubTab={activeTab === 'reviews' ? 'reviews' : 'playbooks'}
           />
         )}
 
@@ -1698,7 +1741,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'settings' && (
+        {(activeTab === 'settings' || activeTab === 'wallet' || activeTab === 'brand_kit') && (
           <SettingsWalletView
             activeWorkspace={activeWorkspace}
             onUpdateWorkspace={handleUpdateWorkspace}
@@ -1713,7 +1756,7 @@ export default function App() {
             currency={currency}
             exchangeRate={exchangeRate}
             onNavigateTab={(tab) => setActiveTab(tab)}
-            initialSubTab="wallet"
+            initialSubTab={activeTab === 'brand_kit' ? 'brand_kit' : 'wallet'}
           />
         )}
 
@@ -1894,6 +1937,7 @@ export default function App() {
           authStorage.setActiveWsId(ws._id, isAdminPath ? 'admin' : 'client');
         }}
         onViewLanding={handleViewLanding}
+        onThemeChange={handleThemeChange}
       />
 
       {appToast?.message && (
@@ -1910,9 +1954,9 @@ export default function App() {
                 ? 'rgba(229, 72, 77, 0.96)'
                 : appToast.type === 'success'
                 ? 'rgba(34, 197, 139, 0.96)'
-                : 'rgba(17, 17, 20, 0.96)',
-            color: appToast.type === 'info' ? 'var(--vy-text-primary, #F4F1EA)' : '#09090B',
-            border: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
+                : 'var(--vy-bg-glass)',
+            color: appToast.type === 'info' ? 'var(--vy-text-primary)' : 'var(--vy-bg-canvas)',
+            border: '1px solid var(--vy-border-accent, var(--vy-border-accent))',
             borderRadius: '10px',
             padding: '10px 18px',
             fontSize: '0.84rem',

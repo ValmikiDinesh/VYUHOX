@@ -45,7 +45,7 @@ export default function SolutionsPage({
       id: 'saas',
       icon: Briefcase,
       badge: 'B2B SAAS & SCALE-UPS',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       title: 'Accelerate High-ACV Enterprise Pipeline',
       challenge: 'Long sales cycles, fragmented SDR outreach tools, and inconsistent demo qualification lead to high CAC and pipeline stagnation.',
       blueprint: [
@@ -65,7 +65,7 @@ export default function SolutionsPage({
       id: 'agencies',
       icon: Layers,
       badge: 'GROWTH & PERFORMANCE AGENCIES',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       title: 'Run 10x More Client Accounts Without Hiring Army of Juniors',
       challenge: 'Managing 20+ client ad accounts manually results in staff burnout, missed ad fatigue signals, and high operational overhead.',
       blueprint: [
@@ -105,7 +105,7 @@ export default function SolutionsPage({
       id: 'd2c',
       icon: ShoppingBag,
       badge: 'D2C & ECOMMERCE',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
       title: 'High-Velocity Creative Testing & Abandoned Cart Recovery',
       challenge: 'Rapid ad fatigue on Meta/TikTok coupled with high cart abandonment eats into gross margins.',
       blueprint: [
@@ -158,7 +158,7 @@ export default function SolutionsPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -173,14 +173,14 @@ export default function SolutionsPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             Autonomous Playbooks for{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -189,7 +189,7 @@ export default function SolutionsPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
             Whether scaling a B2B SaaS ARR engine, managing 30 agency client ad accounts, or running clinic patient intake, VYUHOX deploys a dedicated autonomous team.
           </p>
 
@@ -202,9 +202,9 @@ export default function SolutionsPage({
                   key={p.id}
                   onClick={() => setActiveVertical(p.id)}
                   style={{
-                    background: active ? '#9A7230' : 'rgba(255, 255, 255, 0.05)',
-                    border: active ? '1px solid #ECC986' : '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#FFFFFF',
+                    background: active ? 'var(--vy-accent-deep)' : 'var(--vy-bg-subtle)',
+                    border: active ? '1px solid var(--vy-accent-hi)' : '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     padding: '8px 16px',
                     borderRadius: '8px',
                     fontSize: '0.875rem',
@@ -228,10 +228,10 @@ export default function SolutionsPage({
             <Badge variant="gold" size="sm">
               {currentPlaybook.badge}
             </Badge>
-            <span style={{ fontSize: '0.8125rem', color: '#64748B' }}>Verified Production Playbook</span>
+            <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-tertiary)' }}>Verified Production Playbook</span>
           </div>
 
-          <h2 style={{ fontSize: '1.875rem', fontWeight: '800', color: '#FFFFFF', margin: '0 0 16px 0' }}>
+          <h2 style={{ fontSize: '1.875rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '0 0 16px 0' }}>
             {currentPlaybook.title}
           </h2>
 
@@ -253,7 +253,7 @@ export default function SolutionsPage({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '32px', marginBottom: '32px' }}>
             {/* Step-by-Step Blueprint */}
             <div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
                 Autonomous Execution Flow:
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -264,8 +264,8 @@ export default function SolutionsPage({
                         width: '24px',
                         height: '24px',
                         borderRadius: '50%',
-                        background: 'rgba(218, 174, 98, 0.2)',
-                        color: '#ECC986',
+                        background: 'var(--vy-accent-soft)',
+                        color: 'var(--vy-accent-hi)',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         display: 'flex',
@@ -277,7 +277,7 @@ export default function SolutionsPage({
                     >
                       {sIdx + 1}
                     </div>
-                    <span style={{ fontSize: '0.875rem', color: '#CBD5E1', lineHeight: 1.6 }}>
+                    <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6 }}>
                       {step}
                     </span>
                   </div>
@@ -288,7 +288,7 @@ export default function SolutionsPage({
             {/* Metrics & Deployed Team */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '16px' }}>
+                <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
                   Quantified Production Lift:
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -296,13 +296,13 @@ export default function SolutionsPage({
                     <div
                       key={mIdx}
                       style={{
-                        background: '#06080D',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        background: 'var(--vy-bg-canvas)',
+                        border: '1px solid var(--vy-border-subtle)',
                         borderRadius: '8px',
                         padding: '16px',
                       }}
                     >
-                      <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>{m.label}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>{m.label}</div>
                       <div style={{ fontSize: '1.35rem', fontWeight: '800', color: '#34D399', marginTop: '4px' }}>
                         {m.value}
                       </div>
@@ -312,7 +312,7 @@ export default function SolutionsPage({
               </div>
 
               <div>
-                <span style={{ fontSize: '0.8125rem', color: '#94A3B8' }}>Primary AI Executives Deployed:</span>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)' }}>Primary AI Executives Deployed:</span>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                   {currentPlaybook.executives.map((ex, eIdx) => (
                     <Badge key={eIdx} variant="gold" size="sm">
@@ -334,9 +334,9 @@ export default function SolutionsPage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -352,13 +352,13 @@ export default function SolutionsPage({
               <Badge variant="amber" size="sm" style={{ marginBottom: '12px' }}>
                 SPAM AUDIT
               </Badge>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '8px' }}>
                 Cold Email Spam Word Checker
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5, marginBottom: '20px' }}>
                 Scan your outbound email pitch against 120+ trigger words, spam patterns, and spam-trap triggers before hitting send.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: 'var(--vy-accent-hi)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open Free Spam Checker <ArrowRight size={14} />
               </span>
             </SurfaceCard>
@@ -367,13 +367,13 @@ export default function SolutionsPage({
               <Badge variant="gold" size="sm" style={{ marginBottom: '12px' }}>
                 MARKET SIZING
               </Badge>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '8px' }}>
                 B2B ICP Persona Calculator
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5, marginBottom: '20px' }}>
                 Calculate your Total Addressable Market (TAM), target ACV conversion velocity, and outbound quota models.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: 'var(--vy-accent-hi)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open ICP Calculator <ArrowRight size={14} />
               </span>
             </SurfaceCard>
@@ -382,13 +382,13 @@ export default function SolutionsPage({
               <Badge variant="emerald" size="sm" style={{ marginBottom: '12px' }}>
                 DELIVERABILITY
               </Badge>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '8px' }}>
                 DNS & MX Deliverability Tester
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.5, marginBottom: '20px' }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5, marginBottom: '20px' }}>
                 Verify SPF, DKIM, and DMARC record alignments to ensure outbound emails never land in recipient junk folders.
               </p>
-              <span style={{ fontSize: '0.8125rem', color: '#ECC986', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span style={{ fontSize: '0.8125rem', color: 'var(--vy-accent-hi)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
                 Open DNS Tester <ArrowRight size={14} />
               </span>
             </SurfaceCard>
@@ -399,10 +399,10 @@ export default function SolutionsPage({
       {/* Bottom Conversion */}
       <section style={{ padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Ready to test an autonomous playbook?
           </h2>
-          <p style={{ fontSize: '1rem', color: '#94A3B8', marginBottom: '32px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', marginBottom: '32px' }}>
             Deploy your dedicated multi-agent team in minutes.
           </p>
           <Button variant="primary" size="lg" iconRight={ArrowRight} onClick={() => handleAuth('signup')}>

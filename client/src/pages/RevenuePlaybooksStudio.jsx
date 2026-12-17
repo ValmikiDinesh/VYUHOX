@@ -40,6 +40,7 @@ export default function RevenuePlaybooksStudio({
   socket,
   currency = 'USD',
   exchangeRate = null,
+  initialSubTab = 'playbooks',
 }) {
   const wsId = activeWorkspace?._id;
   const isIndia = activeWorkspace?.billingRegion === 'IN' || currency === 'INR';
@@ -47,7 +48,13 @@ export default function RevenuePlaybooksStudio({
   const currencySymbol = isIndia ? '₹' : '$';
 
   // Navigation tab
-  const [activeTab, setActiveTab] = useState('playbooks'); // 'playbooks' | 'quotes' | 'logs' | 'reviews'
+  const [activeTab, setActiveTab] = useState(initialSubTab || 'playbooks'); // 'playbooks' | 'quotes' | 'logs' | 'reviews'
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveTab(initialSubTab);
+    }
+  }, [initialSubTab]);
 
   // Data states
   const [config, setConfig] = useState(null);
@@ -401,20 +408,20 @@ export default function RevenuePlaybooksStudio({
             bottom: '28px',
             right: '28px',
             zIndex: 1000,
-            background: 'var(--vy-bg-surface, #111114)',
-            border: '1px solid var(--vy-accent-gold, #DAAE62)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-accent-gold)',
             borderRadius: '10px',
             padding: '12px 18px',
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            boxShadow: '0 12px 36px rgba(0,0,0,0.8), 0 0 20px rgba(218, 174, 98, 0.25)',
+            boxShadow: '0 12px 36px rgba(0,0,0,0.8), 0 0 20px var(--vy-border-accent)',
             color: SOVEREIGN_TOKENS.textPrimary,
             fontSize: '0.85rem',
             fontWeight: 600,
           }}
         >
-          {renderSafeIcon(CheckCircle2, { size: 16, color: '#DAAE62' })}
+          {renderSafeIcon(CheckCircle2, { size: 16, color: 'var(--vy-accent-primary)' })}
           <span>{toastMessage}</span>
         </div>
       )}
@@ -429,7 +436,7 @@ export default function RevenuePlaybooksStudio({
           gap: '16px',
           marginBottom: '24px',
           paddingBottom: '20px',
-          borderBottom: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+          borderBottom: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
         }}
       >
         <div>
@@ -439,9 +446,9 @@ export default function RevenuePlaybooksStudio({
                 fontSize: '0.72rem',
                 padding: '3px 9px',
                 borderRadius: '6px',
-                background: 'rgba(218, 174, 98, 0.12)',
-                border: '1px solid rgba(218, 174, 98, 0.35)',
-                color: 'var(--vy-accent-gold, #DAAE62)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
+                color: 'var(--vy-accent-gold)',
                 fontWeight: 700,
                 letterSpacing: '0.05em',
                 textTransform: 'uppercase',
@@ -454,9 +461,9 @@ export default function RevenuePlaybooksStudio({
                 fontSize: '0.72rem',
                 padding: '3px 9px',
                 borderRadius: '6px',
-                background: isIndia ? 'rgba(34, 197, 139, 0.1)' : 'rgba(218, 174, 98, 0.1)',
-                border: isIndia ? '1px solid rgba(34, 197, 139, 0.3)' : '1px solid rgba(218, 174, 98, 0.3)',
-                color: isIndia ? '#22C58B' : '#ECC986',
+                background: isIndia ? 'rgba(34, 197, 139, 0.1)' : 'var(--vy-accent-soft)',
+                border: isIndia ? '1px solid rgba(34, 197, 139, 0.3)' : '1px solid var(--vy-border-accent)',
+                color: isIndia ? '#22C58B' : 'var(--vy-accent-hi)',
                 fontWeight: 700,
               }}
             >
@@ -471,12 +478,12 @@ export default function RevenuePlaybooksStudio({
               fontWeight: 800,
               margin: 0,
               letterSpacing: '-0.02em',
-              color: 'var(--vy-text-primary, #F4F1EA)',
+              color: 'var(--vy-text-primary)',
             }}
           >
             Autonomous Revenue Playbooks &amp; Regional Quotes
           </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--vy-text-secondary)' }}>
             Self-driving conversion engines, SLA speed-to-lead, automated quote recovery, and verified authority bridge.
           </p>
         </div>
@@ -495,19 +502,19 @@ export default function RevenuePlaybooksStudio({
               padding: '8px 14px',
               borderRadius: '8px',
               border: config?.killSwitchActive
-                ? '1px solid var(--vy-status-kill, #E5484D)'
-                : '1px solid rgba(244, 241, 234, 0.15)',
+                ? '1px solid var(--vy-status-kill)'
+                : '1px solid var(--vy-border-strong)',
               background: config?.killSwitchActive
                 ? 'rgba(229, 72, 77, 0.18)'
-                : 'var(--vy-bg-surface, #111114)',
-              color: config?.killSwitchActive ? '#E5484D' : 'var(--vy-text-secondary, #A1A1AA)',
+                : 'var(--vy-bg-surface)',
+              color: config?.killSwitchActive ? '#E5484D' : 'var(--vy-text-secondary)',
               fontWeight: 700,
               fontSize: '0.8rem',
               cursor: 'pointer',
               transition: 'all 0.18s ease',
             }}
           >
-            {renderSafeIcon(ShieldAlert, { size: 16, color: config?.killSwitchActive ? '#E5484D' : '#A1A1AA' })}
+            {renderSafeIcon(ShieldAlert, { size: 16, color: config?.killSwitchActive ? '#E5484D' : 'var(--vy-text-secondary)' })}
             <span>{config?.killSwitchActive ? 'KILL SWITCH ENGAGED' : 'Kill Switch Standby'}</span>
           </button>
 
@@ -522,13 +529,13 @@ export default function RevenuePlaybooksStudio({
               padding: '8px 16px',
               borderRadius: '8px',
               border: 'none',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-              color: '#09090B',
+              background: 'var(--vy-cta-gradient)',
+              color: 'var(--vy-on-accent)',
               fontWeight: 700,
               fontSize: '0.825rem',
               cursor: runningSweeps || config?.killSwitchActive ? 'not-allowed' : 'pointer',
               opacity: runningSweeps || config?.killSwitchActive ? 0.6 : 1,
-              boxShadow: '0 4px 18px rgba(218, 174, 98, 0.28)',
+              boxShadow: '0 4px 18px var(--vy-border-accent)',
             }}
           >
             {renderSafeIcon(RefreshCw, { size: 14, className: runningSweeps ? 'spin-animation' : '' })}
@@ -558,7 +565,7 @@ export default function RevenuePlaybooksStudio({
               <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#E5484D' }}>
                 AUTONOMOUS OUTBOUND SYSTEM HALTED
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
                 Emergency kill switch is ACTIVE. All speed-to-lead, missed-call text-backs, quote follow-ups, and receptionist bookings are suppressed.
               </div>
             </div>
@@ -608,8 +615,8 @@ export default function RevenuePlaybooksStudio({
             {/* 1. Speed to Lead */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -625,20 +632,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(Zap, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(Zap, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Speed to Lead
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         Sub-15m first touch SLA
                       </div>
                     </div>
@@ -648,15 +655,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.speedToLead?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('speedToLead', config?.speedToLead?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Instantly drafts personalized executive outreach via SMS or WhatsApp the second a lead arrives. Grounded in Business Brain value propositions.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>SLA Threshold: 15 minutes</span>
                   <span>Channel: {config?.speedToLead?.preferredChannel || 'WHATSAPP'}</span>
                 </div>
@@ -666,22 +673,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.speedToLead?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('speedToLead', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -697,8 +704,8 @@ export default function RevenuePlaybooksStudio({
             {/* 2. Missed-Call Text-Back */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -714,20 +721,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(PhoneCall, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(PhoneCall, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Missed-Call Text-Back
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         Instant SMS rescue on lost calls
                       </div>
                     </div>
@@ -737,15 +744,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.missedCallTextBack?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('missedCallTextBack', config?.missedCallTextBack?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Immediately engages inbound callers who didn't connect, saving prospective clients from turning to competitors.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>Delay: {config?.missedCallTextBack?.delaySeconds || 30} seconds</span>
                   <span>Channel: {config?.missedCallTextBack?.channel || 'SMS'}</span>
                 </div>
@@ -755,22 +762,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.missedCallTextBack?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('missedCallTextBack', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -786,8 +793,8 @@ export default function RevenuePlaybooksStudio({
             {/* 3. Due Quote Follow-Up */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -803,20 +810,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(DollarSign, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(DollarSign, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Due Quote Follow-Up
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         Staggered cadence on open quotes
                       </div>
                     </div>
@@ -826,15 +833,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.quoteFollowUp?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('quoteFollowUp', config?.quoteFollowUp?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Monitors unpaid quotes. Follows up on Day 2, Day 5, and Day 10 with direct payment link and closes gracefully if expired.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>Max Follow-Ups: {config?.quoteFollowUp?.maxFollowUps || 3}</span>
                   <span>Interval: {config?.quoteFollowUp?.followUpIntervalDays || 2} days</span>
                 </div>
@@ -844,22 +851,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.quoteFollowUp?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('quoteFollowUp', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -875,8 +882,8 @@ export default function RevenuePlaybooksStudio({
             {/* 4. Customer Re-Engagement */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -892,20 +899,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(RefreshCw, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(RefreshCw, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Customer Re-Engagement
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         30+ day dormant reactivation
                       </div>
                     </div>
@@ -915,15 +922,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.customerReEngagement?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('customerReEngagement', config?.customerReEngagement?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Scans pipeline for leads with zero activity in 30+ days. Dispatches thoughtful executive check-ins to reignite conversations.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>Inactivity Threshold: {config?.customerReEngagement?.inactivityDaysThreshold || 30} days</span>
                   <span>Batch Size: {config?.customerReEngagement?.batchSize || 10}</span>
                 </div>
@@ -933,22 +940,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.customerReEngagement?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('customerReEngagement', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -964,8 +971,8 @@ export default function RevenuePlaybooksStudio({
             {/* 5. Verified Review Automation */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -981,20 +988,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(Star, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(Star, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Review &amp; Authority Automation
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         Post-payment testimonial collection
                       </div>
                     </div>
@@ -1004,15 +1011,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.reviewAutomation?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('reviewAutomation', config?.reviewAutomation?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Automatically requests reviews from clients upon quote payment. Embeds reviews into live website schema for Google Local Pack boost.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>Min Rating to Publish: {config?.reviewAutomation?.minRatingToPublish || 4} Stars</span>
                   <span>Sync: Auto JSON-LD</span>
                 </div>
@@ -1022,22 +1029,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.reviewAutomation?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('reviewAutomation', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -1053,8 +1060,8 @@ export default function RevenuePlaybooksStudio({
             {/* 6. Inbound Voice Receptionist */}
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '14px',
                 padding: '22px',
                 display: 'flex',
@@ -1070,20 +1077,20 @@ export default function RevenuePlaybooksStudio({
                         width: '36px',
                         height: '36px',
                         borderRadius: '10px',
-                        background: 'rgba(218, 174, 98, 0.12)',
-                        border: '1px solid rgba(218, 174, 98, 0.35)',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      {renderSafeIcon(Bot, { size: 18, color: '#ECC986' })}
+                      {renderSafeIcon(Bot, { size: 18, color: 'var(--vy-accent-hi)' })}
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                         Inbound Voice Receptionist
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         Maya 24/7 autonomous phone triage
                       </div>
                     </div>
@@ -1093,15 +1100,15 @@ export default function RevenuePlaybooksStudio({
                     type="checkbox"
                     checked={config?.inboundVoiceReceptionist?.enabled ?? true}
                     onChange={() => handleTogglePlaybook('inboundVoiceReceptionist', config?.inboundVoiceReceptionist?.enabled ?? true)}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#DAAE62' }}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--vy-accent-primary)' }}
                   />
                 </div>
 
-                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
                   Answers inbound phone calls 24/7, answers caller inquiries via Business Brain, detects scheduling intents, and atomically reserves calendar slots.
                 </p>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--vy-text-muted)' }}>
                   <span>Voice: Maya (Warm Executive)</span>
                   <span>Auto-Book: Enabled</span>
                 </div>
@@ -1111,22 +1118,22 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   marginTop: '16px',
                   paddingTop: '12px',
-                  borderTop: '1px solid rgba(244, 241, 234, 0.06)',
+                  borderTop: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy Level:</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Autonomy Level:</span>
                 <select
                   value={config?.inboundVoiceReceptionist?.autonomyLevel || 'L4'}
                   onChange={(e) => handleUpdateAutonomy('inboundVoiceReceptionist', e.target.value)}
                   style={{
                     padding: '4px 8px',
                     fontSize: '0.75rem',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    color: 'var(--vy-accent-gold, #DAAE62)',
-                    border: '1px solid rgba(218, 174, 98, 0.3)',
+                    background: 'var(--vy-bg-input)',
+                    color: 'var(--vy-accent-gold)',
+                    border: '1px solid var(--vy-border-accent)',
                     borderRadius: '6px',
                   }}
                 >
@@ -1149,10 +1156,10 @@ export default function RevenuePlaybooksStudio({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 Active Regional Quotes ({displayCurrency})
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                 {isIndia ? 'Enforcing INR ₹ with 18% GST and Razorpay gateway' : 'Enforcing USD $ with Stripe Global gateway'}
               </div>
             </div>
@@ -1166,8 +1173,8 @@ export default function RevenuePlaybooksStudio({
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                color: '#09090B',
+                background: 'var(--vy-cta-gradient)',
+                color: 'var(--vy-on-accent)',
                 fontWeight: 700,
                 fontSize: '0.825rem',
                 cursor: 'pointer',
@@ -1181,8 +1188,8 @@ export default function RevenuePlaybooksStudio({
           {/* Quotes Table */}
           <div
             style={{
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
               borderRadius: '12px',
               overflow: 'hidden',
             }}
@@ -1190,19 +1197,19 @@ export default function RevenuePlaybooksStudio({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(244, 241, 234, 0.08)', background: 'rgba(244, 241, 234, 0.02)' }}>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>QUOTE #</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>TITLE &amp; CLIENT</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>TOTAL AMOUNT</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>STATUS</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>PAYMENT LINK</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700, textAlign: 'right' }}>ACTIONS</th>
+                  <tr style={{ borderBottom: '1px solid var(--vy-border-subtle)', background: 'var(--vy-bg-subtle)' }}>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>QUOTE #</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>TITLE &amp; CLIENT</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>TOTAL AMOUNT</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>STATUS</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>PAYMENT LINK</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700, textAlign: 'right' }}>ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody>
                   {quotes.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted, #63636E)', fontSize: '0.85rem' }}>
+                      <td colSpan={6} style={{ padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted)', fontSize: '0.85rem' }}>
                         No regional quotes issued yet. Click "Create Regional Quote" above to dispatch your first proposal.
                       </td>
                     </tr>
@@ -1215,25 +1222,25 @@ export default function RevenuePlaybooksStudio({
                         <tr
                           key={q._id}
                           style={{
-                            borderBottom: '1px solid rgba(244, 241, 234, 0.05)',
+                            borderBottom: '1px solid var(--vy-bg-subtle)',
                             transition: 'background 0.15s ease',
                           }}
                         >
-                          <td style={{ padding: '14px 16px', fontSize: '0.8rem', fontFamily: 'var(--font-mono, monospace)', color: 'var(--vy-accent-gold, #DAAE62)' }}>
+                          <td style={{ padding: '14px 16px', fontSize: '0.8rem', fontFamily: 'var(--font-mono, monospace)', color: 'var(--vy-accent-gold)' }}>
                             {q.quoteNumber}
                           </td>
                           <td style={{ padding: '14px 16px' }}>
-                            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--vy-text-primary)' }}>
                               {q.title}
                             </div>
-                            <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                               {q.clientName} {q.clientEmail ? `• ${q.clientEmail}` : ''}
                             </div>
                           </td>
-                          <td style={{ padding: '14px 16px', fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                          <td style={{ padding: '14px 16px', fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                             {currencySymbol}{q.totalAmount?.toLocaleString()}
                             {q.taxAmount > 0 && (
-                              <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted, #63636E)', marginLeft: '4px' }}>
+                              <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted)', marginLeft: '4px' }}>
                                 (incl. {currencySymbol}{q.taxAmount?.toLocaleString()} GST)
                               </span>
                             )}
@@ -1248,18 +1255,18 @@ export default function RevenuePlaybooksStudio({
                                 background: isPaid
                                   ? 'rgba(34, 197, 139, 0.12)'
                                   : isSent
-                                  ? 'rgba(218, 174, 98, 0.12)'
-                                  : 'rgba(244, 241, 234, 0.08)',
+                                  ? 'var(--vy-accent-soft)'
+                                  : 'var(--vy-border-subtle)',
                                 color: isPaid
                                   ? '#22C58B'
                                   : isSent
-                                  ? '#ECC986'
-                                  : 'var(--vy-text-secondary, #A1A1AA)',
+                                  ? 'var(--vy-accent-hi)'
+                                  : 'var(--vy-text-secondary)',
                                 border: isPaid
                                   ? '1px solid rgba(34, 197, 139, 0.3)'
                                   : isSent
-                                  ? '1px solid rgba(218, 174, 98, 0.3)'
-                                  : '1px solid rgba(244, 241, 234, 0.15)',
+                                  ? '1px solid var(--vy-border-accent)'
+                                  : '1px solid var(--vy-border-strong)',
                               }}
                             >
                               {q.status}
@@ -1275,7 +1282,7 @@ export default function RevenuePlaybooksStudio({
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: '4px',
-                                  color: 'var(--vy-accent-gold, #DAAE62)',
+                                  color: 'var(--vy-accent-gold)',
                                   textDecoration: 'none',
                                 }}
                               >
@@ -1283,7 +1290,7 @@ export default function RevenuePlaybooksStudio({
                                 {renderSafeIcon(ExternalLink, { size: 12 })}
                               </a>
                             ) : (
-                              <span style={{ color: 'var(--vy-text-muted, #63636E)' }}>None</span>
+                              <span style={{ color: 'var(--vy-text-muted)' }}>None</span>
                             )}
                           </td>
                           <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -1295,9 +1302,9 @@ export default function RevenuePlaybooksStudio({
                                   style={{
                                     padding: '5px 10px',
                                     borderRadius: '6px',
-                                    background: 'rgba(218, 174, 98, 0.12)',
-                                    border: '1px solid rgba(218, 174, 98, 0.35)',
-                                    color: 'var(--vy-accent-gold, #DAAE62)',
+                                    background: 'var(--vy-accent-soft)',
+                                    border: '1px solid var(--vy-border-accent)',
+                                    color: 'var(--vy-accent-gold)',
                                     fontSize: '0.75rem',
                                     fontWeight: 700,
                                     cursor: 'pointer',
@@ -1349,10 +1356,10 @@ export default function RevenuePlaybooksStudio({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 Autonomous Execution Audit Log
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                 Inspect AI-drafted messages, approvals, DNC blocks, and LLM telemetry.
               </div>
             </div>
@@ -1370,14 +1377,14 @@ export default function RevenuePlaybooksStudio({
                     fontSize: '0.75rem',
                     fontWeight: 600,
                     border: logFilterStatus === status
-                      ? '1px solid var(--vy-accent-gold, #DAAE62)'
-                      : '1px solid rgba(244, 241, 234, 0.08)',
+                      ? '1px solid var(--vy-accent-gold)'
+                      : '1px solid var(--vy-border-subtle)',
                     background: logFilterStatus === status
-                      ? 'rgba(218, 174, 98, 0.14)'
-                      : 'var(--vy-bg-surface, #111114)',
+                      ? 'var(--vy-accent-soft)'
+                      : 'var(--vy-bg-surface)',
                     color: logFilterStatus === status
-                      ? '#ECC986'
-                      : 'var(--vy-text-secondary, #A1A1AA)',
+                      ? 'var(--vy-accent-hi)'
+                      : 'var(--vy-text-secondary)',
                     cursor: 'pointer',
                   }}
                 >
@@ -1390,8 +1397,8 @@ export default function RevenuePlaybooksStudio({
           {/* Logs Table */}
           <div
             style={{
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
               borderRadius: '12px',
               overflow: 'hidden',
             }}
@@ -1399,19 +1406,19 @@ export default function RevenuePlaybooksStudio({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(244, 241, 234, 0.08)', background: 'rgba(244, 241, 234, 0.02)' }}>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>TIMESTAMP</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>PLAYBOOK</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>TARGET / RECIPIENT</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>STATUS</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700 }}>CONTENT PREVIEW</th>
-                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 700, textAlign: 'right' }}>ACTION</th>
+                  <tr style={{ borderBottom: '1px solid var(--vy-border-subtle)', background: 'var(--vy-bg-subtle)' }}>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>TIMESTAMP</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>PLAYBOOK</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>TARGET / RECIPIENT</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>STATUS</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700 }}>CONTENT PREVIEW</th>
+                    <th style={{ padding: '12px 16px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 700, textAlign: 'right' }}>ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
                   {logs.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted, #63636E)', fontSize: '0.85rem' }}>
+                      <td colSpan={6} style={{ padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted)', fontSize: '0.85rem' }}>
                         No execution logs matching current filter.
                       </td>
                     </tr>
@@ -1425,22 +1432,22 @@ export default function RevenuePlaybooksStudio({
                         <tr
                           key={log._id}
                           style={{
-                            borderBottom: '1px solid rgba(244, 241, 234, 0.05)',
+                            borderBottom: '1px solid var(--vy-bg-subtle)',
                             transition: 'background 0.15s ease',
                           }}
                         >
-                          <td style={{ padding: '14px 16px', fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '14px 16px', fontSize: '0.75rem', color: 'var(--vy-text-muted)', whiteSpace: 'nowrap' }}>
                             {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                           </td>
                           <td style={{ padding: '14px 16px' }}>
-                            <div style={{ fontSize: '0.825rem', fontWeight: 700, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                            <div style={{ fontSize: '0.825rem', fontWeight: 700, color: 'var(--vy-text-primary)' }}>
                               {log.playbookKey}
                             </div>
-                            <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-gold, #DAAE62)' }}>
+                            <div style={{ fontSize: '0.7rem', color: 'var(--vy-accent-gold)' }}>
                               {log.autonomyLevel} • {log.channel}
                             </div>
                           </td>
-                          <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                          <td style={{ padding: '14px 16px', fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                             {log.leadId?.name || log.recipientPhone || log.recipientEmail || 'Inbound Caller'}
                           </td>
                           <td style={{ padding: '14px 16px' }}>
@@ -1466,7 +1473,7 @@ export default function RevenuePlaybooksStudio({
                               {log.status}
                             </span>
                           </td>
-                          <td style={{ padding: '14px 16px', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '14px 16px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {log.generatedContent?.body || log.blockReason || '—'}
                           </td>
                           <td style={{ padding: '14px 16px', textAlign: 'right' }}>
@@ -1478,8 +1485,8 @@ export default function RevenuePlaybooksStudio({
                                   style={{
                                     padding: '5px 10px',
                                     borderRadius: '6px',
-                                    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                                    color: '#09090B',
+                                    background: 'var(--vy-cta-gradient)',
+                                    color: 'var(--vy-on-accent)',
                                     fontWeight: 700,
                                     fontSize: '0.75rem',
                                     border: 'none',
@@ -1495,9 +1502,9 @@ export default function RevenuePlaybooksStudio({
                                 style={{
                                   padding: '5px 8px',
                                   borderRadius: '6px',
-                                  background: 'rgba(244, 241, 234, 0.05)',
-                                  border: '1px solid rgba(244, 241, 234, 0.12)',
-                                  color: 'var(--vy-text-secondary, #A1A1AA)',
+                                  background: 'var(--vy-bg-subtle)',
+                                  border: '1px solid var(--vy-border-subtle)',
+                                  color: 'var(--vy-text-secondary)',
                                   fontSize: '0.75rem',
                                   cursor: 'pointer',
                                 }}
@@ -1532,60 +1539,60 @@ export default function RevenuePlaybooksStudio({
           >
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '12px',
                 padding: '20px',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 AVERAGE VERIFIED RATING
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-                <span style={{ fontSize: '2rem', fontWeight: 900, color: '#ECC986', fontFamily: 'var(--font-display, sans-serif)' }}>
+                <span style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--vy-accent-hi)', fontFamily: 'var(--font-display, sans-serif)' }}>
                   {avgRating}
                 </span>
-                <span style={{ fontSize: '0.9rem', color: '#DAAE62' }}>★★★★★</span>
+                <span style={{ fontSize: '0.9rem', color: 'var(--vy-accent-primary)' }}>★★★★★</span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted)', marginTop: '4px' }}>
                 Based on {reviews.length} authentic client reviews
               </div>
             </SpotlightCard>
 
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '12px',
                 padding: '20px',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 VERIFIED TRANSACTION VOLUME
               </div>
-              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 {currencySymbol}{totalVerifiedVolume.toLocaleString()}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted)', marginTop: '4px' }}>
                 100% verified against paid quotes
               </div>
             </SpotlightCard>
 
             <SpotlightCard
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                 borderRadius: '12px',
                 padding: '20px',
               }}
             >
-              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '6px' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 SEO LOCAL PACK AUTHORITY BOOST
               </div>
               <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#22C58B' }}>
                 +{Math.min(reviews.length * 12, 100)}%
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted)', marginTop: '4px' }}>
                 Google Rich Snippets Schema generated
               </div>
             </SpotlightCard>
@@ -1594,16 +1601,16 @@ export default function RevenuePlaybooksStudio({
           {/* Schema Snippet Card */}
           <div
             style={{
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid rgba(218, 174, 98, 0.3)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-accent)',
               borderRadius: '12px',
               padding: '20px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {renderSafeIcon(Star, { size: 16, color: '#DAAE62' })}
-                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                {renderSafeIcon(Star, { size: 16, color: 'var(--vy-accent-primary)' })}
+                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                   Google Local Authority AggregateRating Schema (JSON-LD)
                 </span>
               </div>
@@ -1616,9 +1623,9 @@ export default function RevenuePlaybooksStudio({
                   gap: '6px',
                   padding: '6px 12px',
                   borderRadius: '6px',
-                  background: 'rgba(218, 174, 98, 0.12)',
-                  border: '1px solid rgba(218, 174, 98, 0.35)',
-                  color: 'var(--vy-accent-gold, #DAAE62)',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  color: 'var(--vy-accent-gold)',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -1634,9 +1641,9 @@ export default function RevenuePlaybooksStudio({
                 margin: 0,
                 padding: '14px',
                 borderRadius: '8px',
-                background: 'var(--vy-bg-input, #0C0C0F)',
-                border: '1px solid rgba(244, 241, 234, 0.08)',
-                color: '#ECC986',
+                background: 'var(--vy-bg-input)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-accent-hi)',
                 fontFamily: 'var(--font-mono, monospace)',
                 fontSize: '0.78rem',
                 overflowX: 'auto',
@@ -1649,7 +1656,7 @@ export default function RevenuePlaybooksStudio({
 
           {/* Verified Reviews List */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+            <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
               Verified Client Reviews ({reviews.length})
             </div>
             <button
@@ -1661,9 +1668,9 @@ export default function RevenuePlaybooksStudio({
                 gap: '6px',
                 padding: '6px 12px',
                 borderRadius: '6px',
-                background: 'rgba(244, 241, 234, 0.05)',
-                border: '1px solid rgba(244, 241, 234, 0.15)',
-                color: 'var(--vy-text-secondary, #A1A1AA)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-strong)',
+                color: 'var(--vy-text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1676,7 +1683,7 @@ export default function RevenuePlaybooksStudio({
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
             {reviews.length === 0 ? (
-              <div style={{ gridColumn: '1 / -1', padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted, #63636E)', fontSize: '0.85rem' }}>
+              <div style={{ gridColumn: '1 / -1', padding: '36px', textAlign: 'center', color: 'var(--vy-text-muted)', fontSize: '0.85rem' }}>
                 No reviews registered yet. When clients complete payments, automated review collection activates.
               </div>
             ) : (
@@ -1684,14 +1691,14 @@ export default function RevenuePlaybooksStudio({
                 <div
                   key={rev._id}
                   style={{
-                    background: 'var(--vy-bg-surface, #111114)',
-                    border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                     borderRadius: '12px',
                     padding: '18px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#DAAE62', fontSize: '0.85rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--vy-accent-primary)', fontSize: '0.85rem' }}>
                       {Array.from({ length: rev.rating || 5 }).map((_, i) => (
                         <span key={i}>★</span>
                       ))}
@@ -1701,11 +1708,11 @@ export default function RevenuePlaybooksStudio({
                     </span>
                   </div>
 
-                  <p style={{ margin: '0 0 12px', fontSize: '0.825rem', color: 'var(--vy-text-primary, #F4F1EA)', lineHeight: 1.5 }}>
+                  <p style={{ margin: '0 0 12px', fontSize: '0.825rem', color: 'var(--vy-text-primary)', lineHeight: 1.5 }}>
                     "{rev.reviewText}"
                   </p>
 
-                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', fontWeight: 600 }}>
                     {rev.reviewerName} {rev.reviewerCompany ? `• ${rev.reviewerCompany}` : ''}
                   </div>
                 </div>
@@ -1736,21 +1743,21 @@ export default function RevenuePlaybooksStudio({
             style={{
               width: '100%',
               maxWidth: '520px',
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid var(--vy-accent-gold, #DAAE62)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-accent-gold)',
               borderRadius: '16px',
               padding: '28px',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.8), 0 0 30px rgba(218, 174, 98, 0.15)',
+              boxShadow: '0 24px 60px rgba(0,0,0,0.8), 0 0 30px var(--vy-accent-soft)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 Create Regional Quote ({displayCurrency})
               </div>
               <button
                 type="button"
                 onClick={() => setIsNewQuoteModalOpen(false)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary, #A1A1AA)', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
               >
                 {renderSafeIcon(X, { size: 18 })}
               </button>
@@ -1758,7 +1765,7 @@ export default function RevenuePlaybooksStudio({
 
             <form onSubmit={handleCreateQuote} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Quote Title
                 </label>
                 <input
@@ -1773,7 +1780,7 @@ export default function RevenuePlaybooksStudio({
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                     Client Name
                   </label>
                   <input
@@ -1786,7 +1793,7 @@ export default function RevenuePlaybooksStudio({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                     Client Email
                   </label>
                   <input
@@ -1800,7 +1807,7 @@ export default function RevenuePlaybooksStudio({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Client Mobile / WhatsApp Phone
                 </label>
                 <input
@@ -1813,7 +1820,7 @@ export default function RevenuePlaybooksStudio({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Deliverable Description &amp; Amount ({currencySymbol})
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
@@ -1845,10 +1852,10 @@ export default function RevenuePlaybooksStudio({
                 style={{
                   padding: '10px 14px',
                   borderRadius: '8px',
-                  background: 'var(--vy-bg-input, #0C0C0F)',
-                  border: '1px solid rgba(244, 241, 234, 0.08)',
+                  background: 'var(--vy-bg-input)',
+                  border: '1px solid var(--vy-border-subtle)',
                   fontSize: '0.75rem',
-                  color: 'var(--vy-text-secondary, #A1A1AA)',
+                  color: 'var(--vy-text-secondary)',
                 }}
               >
                 {isIndia
@@ -1864,8 +1871,8 @@ export default function RevenuePlaybooksStudio({
                     padding: '8px 14px',
                     borderRadius: '8px',
                     background: 'transparent',
-                    border: '1px solid rgba(244, 241, 234, 0.15)',
-                    color: 'var(--vy-text-secondary, #A1A1AA)',
+                    border: '1px solid var(--vy-border-strong)',
+                    color: 'var(--vy-text-secondary)',
                     cursor: 'pointer',
                   }}
                 >
@@ -1876,8 +1883,8 @@ export default function RevenuePlaybooksStudio({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                    color: '#09090B',
+                    background: 'var(--vy-cta-gradient)',
+                    color: 'var(--vy-on-accent)',
                     fontWeight: 700,
                     border: 'none',
                     cursor: 'pointer',
@@ -1912,20 +1919,20 @@ export default function RevenuePlaybooksStudio({
             style={{
               width: '100%',
               maxWidth: '480px',
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid var(--vy-accent-gold, #DAAE62)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-accent-gold)',
               borderRadius: '16px',
               padding: '28px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 Record Verified Review
               </div>
               <button
                 type="button"
                 onClick={() => setIsReviewModalOpen(false)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary, #A1A1AA)', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
               >
                 {renderSafeIcon(X, { size: 18 })}
               </button>
@@ -1933,7 +1940,7 @@ export default function RevenuePlaybooksStudio({
 
             <form onSubmit={handleRecordReview} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Reviewer Name
                 </label>
                 <input
@@ -1947,7 +1954,7 @@ export default function RevenuePlaybooksStudio({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Company Name
                 </label>
                 <input
@@ -1960,7 +1967,7 @@ export default function RevenuePlaybooksStudio({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Star Rating (1–5)
                 </label>
                 <select
@@ -1975,7 +1982,7 @@ export default function RevenuePlaybooksStudio({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '4px' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                   Review Testimonial Text
                 </label>
                 <textarea
@@ -1996,8 +2003,8 @@ export default function RevenuePlaybooksStudio({
                     padding: '8px 14px',
                     borderRadius: '8px',
                     background: 'transparent',
-                    border: '1px solid rgba(244, 241, 234, 0.15)',
-                    color: 'var(--vy-text-secondary, #A1A1AA)',
+                    border: '1px solid var(--vy-border-strong)',
+                    color: 'var(--vy-text-secondary)',
                     cursor: 'pointer',
                   }}
                 >
@@ -2008,8 +2015,8 @@ export default function RevenuePlaybooksStudio({
                   style={{
                     padding: '8px 18px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                    color: '#09090B',
+                    background: 'var(--vy-cta-gradient)',
+                    color: 'var(--vy-on-accent)',
                     fontWeight: 700,
                     border: 'none',
                     cursor: 'pointer',
@@ -2044,8 +2051,8 @@ export default function RevenuePlaybooksStudio({
             style={{
               width: '100%',
               maxWidth: '560px',
-              background: 'var(--vy-bg-surface, #111114)',
-              border: '1px solid var(--vy-accent-gold, #DAAE62)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-accent-gold)',
               borderRadius: '16px',
               padding: '28px',
               maxHeight: '90vh',
@@ -2053,45 +2060,45 @@ export default function RevenuePlaybooksStudio({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                 Execution Log Inspector
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedLogForModal(null)}
-                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary, #A1A1AA)', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
               >
                 {renderSafeIcon(X, { size: 18 })}
               </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.825rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '8px' }}>
-                <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>Playbook:</span>
-                <span style={{ fontWeight: 700, color: '#ECC986' }}>{selectedLogForModal.playbookKey}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '8px' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Playbook:</span>
+                <span style={{ fontWeight: 700, color: 'var(--vy-accent-hi)' }}>{selectedLogForModal.playbookKey}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '8px' }}>
-                <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>Autonomy &amp; Channel:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '8px' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Autonomy &amp; Channel:</span>
                 <span>{selectedLogForModal.autonomyLevel} • {selectedLogForModal.channel}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '8px' }}>
-                <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>Status:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '8px' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Status:</span>
                 <span style={{ fontWeight: 700 }}>{selectedLogForModal.status}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '8px' }}>
-                <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>Idempotency Key:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '8px' }}>
+                <span style={{ color: 'var(--vy-text-secondary)' }}>Idempotency Key:</span>
                 <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '0.75rem' }}>{selectedLogForModal.idempotencyKey}</span>
               </div>
 
               <div>
-                <div style={{ color: 'var(--vy-text-secondary, #A1A1AA)', marginBottom: '6px' }}>Generated Content / Body:</div>
+                <div style={{ color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>Generated Content / Body:</div>
                 <div
                   style={{
                     padding: '12px',
                     borderRadius: '8px',
-                    background: 'var(--vy-bg-input, #0C0C0F)',
-                    border: '1px solid rgba(244, 241, 234, 0.08)',
-                    color: 'var(--vy-text-primary, #F4F1EA)',
+                    background: 'var(--vy-bg-input)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     whiteSpace: 'pre-wrap',
                     lineHeight: 1.5,
                   }}
@@ -2108,8 +2115,8 @@ export default function RevenuePlaybooksStudio({
                     style={{
                       padding: '8px 18px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                      color: '#09090B',
+                      background: 'var(--vy-cta-gradient)',
+                      color: 'var(--vy-on-accent)',
                       fontWeight: 700,
                       border: 'none',
                       cursor: 'pointer',

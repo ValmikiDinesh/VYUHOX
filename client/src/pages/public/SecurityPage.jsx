@@ -45,7 +45,7 @@ export default function SecurityPage({
         'Customer leads, prompt history, and contacts are strictly siloed per workspace',
         'Zero cross-tenant data leakage across all 6 core platform pillars',
       ],
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       icon: Lock,
@@ -69,7 +69,7 @@ export default function SecurityPage({
         'Automatic recovery from server restarts or worker interruptions',
         'Safe parallel worker fan-out with guaranteed at-most-once execution',
       ],
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       icon: FileText,
@@ -93,7 +93,7 @@ export default function SecurityPage({
         'Super Admin role-based access control with audited key rotation',
         'Token encryption utilizing authenticated Galois/Counter Mode (GCM)',
       ],
-      color: '#DAAE62',
+      color: 'var(--vy-accent-primary)',
     },
     {
       icon: Sliders,
@@ -105,7 +105,7 @@ export default function SecurityPage({
         'Immediate global kill switch halts all agent activities in sub-100ms',
         'Human-in-the-loop review triggers whenever outlier thresholds are crossed',
       ],
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
   ];
 
@@ -122,7 +122,7 @@ export default function SecurityPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -137,14 +137,14 @@ export default function SecurityPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             Engineered for Radical Safety &{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #10B981 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'linear-gradient(135deg, #10B981 0%, var(--vy-accent-hi) 50%, var(--vy-accent-hi) 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -153,7 +153,7 @@ export default function SecurityPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
             Autonomous multi-agent execution demands ironclad boundaries. VYUHOX provides enterprise-grade tenancy controls, cryptographic accounting, and instant safety kill switches.
           </p>
 
@@ -186,8 +186,8 @@ export default function SecurityPage({
                     width: '44px',
                     height: '44px',
                     borderRadius: '10px',
-                    background: `${pillar.color}18`,
-                    border: `1px solid ${pillar.color}35`,
+                    background: `color-mix(in srgb, ${pillar.color} 12%, transparent)`,
+                    border: `1px solid color-mix(in srgb, ${pillar.color} 26%, transparent)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -201,11 +201,11 @@ export default function SecurityPage({
                   {pillar.badge}
                 </Badge>
 
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', margin: '0 0 10px 0' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 10px 0' }}>
                   {pillar.title}
                 </h3>
 
-                <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 0 20px 0' }}>
+                <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 20px 0' }}>
                   {pillar.desc}
                 </p>
 
@@ -213,7 +213,7 @@ export default function SecurityPage({
                   {pillar.points.map((pt, pIdx) => (
                     <li key={pIdx} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
                       <CheckCircle2 size={14} color="#10B981" style={{ marginTop: '3px', flexShrink: 0 }} />
-                      <span style={{ fontSize: '0.8125rem', color: '#CBD5E1', lineHeight: 1.5 }}>
+                      <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5 }}>
                         {pt}
                       </span>
                     </li>
@@ -229,9 +229,9 @@ export default function SecurityPage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '900px', margin: '0 auto' }}>
@@ -254,10 +254,10 @@ export default function SecurityPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: '#FFFFFF', margin: '0 0 8px 0' }}>
+                <h3 style={{ fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '0 0 8px 0' }}>
                   Sub-100ms Hardware Kill Switch
                 </h3>
-                <p style={{ fontSize: '0.9375rem', color: '#CBD5E1', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+                <p style={{ fontSize: '0.9375rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 0 16px 0' }}>
                   In the event of an unexpected market event, marketing pivot, or internal pause, every workspace features a one-click emergency kill switch. Triggering the switch instantly revokes active queue leases, terminates live outbound telephony bridges, and pauses all ad campaign budgets in sub-100 milliseconds.
                 </p>
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
@@ -280,13 +280,13 @@ export default function SecurityPage({
       {/* Security Contact */}
       <section style={{ padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '12px' }}>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
             Responsible Security Disclosure
           </h2>
-          <p style={{ fontSize: '0.9375rem', color: '#94A3B8', lineHeight: 1.6, marginBottom: '24px' }}>
+          <p style={{ fontSize: '0.9375rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, marginBottom: '24px' }}>
             We prioritize platform integrity and welcome vulnerability reports from independent security researchers.
           </p>
-          <div style={{ display: 'inline-flex', padding: '10px 18px', background: 'rgba(255, 255, 255, 0.04)', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: '#ECC986' }}>
+          <div style={{ display: 'inline-flex', padding: '10px 18px', background: 'var(--vy-bg-subtle)', borderRadius: '8px', border: '1px solid var(--vy-border-subtle)', fontFamily: 'var(--font-mono)', fontSize: '0.875rem', color: 'var(--vy-accent-hi)' }}>
             security@vyuhox.com
           </div>
         </div>

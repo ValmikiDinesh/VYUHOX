@@ -2,27 +2,30 @@ import React, { useState } from 'react';
 
 const SURFACE_VARIANTS = {
   obsidian: {
-    background: 'var(--surface-obsidian, #06080D)',
-    border: '1px solid rgba(255, 255, 255, 0.07)',
+    background: 'var(--vy-bg-canvas)',
+    border: '1px solid var(--vy-border-subtle)',
   },
   base: {
-    background: 'var(--surface-base, #0D1119)',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
+    background: 'var(--vy-bg-surface)',
+    border: '1px solid var(--vy-border-subtle)',
+    boxShadow: 'var(--vy-shadow-sm)',
   },
   elevated: {
-    background: 'var(--surface-elevated, #141A26)',
-    border: '1px solid rgba(255, 255, 255, 0.1)',
+    background: 'var(--vy-bg-elevated)',
+    border: '1px solid var(--vy-border-strong)',
+    boxShadow: 'var(--vy-shadow-md)',
   },
   glass: {
-    background: 'rgba(13, 17, 25, 0.72)',
-    backdropFilter: 'blur(16px)',
-    WebkitBackdropFilter: 'blur(16px)',
-    border: '1px solid rgba(255, 255, 255, 0.09)',
+    background: 'var(--vy-bg-glass)',
+    backdropFilter: 'blur(18px)',
+    WebkitBackdropFilter: 'blur(18px)',
+    border: '1px solid var(--vy-border-strong)',
+    boxShadow: 'var(--vy-shadow-md)',
   },
   highlight: {
-    background: 'linear-gradient(180deg, rgba(218, 174, 98, 0.08) 0%, rgba(13, 17, 25, 0.95) 100%)',
-    border: '1px solid rgba(218, 174, 98, 0.3)',
-    boxShadow: '0 8px 30px rgba(218, 174, 98, 0.12)',
+    background: 'linear-gradient(180deg, var(--vy-accent-soft) 0%, var(--vy-bg-surface) 95%)',
+    border: '1px solid var(--vy-border-accent)',
+    boxShadow: 'var(--vy-shadow-md)',
   },
 };
 
@@ -45,10 +48,10 @@ export default function SurfaceCard({
 
   const hoverEffects = hover && isHovered ? {
     transform: 'translateY(-2px)',
-    borderColor: glow ? 'rgba(218, 174, 98, 0.45)' : 'rgba(255, 255, 255, 0.18)',
+    borderColor: glow ? 'var(--vy-border-accent)' : 'var(--vy-border-strong)',
     boxShadow: glow
-      ? '0 12px 36px rgba(218, 174, 98, 0.18), 0 0 0 1px rgba(218, 174, 98, 0.3)'
-      : '0 12px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12)',
+      ? 'var(--vy-shadow-lg), 0 0 24px var(--vy-accent-soft)'
+      : 'var(--vy-shadow-lg)',
   } : {};
 
   return (
@@ -60,7 +63,7 @@ export default function SurfaceCard({
         position: 'relative',
         borderRadius,
         padding,
-        transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+        transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
         cursor: onClick ? 'pointer' : 'default',
         overflow: 'hidden',
         ...currentVariantStyles,
@@ -70,16 +73,15 @@ export default function SurfaceCard({
       className={`vyuhox-surface-card ${className}`}
       {...props}
     >
-      {/* Specular hairline top reflection */}
       {specular && (
         <div
           style={{
             position: 'absolute',
             top: 0,
-            left: '10%',
-            right: '10%',
+            left: '8%',
+            right: '8%',
             height: '1px',
-            background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent)',
+            background: 'linear-gradient(90deg, transparent, var(--vy-specular-line), transparent)',
             pointerEvents: 'none',
           }}
         />

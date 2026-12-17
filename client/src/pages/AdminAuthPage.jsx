@@ -17,6 +17,7 @@ import { SovereignShaderBackdrop } from '../components/visuals/SovereignShaderBa
 import { SpotlightCard } from '../components/visuals/SpotlightCard';
 import { MagneticButton } from '../components/visuals/MagneticButton';
 import { renderSafeIcon } from '../components/ui/renderSafeIcon';
+import VyuhaBrandMark from '../components/ui/VyuhaBrandMark';
 
 export default function AdminAuthPage({
   onAuthSuccess,
@@ -73,8 +74,8 @@ export default function AdminAuthPage({
     <div
       style={{
         minHeight: '100vh',
-        background: 'var(--vy-bg-canvas, #09090B)',
-        color: 'var(--vy-text-primary, #F4F1EA)',
+        background: 'var(--vy-bg-canvas)',
+        color: 'var(--vy-text-primary)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -107,30 +108,13 @@ export default function AdminAuthPage({
           onClick={onBackToLanding}
           style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
         >
-          <div
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #9A7230 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: '900',
-              color: '#09090B',
-              fontSize: '1.1rem',
-              boxShadow: '0 0 24px rgba(218, 174, 98, 0.4)',
-              border: '1px solid rgba(244, 241, 234, 0.2)',
-            }}
-          >
-            V
-          </div>
+          <VyuhaBrandMark size={36} />
           <span
             style={{
               fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
               fontSize: '1.25rem',
               fontWeight: '800',
-              color: 'var(--vy-text-primary, #F4F1EA)',
+              color: 'var(--vy-text-primary)',
               letterSpacing: '0.02em',
             }}
           >
@@ -143,7 +127,7 @@ export default function AdminAuthPage({
               borderRadius: '6px',
               background: 'rgba(212, 212, 216, 0.1)',
               border: '1px solid rgba(212, 212, 216, 0.25)',
-              color: 'var(--vy-admin-platinum, #D4D4D8)',
+              color: 'var(--vy-admin-platinum)',
               fontWeight: '700',
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
@@ -161,9 +145,9 @@ export default function AdminAuthPage({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            background: 'rgba(244, 241, 234, 0.04)',
-            border: '1px solid rgba(244, 241, 234, 0.12)',
-            color: 'var(--vy-text-secondary, #A1A1AA)',
+            background: 'var(--vy-bg-subtle)',
+            border: '1px solid var(--vy-border-subtle)',
+            color: 'var(--vy-text-secondary)',
             borderRadius: '8px',
             padding: '7px 14px',
             fontSize: '0.8rem',
@@ -172,12 +156,12 @@ export default function AdminAuthPage({
             transition: 'all 0.18s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'var(--vy-accent-gold, #DAAE62)';
-            e.currentTarget.style.color = 'var(--vy-accent-gold, #DAAE62)';
+            e.currentTarget.style.borderColor = 'var(--vy-accent-gold)';
+            e.currentTarget.style.color = 'var(--vy-accent-gold)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(244, 241, 234, 0.12)';
-            e.currentTarget.style.color = 'var(--vy-text-secondary, #A1A1AA)';
+            e.currentTarget.style.borderColor = 'var(--vy-border-subtle)';
+            e.currentTarget.style.color = 'var(--vy-text-secondary)';
           }}
         >
           {renderSafeIcon(ArrowLeft, { size: 14 })}
@@ -195,10 +179,10 @@ export default function AdminAuthPage({
           position: 'relative',
           zIndex: 10,
           marginTop: '40px',
-          background: 'var(--vy-bg-surface, #111114)',
+          background: 'var(--vy-bg-surface)',
           border: '1px solid rgba(212, 212, 216, 0.22)',
           borderRadius: '16px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(218, 174, 98, 0.08)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px var(--vy-accent-soft)',
         }}
       >
         {/* Brushed Platinum & Bronze-Gold Mission Control Bar */}
@@ -206,7 +190,7 @@ export default function AdminAuthPage({
           style={{
             height: '3px',
             width: '100%',
-            background: 'linear-gradient(90deg, #D4D4D8 0%, #ECC986 50%, #DAAE62 100%)',
+            background: 'linear-gradient(90deg, #D4D4D8 0%, var(--vy-accent-hi) 50%, var(--vy-accent-primary) 100%)',
             borderRadius: '2px',
             marginBottom: '26px',
           }}
@@ -219,16 +203,16 @@ export default function AdminAuthPage({
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: 'linear-gradient(135deg, rgba(212, 212, 216, 0.15) 0%, rgba(218, 174, 98, 0.2) 100%)',
-              border: '1px solid rgba(218, 174, 98, 0.45)',
+              background: 'linear-gradient(135deg, rgba(212, 212, 216, 0.15) 0%, var(--vy-accent-soft) 100%)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 16px',
-              boxShadow: '0 0 30px rgba(218, 174, 98, 0.25)',
+              boxShadow: '0 0 30px var(--vy-border-accent)',
             }}
           >
-            {renderSafeIcon(ShieldCheck, { size: 28, color: '#ECC986' })}
+            {renderSafeIcon(ShieldCheck, { size: 28, color: 'var(--vy-accent-hi)' })}
           </div>
 
           <h1
@@ -236,7 +220,7 @@ export default function AdminAuthPage({
               fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
               fontSize: '1.65rem',
               fontWeight: '800',
-              color: 'var(--vy-text-primary, #F4F1EA)',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 6px',
               letterSpacing: '-0.025em',
             }}
@@ -247,7 +231,7 @@ export default function AdminAuthPage({
             style={{
               margin: 0,
               fontSize: '0.825rem',
-              color: 'var(--vy-text-secondary, #A1A1AA)',
+              color: 'var(--vy-text-secondary)',
               lineHeight: 1.5,
             }}
           >
@@ -263,15 +247,15 @@ export default function AdminAuthPage({
             gap: '8px',
             padding: '9px 12px',
             borderRadius: '8px',
-            background: 'rgba(218, 174, 98, 0.08)',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
-            color: 'var(--vy-accent-gold, #DAAE62)',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-border-accent)',
+            color: 'var(--vy-accent-gold)',
             fontSize: '0.75rem',
             fontWeight: '600',
             marginBottom: '20px',
           }}
         >
-          {renderSafeIcon(Key, { size: 14, color: '#ECC986' })}
+          {renderSafeIcon(Key, { size: 14, color: 'var(--vy-accent-hi)' })}
           <span>Master Security Key &amp; Operator Credentials Required</span>
         </div>
 
@@ -286,7 +270,7 @@ export default function AdminAuthPage({
               borderRadius: '8px',
               background: 'rgba(229, 72, 77, 0.12)',
               border: '1px solid rgba(229, 72, 77, 0.35)',
-              color: 'var(--vy-status-kill, #E5484D)',
+              color: 'var(--vy-status-kill)',
               fontSize: '0.825rem',
               marginBottom: '18px',
             }}
@@ -303,7 +287,7 @@ export default function AdminAuthPage({
               style={{
                 display: 'block',
                 fontSize: '0.78rem',
-                color: 'var(--vy-text-secondary, #A1A1AA)',
+                color: 'var(--vy-text-secondary)',
                 fontWeight: '600',
                 marginBottom: '6px',
               }}
@@ -312,7 +296,7 @@ export default function AdminAuthPage({
             </label>
             <div style={{ position: 'relative' }}>
               <div style={{ position: 'absolute', left: '12px', top: '12px', pointerEvents: 'none' }}>
-                {renderSafeIcon(Mail, { size: 15, color: '#63636E' })}
+                {renderSafeIcon(Mail, { size: 15, color: 'var(--vy-text-tertiary)' })}
               </div>
               <input
                 type="email"
@@ -336,7 +320,7 @@ export default function AdminAuthPage({
               style={{
                 display: 'block',
                 fontSize: '0.78rem',
-                color: 'var(--vy-text-secondary, #A1A1AA)',
+                color: 'var(--vy-text-secondary)',
                 fontWeight: '600',
                 marginBottom: '6px',
               }}
@@ -345,7 +329,7 @@ export default function AdminAuthPage({
             </label>
             <div style={{ position: 'relative' }}>
               <div style={{ position: 'absolute', left: '12px', top: '12px', pointerEvents: 'none' }}>
-                {renderSafeIcon(Lock, { size: 15, color: '#63636E' })}
+                {renderSafeIcon(Lock, { size: 15, color: 'var(--vy-text-tertiary)' })}
               </div>
               <input
                 type="password"
@@ -369,7 +353,7 @@ export default function AdminAuthPage({
               style={{
                 display: 'block',
                 fontSize: '0.78rem',
-                color: 'var(--vy-text-secondary, #A1A1AA)',
+                color: 'var(--vy-text-secondary)',
                 fontWeight: '600',
                 marginBottom: '6px',
               }}
@@ -378,7 +362,7 @@ export default function AdminAuthPage({
             </label>
             <div style={{ position: 'relative' }}>
               <div style={{ position: 'absolute', left: '12px', top: '12px', pointerEvents: 'none' }}>
-                {renderSafeIcon(Key, { size: 15, color: '#ECC986' })}
+                {renderSafeIcon(Key, { size: 15, color: 'var(--vy-accent-hi)' })}
               </div>
               <input
                 type="password"
@@ -392,11 +376,11 @@ export default function AdminAuthPage({
                   height: '42px',
                   fontSize: '0.875rem',
                   boxSizing: 'border-box',
-                  borderColor: 'rgba(218, 174, 98, 0.45)',
+                  borderColor: 'var(--vy-border-accent)',
                 }}
               />
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted, #63636E)', marginTop: '6px' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-muted)', marginTop: '6px' }}>
               Protected by multi-tenant RBAC and server-verified JWT authentication.
             </div>
           </div>
@@ -419,9 +403,9 @@ export default function AdminAuthPage({
                 opacity: loading ? 0.7 : 1,
                 borderRadius: '10px',
                 border: 'none',
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                color: '#09090B',
-                boxShadow: '0 4px 24px rgba(218, 174, 98, 0.35)',
+                background: 'var(--vy-cta-gradient)',
+                color: 'var(--vy-on-accent)',
+                boxShadow: '0 4px 24px var(--vy-border-accent)',
                 transition: 'all 0.18s ease',
               }}
             >
@@ -442,18 +426,18 @@ export default function AdminAuthPage({
           style={{
             marginTop: '26px',
             paddingTop: '18px',
-            borderTop: '1px solid rgba(244, 241, 234, 0.08)',
+            borderTop: '1px solid var(--vy-border-subtle)',
             display: 'flex',
             flexDirection: 'column',
             gap: '10px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
             {renderSafeIcon(Server, { size: 14, color: '#D4D4D8' })}
             <span>Multi-Tenant Client Workspaces Directory &amp; Inspection</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
-            {renderSafeIcon(Cpu, { size: 14, color: '#DAAE62' })}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
+            {renderSafeIcon(Cpu, { size: 14, color: 'var(--vy-accent-primary)' })}
             <span>Global Pricing Plans, Utility Rates &amp; Telephony Governance</span>
           </div>
         </div>

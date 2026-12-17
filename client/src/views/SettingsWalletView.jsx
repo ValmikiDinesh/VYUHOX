@@ -162,7 +162,7 @@ export default function SettingsWalletView({
   // Visual Brand Kit State (WP-05.5)
   const [visualBrandKit, setVisualBrandKit] = useState({
     logoUrl: '',
-    colors: { primary: '#DAAE62', secondary: '#ECC986', accent: '#10B981', darkNeutral: '#06080D', lightNeutral: '#F8FAFC' },
+    colors: { primary: 'var(--vy-accent-primary)', secondary: 'var(--vy-accent-hi)', accent: '#10B981', darkNeutral: 'var(--vy-bg-canvas)', lightNeutral: 'var(--vy-text-primary)' },
     typography: { headings: 'Plus Jakarta Sans', body: 'Inter' },
     imageryMood: 'High-contrast minimalist dark executive SaaS with subtle glassmorphic gradients',
     photographyStyle: 'Modern cinematic corporate, candid executive, high-depth-of-field, realistic lighting',
@@ -336,9 +336,9 @@ export default function SettingsWalletView({
               fontWeight: '700',
               padding: '2px 8px',
               borderRadius: '9999px',
-              background: 'rgba(218, 174, 98, 0.12)',
-              color: '#ECC986',
-              border: '1px solid rgba(218, 174, 98, 0.25)',
+              background: 'var(--vy-accent-soft)',
+              color: 'var(--vy-accent-hi)',
+              border: '1px solid var(--vy-border-accent)',
             }}
           >
             Zero-Key Architecture
@@ -353,7 +353,7 @@ export default function SettingsWalletView({
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           paddingBottom: '12px',
         }}
       >
@@ -378,8 +378,8 @@ export default function SettingsWalletView({
                 padding: '8px 16px',
                 borderRadius: '8px',
                 border: 'none',
-                background: isActive ? 'rgba(218, 174, 98, 0.12)' : 'transparent',
-                color: isActive ? '#FFFFFF' : '#94A3B8',
+                background: isActive ? 'var(--vy-accent-soft)' : 'transparent',
+                color: isActive ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 fontSize: '0.8125rem',
                 fontWeight: isActive ? '700' : '500',
                 cursor: 'pointer',
@@ -387,18 +387,18 @@ export default function SettingsWalletView({
               }}
               onMouseEnter={(e) => {
                 if (!isActive) {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+                  e.currentTarget.style.background = 'var(--vy-bg-subtle)';
                   e.currentTarget.style.color = '#FFFFFF';
                 }
               }}
               onMouseLeave={(e) => {
                 if (!isActive) {
                   e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = '#94A3B8';
+                  e.currentTarget.style.color = 'var(--vy-text-secondary)';
                 }
               }}
             >
-              <Icon size={16} style={{ color: isActive ? '#ECC986' : '#64748B' }} />
+              <Icon size={16} style={{ color: isActive ? 'var(--vy-accent-hi)' : 'var(--vy-text-tertiary)' }} />
               <span>{tab.label}</span>
             </button>
           );
@@ -427,10 +427,10 @@ export default function SettingsWalletView({
                   <CreditCard size={18} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                  <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                     Prepaid Autonomous Wallet
                   </h3>
-                  <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                     Zero Overdraft Risk • Escrow Safeguarded
                   </span>
                 </div>
@@ -441,13 +441,13 @@ export default function SettingsWalletView({
             {/* Current Balance Display */}
             <div
               style={{
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(218, 174, 98, 0.08) 100%)',
+                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--vy-accent-soft) 100%)',
                 border: '1px solid rgba(16, 185, 129, 0.28)',
                 borderRadius: '12px',
                 padding: '20px',
               }}
             >
-              <div style={{ fontSize: '0.7rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
                 Available Autonomous Compute Reserve
               </div>
               <div
@@ -456,7 +456,7 @@ export default function SettingsWalletView({
                   fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
                   fontSize: '2.4rem',
                   fontWeight: '800',
-                  color: '#FFFFFF',
+                  color: 'var(--vy-text-primary)',
                   margin: '6px 0',
                   letterSpacing: '-0.02em',
                 }}
@@ -466,9 +466,9 @@ export default function SettingsWalletView({
                   {isINR ? 'INR (₹)' : 'USD ($)'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                 {isINR && (
-                  <span style={{ color: '#ECC986', fontWeight: '600', marginRight: '6px' }}>
+                  <span style={{ color: 'var(--vy-accent-hi)', fontWeight: '600', marginRight: '6px' }}>
                     (~${rawBalance.toFixed(2)} USD reserve) •
                   </span>
                 )}
@@ -478,7 +478,7 @@ export default function SettingsWalletView({
 
             {/* Quick Deposit Chips */}
             <div>
-              <label style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
+              <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '8px', fontWeight: '600' }}>
                 Select Recharge Amount
               </label>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
@@ -494,9 +494,9 @@ export default function SettingsWalletView({
                         flex: 1,
                         padding: '8px 0',
                         borderRadius: '8px',
-                        border: isSelected ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.08)',
-                        background: isSelected ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                        color: isSelected ? '#34D399' : '#EDEDED',
+                        border: isSelected ? '1px solid #10B981' : '1px solid var(--vy-border-subtle)',
+                        background: isSelected ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
+                        color: isSelected ? '#34D399' : 'var(--vy-text-primary)',
                         fontSize: '0.8125rem',
                         fontWeight: '700',
                         cursor: 'pointer',
@@ -520,10 +520,10 @@ export default function SettingsWalletView({
                     flex: 1,
                     height: '38px',
                     padding: '0 12px',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
-                    color: '#FFFFFF',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.85rem',
                   }}
                 />
@@ -535,7 +535,7 @@ export default function SettingsWalletView({
                     padding: '0 18px',
                     height: '38px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+                    background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
                     color: '#FFFFFF',
                     border: 'none',
                     fontWeight: '700',
@@ -554,34 +554,34 @@ export default function SettingsWalletView({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(4, 1fr)',
                 gap: '8px',
-                background: 'rgba(255, 255, 255, 0.02)',
+                background: 'var(--vy-bg-subtle)',
                 padding: '12px',
                 borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                border: '1px solid var(--vy-border-subtle)',
                 fontSize: '0.72rem',
               }}
             >
               <div style={{ textAlign: 'center' }}>
-                <div style={{ color: '#64748B', fontWeight: '600' }}>AI VOICE</div>
+                <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>AI VOICE</div>
                 <div className="tabular-nums" style={{ color: '#10B981', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.012/min
                 </div>
               </div>
-              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ color: '#64748B', fontWeight: '600' }}>WHATSAPP</div>
-                <div className="tabular-nums" style={{ color: '#ECC986', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>WHATSAPP</div>
+                <div className="tabular-nums" style={{ color: 'var(--vy-accent-hi)', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.005/msg
                 </div>
               </div>
-              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ color: '#64748B', fontWeight: '600' }}>SCRAPER</div>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>SCRAPER</div>
                 <div className="tabular-nums" style={{ color: '#F59E0B', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.020/lead
                 </div>
               </div>
-              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <div style={{ color: '#64748B', fontWeight: '600' }}>EMAIL MX</div>
-                <div className="tabular-nums" style={{ color: '#ECC986', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>EMAIL MX</div>
+                <div className="tabular-nums" style={{ color: 'var(--vy-accent-hi)', fontWeight: '800', fontFamily: 'var(--font-mono, monospace)' }}>
                   $0.0008/msg
                 </div>
               </div>
@@ -592,8 +592,8 @@ export default function SettingsWalletView({
               style={{
                 padding: '14px',
                 borderRadius: '8px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
@@ -601,10 +601,10 @@ export default function SettingsWalletView({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#FFFFFF' }}>
+                  <div style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     Auto-Recharge Guardrail
                   </div>
-                  <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                     Prevents voice calls and scraper pipelines from pausing mid-execution
                   </div>
                 </div>
@@ -618,21 +618,21 @@ export default function SettingsWalletView({
 
               {autoRecharge && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                  <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>When below:</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>When below:</span>
                   <input
                     type="number"
                     value={rechargeThreshold}
                     onChange={(e) => setRechargeThreshold(e.target.value)}
                     className="input-glass"
-                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#FFFFFF', background: 'rgba(0,0,0,0.3)' }}
+                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', background: 'rgba(0,0,0,0.3)' }}
                   />
-                  <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Deposit:</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>Deposit:</span>
                   <input
                     type="number"
                     value={rechargeAmount}
                     onChange={(e) => setRechargeAmount(e.target.value)}
                     className="input-glass"
-                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid rgba(255, 255, 255, 0.1)', color: '#FFFFFF', background: 'rgba(0,0,0,0.3)' }}
+                    style={{ width: '70px', padding: '4px 8px', fontSize: '0.75rem', borderRadius: '4px', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', background: 'rgba(0,0,0,0.3)' }}
                   />
                   <button
                     type="button"
@@ -659,14 +659,14 @@ export default function SettingsWalletView({
           <SurfaceCard padding="24px" variant="base" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Clock size={18} color="#ECC986" />
-                <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                <Clock size={18} color='var(--vy-accent-hi)' />
+                <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   Wallet Transaction Ledger
                 </h3>
               </div>
               <span
                 className="tabular-nums"
-                style={{ fontSize: '0.75rem', color: '#64748B', fontFamily: 'var(--font-mono, monospace)' }}
+                style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', fontFamily: 'var(--font-mono, monospace)' }}
               >
                 {wallet?.transactions?.length || 0} Events Logged
               </span>
@@ -674,7 +674,7 @@ export default function SettingsWalletView({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '420px', overflowY: 'auto' }}>
               {!wallet?.transactions || wallet.transactions.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '36px 16px', color: '#64748B', fontSize: '0.8125rem' }}>
+                <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--vy-text-tertiary)', fontSize: '0.8125rem' }}>
                   No transactions recorded yet.
                 </div>
               ) : (
@@ -687,8 +687,8 @@ export default function SettingsWalletView({
                       justifyContent: 'space-between',
                       padding: '10px 12px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.04)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-bg-subtle)',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -706,10 +706,10 @@ export default function SettingsWalletView({
                         {tx.type}
                       </span>
                       <div>
-                        <div style={{ fontSize: '0.8125rem', color: '#FFFFFF', fontWeight: '500' }}>
+                        <div style={{ fontSize: '0.8125rem', color: 'var(--vy-text-primary)', fontWeight: '500' }}>
                           {tx.description}
                         </div>
-                        <div style={{ fontSize: '0.6875rem', color: '#64748B' }}>
+                        <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-tertiary)' }}>
                           {new Date(tx.timestamp).toLocaleString()} • {tx.referenceId || 'N/A'}
                         </div>
                       </div>
@@ -749,12 +749,12 @@ export default function SettingsWalletView({
                     width: '44px',
                     height: '44px',
                     borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                    background: 'var(--vy-cta-gradient)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#FFFFFF',
-                    boxShadow: '0 0 20px rgba(218, 174, 98, 0.4)',
+                    color: 'var(--vy-text-primary)',
+                    boxShadow: '0 0 20px var(--vy-border-accent)',
                     flexShrink: 0,
                   }}
                 >
@@ -762,12 +762,12 @@ export default function SettingsWalletView({
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h3 style={{ fontSize: '1.125rem', fontWeight: '800', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                    <h3 style={{ fontSize: '1.125rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                       VYUHOX Zero-Key AI Gateway
                     </h3>
                     <StatusPill status="Zero-Key Enterprise Gateway" variant="gold" />
                   </div>
-                  <p style={{ fontSize: '0.8125rem', color: '#94A3B8', margin: '4px 0 0 0', maxWidth: '780px', lineHeight: 1.5 }}>
+                  <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0 0', maxWidth: '780px', lineHeight: 1.5 }}>
                     Workspaces inherit multi-provider LLM routing managed securely in Super Admin Vaults with AES-256-GCM encryption. <strong>Zero client API keys required.</strong>
                   </p>
                 </div>
@@ -783,10 +783,10 @@ export default function SettingsWalletView({
                 flexWrap: 'wrap',
                 marginTop: '18px',
                 paddingTop: '16px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid var(--vy-border-subtle)',
               }}
             >
-              <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase' }}>
                 Supported LLM Failover Chain:
               </span>
               {[
@@ -802,16 +802,16 @@ export default function SettingsWalletView({
                     alignItems: 'center',
                     gap: '5px',
                     fontSize: '0.72rem',
-                    color: '#EDEDED',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    color: 'var(--vy-text-primary)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '6px',
                     padding: '3px 8px',
                   }}
                 >
-                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--vy-accent-gold, #DAAE62)' }} />
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--vy-accent-gold)' }} />
                   <strong>{p.name}</strong>
-                  <span style={{ color: '#64748B', fontSize: '0.65rem' }}>({p.role})</span>
+                  <span style={{ color: 'var(--vy-text-tertiary)', fontSize: '0.65rem' }}>({p.role})</span>
                 </span>
               ))}
             </div>
@@ -819,7 +819,7 @@ export default function SettingsWalletView({
 
           {/* Carrier & Ad Channel Gateways */}
           <SurfaceCard padding="24px" variant="base">
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#FFFFFF', margin: '0 0 16px 0', fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 16px 0', fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
               Carrier &amp; Media Channel Gateways
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -832,27 +832,27 @@ export default function SettingsWalletView({
                     justifyContent: 'space-between',
                     padding: '12px 16px',
                     borderRadius: '8px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                   }}
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#FFFFFF' }}>{svc.name}</span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>{svc.name}</span>
                       <span
                         style={{
                           fontSize: '0.65rem',
                           fontWeight: '700',
                           padding: '1px 6px',
                           borderRadius: '4px',
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          color: '#94A3B8',
+                          background: 'var(--vy-bg-subtle)',
+                          color: 'var(--vy-text-secondary)',
                         }}
                       >
                         {svc.category}
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '2px' }}>{svc.desc}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', marginTop: '2px' }}>{svc.desc}</div>
                   </div>
                   <StatusPill status={svc.status} variant={svc.variant} />
                 </div>
@@ -866,15 +866,15 @@ export default function SettingsWalletView({
       {activeSubTab === 'workspace' && (
         <SurfaceCard padding="28px" variant="base" style={{ maxWidth: '800px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-            <Building2 size={20} color="#ECC986" />
-            <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+            <Building2 size={20} color='var(--vy-accent-hi)' />
+            <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
               Workspace Identity &amp; Autonomy Controls
             </h3>
           </div>
 
           <form onSubmit={handleSaveWorkspace} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div>
-              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+              <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Business / Organization Name
               </label>
               <input
@@ -883,13 +883,13 @@ export default function SettingsWalletView({
                 onChange={(e) => setName(e.target.value)}
                 className="input-glass"
                 required
-                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)' }}
               />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
-                <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                   Industry Sector
                 </label>
                 <select
@@ -900,7 +900,7 @@ export default function SettingsWalletView({
                     }
                   }}
                   className="input-glass"
-                  style={{ width: '100%', height: '40px', padding: '0 10px', background: '#0D1119', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', cursor: 'pointer' }}
+                  style={{ width: '100%', height: '40px', padding: '0 10px', background: 'var(--vy-bg-surface)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)', cursor: 'pointer' }}
                 >
                   <option value="B2B">B2B SaaS / Services</option>
                   <option value="Cybersecurity">Cybersecurity &amp; PQC</option>
@@ -916,14 +916,14 @@ export default function SettingsWalletView({
               </div>
 
               <div>
-                <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+                <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                   Autonomy Level
                 </label>
                 <select
                   value={autonomyLevel}
                   onChange={(e) => setAutonomyLevel(e.target.value)}
                   className="input-glass"
-                  style={{ width: '100%', height: '40px', padding: '0 10px', background: '#0D1119', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', cursor: 'pointer' }}
+                  style={{ width: '100%', height: '40px', padding: '0 10px', background: 'var(--vy-bg-surface)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)', cursor: 'pointer' }}
                 >
                   <option value="L1">L1 — Manual (Human Approval for every call &amp; message)</option>
                   <option value="L2">L2 — Semi-Autonomous (Drafts created, human one-click confirm)</option>
@@ -935,7 +935,7 @@ export default function SettingsWalletView({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+              <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Custom Business Category &amp; Niche
               </label>
               <input
@@ -944,12 +944,12 @@ export default function SettingsWalletView({
                 onChange={(e) => setBusinessCategory(e.target.value)}
                 placeholder="e.g. Post-Quantum Cryptography & Enterprise Risk Readiness"
                 className="input-glass"
-                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+              <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Business Model &amp; Offering Description
               </label>
               <textarea
@@ -958,12 +958,12 @@ export default function SettingsWalletView({
                 placeholder="Explain how your business operates, revenue models, target buyers, and primary value propositions..."
                 className="input-glass"
                 rows={3}
-                style={{ width: '100%', padding: '10px 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF', resize: 'vertical', minHeight: '80px', lineHeight: 1.5, fontFamily: 'inherit' }}
+                style={{ width: '100%', padding: '10px 12px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)', resize: 'vertical', minHeight: '80px', lineHeight: 1.5, fontFamily: 'inherit' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: '0.7875rem', color: '#CBD5E1', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
+              <label style={{ fontSize: '0.7875rem', color: 'var(--vy-text-secondary)', display: 'block', marginBottom: '6px', fontWeight: '600' }}>
                 Company Website Domain
               </label>
               <input
@@ -972,15 +972,15 @@ export default function SettingsWalletView({
                 onChange={(e) => setDomain(e.target.value)}
                 placeholder="e.g. quantumshield.io"
                 className="input-glass"
-                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px', color: '#FFFFFF' }}
+                style={{ width: '100%', height: '40px', padding: '0 12px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', borderRadius: '8px', color: 'var(--vy-text-primary)' }}
               />
             </div>
 
             {/* Strict Regional Billing & Tax Jurisdiction (Immutable) */}
             <div
               style={{
-                background: 'rgba(218, 174, 98, 0.05)',
-                border: '1px solid rgba(218, 174, 98, 0.2)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-accent-soft)',
                 borderRadius: '8px',
                 padding: '14px 16px',
                 display: 'flex',
@@ -989,7 +989,7 @@ export default function SettingsWalletView({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: '#DAAE62' }}>
+                <span style={{ fontSize: '0.8125rem', fontWeight: '700', color: 'var(--vy-accent-primary)' }}>
                   Regional Jurisdiction &amp; Payment Gateway (Locked)
                 </span>
                 <span
@@ -997,22 +997,22 @@ export default function SettingsWalletView({
                     fontSize: '0.625rem',
                     padding: '2px 6px',
                     borderRadius: '4px',
-                    background: 'rgba(218, 174, 98, 0.2)',
-                    color: '#ECC986',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
                     fontWeight: '700',
                   }}
                 >
                   {isINR ? 'INDIA (IN) • RAZORPAY' : 'GLOBAL • STRIPE'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#9E9B93', lineHeight: 1.4 }}>
+              <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', lineHeight: 1.4 }}>
                 Regional currency is locked to <strong>{isINR ? 'INR (₹)' : 'USD ($)'}</strong>. To request a cross-border jurisdictional migration, contact Super Admin support.
               </div>
 
               {/* GSTIN Field for India */}
               {isINR && (
                 <div style={{ marginTop: '6px' }}>
-                  <label style={{ fontSize: '0.75rem', color: '#F4F1EA', display: 'block', marginBottom: '4px', fontWeight: '600' }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--vy-text-primary)', display: 'block', marginBottom: '4px', fontWeight: '600' }}>
                     GSTIN (Goods and Services Tax ID)
                   </label>
                   <input
@@ -1026,15 +1026,15 @@ export default function SettingsWalletView({
                       width: '100%',
                       height: '38px',
                       padding: '0 12px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(218, 174, 98, 0.3)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-accent)',
                       borderRadius: '6px',
-                      color: '#F4F1EA',
+                      color: 'var(--vy-text-primary)',
                       fontFamily: 'var(--font-mono, monospace)',
                       textTransform: 'uppercase',
                     }}
                   />
-                  <div style={{ fontSize: '0.65rem', color: '#9E9B93', marginTop: '3px' }}>
+                  <div style={{ fontSize: '0.65rem', color: 'var(--vy-text-secondary)', marginTop: '3px' }}>
                     Used for generating compliant B2B tax invoices with 18% GST breakdown.
                   </div>
                 </div>
@@ -1056,7 +1056,7 @@ export default function SettingsWalletView({
                 alignSelf: 'flex-start',
                 padding: '10px 22px',
                 borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)',
+                background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontWeight: '700',
@@ -1085,20 +1085,20 @@ export default function SettingsWalletView({
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'rgba(218, 174, 98, 0.12)',
-                  border: '1px solid rgba(218, 174, 98, 0.3)',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Globe size={20} color="#ECC986" />
+                <Globe size={20} color='var(--vy-accent-hi)' />
               </div>
               <div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   Strategy &amp; Deep Onboarding Engine
                 </h3>
-                <p style={{ fontSize: '0.8125rem', color: '#9E9B93', margin: '2px 0 0' }}>
+                <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', margin: '2px 0 0' }}>
                   Calibrated Business Brain, 1:1 Workspace Lock &amp; Sovereign Growth Intelligence
                 </p>
               </div>
@@ -1122,16 +1122,16 @@ export default function SettingsWalletView({
                 padding: '14px 16px',
                 borderRadius: '10px',
                 background: 'rgba(12, 12, 15, 0.7)',
-                border: '1px solid rgba(244, 241, 234, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
-              <div style={{ fontSize: '0.6875rem', color: '#9E9B93', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+              <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
                 Business Identity
               </div>
-              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F4F1EA', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '4px' }}>
                 {activeWorkspace?.name || 'Your Enterprise'}
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#DAAE62', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-primary)', marginTop: '2px' }}>
                 Industry: {activeWorkspace?.industry || 'Technology & Professional Services'}
               </div>
             </div>
@@ -1141,13 +1141,13 @@ export default function SettingsWalletView({
                 padding: '14px 16px',
                 borderRadius: '10px',
                 background: 'rgba(12, 12, 15, 0.7)',
-                border: '1px solid rgba(244, 241, 234, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
               }}
             >
-              <div style={{ fontSize: '0.6875rem', color: '#9E9B93', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
+              <div style={{ fontSize: '0.6875rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.04em' }}>
                 Regional Currency Lock
               </div>
-              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#F4F1EA', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '4px' }}>
                 {isWorkspaceINR ? 'India Regional (INR ₹ • Razorpay + GST)' : 'Global Regional (USD $ • Stripe)'}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#22C58B', marginTop: '2px' }}>
@@ -1160,20 +1160,20 @@ export default function SettingsWalletView({
             style={{
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(17, 17, 20, 0.95) 100%)',
-              border: '1px solid rgba(218, 174, 98, 0.25)',
+              background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-bg-glass) 100%)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles size={16} color="#ECC986" />
-              <span style={{ fontSize: '0.875rem', fontWeight: '700', color: '#ECC986' }}>
+              <Sparkles size={16} color='var(--vy-accent-hi)' />
+              <span style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-accent-hi)' }}>
                 6-Stage Deep Calibration: Web Crawler, PDF Brochure &amp; Voice Interview
               </span>
             </div>
-            <p style={{ fontSize: '0.8125rem', color: '#F4F1EA', margin: 0, lineHeight: 1.55 }}>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-primary)', margin: 0, lineHeight: 1.55 }}>
               Launch the deep onboarding wizard to ingest your company website, analyze product brochures, or hold an interactive spoken interview with Alexander Vance. Updates your single workspace in-place without data loss.
             </p>
             <div style={{ paddingTop: '6px' }}>
@@ -1187,8 +1187,8 @@ export default function SettingsWalletView({
                   }
                 }}
                 style={{
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #B88E3E 100%)',
-                  color: '#09090B',
+                  background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)',
+                  color: 'var(--vy-on-accent)',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '10px 22px',
@@ -1198,7 +1198,7 @@ export default function SettingsWalletView({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  boxShadow: '0 4px 14px rgba(218, 174, 98, 0.25)',
+                  boxShadow: '0 4px 14px var(--vy-border-accent)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -1230,10 +1230,10 @@ export default function SettingsWalletView({
                 <Sparkles size={18} color="#F59E0B" />
               </div>
               <div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: '#FFFFFF', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)' }}>
                   Brand Voice &amp; Proof Library
                 </h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#94A3B8' }}>
+                <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                   Enterprise tone, banned clichés, verified metrics, and objection playbooks enforced across 100% of AI outputs.
                 </p>
               </div>
@@ -1245,7 +1245,7 @@ export default function SettingsWalletView({
           </div>
 
           {isLoadingBrandVoice ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8', fontSize: '0.85rem' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--vy-text-secondary)', fontSize: '0.85rem' }}>
               Loading Brand Voice &amp; Proof Library...
             </div>
           ) : (
@@ -1268,7 +1268,7 @@ export default function SettingsWalletView({
 
               {/* Tone & Style Persona */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Tone &amp; Executive Style Persona
                 </label>
                 <input
@@ -1280,15 +1280,15 @@ export default function SettingsWalletView({
                     width: '100%',
                     padding: '10px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.875rem',
                     boxSizing: 'border-box',
                     outline: 'none',
                   }}
                 />
-                <span style={{ fontSize: '0.7rem', color: '#64748B', display: 'block', marginTop: '4px' }}>
+                <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)', display: 'block', marginTop: '4px' }}>
                   Defines the voice persona across WhatsApp outreach, cold email, social commentary, and ad copy.
                 </span>
               </div>
@@ -1298,7 +1298,7 @@ export default function SettingsWalletView({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {/* Do Rules */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Do Rules &amp; Writing Mandates (1 per line)
                     </label>
                     <textarea
@@ -1310,9 +1310,9 @@ export default function SettingsWalletView({
                         width: '100%',
                         padding: '10px 14px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8125rem',
                         lineHeight: '1.5',
                         boxSizing: 'border-box',
@@ -1324,7 +1324,7 @@ export default function SettingsWalletView({
 
                   {/* Banned Words */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Banned Words &amp; AI Clichés (comma-separated)
                     </label>
                     <textarea
@@ -1336,9 +1336,9 @@ export default function SettingsWalletView({
                         width: '100%',
                         padding: '10px 14px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8125rem',
                         lineHeight: '1.5',
                         boxSizing: 'border-box',
@@ -1356,7 +1356,7 @@ export default function SettingsWalletView({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {/* Proof Points */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Proof Points &amp; Metrics (Metric | Description | Context)
                     </label>
                     <textarea
@@ -1368,9 +1368,9 @@ export default function SettingsWalletView({
                         width: '100%',
                         padding: '10px 14px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8125rem',
                         lineHeight: '1.5',
                         boxSizing: 'border-box',
@@ -1382,7 +1382,7 @@ export default function SettingsWalletView({
 
                   {/* Core Offers */}
                   <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                       Core Offers &amp; Pricing (Package | Price | Deliverables)
                     </label>
                     <textarea
@@ -1394,9 +1394,9 @@ export default function SettingsWalletView({
                         width: '100%',
                         padding: '10px 14px',
                         borderRadius: '8px',
-                        background: 'rgba(6, 8, 13, 0.6)',
-                        border: '1px solid rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
+                        background: 'var(--vy-bg-glass)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-text-primary)',
                         fontSize: '0.8125rem',
                         lineHeight: '1.5',
                         boxSizing: 'border-box',
@@ -1410,7 +1410,7 @@ export default function SettingsWalletView({
 
               {/* Objections & Counters */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Common Objections &amp; Counter-Pitches (Objection =&gt; Counter Strategy)
                 </label>
                 <textarea
@@ -1422,9 +1422,9 @@ export default function SettingsWalletView({
                     width: '100%',
                     padding: '10px 14px',
                     borderRadius: '8px',
-                    background: 'rgba(6, 8, 13, 0.6)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8125rem',
                     lineHeight: '1.5',
                     boxSizing: 'border-box',
@@ -1457,7 +1457,7 @@ export default function SettingsWalletView({
                   <Save size={15} />
                   <span>{isSavingBrandVoice ? 'Synchronizing Intelligence...' : 'Save Brand Voice &amp; Proof'}</span>
                 </button>
-                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                   Changes take effect immediately on next AI turn without restarting.
                 </span>
               </div>
@@ -1469,15 +1469,15 @@ export default function SettingsWalletView({
       {/* SUB-TAB 5: VISUAL BRAND KIT (WP-05.5) */}
       {activeSubTab === 'brand_kit' && (
         <SurfaceCard>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid var(--vy-border-subtle)' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', margin: 0, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0, fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
                   Visual Brand Kit &amp; Multi-Provider Style Matrix
                 </h3>
                 <StatusPill status="ACTIVE" label="Creative Brain" variant="gold" />
               </div>
-              <p style={{ fontSize: '0.8125rem', color: '#94A3B8', marginTop: '4px', marginBottom: 0 }}>
+              <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', marginTop: '4px', marginBottom: 0 }}>
                 Every generated AI image, layered canvas, ad poster, and motion reel enforces these visual rules with 100% Zero-Key Client Inheritance.
               </p>
             </div>
@@ -1489,7 +1489,7 @@ export default function SettingsWalletView({
           </div>
 
           {isLoadingBrandKit ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#64748B' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--vy-text-tertiary)' }}>
               Loading Visual Brand Kit...
             </div>
           ) : (
@@ -1497,7 +1497,7 @@ export default function SettingsWalletView({
               {/* Row 1: Logo & Brand Identity */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Brand Logo URL / Vector Asset
                   </label>
                   <input
@@ -1509,14 +1509,14 @@ export default function SettingsWalletView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
                   />
-                  <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: '4px' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', marginTop: '4px' }}>
                     Used automatically in Canva layered templates and ad poster watermarks.
                   </div>
                 </div>
@@ -1528,8 +1528,8 @@ export default function SettingsWalletView({
                       width: '72px',
                       height: '72px',
                       borderRadius: '12px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1544,11 +1544,11 @@ export default function SettingsWalletView({
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
                       />
                     ) : (
-                      <Palette size={24} color="#DAAE62" />
+                      <Palette size={24} color='var(--vy-accent-primary)' />
                     )}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
-                    <div style={{ fontWeight: '600', color: '#F8FAFC' }}>Logo Live Preview</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
+                    <div style={{ fontWeight: '600', color: 'var(--vy-text-primary)' }}>Logo Live Preview</div>
                     <div>SVG or transparent PNG recommended for crisp overlays.</div>
                   </div>
                 </div>
@@ -1556,15 +1556,15 @@ export default function SettingsWalletView({
 
               {/* Row 2: Color Palette */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Brand Color Palette (Hex)
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px' }}>
                   {[
-                    { key: 'primary', label: 'Primary Brand', default: '#DAAE62' },
-                    { key: 'secondary', label: 'Secondary', default: '#ECC986' },
+                    { key: 'primary', label: 'Primary Brand', default: '#18B77E' },
+                    { key: 'secondary', label: 'Secondary', default: '#3FE0A6' },
                     { key: 'accent', label: 'Accent / CTA', default: '#10B981' },
-                    { key: 'darkNeutral', label: 'Dark Surface', default: '#06080D' },
+                    { key: 'darkNeutral', label: 'Dark Surface', default: '#070B0E' },
                     { key: 'lightNeutral', label: 'Light / Text', default: '#F8FAFC' },
                   ].map((colorItem) => {
                     const currentColor = visualBrandKit.colors?.[colorItem.key] || colorItem.default;
@@ -1584,7 +1584,7 @@ export default function SettingsWalletView({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <input
                             type="color"
-                            value={currentColor.startsWith('#') ? currentColor : '#DAAE62'}
+                            value={currentColor.startsWith('#') ? currentColor : '#18B77E'}
                             onChange={(e) =>
                               setVisualBrandKit({
                                 ...visualBrandKit,
@@ -1614,8 +1614,8 @@ export default function SettingsWalletView({
                               padding: '4px 6px',
                               borderRadius: '4px',
                               background: 'rgba(0, 0, 0, 0.5)',
-                              border: '1px solid rgba(255, 255, 255, 0.1)',
-                              color: '#FFFFFF',
+                              border: '1px solid var(--vy-border-subtle)',
+                              color: 'var(--vy-text-primary)',
                               fontSize: '0.75rem',
                               fontFamily: 'var(--font-mono, monospace)',
                             }}
@@ -1630,7 +1630,7 @@ export default function SettingsWalletView({
               {/* Row 3: Typography */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Headings Typography
                   </label>
                   <select
@@ -1645,9 +1645,9 @@ export default function SettingsWalletView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
@@ -1662,7 +1662,7 @@ export default function SettingsWalletView({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Body &amp; Metrics Typography
                   </label>
                   <select
@@ -1677,9 +1677,9 @@ export default function SettingsWalletView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
@@ -1695,7 +1695,7 @@ export default function SettingsWalletView({
               {/* Row 4: Imagery Mood & Photography Style */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Visual Mood &amp; Aesthetic Prompt Directive
                   </label>
                   <textarea
@@ -1707,9 +1707,9 @@ export default function SettingsWalletView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
@@ -1717,7 +1717,7 @@ export default function SettingsWalletView({
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Photography &amp; Composition Style
                   </label>
                   <textarea
@@ -1729,9 +1729,9 @@ export default function SettingsWalletView({
                       width: '100%',
                       padding: '10px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
@@ -1741,7 +1741,7 @@ export default function SettingsWalletView({
 
               {/* Row 5: Negative Prompt / Exclusions (doNotShow) */}
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Negative Prompt Directives (What AI Media MUST NEVER Show)
                 </label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
@@ -1803,9 +1803,9 @@ export default function SettingsWalletView({
                       flex: 1,
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      background: 'rgba(6, 8, 13, 0.6)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8125rem',
                       outline: 'none',
                     }}
@@ -1824,9 +1824,9 @@ export default function SettingsWalletView({
                     style={{
                       padding: '8px 14px',
                       borderRadius: '6px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      border: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
+                      background: 'var(--vy-border-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.78rem',
                       fontWeight: '600',
                       cursor: 'pointer',
@@ -1845,8 +1845,8 @@ export default function SettingsWalletView({
                   style={{
                     padding: '10px 24px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #9A7230 100%)',
-                    color: '#FFFFFF',
+                    background: 'var(--vy-cta-gradient)',
+                    color: 'var(--vy-text-primary)',
                     border: 'none',
                     fontWeight: '700',
                     fontSize: '0.8125rem',
@@ -1854,13 +1854,13 @@ export default function SettingsWalletView({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: '0 0 16px rgba(218, 174, 98, 0.35)',
+                    boxShadow: '0 0 16px var(--vy-border-accent)',
                   }}
                 >
                   <Save size={15} />
                   <span>{isSavingBrandKit ? 'Synchronizing Visual Brain...' : 'Save Visual Brand Kit'}</span>
                 </button>
-                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                   Directly injected into MediaGatewayService prompts and Canva layers.
                 </span>
               </div>

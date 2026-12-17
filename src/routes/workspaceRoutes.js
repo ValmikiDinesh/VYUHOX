@@ -27,7 +27,12 @@ import { SocialPost } from '../models/SocialPost.js';
 import { VoiceAgentConfig } from '../models/VoiceAgentConfig.js';
 import { A2PRegistration } from '../models/A2PRegistration.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { Quote } from '../models/Quote.js';
+import { VerifiedReview } from '../models/VerifiedReview.js';
+import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
+import { SeoAuditReport } from '../models/SeoAuditReport.js';
 import { authMiddleware, verifyWorkspaceAccess, requireSuperAdmin } from '../middleware/auth.js';
+import { escapeRegExp } from '../middleware/security.js';
 import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
 
 const router = express.Router();
@@ -75,7 +80,7 @@ router.get('/', authMiddleware, async (req, res) => {
 
         return {
           ...ws,
-          dedicatedCallerId: ws.dedicatedCallerId || (ws.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+          dedicatedCallerId: ws.dedicatedCallerId || '',
           ownerEmail: ws.ownerEmail || ownerUser?.email || '',
           ownerName: ws.ownerName || ownerUser?.name || '',
           leadCount: leadCount || 0,
@@ -117,7 +122,7 @@ router.get('/:id', authMiddleware, verifyWorkspaceAccess('id'), async (req, res)
     ]);
     const enrichedWs = {
       ...workspace.toObject(),
-      dedicatedCallerId: workspace.dedicatedCallerId || (workspace.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+      dedicatedCallerId: workspace.dedicatedCallerId || '',
       ownerEmail: workspace.ownerEmail || ownerUser?.email || '',
       ownerName: workspace.ownerName || ownerUser?.name || '',
     };
@@ -158,7 +163,7 @@ router.post('/', authMiddleware, async (req, res) => {
     const finalCountry = (billingCountry || baseCountry || 'IN').toUpperCase();
     const slugBase = name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
     const slug = `${slugBase}-${Date.now().toString().slice(-4)}`;
-    const assignedCallerId = dedicatedCallerId || (finalCountry === 'IN' ? '+918047192837' : '+15129876543');
+    const assignedCallerId = dedicatedCallerId || '';
 
     const workspace = await Workspace.create({
       name,
@@ -180,7 +185,7 @@ router.post('/', authMiddleware, async (req, res) => {
       ownerEmail: req.user ? req.user.email : '',
       ownerName: req.user ? req.user.name : '',
       branding: branding || {
-        primaryColor: '#06B6D4',
+        primaryColor: '#18B77E',
         secondaryColor: '#10B981',
         companyName: name,
       },
@@ -617,6 +622,416 @@ router.post('/:id/reset-onboarding', authMiddleware, verifyWorkspaceAccess('id')
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/workspaces/:id/pulse
+ * End-to-End 6-Stage GTM Lifecycle Pulse, Readiness Telemetry & Deterministic Next-Best-Action.
+ * Strictly scoped to authenticated workspaceId with zero fabricated metrics.
+ */
+router.get('/:id/pulse', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
+  try {
+    const workspaceId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspaceId format' });
+    }
+
+    const wsObjectId = new mongoose.Types.ObjectId(workspaceId);
+    const workspace = await Workspace.findById(wsObjectId).lean();
+    if (!workspace) {
+      return res.status(404).json({ success: false, message: 'Workspace not found' });
+    }
+
+    const now = new Date();
+    const [
+      brain,
+      activeStrategy,
+      totalLeads,
+      verifiedLeads,
+      openConversations,
+      unreadConversations,
+      voiceCallsCount,
+      integrationConfig,
+      quotesCount,
+      paidQuotesCount,
+      upcomingBookings,
+      reviewsCount,
+      assetsCount,
+      postsCount,
+      activeCampaignsCount,
+      totalCampaignsCount,
+      latestSeoAudit,
+      seoAuditsCount,
+      wallet,
+    ] = await Promise.all([
+      BusinessBrain.findOne({ workspaceId: wsObjectId }).select('_id crawlEngineUsed visualBrandKit strategyPasses').lean(),
+      GtmStrategy.findOne({ workspaceId: wsObjectId }).sort({ createdAt: -1 }).select('_id status targetUrl').lean(),
+      Lead.countDocuments({ workspaceId: wsObjectId }),
+      Lead.countDocuments({ workspaceId: wsObjectId, email: { $ne: '' } }),
+      Conversation.countDocuments({ workspaceId: wsObjectId }),
+      Conversation.countDocuments({ workspaceId: wsObjectId, unreadCount: { $gt: 0 } }),
+      CallLog.countDocuments({ workspaceId: wsObjectId }),
+      IntegrationConfig.findOne({ workspaceId: wsObjectId }).lean(),
+      Quote.countDocuments({ workspaceId: wsObjectId }),
+      Quote.countDocuments({ workspaceId: wsObjectId, status: 'PAID' }),
+      Appointment.countDocuments({ workspaceId: wsObjectId, scheduledAt: { $gte: now }, status: { $ne: 'CANCELLED' } }),
+      VerifiedReview.countDocuments({ workspaceId: wsObjectId }),
+      WorkspaceAsset.countDocuments({ workspaceId: wsObjectId, status: { $ne: 'DELETED' } }),
+      SocialPost.countDocuments({ workspaceId: wsObjectId }),
+      AdCampaign.countDocuments({ workspaceId: wsObjectId, status: 'ACTIVE' }),
+      AdCampaign.countDocuments({ workspaceId: wsObjectId }),
+      SeoAuditReport.findOne({ workspaceId: wsObjectId }).sort({ crawledAt: -1 }).select('technicalScore aeoAnalysis url crawledAt').lean(),
+      SeoAuditReport.countDocuments({ workspaceId: wsObjectId }),
+      Wallet.findOne({ workspaceId: wsObjectId }).select('balanceUSD').lean(),
+    ]);
+
+    const brainReady = Boolean(brain || activeStrategy || workspace.onboardingCompleted);
+    const leadsReady = totalLeads > 0;
+    const engagementReady = openConversations > 0 || voiceCallsCount > 0;
+    const revenueReady = quotesCount > 0 || upcomingBookings > 0 || reviewsCount > 0;
+    const creativeGrowthReady = assetsCount > 0 || postsCount > 0 || totalCampaignsCount > 0;
+    const seoAeoReady = seoAuditsCount > 0;
+
+    let connectedChannels = 0;
+    if (integrationConfig) {
+      if (integrationConfig.whatsapp?.accessToken || integrationConfig.whatsapp?.enabled) connectedChannels++;
+      if (integrationConfig.smtp?.host || integrationConfig.resend?.apiKey) connectedChannels++;
+      if (integrationConfig.twilio?.accountSid || integrationConfig.exotel?.apiKey) connectedChannels++;
+    }
+
+    const stages = [
+      {
+        id: 'brain_strategy',
+        step: 1,
+        title: 'Brand Brain & Strategy',
+        shortLabel: 'Brain & Strategy',
+        completed: brainReady,
+        metric: brainReady ? '4-Pass Active' : 'Setup Pending',
+        targetTab: brainReady ? 'strategy' : 'onboarding',
+      },
+      {
+        id: 'waterfall_leads',
+        step: 2,
+        title: 'Waterfall Pipeline & CRM',
+        shortLabel: 'Pipeline & CRM',
+        completed: leadsReady,
+        metric: `${totalLeads} Leads (${verifiedLeads} Verified)`,
+        count: totalLeads,
+        targetTab: 'leads',
+      },
+      {
+        id: 'omnichannel_voice',
+        step: 3,
+        title: 'Omnichannel & Voice',
+        shortLabel: 'Inbox & Voice',
+        completed: engagementReady,
+        metric: `${openConversations} Threads • ${voiceCallsCount} Calls`,
+        count: openConversations + voiceCallsCount,
+        targetTab: openConversations > 0 ? 'inbox' : 'voice',
+      },
+      {
+        id: 'playbooks_quotes',
+        step: 4,
+        title: 'Playbooks, Quotes & Bookings',
+        shortLabel: 'Revenue Playbooks',
+        completed: revenueReady,
+        metric: `${quotesCount} Quotes • ${upcomingBookings} Bookings`,
+        count: quotesCount + upcomingBookings,
+        targetTab: 'playbooks',
+      },
+      {
+        id: 'creative_ads',
+        step: 5,
+        title: 'Creative & Paid Growth',
+        shortLabel: 'Creative & Ads',
+        completed: creativeGrowthReady,
+        metric: `${assetsCount + postsCount} Creatives • ${activeCampaignsCount} Live Ads`,
+        count: assetsCount + totalCampaignsCount,
+        targetTab: assetsCount > 0 ? 'ads' : 'social',
+      },
+      {
+        id: 'seo_aeo',
+        step: 6,
+        title: 'Organic SEO & AEO',
+        shortLabel: 'SEO & AEO',
+        completed: seoAeoReady,
+        metric: latestSeoAudit
+          ? `SEO ${latestSeoAudit.technicalScore ?? 0} • AEO ${latestSeoAudit.aeoAnalysis?.readinessScore ?? 0}`
+          : '0 Audits Run',
+        count: seoAuditsCount,
+        targetTab: 'seo-aeo',
+      },
+    ];
+
+    const completedCount = stages.filter((s) => s.completed).length;
+    const readinessScore = Math.round((completedCount / stages.length) * 100);
+
+    let nextBestAction = {
+      stageId: 'command',
+      title: 'Ask Sanjaya for Weekly Growth Optimization',
+      description: 'All 6 GTM pillars have active telemetry. Review conversion velocity or launch a fresh multi-channel sprint.',
+      ctaLabel: 'Open Sanjaya Co-Founder',
+      targetTab: 'sanjaya',
+    };
+
+    if (!brainReady) {
+      nextBestAction = {
+        stageId: 'brain_strategy',
+        title: 'Train Your Business Brain & 4-Pass Strategy',
+        description: 'Ingest your website URL, company brochure PDF, or 4-question founder interview to ground every AI executive.',
+        ctaLabel: 'Launch 60s Onboarding',
+        targetTab: 'onboarding',
+      };
+    } else if (!leadsReady) {
+      nextBestAction = {
+        stageId: 'waterfall_leads',
+        title: 'Discover Verified Decision-Maker Leads',
+        description: 'Run Waterfall Lead Discovery with MX email validation and ICP scoring tailored to your Business Brain.',
+        ctaLabel: 'Open Lead Finder',
+        targetTab: 'leads',
+      };
+    } else if (!engagementReady) {
+      nextBestAction = {
+        stageId: 'omnichannel_voice',
+        title: 'Engage Prospects Across Inbox & Maya Voice',
+        description: 'Start personalized outreach across WhatsApp, Email, Instagram/Messenger, or Maya sub-800ms Voice.',
+        ctaLabel: 'Open Unified Inbox',
+        targetTab: 'inbox',
+      };
+    } else if (!revenueReady) {
+      nextBestAction = {
+        stageId: 'playbooks_quotes',
+        title: 'Activate Revenue Playbooks & Native Quotes',
+        description: `Dispatch regional ${workspace.currency || 'INR'} payment-link quotes and automated follow-up sweeps.`,
+        ctaLabel: 'Configure Playbooks',
+        targetTab: 'playbooks',
+      };
+    } else if (!creativeGrowthReady) {
+      nextBestAction = {
+        stageId: 'creative_ads',
+        title: 'Synthesize Brand Creatives & Paid Growth',
+        description: 'Generate brand-grounded visuals, motion reels, and pre-flight validated Meta/Google/LinkedIn/Snapchat campaigns.',
+        ctaLabel: 'Open Creative Studio',
+        targetTab: 'social',
+      };
+    } else if (!seoAeoReady) {
+      nextBestAction = {
+        stageId: 'seo_aeo',
+        title: 'Audit Technical SEO, JSON-LD & /llms.txt',
+        description: 'Run a live crawl to generate copy-ready Schema.org structured data and AI Answer Engine visibility.',
+        ctaLabel: 'Run SEO & AEO Crawl',
+        targetTab: 'seo-aeo',
+      };
+    }
+
+    return res.json({
+      success: true,
+      workspaceId,
+      readinessScore,
+      completedStages: completedCount,
+      totalStages: stages.length,
+      stages,
+      nextBestAction,
+      counters: {
+        totalLeads,
+        verifiedLeads,
+        openConversations,
+        unreadConversations,
+        voiceCallsCount,
+        connectedChannels,
+        quotesCount,
+        paidQuotesCount,
+        upcomingBookings,
+        reviewsCount,
+        assetsCount,
+        postsCount,
+        activeCampaignsCount,
+        totalCampaignsCount,
+        seoAuditsCount,
+        latestSeoScore: latestSeoAudit?.technicalScore ?? null,
+        latestAeoScore: latestSeoAudit?.aeoAnalysis?.readinessScore ?? null,
+        walletBalanceUSD: wallet?.balanceUSD ?? 0,
+      },
+      uiPreferences: workspace.uiPreferences || { theme: 'jade-titanium', density: 'comfortable' },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to compute workspace pulse.' });
+  }
+});
+
+/**
+ * GET /api/workspaces/:id/search?q=...
+ * Live tenant-isolated global omnibar search across Leads, Conversations, Campaigns, Quotes, Social Posts & Assets.
+ */
+router.get('/:id/search', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
+  try {
+    const workspaceId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspaceId format' });
+    }
+
+    const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+    if (!rawQuery) {
+      return res.json({ success: true, query: '', results: [] });
+    }
+
+    const safePattern = escapeRegExp(rawQuery);
+    const regex = new RegExp(safePattern, 'i');
+    const wsObjectId = new mongoose.Types.ObjectId(workspaceId);
+
+    const [leads, campaigns, quotes, posts, assets] = await Promise.all([
+      Lead.find({
+        workspaceId: wsObjectId,
+        $or: [{ name: regex }, { company: regex }, { email: regex }, { phone: regex }, { title: regex }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .select('_id name company email status icpScore')
+        .lean(),
+      AdCampaign.find({
+        workspaceId: wsObjectId,
+        $or: [{ campaignName: regex }, { name: regex }, { platform: regex }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .select('_id campaignName name platform status')
+        .lean(),
+      Quote.find({
+        workspaceId: wsObjectId,
+        $or: [{ quoteNumber: regex }, { title: regex }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .select('_id quoteNumber title totalAmount currency status')
+        .lean(),
+      SocialPost.find({
+        workspaceId: wsObjectId,
+        $or: [{ title: regex }, { caption: regex }, { platform: regex }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .select('_id title platform deliveryStatus')
+        .lean(),
+      WorkspaceAsset.find({
+        workspaceId: wsObjectId,
+        status: { $ne: 'DELETED' },
+        $or: [{ originalName: regex }, { filename: regex }, { assetType: regex }],
+      })
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .select('_id originalName filename assetType mimeType')
+        .lean(),
+    ]);
+
+    const results = [
+      ...leads.map((l) => ({
+        id: `lead_${l._id}`,
+        entityId: String(l._id),
+        type: 'LEAD',
+        category: 'Leads & CRM',
+        title: l.name || 'Unnamed Lead',
+        subtitle: [l.company, l.email].filter(Boolean).join(' • ') || 'CRM Prospect',
+        badge: l.status || 'NEW',
+        targetTab: 'leads',
+      })),
+      ...campaigns.map((c) => ({
+        id: `campaign_${c._id}`,
+        entityId: String(c._id),
+        type: 'CAMPAIGN',
+        category: 'Paid Growth',
+        title: c.campaignName || c.name || 'Ad Campaign',
+        subtitle: `${c.platform || 'MULTI'} Campaign`,
+        badge: c.status || 'DRAFT',
+        targetTab: 'ads',
+      })),
+      ...quotes.map((q) => ({
+        id: `quote_${q._id}`,
+        entityId: String(q._id),
+        type: 'QUOTE',
+        category: 'Quotes & Playbooks',
+        title: `${q.quoteNumber || 'QUOTE'} — ${q.title || 'Proposal'}`,
+        subtitle: `${q.currency || ''} ${Number(q.totalAmount || 0).toLocaleString()}`,
+        badge: q.status || 'DRAFT',
+        targetTab: 'playbooks',
+      })),
+      ...posts.map((p) => ({
+        id: `post_${p._id}`,
+        entityId: String(p._id),
+        type: 'POST',
+        category: 'Creative Studio',
+        title: p.title || 'Social Post',
+        subtitle: p.platform || 'Social',
+        badge: p.deliveryStatus || 'DRAFT',
+        targetTab: 'social',
+      })),
+      ...assets.map((a) => ({
+        id: `asset_${a._id}`,
+        entityId: String(a._id),
+        type: 'ASSET',
+        category: 'Media Vault',
+        title: a.originalName || a.filename || 'Media Asset',
+        subtitle: a.mimeType || a.assetType || 'Asset',
+        badge: a.assetType || 'ASSET',
+        targetTab: 'social',
+      })),
+    ];
+
+    return res.json({
+      success: true,
+      query: rawQuery,
+      total: results.length,
+      results,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Workspace search failed.' });
+  }
+});
+
+/**
+ * PUT /api/workspaces/:id/preferences
+ * Persists user/workspace visual theme and density preferences cleanly (mass-assignment proof).
+ */
+router.put('/:id/preferences', authMiddleware, verifyWorkspaceAccess('id'), async (req, res) => {
+  try {
+    const workspaceId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(workspaceId)) {
+      return res.status(400).json({ success: false, message: 'Invalid workspaceId format' });
+    }
+
+    const allowedThemes = new Set(['jade-titanium', 'ivory-daylight', 'sovereign-carbon']);
+    const allowedDensities = new Set(['comfortable', 'compact']);
+
+    const updates = { 'uiPreferences.updatedAt': new Date() };
+    if (typeof req.body?.theme === 'string') {
+      if (!allowedThemes.has(req.body.theme)) {
+        return res.status(400).json({ success: false, message: 'Unsupported theme identifier.' });
+      }
+      updates['uiPreferences.theme'] = req.body.theme;
+    }
+    if (typeof req.body?.density === 'string') {
+      if (!allowedDensities.has(req.body.density)) {
+        return res.status(400).json({ success: false, message: 'Unsupported UI density.' });
+      }
+      updates['uiPreferences.density'] = req.body.density;
+    }
+
+    const updated = await Workspace.findOneAndUpdate(
+      { _id: new mongoose.Types.ObjectId(workspaceId) },
+      { $set: updates },
+      { new: true }
+    ).select('_id uiPreferences');
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Workspace not found' });
+    }
+
+    return res.json({
+      success: true,
+      uiPreferences: updated.uiPreferences,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to save UI preferences.' });
   }
 });
 

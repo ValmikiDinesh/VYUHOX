@@ -213,17 +213,17 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               width: '42px',
               height: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2), rgba(16, 185, 129, 0.2))',
-              border: '1px solid rgba(218, 174, 98, 0.4)',
+              background: 'linear-gradient(135deg, var(--vy-accent-soft), rgba(16, 185, 129, 0.2))',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-              <CalendarIcon size={22} color="#ECC986" />
+              <CalendarIcon size={22} color='var(--vy-accent-hi)' />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h1 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.65rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Calendar Sync & Autonomous Bookings
                 </h1>
                 <span className="badge badge-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -256,7 +256,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             className="btn-secondary"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8125rem' }}
           >
-            <Link2 size={15} color="#ECC986" />
+            <Link2 size={15} color='var(--vy-accent-hi)' />
             <span>OAuth & Providers</span>
           </button>
 
@@ -281,7 +281,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#10B981' }}>
               {appointments.filter((a) => a.status === 'CONFIRMED').length}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <CheckCircle2 size={13} /> {appointments.length} Total
             </span>
           </div>
@@ -295,7 +295,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             AI Agent Booked Share
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
               {appointments.length
                 ? Math.round((appointments.filter((a) => a.bookedBy !== 'MANUAL_DASHBOARD').length / appointments.length) * 100)
                 : 85}
@@ -332,10 +332,10 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             SMS 1-Hr Reminder Status
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '6px' }}>
-            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: '#ECC986' }}>
+            <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>
               99.2%
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Bell size={13} /> 10DLC Verified
             </span>
           </div>
@@ -351,7 +351,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
         <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div>
-              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: '#F8FAFC' }}>
+              <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                 Scheduled Live Demonstrations
               </h2>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
@@ -360,7 +360,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
             </div>
 
             {/* Status Filter Pills */}
-            <div style={{ display: 'flex', gap: '6px', background: 'rgba(255, 255, 255, 0.04)', padding: '4px', borderRadius: '8px' }}>
+            <div style={{ display: 'flex', gap: '6px', background: 'var(--vy-bg-subtle)', padding: '4px', borderRadius: '8px' }}>
               {['ALL', 'CONFIRMED', 'COMPLETED', 'CANCELLED'].map((filter) => (
                 <button
                   key={filter}
@@ -369,8 +369,8 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     padding: '4px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: activeFilter === filter ? 'rgba(218, 174, 98, 0.2)' : 'transparent',
-                    color: activeFilter === filter ? '#ECC986' : '#94A3B8',
+                    background: activeFilter === filter ? 'var(--vy-accent-soft)' : 'transparent',
+                    color: activeFilter === filter ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     fontSize: '0.725rem',
                     fontWeight: activeFilter === filter ? '700' : '500',
                     cursor: 'pointer',
@@ -399,15 +399,15 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     style={{
                       padding: '16px',
                       borderRadius: '12px',
-                      background: 'rgba(15, 23, 42, 0.55)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--vy-bg-glass)',
+                      border: '1px solid var(--vy-border-subtle)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '12px',
                       transition: 'border-color 0.2s',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.35)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-accent)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--vy-border-subtle)')}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
                       <div>
@@ -419,13 +419,13 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                               app.status === 'CONFIRMED'
                                 ? 'rgba(16, 185, 129, 0.15)'
                                 : app.status === 'COMPLETED'
-                                ? 'rgba(218, 174, 98, 0.15)'
+                                ? 'var(--vy-accent-soft)'
                                 : 'rgba(239, 68, 68, 0.15)',
                             color:
                               app.status === 'CONFIRMED'
                                 ? '#34D399'
                                 : app.status === 'COMPLETED'
-                                ? '#ECC986'
+                                ? 'var(--vy-accent-hi)'
                                 : '#F87171',
                             fontSize: '0.675rem',
                             fontWeight: '700',
@@ -437,15 +437,15 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                             fontSize: '0.675rem',
                             padding: '3px 8px',
                             borderRadius: '6px',
-                            background: 'rgba(255, 255, 255, 0.05)',
-                            color: '#94A3B8',
+                            background: 'var(--vy-bg-subtle)',
+                            color: 'var(--vy-text-secondary)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '4px',
                           }}>
                             {app.bookedBy === 'AI_VOICE_AGENT' ? (
                               <>
-                                <Bot size={12} color="#ECC986" /> AI Voice Caller
+                                <Bot size={12} color='var(--vy-accent-hi)' /> AI Voice Caller
                               </>
                             ) : app.bookedBy === 'WHATSAPP_BOT' ? (
                               <>
@@ -463,13 +463,13 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                           </span>
                         </div>
 
-                        <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC', marginTop: '6px' }}>
+                        <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '6px' }}>
                           {app.title}
                         </h3>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '6px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '0.775rem', color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <Clock size={13} color="#ECC986" />
+                          <span style={{ fontSize: '0.775rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <Clock size={13} color='var(--vy-accent-hi)' />
                             {startTime.toLocaleDateString('en-US', {
                               weekday: 'short',
                               month: 'short',
@@ -484,12 +484,12 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                             ({app.timezone})
                           </span>
 
-                          <span style={{ fontSize: '0.775rem', color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            <Mail size={13} color="#94A3B8" /> {app.attendeeEmail}
+                          <span style={{ fontSize: '0.775rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <Mail size={13} color='var(--vy-text-secondary)' /> {app.attendeeEmail}
                           </span>
 
                           {app.attendeePhone && (
-                            <span style={{ fontSize: '0.775rem', color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                            <span style={{ fontSize: '0.775rem', color: 'var(--vy-text-secondary)', display: 'flex', alignItems: 'center', gap: '5px' }}>
                               <Phone size={13} color="#10B981" /> {app.attendeePhone}
                             </span>
                           )}
@@ -523,7 +523,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+                      borderTop: '1px solid var(--vy-bg-subtle)',
                       paddingTop: '10px',
                       fontSize: '0.725rem',
                       color: 'var(--text-dim)',
@@ -582,11 +582,11 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
         {/* Right Column: <300ms Slot Engine Benchmark & Providers */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Sub-300ms Slot Engine Inspector */}
-          <div className="glass-panel" style={{ padding: '22px', border: '1px solid rgba(218, 174, 98, 0.3)' }}>
+          <div className="glass-panel" style={{ padding: '22px', border: '1px solid var(--vy-border-accent)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Zap size={18} color="#DAAE62" />
-                <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <Zap size={18} color='var(--vy-accent-primary)' />
+                <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   Voice AI Slot Availability API
                 </h3>
               </div>
@@ -596,9 +596,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                 style={{
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  background: 'rgba(218, 174, 98, 0.15)',
-                  border: '1px solid rgba(218, 174, 98, 0.3)',
-                  color: '#ECC986',
+                  background: 'var(--vy-accent-soft)',
+                  border: '1px solid var(--vy-border-accent)',
+                  color: 'var(--vy-accent-hi)',
                   fontSize: '0.725rem',
                   cursor: 'pointer',
                   display: 'flex',
@@ -622,15 +622,15 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               justifyContent: 'space-between',
               padding: '10px 14px',
               borderRadius: '8px',
-              background: 'rgba(218, 174, 98, 0.08)',
-              border: '1px solid rgba(218, 174, 98, 0.2)',
+              background: 'var(--vy-accent-soft)',
+              border: '1px solid var(--vy-accent-soft)',
               marginTop: '12px',
             }}>
               <div>
-                <div style={{ fontSize: '0.675rem', color: '#ECC986', textTransform: 'uppercase', fontWeight: '700' }}>
+                <div style={{ fontSize: '0.675rem', color: 'var(--vy-accent-hi)', textTransform: 'uppercase', fontWeight: '700' }}>
                   Execution Response Time
                 </div>
-                <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   {slotResults?.executionMs || 22}ms
                 </div>
               </div>
@@ -648,10 +648,10 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                 <div style={{
                   padding: '12px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   fontSize: '0.775rem',
-                  color: '#CBD5E1',
+                  color: 'var(--vy-text-secondary)',
                   fontStyle: 'italic',
                   marginTop: '6px',
                   lineHeight: '1.4',
@@ -672,9 +672,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                           fontSize: '0.7rem',
                           padding: '4px 8px',
                           borderRadius: '6px',
-                          background: 'rgba(218, 174, 98, 0.12)',
-                          color: '#ECC986',
-                          border: '1px solid rgba(218, 174, 98, 0.25)',
+                          background: 'var(--vy-accent-soft)',
+                          color: 'var(--vy-accent-hi)',
+                          border: '1px solid var(--vy-border-accent)',
                         }}
                       >
                         {slot.date.slice(5)} {slot.time}
@@ -688,7 +688,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
 
           {/* Connected Providers Hub */}
           <div className="glass-panel" style={{ padding: '22px' }}>
-            <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC', marginBottom: '14px' }}>
+            <h3 style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '14px' }}>
               Connected Calendar Engines
             </h3>
 
@@ -697,8 +697,8 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -716,7 +716,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     <CalendarIcon size={18} color="#EF4444" />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.825rem', fontWeight: '600', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.825rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
                       Google Calendar OAuth
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
@@ -734,8 +734,8 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -753,7 +753,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     <Link2 size={18} color="#F59E0B" />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.825rem', fontWeight: '600', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.825rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
                       Cal.com Round-Robin
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>
@@ -784,7 +784,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
           zIndex: 100,
         }}>
           <div className="glass-panel" style={{ width: '500px', maxWidth: '90vw', padding: '28px' }}>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Schedule VIP Product Demo
             </h2>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -802,9 +802,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -845,9 +845,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -869,9 +869,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -891,9 +891,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: '#0F172A',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-surface)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       fontSize: '0.8rem',
                       marginTop: '4px',
                     }}
@@ -914,9 +914,9 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: '#0F172A',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     marginTop: '4px',
                   }}
@@ -959,7 +959,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
           zIndex: 100,
         }}>
           <div className="glass-panel" style={{ width: '480px', maxWidth: '90vw', padding: '28px' }}>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
               Calendar Provider Integration
             </h2>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px' }}>
@@ -970,12 +970,12 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '16px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>Google Calendar</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>Google Calendar</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>Connected to gtm-ops@vyuhox.com</div>
                   </div>
                   <span className="badge badge-green">Connected</span>
@@ -985,12 +985,12 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
               <div style={{
                 padding: '16px',
                 borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>Cal.com Webhook Sync</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>Cal.com Webhook Sync</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)' }}>API Key: cal_live_•••••••9f8</div>
                   </div>
                   <span className="badge badge-green">Connected</span>

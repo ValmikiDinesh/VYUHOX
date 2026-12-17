@@ -71,7 +71,7 @@ export default function SuperAdminTopBar({
     <header
       style={{
         height: '64px',
-        background: 'rgba(9, 9, 11, 0.92)',
+        background: 'var(--vy-bg-glass)',
         backdropFilter: 'blur(20px)',
         borderBottom: '1px solid rgba(212, 212, 216, 0.12)',
         display: 'flex',
@@ -88,7 +88,7 @@ export default function SuperAdminTopBar({
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.92rem', fontWeight: '800', color: 'var(--vy-text-primary, #F4F1EA)', letterSpacing: '-0.01em' }}>
+            <span style={{ fontSize: '0.92rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.01em' }}>
               {pillarTitles[activePillar] || 'Governance Console'}
             </span>
             <span
@@ -98,9 +98,9 @@ export default function SuperAdminTopBar({
                 gap: '5px',
                 padding: '2px 8px',
                 borderRadius: '9999px',
-                background: 'rgba(218, 174, 98, 0.1)',
-                border: '1px solid rgba(218, 174, 98, 0.28)',
-                color: 'var(--vy-accent-gold-hi, #ECC986)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
+                color: 'var(--vy-accent-gold-hi)',
                 fontSize: '0.7rem',
                 fontWeight: '700',
                 letterSpacing: '0.02em',
@@ -111,13 +111,13 @@ export default function SuperAdminTopBar({
                   width: '6px',
                   height: '6px',
                   borderRadius: '50%',
-                  background: 'var(--vy-accent-gold, #DAAE62)',
+                  background: 'var(--vy-accent-gold)',
                 }}
               />
               Mission Control
             </span>
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
             Strict 1:1 Tenant Governance • Atomic Financial Ledger
           </div>
         </div>
@@ -133,13 +133,13 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            background: 'rgba(218, 174, 98, 0.08)',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-border-accent)',
           }}
         >
-          <Cpu size={12} style={{ color: 'var(--vy-accent-gold-hi, #ECC986)' }} />
-          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)', fontWeight: '600' }}>LLMs:</span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary, #F4F1EA)', fontWeight: '700' }}>
+          <Cpu size={12} style={{ color: 'var(--vy-accent-gold-hi)' }} />
+          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>LLMs:</span>
+          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
             Gemini / OpenAI / Anthropic
           </span>
         </div>
@@ -156,9 +156,9 @@ export default function SuperAdminTopBar({
             border: '1px solid rgba(212, 212, 216, 0.16)',
           }}
         >
-          <Film size={12} style={{ color: 'var(--vy-accent-gold, #DAAE62)' }} />
-          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)', fontWeight: '600' }}>Media:</span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary, #F4F1EA)', fontWeight: '700' }}>
+          <Film size={12} style={{ color: 'var(--vy-accent-gold)' }} />
+          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Media:</span>
+          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
             fal.ai / Gemini / OpenAI
           </span>
         </div>
@@ -171,13 +171,13 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            background: 'rgba(17, 17, 20, 0.85)',
+            background: 'var(--vy-bg-glass)',
             border: '1px solid rgba(212, 212, 216, 0.14)',
           }}
         >
-          <Building2 size={12} style={{ color: 'var(--vy-accent-gold-hi, #ECC986)' }} />
-          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)', fontWeight: '600' }}>Tenants:</span>
-          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary, #F4F1EA)', fontWeight: '800' }}>
+          <Building2 size={12} style={{ color: 'var(--vy-accent-gold-hi)' }} />
+          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Tenants:</span>
+          <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-primary)', fontWeight: '800' }}>
             {activeTenantsCount}
           </span>
         </div>
@@ -190,12 +190,12 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '5px 12px',
             borderRadius: '9999px',
-            background: 'rgba(17, 17, 20, 0.85)',
+            background: 'var(--vy-bg-glass)',
             border: '1px solid rgba(212, 212, 216, 0.14)',
           }}
         >
           <DollarSign size={12} style={{ color: '#22C58B' }} />
-          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary, #9E9B93)', fontWeight: '600' }}>Pool:</span>
+          <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Pool:</span>
           <span style={{ fontSize: '0.74rem', color: '#22C58B', fontWeight: '800', fontFamily: 'monospace' }}>
             {formattedWalletPool}
           </span>
@@ -232,8 +232,8 @@ export default function SuperAdminTopBar({
             style={{
               display: 'flex',
               alignItems: 'center',
-              background: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '8px',
               padding: '2px',
             }}
@@ -242,8 +242,8 @@ export default function SuperAdminTopBar({
               onClick={() => onToggleCurrency('USD')}
               style={{
                 border: 'none',
-                background: !isINR ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)' : 'transparent',
-                color: !isINR ? '#FFFFFF' : '#94A3B8',
+                background: !isINR ? 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)' : 'transparent',
+                color: !isINR ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 borderRadius: '6px',
                 padding: '4px 9px',
                 fontSize: '0.72rem',
@@ -258,8 +258,8 @@ export default function SuperAdminTopBar({
               onClick={() => onToggleCurrency('INR')}
               style={{
                 border: 'none',
-                background: isINR ? 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)' : 'transparent',
-                color: isINR ? '#FFFFFF' : '#94A3B8',
+                background: isINR ? 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)' : 'transparent',
+                color: isINR ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 borderRadius: '6px',
                 padding: '4px 9px',
                 fontSize: '0.72rem',
@@ -283,16 +283,16 @@ export default function SuperAdminTopBar({
             gap: '6px',
             padding: '6px 12px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.25) 0%, rgba(218, 174, 98, 0.15) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
-            color: '#ECC986',
+            background: 'linear-gradient(135deg, var(--vy-border-accent) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
+            color: 'var(--vy-accent-hi)',
             fontSize: '0.75rem',
             fontWeight: '700',
             textDecoration: 'none',
             letterSpacing: '0.02em',
           }}
         >
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ECC986', boxShadow: '0 0 6px #ECC986' }} />
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--vy-accent-hi)', boxShadow: '0 0 6px var(--vy-accent-hi)' }} />
           <span>AI Software Org</span>
         </a>
 
@@ -304,26 +304,26 @@ export default function SuperAdminTopBar({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.1) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
-            color: '#ECC986',
+            background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
+            color: 'var(--vy-accent-hi)',
             borderRadius: '9999px',
             padding: '7px 16px',
             fontSize: '0.78rem',
             fontWeight: '800',
             cursor: 'pointer',
-            boxShadow: '0 0 15px rgba(218, 174, 98, 0.25)',
+            boxShadow: '0 0 15px var(--vy-border-accent)',
             transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'linear-gradient(135deg, #DAAE62 0%, #0369A1 100%)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, var(--vy-accent-primary) 0%, var(--vy-accent-deep) 100%)';
             e.currentTarget.style.color = '#FFFFFF';
-            e.currentTarget.style.boxShadow = '0 0 25px rgba(218, 174, 98, 0.5)';
+            e.currentTarget.style.boxShadow = '0 0 25px var(--vy-border-accent)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(218, 174, 98, 0.1) 100%)';
-            e.currentTarget.style.color = '#ECC986';
-            e.currentTarget.style.boxShadow = '0 0 15px rgba(218, 174, 98, 0.25)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)';
+            e.currentTarget.style.color = 'var(--vy-accent-hi)';
+            e.currentTarget.style.boxShadow = '0 0 15px var(--vy-border-accent)';
           }}
         >
           <Sparkles size={14} />
@@ -339,12 +339,12 @@ export default function SuperAdminTopBar({
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '9999px',
               padding: '4px 12px 4px 5px',
               cursor: 'pointer',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
             }}
           >
             <div
@@ -352,27 +352,27 @@ export default function SuperAdminTopBar({
                 width: '32px',
                 height: '32px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: '900',
                 fontSize: '0.82rem',
-                color: '#FFFFFF',
-                boxShadow: '0 0 10px rgba(218, 174, 98, 0.4)',
+                color: 'var(--vy-text-primary)',
+                boxShadow: '0 0 10px var(--vy-border-accent)',
               }}
             >
               SA
             </div>
             <div style={{ textAlign: 'left', lineHeight: 1.2 }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 {currentUser?.name || 'Super Admin'}
               </div>
-              <div style={{ fontSize: '0.65rem', color: '#ECC986', fontWeight: '700' }}>
+              <div style={{ fontSize: '0.65rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>
                 Founder & Owner
               </div>
             </div>
-            <ChevronDown size={14} style={{ color: '#94A3B8' }} />
+            <ChevronDown size={14} style={{ color: 'var(--vy-text-secondary)' }} />
           </button>
 
           {/* Dropdown Menu */}
@@ -383,19 +383,19 @@ export default function SuperAdminTopBar({
                 right: 0,
                 top: 'calc(100% + 8px)',
                 width: '240px',
-                background: '#090D1A',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                background: 'var(--vy-bg-elevated)',
+                border: '1px solid rgba(212, 212, 216, 0.18)',
                 borderRadius: '12px',
                 padding: '8px',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
+                boxShadow: 'var(--vy-shadow-lg)',
                 zIndex: 100,
               }}
             >
-              <div style={{ padding: '8px 10px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: '#FFFFFF' }}>
+              <div style={{ padding: '8px 10px', borderBottom: '1px solid var(--vy-border-subtle)' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   {currentUser?.name || 'Super Admin'}
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#64748B' }}>
+                <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>
                   {currentUser?.email || 'founder@vyuhox.ai'}
                 </div>
                 <div
@@ -406,8 +406,8 @@ export default function SuperAdminTopBar({
                     marginTop: '6px',
                     padding: '2px 8px',
                     borderRadius: '4px',
-                    background: 'rgba(218, 174, 98, 0.2)',
-                    color: '#ECC986',
+                    background: 'var(--vy-accent-soft)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.65rem',
                     fontWeight: '800',
                     textTransform: 'uppercase',
@@ -433,19 +433,19 @@ export default function SuperAdminTopBar({
                     background: 'transparent',
                     border: 'none',
                     borderRadius: '8px',
-                    color: '#94A3B8',
+                    color: 'var(--vy-text-secondary)',
                     fontSize: '0.78rem',
                     fontWeight: '600',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.background = 'var(--vy-bg-subtle)';
                     e.currentTarget.style.color = '#FFFFFF';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = 'transparent';
-                    e.currentTarget.style.color = '#94A3B8';
+                    e.currentTarget.style.color = 'var(--vy-text-secondary)';
                   }}
                 >
                   <Globe size={14} />

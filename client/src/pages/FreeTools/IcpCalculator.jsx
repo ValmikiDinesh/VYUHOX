@@ -29,7 +29,7 @@ export default function IcpCalculator({ onNavigateHome }) {
     <div style={{
       minHeight: '100vh',
       background: '#040810',
-      color: '#F8FAFC',
+      color: 'var(--vy-text-primary)',
       fontFamily: 'Outfit, -apple-system, sans-serif',
       padding: '40px 20px',
       display: 'flex',
@@ -43,12 +43,12 @@ export default function IcpCalculator({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: '900',
-            color: '#04101A',
+            color: 'var(--vy-bg-canvas)',
           }}>
             V
           </div>
@@ -74,16 +74,16 @@ export default function IcpCalculator({ onNavigateHome }) {
           <h1 style={{ fontSize: '2.4rem', fontWeight: '900', letterSpacing: '-0.03em', margin: '8px 0' }}>
             B2B ICP Persona &amp; ACV Deal Size Calculator
           </h1>
-          <p style={{ color: '#94A3B8', fontSize: '0.95rem', maxWidth: '640px', margin: '0 auto' }}>
+          <p style={{ color: 'var(--vy-text-secondary)', fontSize: '0.95rem', maxWidth: '640px', margin: '0 auto' }}>
             Enter your market vertical or product offer. Our AI strategy engine deduces 3 qualified buyer personas, estimated contract values, and exact decision maker job titles.
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'var(--vy-bg-glass)', border: '1px solid var(--vy-border-subtle)' }}>
           <form onSubmit={handleCalculate} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Industry Vertical or Target Market
               </label>
               <input
@@ -98,7 +98,7 @@ export default function IcpCalculator({ onNavigateHome }) {
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
                 Core Product / Offering Summary
               </label>
               <textarea
@@ -135,7 +135,7 @@ export default function IcpCalculator({ onNavigateHome }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
               <h3 style={{ fontSize: '1.25rem', fontWeight: '800', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Users size={18} color="#DAAE62" /> 3 High-Conversion Buyer Personas for "{result.industry}"
+                <Users size={18} color='var(--vy-accent-primary)' /> 3 High-Conversion Buyer Personas for "{result.industry}"
               </h3>
               <span className="badge badge-emerald">Deduction Complete</span>
             </div>
@@ -145,8 +145,8 @@ export default function IcpCalculator({ onNavigateHome }) {
                 <div key={idx} className="glass-panel" style={{
                   padding: '22px',
                   borderRadius: '14px',
-                  background: 'rgba(15, 23, 42, 0.85)',
-                  border: '1px solid rgba(218, 174, 98, 0.25)',
+                  background: 'var(--vy-bg-glass)',
+                  border: '1px solid var(--vy-border-accent)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -157,32 +157,32 @@ export default function IcpCalculator({ onNavigateHome }) {
                       <span style={{ fontSize: '0.72rem', color: '#10B981', fontWeight: '700' }}>{p.urgencyLevel} Urgency</span>
                     </div>
 
-                    <h4 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', margin: '4px 0 10px', lineHeight: '1.3' }}>
+                    <h4 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '4px 0 10px', lineHeight: '1.3' }}>
                       {p.personaTitle}
                     </h4>
 
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', textTransform: 'uppercase', fontWeight: '700' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', fontWeight: '700' }}>
                       Target Pain Point
                     </div>
-                    <p style={{ fontSize: '0.82rem', color: '#CBD5E1', margin: '4px 0 12px', lineHeight: '1.4' }}>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-secondary)', margin: '4px 0 12px', lineHeight: '1.4' }}>
                       {p.painPoint}
                     </p>
 
-                    <div style={{ fontSize: '0.75rem', color: '#64748B', textTransform: 'uppercase', fontWeight: '700' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)', textTransform: 'uppercase', fontWeight: '700' }}>
                       Decision Maker Job Titles
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', margin: '6px 0 12px' }}>
                       {(p.decisionMakerJobTitles || []).map((t, i) => (
-                        <span key={i} style={{ padding: '2px 8px', borderRadius: '4px', background: 'rgba(255,255,255,0.05)', fontSize: '0.72rem', color: '#7DD3FC' }}>
+                        <span key={i} style={{ padding: '2px 8px', borderRadius: '4px', background: 'var(--vy-bg-subtle)', fontSize: '0.72rem', color: '#7DD3FC' }}>
                           {t}
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  <div style={{ paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div style={{ paddingTop: '12px', borderTop: '1px solid var(--vy-border-subtle)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Est. Deal Size (ACV):</span>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>Est. Deal Size (ACV):</span>
                       <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#34D399' }}>{p.estimatedAcv}</span>
                     </div>
                   </div>
@@ -195,8 +195,8 @@ export default function IcpCalculator({ onNavigateHome }) {
               marginTop: '10px',
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(218, 174, 98, 0.12) 100%)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
+              background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, var(--vy-accent-soft) 100%)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -204,10 +204,10 @@ export default function IcpCalculator({ onNavigateHome }) {
               gap: '14px',
             }}>
               <div>
-                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Auto-Prospect &amp; Close These Personas with VYUHOX
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Our AI scouts verified mobile phones and work emails for these exact titles, with sub-45s voice closer handoff.
                 </div>
               </div>

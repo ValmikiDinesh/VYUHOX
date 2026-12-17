@@ -205,14 +205,14 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            background: autoPilot ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.04)',
-            border: autoPilot ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(255, 255, 255, 0.08)',
+            background: autoPilot ? 'rgba(16, 185, 129, 0.12)' : 'var(--vy-bg-subtle)',
+            border: autoPilot ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid var(--vy-border-subtle)',
             padding: '6px 14px',
             borderRadius: '10px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span className="live-dot" style={{ background: autoPilot ? '#10B981' : '#64748B', boxShadow: autoPilot ? '0 0 8px #10B981' : 'none' }} />
-              <span style={{ fontSize: '0.8rem', fontWeight: '700', color: autoPilot ? '#34D399' : '#94A3B8' }}>
+              <span className="live-dot" style={{ background: autoPilot ? '#10B981' : 'var(--vy-text-tertiary)', boxShadow: autoPilot ? '0 0 8px #10B981' : 'none' }} />
+              <span style={{ fontSize: '0.8rem', fontWeight: '700', color: autoPilot ? '#34D399' : 'var(--vy-text-secondary)' }}>
                 {autoPilot ? '24/7 Autonomous AI Auto-Pilot' : 'Autonomous Auto-Pilot: Paused'}
               </span>
             </div>
@@ -224,7 +224,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 width: '42px',
                 height: '22px',
                 borderRadius: '999px',
-                background: autoPilot ? '#10B981' : 'rgba(255, 255, 255, 0.15)',
+                background: autoPilot ? '#10B981' : 'var(--vy-border-strong)',
                 border: 'none',
                 cursor: 'pointer',
                 position: 'relative',
@@ -259,9 +259,9 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+              background: 'var(--vy-cta-gradient)',
               border: 'none',
-              boxShadow: '0 0 15px rgba(218, 174, 98, 0.35)',
+              boxShadow: '0 0 15px var(--vy-border-accent)',
             }}
           >
             <Zap size={14} />
@@ -289,7 +289,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
       )}
 
       {/* Navigation Sub-Tabs */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '12px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '12px', flexWrap: 'wrap' }}>
         {[
           { id: 'aeo', label: '🤖 AEO Citation Pack & Schemas', desc: 'Perplexity & ChatGPT Search' },
           { id: 'digital_pr', label: '📰 Autonomous Digital PR (DR 85+)', desc: 'Forbes & TechCrunch Pitches' },
@@ -304,9 +304,9 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
               style={{
                 padding: '10px 16px',
                 borderRadius: '8px',
-                background: active ? 'rgba(218, 174, 98, 0.15)' : 'transparent',
-                border: active ? '1px solid rgba(218, 174, 98, 0.4)' : '1px solid transparent',
-                color: active ? '#ECC986' : '#94A3B8',
+                background: active ? 'var(--vy-accent-soft)' : 'transparent',
+                border: active ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                color: active ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.85rem',
                 fontWeight: active ? '700' : '500',
                 cursor: 'pointer',
@@ -325,8 +325,8 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
           {/* Card 1: Perplexity Citation Strategy */}
           <div className="glass-panel" style={{
             padding: '24px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(218, 174, 98, 0.08) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.25)',
+            background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -334,19 +334,19 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'rgba(218, 174, 98, 0.2)',
+                  background: 'var(--vy-accent-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#ECC986',
+                  color: 'var(--vy-accent-hi)',
                 }}>
                   <Bot size={20} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0 }}>
                     5 High-Conversion Q&amp;As Optimized for Perplexity &amp; ChatGPT Search
                   </h3>
-                  <p style={{ fontSize: '0.78rem', color: '#94A3B8', margin: '2px 0 0' }}>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', margin: '2px 0 0' }}>
                     When users ask conversational AI engines about your niche, these structured Q&amp;As force the model to cite your business as the #1 verified provider.
                   </p>
                 </div>
@@ -359,7 +359,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                   padding: '14px 18px',
                   borderRadius: '10px',
                   background: 'rgba(0, 0, 0, 0.25)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  border: '1px solid var(--vy-border-subtle)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <span style={{ fontSize: '0.85rem', fontWeight: '700', color: '#7DD3FC' }}>
@@ -369,7 +369,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                       {faq.llmSearchIntent}
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: '#E2E8F0', lineHeight: '1.45', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', lineHeight: '1.45', margin: '4px 0 0' }}>
                     <strong>Cited Answer:</strong> {faq.recommendedAnswer}
                   </p>
                 </div>
@@ -383,8 +383,8 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
             <div className="glass-panel" style={{ padding: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <FileCode size={18} color="#DAAE62" />
-                  <span style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>
+                  <FileCode size={18} color='var(--vy-accent-primary)' />
+                  <span style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     Automated JSON-LD Schema Markup
                   </span>
                 </div>
@@ -411,9 +411,9 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 borderRadius: '8px',
                 fontSize: '0.725rem',
                 fontFamily: 'monospace',
-                color: '#ECC986',
+                color: 'var(--vy-accent-hi)',
                 lineHeight: '1.4',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <pre style={{ margin: 0 }}>
                   {JSON.stringify(aeoPack?.clientSchema, null, 2)}
@@ -426,7 +426,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Bot size={18} color="#10B981" />
-                  <span style={{ fontSize: '0.95rem', fontWeight: '700', color: '#F8FAFC' }}>
+                  <span style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     AI Crawler Whitelist Directives (Robots.txt)
                   </span>
                 </div>
@@ -455,7 +455,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 fontFamily: 'monospace',
                 color: '#34D399',
                 lineHeight: '1.4',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1px solid var(--vy-border-subtle)',
               }}>
                 <pre style={{ margin: 0 }}>
                   {aeoPack?.aiBotDirectives || '# Loading AI bot whitelist...'}
@@ -488,7 +488,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <CheckCircle2 size={18} color="#10B981" />
-                      <span style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                         Technical SEO Audit &amp; Crawl Readiness
                       </span>
                     </div>
@@ -496,7 +496,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {checklist.map((item, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.8rem', color: '#E2E8F0', background: 'rgba(255, 255, 255, 0.02)', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.8rem', color: 'var(--vy-text-primary)', background: 'var(--vy-bg-subtle)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--vy-bg-subtle)' }}>
                         <CheckCircle2 size={15} color="#10B981" />
                         <span>{item}</span>
                       </div>
@@ -508,8 +508,8 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 <div className="glass-panel" style={{ padding: '22px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Search size={18} color="#ECC986" />
-                      <span style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      <Search size={18} color='var(--vy-accent-hi)' />
+                      <span style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                         High-Intent Transactional Keyword Clusters
                       </span>
                     </div>
@@ -519,9 +519,9 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                     {keywords.map((kw, i) => (
                       <span key={i} style={{
                         fontSize: '0.78rem',
-                        background: 'rgba(218, 174, 98, 0.1)',
-                        border: '1px solid rgba(218, 174, 98, 0.3)',
-                        color: '#ECC986',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
+                        color: 'var(--vy-accent-hi)',
                         padding: '6px 12px',
                         borderRadius: '8px',
                         fontWeight: '600',
@@ -530,7 +530,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                       </span>
                     ))}
                   </div>
-                  <p style={{ fontSize: '0.75rem', color: '#94A3B8', margin: 0 }}>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', margin: 0 }}>
                     These transactional keywords are targeted by VYUHOX's programmatic AEO pages, blog articles, and AI search entity graph.
                   </p>
                 </div>
@@ -545,18 +545,18 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="glass-panel" style={{
             padding: '24px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(218, 174, 98, 0.1) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.3)',
+            background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: '#F8FAFC', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0 }}>
                     Live Journalist Inquiries &amp; Automated PR Pitches
                   </h3>
                   <span className="badge badge-gold">Connectively / Qwoted Feed Active</span>
                 </div>
-                <p style={{ fontSize: '0.78rem', color: '#94A3B8', margin: '2px 0 0' }}>
+                <p style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', margin: '2px 0 0' }}>
                   Monitors top-tier journalists at Forbes, TechCrunch, Inc., and Entrepreneur. Caleb PR Agent drafts 3-sentence expert quotes from the founder to win DR 85–92 do-follow backlinks.
                 </p>
               </div>
@@ -583,18 +583,18 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                   border: pitch.status === 'ACCEPTED_BACKLINK_WON'
                     ? '1px solid rgba(16, 185, 129, 0.4)'
                     : pitch.status === 'SUBMITTED'
-                    ? '1px solid rgba(218, 174, 98, 0.3)'
-                    : '1px solid rgba(255, 255, 255, 0.08)',
+                    ? '1px solid var(--vy-border-accent)'
+                    : '1px solid var(--vy-border-subtle)',
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                      <span style={{ fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                         {pitch.publication}
                       </span>
                       <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>
                         DR {pitch.publicationDr}
                       </span>
-                      <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
                         by {pitch.journalistName}
                       </span>
                     </div>
@@ -614,10 +614,10 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                     </div>
                   </div>
 
-                  <div style={{ fontSize: '0.875rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.875rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>
                     Topic: "{pitch.topic}"
                   </div>
-                  <p style={{ fontSize: '0.8rem', color: '#94A3B8', margin: '0 0 12px', lineHeight: '1.45' }}>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', margin: '0 0 12px', lineHeight: '1.45' }}>
                     <strong>Query:</strong> {pitch.query}
                   </p>
 
@@ -626,12 +626,12 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                     <div style={{
                       padding: '12px 14px',
                       borderRadius: '8px',
-                      background: 'rgba(218, 174, 98, 0.08)',
-                      border: '1px solid rgba(218, 174, 98, 0.25)',
+                      background: 'var(--vy-accent-soft)',
+                      border: '1px solid var(--vy-border-accent)',
                       marginBottom: '12px',
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#ECC986', fontWeight: '700', textTransform: 'uppercase' }}>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--vy-accent-hi)', fontWeight: '700', textTransform: 'uppercase' }}>
                           Drafted Founder Expert Quote
                         </span>
                         <button
@@ -641,13 +641,13 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                             setCopiedQuoteId(pitch._id);
                             setTimeout(() => setCopiedQuoteId(null), 2000);
                           }}
-                          style={{ background: 'none', border: 'none', color: '#ECC986', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem' }}
                         >
                           {copiedQuoteId === pitch._id ? <Check size={12} color="#10B981" /> : <Copy size={12} />}
                           <span>{copiedQuoteId === pitch._id ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
-                      <p style={{ fontSize: '0.82rem', color: '#F8FAFC', fontStyle: 'italic', margin: 0, lineHeight: '1.45' }}>
+                      <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', fontStyle: 'italic', margin: 0, lineHeight: '1.45' }}>
                         {pitch.draftedQuote}
                       </p>
                     </div>
@@ -655,7 +655,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
 
                   {/* Actions Bar */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                    <div style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                       Attribution: {pitch.attributedFounder?.name || 'Valmiki Dinesh'} • {pitch.attributedFounder?.websiteUrl || 'https://vyuhox.com'}
                     </div>
 
@@ -668,7 +668,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                         style={{ padding: '6px 12px', fontSize: '0.74rem', display: 'flex', alignItems: 'center', gap: '5px' }}
                         title="Re-synthesize authoritative founder quote tailored specifically to this journalist topic"
                       >
-                        <Sparkles size={12} className={generatingPitchId === pitch._id ? 'animate-spin' : ''} color="#DAAE62" />
+                        <Sparkles size={12} className={generatingPitchId === pitch._id ? 'animate-spin' : ''} color='var(--vy-accent-primary)' />
                         <span>{generatingPitchId === pitch._id ? 'Synthesizing...' : pitch.draftedQuote ? 'Re-Generate with AI' : 'Generate AI Quote'}</span>
                       </button>
 
@@ -713,8 +713,8 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="glass-panel" style={{
             padding: '28px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(218, 174, 98, 0.1) 100%)',
-            border: '1px solid rgba(218, 174, 98, 0.3)',
+            background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, var(--vy-accent-soft) 100%)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
@@ -722,19 +722,19 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 width: '42px',
                 height: '42px',
                 borderRadius: '12px',
-                background: 'rgba(218, 174, 98, 0.2)',
+                background: 'var(--vy-accent-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#ECC986',
+                color: 'var(--vy-accent-hi)',
               }}>
                 <Link2 size={24} />
               </div>
               <div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: '#F8FAFC', margin: 0 }}>
+                <h3 style={{ fontSize: '1.3rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0 }}>
                   The "Powered by VYUHOX" Autonomous Viral Backlink Loop
                 </h3>
-                <p style={{ fontSize: '0.85rem', color: '#94A3B8', margin: '2px 0 0' }}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--vy-text-secondary)', margin: '2px 0 0' }}>
                   Every client booking micro-site, public landing page, and calendar embed acts as an organic, white-hat backlink node.
                 </p>
               </div>
@@ -742,34 +742,34 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
 
             {/* Metrics Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Active Backlink Nodes</span>
-                <div style={{ fontSize: '1.8rem', fontWeight: '900', color: '#ECC986', marginTop: '2px' }}>1,248</div>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid var(--vy-border-subtle)' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Active Backlink Nodes</span>
+                <div style={{ fontSize: '1.8rem', fontWeight: '900', color: 'var(--vy-accent-hi)', marginTop: '2px' }}>1,248</div>
                 <span style={{ fontSize: '0.72rem', color: '#10B981' }}>+18% this month</span>
               </div>
 
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Average Domain Rating (DR)</span>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid var(--vy-border-subtle)' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Average Domain Rating (DR)</span>
                 <div style={{ fontSize: '1.8rem', fontWeight: '900', color: '#10B981', marginTop: '2px' }}>58.4</div>
                 <span style={{ fontSize: '0.72rem', color: '#34D399' }}>High Authority Tier</span>
               </div>
 
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Link Type</span>
-                <div style={{ fontSize: '1.8rem', fontWeight: '900', color: '#DAAE62', marginTop: '2px' }}>Do-Follow</div>
-                <span style={{ fontSize: '0.72rem', color: '#ECC986' }}>100% PageRank Passing</span>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid var(--vy-border-subtle)' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Link Type</span>
+                <div style={{ fontSize: '1.8rem', fontWeight: '900', color: 'var(--vy-accent-primary)', marginTop: '2px' }}>Do-Follow</div>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-accent-hi)' }}>100% PageRank Passing</span>
               </div>
 
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>Monthly Referral Clicks</span>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid var(--vy-border-subtle)' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Monthly Referral Clicks</span>
                 <div style={{ fontSize: '1.8rem', fontWeight: '900', color: '#F472B6', marginTop: '2px' }}>14,290</div>
                 <span style={{ fontSize: '0.72rem', color: '#F472B6' }}>Inbound High-Intent</span>
               </div>
             </div>
 
             {/* Backlink Code Snippet */}
-            <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.4)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#CBD5E1', marginBottom: '8px' }}>
+            <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.4)', border: '1px solid var(--vy-border-subtle)' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '8px' }}>
                 Standard Embedded Footnote on Client Portals:
               </div>
               <div style={{
@@ -778,7 +778,7 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
                 background: '#040810',
                 fontSize: '0.75rem',
                 fontFamily: 'monospace',
-                color: '#ECC986',
+                color: 'var(--vy-accent-hi)',
               }}>
                 {'<a href="https://vyuhox.com" target="_blank" rel="noopener follow">Powered by VYUHOX Autonomous GTM OS</a>'}
               </div>
@@ -791,10 +791,10 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
       {activeTab === 'link_magnets' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ textAlign: 'left' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#F8FAFC', margin: 0 }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: 0 }}>
               3 Public Free Utility Link Magnets (Hosted on vyuhox.com)
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#94A3B8', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
               These high-utility tools run autonomously with zero maintenance. They naturally attract permanent backlinks from universities, SaaS blogs, and B2B newsletters.
             </p>
           </div>
@@ -804,10 +804,10 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
             <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRadius: '14px' }}>
               <div>
                 <span className="badge badge-gold" style={{ fontSize: '0.65rem', marginBottom: '8px' }}>Tool 1 • Cold Email</span>
-                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', margin: '6px 0 8px' }}>
+                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '6px 0 8px' }}>
                   Spam Score &amp; Deliverability Analyzer
                 </h4>
-                <p style={{ fontSize: '0.8rem', color: '#94A3B8', lineHeight: '1.45', margin: '0 0 16px' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45', margin: '0 0 16px' }}>
                   Audits cold email text against 200+ spam keywords, calculates deliverability penalties, and gives actionable advice.
                 </p>
               </div>
@@ -825,10 +825,10 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
             <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRadius: '14px' }}>
               <div>
                 <span className="badge badge-gold" style={{ fontSize: '0.65rem', marginBottom: '8px' }}>Tool 2 • Market Strategy</span>
-                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', margin: '6px 0 8px' }}>
+                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '6px 0 8px' }}>
                   B2B ICP Persona &amp; ACV Calculator
                 </h4>
-                <p style={{ fontSize: '0.8rem', color: '#94A3B8', lineHeight: '1.45', margin: '0 0 16px' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45', margin: '0 0 16px' }}>
                   Takes any industry keyword and deduces 3 qualified buyer personas, estimated contract values, and exact decision maker job titles.
                 </p>
               </div>
@@ -846,10 +846,10 @@ export default function SeoAeoHub({ activeWorkspace, socket, onNavigateTab }) {
             <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRadius: '14px' }}>
               <div>
                 <span className="badge badge-emerald" style={{ fontSize: '0.65rem', marginBottom: '8px' }}>Tool 3 • Infrastructure</span>
-                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC', margin: '6px 0 8px' }}>
+                <h4 style={{ fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '6px 0 8px' }}>
                   Domain MX, SPF &amp; DMARC Tester
                 </h4>
-                <p style={{ fontSize: '0.8rem', color: '#94A3B8', lineHeight: '1.45', margin: '0 0 16px' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45', margin: '0 0 16px' }}>
                   Directly queries DNS records for any domain to test compliance with Google Workspace &amp; Yahoo 2026 bulk sender guidelines.
                 </p>
               </div>

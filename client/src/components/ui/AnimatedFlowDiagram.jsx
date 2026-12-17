@@ -2,11 +2,6 @@ import React, { useState } from 'react';
 import { renderSafeIcon } from './renderSafeIcon';
 import { Sparkles, Layers, ShieldCheck, Zap, Video } from 'lucide-react';
 
-/**
- * AnimatedFlowDiagram
- * Clean horizontal responsive workflow stage grid inside a machined Sovereign Carbon frame.
- * 100% explicit styles, zero uncompiled Tailwind classes, Option A Burnished Gold styling.
- */
 export const AnimatedFlowDiagram = ({
   activeStep = 2,
   steps = null,
@@ -63,13 +58,13 @@ export const AnimatedFlowDiagram = ({
         width: '100%',
         padding: '20px',
         borderRadius: '16px',
-        background: 'var(--vy-bg-surface, #111114)',
-        border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+        background: 'var(--vy-bg-surface)',
+        border: '1px solid var(--vy-border-subtle)',
+        boxShadow: 'var(--vy-shadow-sm)',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* Top Animated Progress Beam */}
       <div
         style={{
           position: 'absolute',
@@ -77,21 +72,20 @@ export const AnimatedFlowDiagram = ({
           left: 0,
           right: 0,
           height: '2px',
-          background: 'rgba(244, 241, 234, 0.08)',
+          background: 'var(--vy-border-subtle)',
         }}
       >
         <div
           style={{
             height: '100%',
             width: `${Math.min(100, ((activeIdx + 1) / currentSteps.length) * 100)}%`,
-            background: 'linear-gradient(90deg, #ECC986, #DAAE62)',
+            background: 'var(--vy-gradient-brand)',
             transition: 'width 300ms cubic-bezier(0.16, 1, 0.3, 1)',
-            boxShadow: '0 0 10px rgba(218, 174, 98, 0.5)',
+            boxShadow: '0 0 10px var(--vy-accent-glow)',
           }}
         />
       </div>
 
-      {/* Responsive Card Grid */}
       <div
         style={{
           display: 'grid',
@@ -112,20 +106,13 @@ export const AnimatedFlowDiagram = ({
                 flexDirection: 'column',
                 padding: '16px',
                 borderRadius: '12px',
-                background: isCurrent
-                  ? 'rgba(218, 174, 98, 0.08)'
-                  : 'var(--vy-bg-elevated, #18181D)',
-                border: isCurrent
-                  ? '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))'
-                  : '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.07))',
-                boxShadow: isCurrent
-                  ? '0 0 20px rgba(218, 174, 98, 0.18)'
-                  : 'none',
+                background: isCurrent ? 'var(--vy-accent-soft)' : 'var(--vy-bg-elevated)',
+                border: isCurrent ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
+                boxShadow: isCurrent ? 'var(--vy-shadow-sm)' : 'none',
                 cursor: interactive ? 'pointer' : 'default',
                 transition: 'all 200ms ease',
               }}
             >
-              {/* Header with Stage Number and Single Icon Badge */}
               <div
                 style={{
                   display: 'flex',
@@ -139,10 +126,10 @@ export const AnimatedFlowDiagram = ({
                     fontSize: '11px',
                     fontFamily: 'var(--font-mono, monospace)',
                     color: isCurrent
-                      ? '#ECC986'
+                      ? 'var(--vy-accent-primary)'
                       : isPassed
-                      ? '#22C58B'
-                      : 'var(--vy-text-tertiary, #6E6B64)',
+                      ? 'var(--vy-status-live)'
+                      : 'var(--vy-text-tertiary)',
                     fontWeight: 600,
                   }}
                 >
@@ -157,30 +144,23 @@ export const AnimatedFlowDiagram = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: isCurrent
-                      ? 'rgba(218, 174, 98, 0.18)'
-                      : 'rgba(244, 241, 234, 0.05)',
-                    border: isCurrent
-                      ? '1px solid rgba(218, 174, 98, 0.35)'
-                      : '1px solid rgba(244, 241, 234, 0.08)',
+                    background: isCurrent ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                    border: isCurrent ? '1px solid var(--vy-border-accent)' : '1px solid var(--vy-border-subtle)',
                   }}
                 >
                   {step.icon &&
                     renderSafeIcon(step.icon, {
                       size: 16,
-                      color: isCurrent ? '#ECC986' : '#A1A1AA',
+                      color: isCurrent ? 'var(--vy-accent-primary)' : 'var(--vy-text-secondary)',
                     })}
                 </div>
               </div>
 
-              {/* Title & Role */}
               <h4
                 style={{
-                  fontSize: '13px',
+                  fontSize: '13.5px',
                   fontWeight: 600,
-                  color: isCurrent
-                    ? '#F4F1EA'
-                    : 'var(--vy-text-secondary, #A1A1AA)',
+                  color: isCurrent ? 'var(--vy-text-primary)' : 'var(--vy-text-secondary)',
                   margin: '0 0 4px 0',
                 }}
               >
@@ -189,21 +169,19 @@ export const AnimatedFlowDiagram = ({
               <span
                 style={{
                   fontSize: '11px',
-                  color: isCurrent
-                    ? '#ECC986'
-                    : 'var(--vy-text-tertiary, #6E6B64)',
+                  color: isCurrent ? 'var(--vy-accent-primary)' : 'var(--vy-text-tertiary)',
                   marginBottom: '8px',
+                  fontWeight: 500,
                 }}
               >
                 {step.role}
               </span>
 
-              {/* Description */}
               <p
                 style={{
                   fontSize: '12px',
-                  lineHeight: '1.45',
-                  color: 'var(--vy-text-secondary, #9E9B93)',
+                  lineHeight: '1.48',
+                  color: 'var(--vy-text-secondary)',
                   margin: 0,
                 }}
               >
@@ -214,17 +192,16 @@ export const AnimatedFlowDiagram = ({
         })}
       </div>
 
-      {/* Single Bottom Status Bar */}
       <div
         style={{
           marginTop: '16px',
           paddingTop: '12px',
-          borderTop: '1px solid rgba(244, 241, 234, 0.07)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           fontSize: '12px',
-          color: 'var(--vy-text-secondary, #A1A1AA)',
+          color: 'var(--vy-text-secondary)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -233,13 +210,16 @@ export const AnimatedFlowDiagram = ({
               width: '8px',
               height: '8px',
               borderRadius: '50%',
-              background: '#22C58B',
-              boxShadow: '0 0 8px rgba(34, 197, 139, 0.6)',
+              background: 'var(--vy-status-live)',
+              boxShadow: '0 0 8px rgba(34, 197, 139, 0.5)',
             }}
           />
-          <span>Stage {activeIdx + 1} of {currentSteps.length}: <strong style={{ color: '#F4F1EA' }}>{currentSteps[activeIdx]?.title}</strong></span>
+          <span>
+            Stage {activeIdx + 1} of {currentSteps.length}:{' '}
+            <strong style={{ color: 'var(--vy-text-primary)' }}>{currentSteps[activeIdx]?.title}</strong>
+          </span>
         </div>
-        <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '11px', color: '#ECC986' }}>
+        <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '11px', color: 'var(--vy-accent-primary)', fontWeight: 600 }}>
           AUTONOMOUS EXECUTION
         </span>
       </div>

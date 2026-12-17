@@ -44,7 +44,7 @@ export default function LegalPage({
         style={{
           padding: '80px 24px 40px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.12), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '800px', margin: '0 auto' }}>
@@ -58,7 +58,7 @@ export default function LegalPage({
               fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
               fontWeight: '800',
               lineHeight: 1.15,
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 24px 0',
             }}
           >
@@ -69,8 +69,8 @@ export default function LegalPage({
           <div
             style={{
               display: 'inline-flex',
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '8px',
               padding: '3px',
             }}
@@ -78,8 +78,8 @@ export default function LegalPage({
             <button
               onClick={() => handleTabChange('privacy')}
               style={{
-                background: isPrivacy ? '#9A7230' : 'transparent',
-                color: isPrivacy ? '#FFFFFF' : '#94A3B8',
+                background: isPrivacy ? 'var(--vy-accent-deep)' : 'transparent',
+                color: isPrivacy ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '8px 20px',
@@ -94,8 +94,8 @@ export default function LegalPage({
             <button
               onClick={() => handleTabChange('terms')}
               style={{
-                background: !isPrivacy ? '#9A7230' : 'transparent',
-                color: !isPrivacy ? '#FFFFFF' : '#94A3B8',
+                background: !isPrivacy ? 'var(--vy-accent-deep)' : 'transparent',
+                color: !isPrivacy ? '#FFFFFF' : 'var(--vy-text-secondary)',
                 border: 'none',
                 borderRadius: '6px',
                 padding: '8px 20px',
@@ -114,15 +114,15 @@ export default function LegalPage({
       {/* Main Legal Content Container */}
       <section style={{ padding: '20px 24px 80px 24px', maxWidth: '860px', margin: '0 auto' }}>
         <SurfaceCard variant="base" padding="48px 40px">
-          <div style={{ fontSize: '0.8125rem', color: '#64748B', marginBottom: '24px' }}>
+          <div style={{ fontSize: '0.8125rem', color: 'var(--vy-text-tertiary)', marginBottom: '24px' }}>
             Effective Date: January 1, 2026 &bull; Version 2.4 Enterprise
           </div>
 
           {isPrivacy ? (
             /* PRIVACY POLICY CONTENT */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', color: '#CBD5E1', lineHeight: 1.7, fontSize: '0.9375rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', color: 'var(--vy-text-secondary)', lineHeight: 1.7, fontSize: '0.9375rem' }}>
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   1. Zero Model Training Guarantee
                 </h3>
                 <p>
@@ -131,16 +131,16 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   2. Tenancy Partitioning & Cryptographic Encryption
                 </h3>
                 <p>
-                  All customer data is partitioned using multi-tenant workspace identifiers enforced at the database abstraction layer. Cross-workspace data queries are blocked by cryptographic verification (<code style={{ color: '#ECC986' }}>verifyWorkspaceAccess</code>). Secrets, OAuth tokens (LinkedIn, Meta, Google), and API keys are stored at rest using <strong>AES-256-GCM</strong> authenticated encryption.
+                  All customer data is partitioned using multi-tenant workspace identifiers enforced at the database abstraction layer. Cross-workspace data queries are blocked by cryptographic verification (<code style={{ color: 'var(--vy-accent-hi)' }}>verifyWorkspaceAccess</code>). Secrets, OAuth tokens (LinkedIn, Meta, Google), and API keys are stored at rest using <strong>AES-256-GCM</strong> authenticated encryption.
                 </p>
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   3. Information We Collect
                 </h3>
                 <p>
@@ -155,7 +155,7 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   4. Sub-Processors & Infrastructure
                 </h3>
                 <p>
@@ -164,19 +164,19 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   5. Data Retention & Deletion Rights
                 </h3>
                 <p>
-                  You retain complete ownership of your data at all times. You may export your leads via authenticated CSV export or trigger complete workspace deletion at any time by contacting <code style={{ color: '#ECC986' }}>privacy@vyuhox.com</code>.
+                  You retain complete ownership of your data at all times. You may export your leads via authenticated CSV export or trigger complete workspace deletion at any time by contacting <code style={{ color: 'var(--vy-accent-hi)' }}>privacy@vyuhox.com</code>.
                 </p>
               </div>
             </div>
           ) : (
             /* TERMS OF SERVICE CONTENT */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', color: '#CBD5E1', lineHeight: 1.7, fontSize: '0.9375rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', color: 'var(--vy-text-secondary)', lineHeight: 1.7, fontSize: '0.9375rem' }}>
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   1. License Grant & Acceptance of Terms
                 </h3>
                 <p>
@@ -185,7 +185,7 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   2. Operator Responsibility & Compliance Obligations
                 </h3>
                 <p>
@@ -194,7 +194,7 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   3. Compute Wallet & Pay-As-You-Go Billing
                 </h3>
                 <p>
@@ -203,7 +203,7 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   4. Five-Level Autonomy & Emergency Kill-Switch Governance
                 </h3>
                 <p>
@@ -212,7 +212,7 @@ export default function LegalPage({
               </div>
 
               <div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '12px' }}>
                   5. Limitation of Liability & SLA
                 </h3>
                 <p>

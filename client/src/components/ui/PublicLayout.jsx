@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import Button from './Button';
 import Badge from './Badge';
+import VyuhaBrandMark from './VyuhaBrandMark';
+import ThemeSwitcherPill from './ThemeSwitcherPill';
 import { renderSafeIcon } from './renderSafeIcon';
 
 export default function PublicLayout({
@@ -120,63 +122,63 @@ export default function PublicLayout({
     <div
       style={{
         minHeight: '100vh',
-        background: 'var(--surface-obsidian, #06080D)',
-        color: '#F8FAFC',
+        background: 'var(--vy-bg-canvas)',
+        color: 'var(--vy-text-primary)',
         fontFamily: 'var(--font-sans, inherit)',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      {/* 1. Global Announcement / Status Banner */}
+      {/* 1. Architectural Status Ribbon */}
       <div
         style={{
-          background: 'linear-gradient(90deg, #1E1B4B 0%, #0F172A 50%, #064E3B 100%)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-surface)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           padding: '8px 16px',
           fontSize: '0.75rem',
           fontWeight: '500',
           textAlign: 'center',
-          color: '#E2E8F0',
+          color: 'var(--vy-text-secondary)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '10px',
+          flexWrap: 'wrap',
         }}
       >
         <Badge variant="gold" size="sm" dot pulsing>
-          NEW IN VYUHOX 2.0
+          VYUHOX AUTONOMOUS REVENUE OS
         </Badge>
         <span>
-          True Multilingual Voice Recognition & Latin Fallback for Sanjaya AI Co-Founder is now live.{' '}
+          Multilingual Sanjaya Voice Co-Founder, 7-Channel Omnichannel Inbox &amp; 4-Platform Paid Growth Engine.{' '}
           <button
+            type="button"
             onClick={() => handleNav('/sanjaya')}
             style={{
               background: 'none',
               border: 'none',
-              color: '#ECC986',
+              color: 'var(--vy-accent-primary)',
               fontWeight: '600',
               cursor: 'pointer',
               textDecoration: 'underline',
               padding: 0,
             }}
           >
-            Meet Sanjaya &rarr;
+            Explore Workforce &rarr;
           </button>
         </span>
       </div>
 
-      {/* 2. Frosted Executive Sticky Navigation */}
+      {/* 2. Frosted Liquid-Glass Sticky Navigation */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          background: scrolled
-            ? 'rgba(6, 8, 13, 0.88)'
-            : 'rgba(6, 8, 13, 0.65)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: scrolled ? 'var(--vy-bg-topbar)' : 'var(--vy-bg-glass)',
+          backdropFilter: 'blur(20px) saturate(145%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(145%)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
           transition: 'all 0.2s ease',
         }}
       >
@@ -198,34 +200,20 @@ export default function PublicLayout({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '11px',
               cursor: 'pointer',
               userSelect: 'none',
             }}
           >
-            <div
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                background: 'linear-gradient(135deg, #DAAE62 0%, #4338CA 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 2px 10px rgba(218, 174, 98, 0.4)',
-              }}
-            >
-              <Sparkles size={18} color="#FFFFFF" />
-            </div>
+            <VyuhaBrandMark size={36} title="VYUHOX Autonomous Revenue OS" />
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span
                 style={{
                   fontFamily: 'var(--font-display, var(--font-sans))',
-                  fontSize: '1.25rem',
+                  fontSize: '1.22rem',
                   fontWeight: '800',
-                  letterSpacing: '0.04em',
-                  color: '#FFFFFF',
+                  letterSpacing: '0.03em',
+                  color: 'var(--vy-text-primary)',
                   lineHeight: 1,
                 }}
               >
@@ -235,13 +223,13 @@ export default function PublicLayout({
                 style={{
                   fontSize: '0.625rem',
                   fontWeight: '600',
-                  letterSpacing: '0.12em',
-                  color: '#ECC986',
+                  letterSpacing: '0.11em',
+                  color: 'var(--vy-accent-primary)',
                   textTransform: 'uppercase',
-                  lineHeight: 1.2,
+                  lineHeight: 1.25,
                 }}
               >
-                Autonomous GTM
+                Revenue OS
               </span>
             </div>
           </div>
@@ -260,9 +248,9 @@ export default function PublicLayout({
               <button
                 onClick={() => setPlatformMenuOpen(!platformMenuOpen)}
                 style={{
-                  background: platformMenuOpen ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                  background: platformMenuOpen ? 'var(--vy-border-subtle)' : 'transparent',
                   border: 'none',
-                  color: activePath.startsWith('/platform') ? '#ECC986' : '#CBD5E1',
+                  color: activePath.startsWith('/platform') ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                   fontSize: '0.875rem',
                   fontWeight: '500',
                   padding: '8px 12px',
@@ -291,8 +279,8 @@ export default function PublicLayout({
                     top: 'calc(100% + 8px)',
                     left: '-40px',
                     width: '560px',
-                    background: 'var(--surface-elevated, #141A26)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'var(--surface-elevated)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '12px',
                     boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6)',
                     padding: '16px',
@@ -311,8 +299,8 @@ export default function PublicLayout({
                         style={{
                           padding: '12px',
                           borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.02)',
-                          border: '1px solid rgba(255, 255, 255, 0.05)',
+                          background: 'var(--vy-bg-subtle)',
+                          border: '1px solid var(--vy-bg-subtle)',
                           cursor: 'pointer',
                           transition: 'all 0.15s ease',
                           display: 'flex',
@@ -320,12 +308,12 @@ export default function PublicLayout({
                           alignItems: 'flex-start',
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(218, 174, 98, 0.1)';
-                          e.currentTarget.style.borderColor = 'rgba(218, 174, 98, 0.3)';
+                          e.currentTarget.style.background = 'var(--vy-accent-soft)';
+                          e.currentTarget.style.borderColor = 'var(--vy-border-accent)';
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.02)';
-                          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.05)';
+                          e.currentTarget.style.background = 'var(--vy-bg-subtle)';
+                          e.currentTarget.style.borderColor = 'var(--vy-bg-subtle)';
                         }}
                       >
                         <div
@@ -333,20 +321,20 @@ export default function PublicLayout({
                             width: '32px',
                             height: '32px',
                             borderRadius: '6px',
-                            background: 'rgba(218, 174, 98, 0.15)',
+                            background: 'var(--vy-accent-soft)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             flexShrink: 0,
                           }}
                         >
-                          {renderSafeIcon(item.icon, { size: 16, color: '#ECC986' })}
+                          {renderSafeIcon(item.icon, { size: 16, color: 'var(--vy-accent-hi)' })}
                         </div>
                         <div>
-                          <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: '#F8FAFC' }}>
+                          <div style={{ fontSize: '0.8125rem', fontWeight: '600', color: 'var(--vy-text-primary)' }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: '2px', lineHeight: 1.3 }}>
+                          <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginTop: '2px', lineHeight: 1.3 }}>
                             {item.desc}
                           </div>
                         </div>
@@ -357,13 +345,13 @@ export default function PublicLayout({
                     style={{
                       gridColumn: 'span 2',
                       paddingTop: '8px',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+                      borderTop: '1px solid var(--vy-border-subtle)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
                     }}
                   >
-                    <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-tertiary)' }}>
                       All modules powered by Zero-Key Managed AI Engine
                     </span>
                     <button
@@ -371,7 +359,7 @@ export default function PublicLayout({
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#ECC986',
+                        color: 'var(--vy-accent-hi)',
                         fontSize: '0.75rem',
                         fontWeight: '600',
                         cursor: 'pointer',
@@ -392,7 +380,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/sanjaya' || activePath === '/agents' ? '#ECC986' : '#CBD5E1',
+                color: activePath === '/sanjaya' || activePath === '/agents' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -408,7 +396,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/solutions' ? '#ECC986' : '#CBD5E1',
+                color: activePath === '/solutions' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -424,7 +412,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/pricing' ? '#ECC986' : '#CBD5E1',
+                color: activePath === '/pricing' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -440,7 +428,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/security' ? '#ECC986' : '#CBD5E1',
+                color: activePath === '/security' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -456,7 +444,7 @@ export default function PublicLayout({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: activePath === '/about' ? '#ECC986' : '#CBD5E1',
+                color: activePath === '/about' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 fontSize: '0.875rem',
                 fontWeight: '500',
                 padding: '8px 12px',
@@ -473,32 +461,35 @@ export default function PublicLayout({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
+              gap: '10px',
             }}
             className="hidden-on-mobile"
           >
+            <ThemeSwitcherPill compact />
+
             {/* Currency Switcher */}
             {setCurrency && (
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '6px',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  borderRadius: '9999px',
                   padding: '2px',
                 }}
-                title={exchangeRate ? `Live Exchange Rate: 1 USD = ₹${exchangeRate.toFixed(2)}` : 'Live Dynamic Currency'}
+                title={exchangeRate ? `Live Exchange Rate: 1 USD = ₹${exchangeRate.toFixed(2)}` : 'Regional Price Book'}
               >
                 <button
+                  type="button"
                   onClick={() => setCurrency('USD')}
                   style={{
-                    background: currency === 'USD' ? '#9A7230' : 'transparent',
-                    color: currency === 'USD' ? '#FFFFFF' : '#94A3B8',
-                    border: 'none',
-                    borderRadius: '4px',
-                    padding: '3px 8px',
-                    fontSize: '0.75rem',
+                    background: currency === 'USD' ? 'var(--vy-accent-soft)' : 'transparent',
+                    color: currency === 'USD' ? 'var(--vy-accent-primary)' : 'var(--vy-text-secondary)',
+                    border: currency === 'USD' ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                    borderRadius: '9999px',
+                    padding: '3px 9px',
+                    fontSize: '0.73rem',
                     fontWeight: '700',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -507,14 +498,15 @@ export default function PublicLayout({
                   $ USD
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCurrency('INR')}
                   style={{
-                    background: currency === 'INR' ? '#9A7230' : 'transparent',
-                    color: currency === 'INR' ? '#FFFFFF' : '#94A3B8',
-                    border: 'none',
-                    borderRadius: '4px',
-                    padding: '3px 8px',
-                    fontSize: '0.75rem',
+                    background: currency === 'INR' ? 'var(--vy-accent-soft)' : 'transparent',
+                    color: currency === 'INR' ? 'var(--vy-accent-primary)' : 'var(--vy-text-secondary)',
+                    border: currency === 'INR' ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                    borderRadius: '9999px',
+                    padding: '3px 9px',
+                    fontSize: '0.73rem',
                     fontWeight: '700',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
@@ -547,11 +539,11 @@ export default function PublicLayout({
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '6px',
               padding: '8px',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
               cursor: 'pointer',
               display: 'none',
             }}
@@ -565,8 +557,8 @@ export default function PublicLayout({
         {mobileMenuOpen && (
           <div
             style={{
-              background: 'var(--surface-elevated, #141A26)',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+              background: 'var(--surface-elevated)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               padding: '20px 24px',
               display: 'flex',
               flexDirection: 'column',
@@ -579,7 +571,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -597,7 +589,7 @@ export default function PublicLayout({
                     textAlign: 'left',
                     background: 'none',
                     border: 'none',
-                    color: '#94A3B8',
+                    color: 'var(--vy-text-secondary)',
                     fontSize: '0.875rem',
                     cursor: 'pointer',
                   }}
@@ -613,7 +605,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -629,7 +621,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -645,7 +637,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -661,7 +653,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -677,7 +669,7 @@ export default function PublicLayout({
                 textAlign: 'left',
                 background: 'none',
                 border: 'none',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 fontSize: '1rem',
                 fontWeight: '600',
                 padding: '8px 0',
@@ -691,7 +683,7 @@ export default function PublicLayout({
             <div
               style={{
                 paddingTop: '16px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid var(--vy-border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
@@ -699,12 +691,12 @@ export default function PublicLayout({
             >
               {setCurrency && (
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8125rem', color: '#94A3B8' }}>Display Currency:</span>
+                  <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)' }}>Display Currency:</span>
                   <button
                     onClick={() => setCurrency('USD')}
                     style={{
-                      background: currency === 'USD' ? '#9A7230' : 'rgba(255,255,255,0.05)',
-                      color: '#FFF',
+                      background: currency === 'USD' ? 'var(--vy-accent-deep)' : 'var(--vy-bg-subtle)',
+                      color: 'var(--vy-text-primary)',
                       border: 'none',
                       borderRadius: '4px',
                       padding: '4px 10px',
@@ -717,8 +709,8 @@ export default function PublicLayout({
                   <button
                     onClick={() => setCurrency('INR')}
                     style={{
-                      background: currency === 'INR' ? '#9A7230' : 'rgba(255,255,255,0.05)',
-                      color: '#FFF',
+                      background: currency === 'INR' ? 'var(--vy-accent-deep)' : 'var(--vy-bg-subtle)',
+                      color: 'var(--vy-text-primary)',
                       border: 'none',
                       borderRadius: '4px',
                       padding: '4px 10px',
@@ -748,8 +740,8 @@ export default function PublicLayout({
       {/* 4. Enterprise 5-Column Footer */}
       <footer
         style={{
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           padding: '64px 24px 32px 24px',
           marginTop: 'auto',
         }}
@@ -770,23 +762,11 @@ export default function PublicLayout({
               onClick={() => handleNav('/')}
               style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
             >
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #4338CA 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Sparkles size={16} color="#FFFFFF" />
-              </div>
-              <span style={{ fontSize: '1.25rem', fontWeight: '800', letterSpacing: '0.04em' }}>VYUHOX</span>
+              <VyuhaBrandMark size={32} />
+              <span style={{ fontSize: '1.22rem', fontWeight: '800', letterSpacing: '0.03em', color: 'var(--vy-text-primary)' }}>VYUHOX</span>
             </div>
 
-            <p style={{ margin: 0, fontSize: '0.8125rem', color: '#94A3B8', lineHeight: 1.6 }}>
+            <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6 }}>
               The unified autonomous GTM SaaS platform. Multi-agent revenue teams, omniscient voice co-founders, and zero-key managed intelligence.
             </p>
 
@@ -797,8 +777,8 @@ export default function PublicLayout({
                 gap: '8px',
                 padding: '6px 12px',
                 borderRadius: '9999px',
-                background: 'rgba(218, 174, 98, 0.08)',
-                border: '1px solid rgba(218, 174, 98, 0.25)',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
                 width: 'fit-content',
               }}
             >
@@ -807,10 +787,10 @@ export default function PublicLayout({
                   width: '8px',
                   height: '8px',
                   borderRadius: '50%',
-                  background: 'var(--vy-accent-gold, #DAAE62)',
+                  background: 'var(--vy-accent-gold)',
                 }}
               />
-              <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--vy-accent-gold-hi, #ECC986)' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--vy-accent-gold-hi)' }}>
                 Zero-Trust Multi-Tenancy
               </span>
             </div>
@@ -831,7 +811,7 @@ export default function PublicLayout({
               style={{
                 fontSize: '0.8125rem',
                 fontWeight: '700',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
                 margin: '0 0 16px 0',
@@ -843,7 +823,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#scraper')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Waterfall Lead Scraper
                 </button>
@@ -851,7 +831,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#crm')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   AI-Native Autonomous CRM
                 </button>
@@ -859,7 +839,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#social')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Social Media & Content Studio
                 </button>
@@ -867,7 +847,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#ads')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Autonomous Paid Ads Optimizer
                 </button>
@@ -875,7 +855,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#omnichannel')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Omnichannel & Maya Voice Closer
                 </button>
@@ -883,7 +863,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/platform#seo')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   SEO & AEO Visibility Engine
                 </button>
@@ -897,7 +877,7 @@ export default function PublicLayout({
               style={{
                 fontSize: '0.8125rem',
                 fontWeight: '700',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
                 margin: '0 0 16px 0',
@@ -909,7 +889,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Sanjaya (Omniscient Co-Founder)
                 </button>
@@ -917,15 +897,15 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
-                  Alexander Vance (Autonomous CEO)
+                  Alexander (Chief Revenue Officer)
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Marcus Cole (Chief Financial Officer)
                 </button>
@@ -933,7 +913,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Chloe Kim (Customer Success)
                 </button>
@@ -941,7 +921,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Ethan Vance (CMO Co-Pilot)
                 </button>
@@ -949,7 +929,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Sarah Chen (Autonomous SDR)
                 </button>
@@ -957,7 +937,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/sanjaya')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Maya Vance (Conversational Closer)
                 </button>
@@ -971,7 +951,7 @@ export default function PublicLayout({
               style={{
                 fontSize: '0.8125rem',
                 fontWeight: '700',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
                 margin: '0 0 16px 0',
@@ -983,7 +963,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/solutions')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   B2B SaaS Playbook
                 </button>
@@ -991,7 +971,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/solutions')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Growth & Marketing Agencies
                 </button>
@@ -999,7 +979,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/solutions')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Clinics & Healthcare Practices
                 </button>
@@ -1007,7 +987,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/solutions')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   High-Ticket Professional Services
                 </button>
@@ -1015,7 +995,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/spam-checker')}
-                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free Cold Email Spam Checker
                 </button>
@@ -1023,7 +1003,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/icp-calculator')}
-                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free B2B ICP Persona Calculator
                 </button>
@@ -1031,7 +1011,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/tools/dns-lookup')}
-                  style={{ background: 'none', border: 'none', color: '#ECC986', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Free DNS & Deliverability Tester
                 </button>
@@ -1045,7 +1025,7 @@ export default function PublicLayout({
               style={{
                 fontSize: '0.8125rem',
                 fontWeight: '700',
-                color: '#F8FAFC',
+                color: 'var(--vy-text-primary)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
                 margin: '0 0 16px 0',
@@ -1057,7 +1037,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/security')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Enterprise Security & Vault
                 </button>
@@ -1065,7 +1045,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/pricing')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Transparent Plans & Compute
                 </button>
@@ -1073,7 +1053,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/about')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   About VYUHOX & Vision
                 </button>
@@ -1081,7 +1061,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/contact')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Contact Sales & Demo
                 </button>
@@ -1089,7 +1069,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/privacy')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Privacy Policy
                 </button>
@@ -1097,7 +1077,7 @@ export default function PublicLayout({
               <li>
                 <button
                   onClick={() => handleNav('/terms')}
-                  style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '0.8125rem', cursor: 'pointer', padding: 0 }}
                 >
                   Terms of Service
                 </button>
@@ -1112,14 +1092,14 @@ export default function PublicLayout({
             maxWidth: '1280px',
             margin: '0 auto',
             paddingTop: '24px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            borderTop: '1px solid var(--vy-border-subtle)',
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: '16px',
             fontSize: '0.75rem',
-            color: '#64748B',
+            color: 'var(--vy-text-tertiary)',
           }}
         >
           <div>
@@ -1132,7 +1112,7 @@ export default function PublicLayout({
             <span>Double-Entry Financial Ledger</span>
             <span>&bull;</span>
             {exchangeRate ? (
-              <span style={{ color: '#ECC986' }}>
+              <span style={{ color: 'var(--vy-accent-hi)' }}>
                 1 USD = &#8377;{exchangeRate.toFixed(2)}
               </span>
             ) : null}

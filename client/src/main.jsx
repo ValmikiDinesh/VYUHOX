@@ -23,7 +23,7 @@ class GlobalErrorBoundary extends Component {
         <div style={{
           minHeight: '100vh',
           background: '#040810',
-          color: '#F8FAFC',
+          color: 'var(--vy-text-primary)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -34,7 +34,7 @@ class GlobalErrorBoundary extends Component {
         }}>
           <div style={{
             maxWidth: '540px',
-            background: 'rgba(15, 23, 42, 0.95)',
+            background: 'var(--vy-bg-glass)',
             border: '1px solid rgba(239, 68, 68, 0.4)',
             borderRadius: '16px',
             padding: '36px',
@@ -43,7 +43,7 @@ class GlobalErrorBoundary extends Component {
             <h2 style={{ fontSize: '1.4rem', fontWeight: '800', color: '#F87171', marginBottom: '12px' }}>
               Something went wrong loading this view
             </h2>
-            <p style={{ fontSize: '0.875rem', color: '#94A3B8', marginBottom: '24px', lineHeight: '1.5' }}>
+            <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', marginBottom: '24px', lineHeight: '1.5' }}>
               {this.state.error?.message || 'An unexpected rendering error occurred. Please refresh or return to the home page.'}
             </p>
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
@@ -54,8 +54,8 @@ class GlobalErrorBoundary extends Component {
                 style={{
                   padding: '10px 20px',
                   borderRadius: '8px',
-                  background: '#DAAE62',
-                  color: '#04101A',
+                  background: 'var(--vy-accent-primary)',
+                  color: 'var(--vy-bg-canvas)',
                   fontWeight: '700',
                   border: 'none',
                   cursor: 'pointer'
@@ -68,10 +68,10 @@ class GlobalErrorBoundary extends Component {
                 style={{
                   padding: '10px 20px',
                   borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  color: '#F8FAFC',
+                  background: 'var(--vy-border-subtle)',
+                  color: 'var(--vy-text-primary)',
                   fontWeight: '600',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  border: '1px solid var(--vy-border-strong)',
                   cursor: 'pointer'
                 }}
               >

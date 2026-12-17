@@ -449,6 +449,59 @@ async function runAudit() {
       await inspectRenderedDom(`JourneyB:hub:${hubLabel}`);
     }
 
+    // Check WP-10 GtmLifecycleRail & HubContextBar live navigation + Multi-Theme toggle
+    await clickByText('aside.vyuhox-sidebar button', 'Command HQ');
+    await sleep(900);
+    const workflowUiPresent = await cdp.eval(`(() => ({
+      hasRail: Boolean(document.querySelector('section[aria-label="End-to-End GTM Workflow Lifecycle"]')),
+      hasHubBar: Boolean(document.querySelector('[role="navigation"][aria-label$="sub-navigation"]')),
+      initialTheme: document.documentElement.getAttribute('data-theme') || 'jade-titanium'
+    }))()`);
+    findings.assertions.push({
+      name: 'Command HQ renders GtmLifecycleRail, HubContextBar, and jade-titanium default theme',
+      pass: Boolean(workflowUiPresent.hasRail && workflowUiPresent.hasHubBar && workflowUiPresent.initialTheme === 'jade-titanium'),
+    });
+
+    // Click deep sub-route tabs via HubContextBar (Verified Reviews + Visual Brand Kit)
+    await clickByText('aside.vyuhox-sidebar button', 'Revenue Playbooks');
+    await sleep(700);
+    await clickByText('[role="navigation"][aria-label$="sub-navigation"] button', 'Verified Reviews');
+    await sleep(700);
+    await inspectRenderedDom('JourneyB:hubbar:reviews');
+
+    await clickByText('aside.vyuhox-sidebar button', 'Settings & Governance');
+    await sleep(700);
+    await clickByText('[role="navigation"][aria-label$="sub-navigation"] button', 'Visual Brand Kit');
+    await sleep(700);
+    await inspectRenderedDom('JourneyB:hubbar:brand_kit');
+
+    // Switch live theme -> Ivory Daylight -> Sovereign Carbon -> back to Titanium Jade
+    await clickByText('aside.vyuhox-sidebar button', 'Command HQ');
+    await sleep(600);
+    await cdp.eval(`(() => {
+      const btn = document.querySelector('button[data-theme-choice="ivory-daylight"]') || document.querySelector('button[data-theme-cycle]');
+      if (btn) btn.click();
+    })()`);
+    await sleep(600);
+    const daylightState = await cdp.eval(`({
+      attr: document.documentElement.getAttribute('data-theme'),
+      bg: getComputedStyle(document.body).backgroundColor
+    })`);
+    await inspectRenderedDom('JourneyB:theme:ivory-daylight');
+    findings.assertions.push({
+      name: 'Live ThemeSwitcherPill switches app cleanly into Architectural Ivory Daylight without errors',
+      pass: daylightState.attr === 'ivory-daylight',
+    });
+
+    // Restore jade-titanium before reloads
+    await cdp.eval(`(() => {
+      const direct = document.querySelector('button[data-theme-choice="jade-titanium"]');
+      if (direct) { direct.click(); return; }
+      const cycle = document.querySelector('button[data-theme-cycle]');
+      if (cycle) { cycle.click(); cycle.click(); }
+    })()`);
+    await sleep(400);
+
     // Check sub-tabs inside Command HQ & Settings
     await clickByText('aside.vyuhox-sidebar button', 'Command HQ');
     await sleep(900);
@@ -580,6 +633,24 @@ async function runAudit() {
     findings.assertions.push({
       name: 'Dual-portal navigation (/admin <-> /app + F5) enforces 100% isolated rendering',
       pass: Boolean(dPassed),
+    });
+
+    // Verify Admin Mission Control stays dark (.vy-admin-shell) even if client selected ivory-daylight
+    await cdp.eval(`localStorage.setItem('vyuhox_theme', 'ivory-daylight'); document.documentElement.setAttribute('data-theme', 'ivory-daylight');`);
+    await gotoUrl('/admin', 'JourneyD:admin_shell_dark_lock', 1100);
+    const adminDarkBg = await cdp.eval(`(() => {
+      const shell = document.querySelector('.vy-admin-shell');
+      if (!shell) return null;
+      return {
+        hasClass: true,
+        bg: getComputedStyle(shell).backgroundColor,
+        text: getComputedStyle(shell).color
+      };
+    })()`);
+    await cdp.eval(`localStorage.setItem('vyuhox_theme', 'jade-titanium'); document.documentElement.setAttribute('data-theme', 'jade-titanium');`);
+    findings.assertions.push({
+      name: 'Super Admin .vy-admin-shell locks dark Titanium/Platinum canvas even when client theme is ivory-daylight',
+      pass: Boolean(adminDarkBg?.hasClass && adminDarkBg.bg !== 'rgb(244, 245, 242)' && adminDarkBg.bg !== 'rgb(255, 255, 255)'),
     });
 
     // Summary report

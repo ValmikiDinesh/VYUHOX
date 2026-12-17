@@ -679,13 +679,13 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
           display: 'flex',
           alignItems: 'center',
           gap: '10px',
-          color: '#ECC986',
+          color: 'var(--vy-accent-hi)',
           fontSize: '0.85rem',
           fontWeight: '700',
-          boxShadow: 'var(--shadow-md), 0 0 25px rgba(218, 174, 98, 0.25)',
+          boxShadow: 'var(--shadow-md), 0 0 25px var(--vy-border-accent)',
           animation: 'fadeInSlideUp 0.2s var(--ease-spring)',
         }}>
-          <Zap size={16} color="#ECC986" />
+          <Zap size={16} color='var(--vy-accent-hi)' />
           {toastMessage}
         </div>
       )}
@@ -707,17 +707,17 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             width: '40px',
             height: '40px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(218, 174, 98, 0.35)',
+            boxShadow: '0 0 16px var(--vy-border-accent)',
           }}>
             <PhoneCall size={20} color="#FFFFFF" strokeWidth={2.2} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: '800', margin: 0, letterSpacing: '-0.01em', color: '#F8FAFC' }}>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: '800', margin: 0, letterSpacing: '-0.01em', color: 'var(--vy-text-primary)' }}>
                 Autonomous Voice Studio
               </h1>
               <span className="badge badge-emerald" style={{ fontSize: '0.675rem' }}>
@@ -747,7 +747,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             flexDirection: 'column',
           }}>
             <span style={{ fontSize: '0.65rem', color: 'var(--text-dim)', fontWeight: '700', textTransform: 'uppercase' }}>AVG DURATION</span>
-            <span className="tabular-nums" style={{ fontSize: '0.95rem', fontWeight: '800', color: '#ECC986' }}>2m 14s</span>
+            <span className="tabular-nums" style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-accent-hi)' }}>2m 14s</span>
           </div>
 
           <div className="specular-card" style={{
@@ -790,11 +790,11 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span className="pulse-emerald" />
-          <span>Carrier Route: <strong style={{ color: '#F8FAFC' }}>Bland.ai Dedicated WebRTC (US-East)</strong></span>
+          <span>Carrier Route: <strong style={{ color: 'var(--vy-text-primary)' }}>Bland.ai Dedicated WebRTC (US-East)</strong></span>
           <span>•</span>
           <span className="tabular-nums">P95 Audio Latency: <strong style={{ color: '#10B981' }}>612ms</strong></span>
           <span>•</span>
-          <span>Interruption Recovery: <strong style={{ color: '#ECC986' }}>120ms</strong></span>
+          <span>Interruption Recovery: <strong style={{ color: 'var(--vy-accent-hi)' }}>120ms</strong></span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span className="badge badge-emerald" style={{ fontSize: '0.65rem' }}>A2P 10DLC TCR Pre-Approved</span>
@@ -807,8 +807,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
         display: 'flex',
         gap: '6px',
         padding: '8px 24px',
-        background: 'var(--vy-bg-surface, #111114)',
-        borderBottom: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+        background: 'var(--vy-bg-surface)',
+        borderBottom: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
       }}>
         {[
           { id: 'supervision', label: 'Live Call Supervision & Takeover', icon: Activity, count: activeCalls.length ? `${activeCalls.length} Active` : null },
@@ -831,22 +831,22 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 borderRadius: '6px',
                 fontSize: '0.78rem',
                 fontWeight: active ? '700' : '500',
-                background: active ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
-                border: active ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
-                color: active ? '#ECC986' : 'var(--vy-text-secondary, #A1A1AA)',
+                background: active ? 'var(--vy-accent-soft)' : 'transparent',
+                border: active ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+                color: active ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
               }}
             >
-              <Icon size={14} color={active ? '#ECC986' : 'var(--vy-text-secondary, #A1A1AA)'} />
+              <Icon size={14} color={active ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)'} />
               <span>{tab.label}</span>
               {tab.count && (
                 <span className="tabular-nums" style={{
                   fontSize: '0.65rem',
                   padding: '1px 6px',
                   borderRadius: '10px',
-                  background: active ? 'rgba(218, 174, 98, 0.35)' : 'rgba(244, 241, 234, 0.08)',
-                  color: active ? '#ECC986' : '#F4F1EA',
+                  background: active ? 'var(--vy-border-accent)' : 'var(--vy-border-subtle)',
+                  color: active ? 'var(--vy-accent-hi)' : 'var(--vy-text-primary)',
                   fontWeight: '700',
                 }}>
                   {tab.count}
@@ -873,8 +873,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '20px', height: '100%' }}>
             {/* Left Stream: Real-Time Live Transcript Feed */}
             <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '14px',
               display: 'flex',
               flexDirection: 'column',
@@ -883,8 +883,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               {/* Live Session Header */}
               <div style={{
                 padding: '14px 18px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                background: 'rgba(11, 17, 32, 0.8)',
+                borderBottom: '1px solid var(--vy-border-subtle)',
+                background: 'var(--vy-bg-glass)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -898,10 +898,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     boxShadow: liveCall?.status === 'in-progress' ? '0 0 10px #10B981' : 'none',
                   }} />
                   <div>
-                    <div style={{ fontSize: '0.875rem', fontWeight: '800', color: '#F8FAFC' }}>
+                    <div style={{ fontSize: '0.875rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                       {liveCall ? `Active Call: ${liveCall.leadId?.name || liveCall.toNumber}` : 'No Active Call In-Progress'}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                       {liveCall ? `Call ID: ${liveCall.callId} • Gateway: Bland.ai Sub-Second Telephony` : 'Click "Test Speed-to-Lead" or use Dialer to launch a live session'}
                     </div>
                   </div>
@@ -909,8 +909,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
                 {liveCall && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', color: '#94A3B8' }}>
-                      <User size={12} color="#DAAE62" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
+                      <User size={12} color='var(--vy-accent-primary)' />
                       <input
                         type="text"
                         value={repName}
@@ -919,10 +919,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                           try { localStorage.setItem('vyuhox_rep_name', e.target.value); } catch {}
                         }}
                         style={{
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          background: 'var(--vy-bg-subtle)',
+                          border: '1px solid var(--vy-border-subtle)',
                           borderRadius: '5px',
-                          color: '#F8FAFC',
+                          color: 'var(--vy-text-primary)',
                           padding: '3px 7px',
                           fontSize: '0.7rem',
                           width: '120px',
@@ -937,9 +937,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                         fontWeight: '700',
                         padding: '4px 10px',
                         borderRadius: '6px',
-                        background: 'rgba(218, 174, 98, 0.15)',
-                        color: '#ECC986',
-                        border: '1px solid rgba(218, 174, 98, 0.4)',
+                        background: 'var(--vy-accent-soft)',
+                        color: 'var(--vy-accent-hi)',
+                        border: '1px solid var(--vy-border-accent)',
                       }}>
                         ⚡ Rep Headset Active ({liveCall.takenOverBy || 'Human'})
                       </span>
@@ -956,7 +956,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                           borderRadius: '6px',
                           background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
                           border: 'none',
-                          color: '#04101A',
+                          color: 'var(--vy-bg-canvas)',
                           fontWeight: '800',
                           fontSize: '0.75rem',
                           cursor: 'pointer',
@@ -1013,9 +1013,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                           style={{
                             alignSelf: 'center',
                             fontSize: '0.72rem',
-                            color: '#ECC986',
-                            background: 'rgba(218, 174, 98, 0.1)',
-                            border: '1px solid rgba(218, 174, 98, 0.25)',
+                            color: 'var(--vy-accent-hi)',
+                            background: 'var(--vy-accent-soft)',
+                            border: '1px solid var(--vy-border-accent)',
                             padding: '4px 12px',
                             borderRadius: '20px',
                             maxWidth: '90%',
@@ -1040,14 +1040,14 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                       >
                         <div style={{
                           fontSize: '0.7rem',
-                          color: '#64748B',
+                          color: 'var(--vy-text-tertiary)',
                           marginBottom: '3px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
                         }}>
                           {isAi && <Sparkles size={11} color="#10B981" />}
-                          {isRep && <Headphones size={11} color="#ECC986" />}
+                          {isRep && <Headphones size={11} color='var(--vy-accent-hi)' />}
                           <span>{isAi ? 'Maya (Voice AI Agent)' : isRep ? 'Sales Rep (You)' : liveCall.leadId?.name || 'Lead'}</span>
                         </div>
 
@@ -1057,15 +1057,15 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                           background: isAi
                             ? 'rgba(16, 185, 129, 0.12)'
                             : isRep
-                            ? 'rgba(218, 174, 98, 0.15)'
-                            : 'rgba(255, 255, 255, 0.05)',
+                            ? 'var(--vy-accent-soft)'
+                            : 'var(--vy-bg-subtle)',
                           border: isAi
                             ? '1px solid rgba(16, 185, 129, 0.3)'
                             : isRep
-                            ? '1px solid rgba(218, 174, 98, 0.4)'
-                            : '1px solid rgba(255, 255, 255, 0.08)',
+                            ? '1px solid var(--vy-border-accent)'
+                            : '1px solid var(--vy-border-subtle)',
                           fontSize: '0.84rem',
-                          color: '#F8FAFC',
+                          color: 'var(--vy-text-primary)',
                           lineHeight: '1.45',
                         }}>
                           {item.content}
@@ -1074,9 +1074,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     );
                   })
                 ) : (
-                  <div style={{ textAlign: 'center', padding: '60px', color: '#64748B' }}>
-                    <Radio size={36} color="#DAAE62" style={{ margin: '0 auto 12px', opacity: 0.6 }} />
-                    <h4 style={{ margin: '0 0 6px', color: '#E2E8F0' }}>Live Audio Supervision Stream Ready</h4>
+                  <div style={{ textAlign: 'center', padding: '60px', color: 'var(--vy-text-tertiary)' }}>
+                    <Radio size={36} color='var(--vy-accent-primary)' style={{ margin: '0 auto 12px', opacity: 0.6 }} />
+                    <h4 style={{ margin: '0 0 6px', color: 'var(--vy-text-primary)' }}>Live Audio Supervision Stream Ready</h4>
                     <p style={{ margin: 0, fontSize: '0.82rem' }}>
                       Click <b>"Test Speed-to-Lead"</b> above to launch an instant sub-second qualification call and watch real-time transcript streaming.
                     </p>
@@ -1087,8 +1087,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               {/* Whisper Input Box */}
               <div style={{
                 padding: '12px 18px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-                background: 'rgba(11, 17, 32, 0.9)',
+                borderTop: '1px solid var(--vy-border-subtle)',
+                background: 'var(--vy-bg-glass)',
                 display: 'flex',
                 gap: '10px',
                 alignItems: 'center',
@@ -1098,7 +1098,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   borderRadius: '6px',
                   background: 'rgba(168, 85, 247, 0.15)',
                   border: '1px solid rgba(168, 85, 247, 0.3)',
-                  color: '#ECC986',
+                  color: 'var(--vy-accent-hi)',
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   display: 'flex',
@@ -1122,9 +1122,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     flex: 1,
                     padding: '8px 12px',
                     borderRadius: '7px',
-                    background: 'rgba(15, 23, 42, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.8rem',
                     outline: 'none',
                   }}
@@ -1138,10 +1138,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     padding: '8px 14px',
                     borderRadius: '7px',
                     background: whisperInput.trim()
-                      ? 'linear-gradient(135deg, #ECC986 0%, #DAAE62 100%)'
-                      : 'rgba(255, 255, 255, 0.05)',
+                      ? 'var(--vy-cta-gradient)'
+                      : 'var(--vy-bg-subtle)',
                     border: 'none',
-                    color: whisperInput.trim() ? '#F8FAFC' : '#64748B',
+                    color: whisperInput.trim() ? 'var(--vy-text-primary)' : 'var(--vy-text-tertiary)',
                     fontWeight: '700',
                     fontSize: '0.75rem',
                     cursor: whisperInput.trim() ? 'pointer' : 'not-allowed',
@@ -1160,32 +1160,32 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {/* Active Session Card */}
               <div style={{
-                background: 'rgba(15, 23, 42, 0.6)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '14px',
                 padding: '16px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
               }}>
-                <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Live Telephony Stats
                 </span>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Carrier Latency</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>Carrier Latency</span>
                   <span style={{ fontSize: '0.82rem', fontWeight: '800', color: '#10B981' }}>680ms (Ultra-Low)</span>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>AI Persona</span>
-                  <span style={{ fontSize: '0.82rem', fontWeight: '700', color: '#F1F5F9' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>AI Persona</span>
+                  <span style={{ fontSize: '0.82rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                     {agentConfig.agentName}
                   </span>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>AI Sentiment</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>AI Sentiment</span>
                   <span style={{
                     fontSize: '0.72rem',
                     fontWeight: '700',
@@ -1199,8 +1199,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>Calendar Linked</span>
-                  <span style={{ fontSize: '0.75rem', color: '#ECC986', fontWeight: '600' }}>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>Calendar Linked</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', fontWeight: '600' }}>
                     Google / Cal.com ✓
                   </span>
                 </div>
@@ -1208,8 +1208,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
               {/* Speed-to-Lead Quick Launcher */}
               <div style={{
-                background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%)',
-                border: '1px solid rgba(218, 174, 98, 0.3)',
+                background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, rgba(16, 185, 129, 0.08) 100%)',
+                border: '1px solid var(--vy-border-accent)',
                 borderRadius: '14px',
                 padding: '16px',
                 display: 'flex',
@@ -1217,12 +1217,12 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 gap: '10px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Zap size={16} color="#DAAE62" />
-                  <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <Zap size={16} color='var(--vy-accent-primary)' />
+                  <span style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Speed-to-Lead Simulator
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: '0.74rem', color: '#94A3B8', lineHeight: '1.4' }}>
+                <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
                   Simulates a prospect submitting a high-intent enterprise request. Bland.ai automatically dials within 45s to secure a meeting.
                 </p>
                 <button
@@ -1230,9 +1230,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                    background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                     border: 'none',
-                    color: '#04101A',
+                    color: 'var(--vy-bg-canvas)',
                     fontWeight: '800',
                     fontSize: '0.76rem',
                     cursor: 'pointer',
@@ -1252,8 +1252,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '480px' }}>
             <div style={{
               width: '360px',
-              background: '#0B1120',
-              border: '1px solid rgba(218, 174, 98, 0.4)',
+              background: 'var(--vy-bg-surface)',
+              border: '1px solid var(--vy-border-accent)',
               borderRadius: '20px',
               boxShadow: '0 20px 60px rgba(0, 0, 0, 0.7)',
               padding: '24px',
@@ -1268,23 +1268,23 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   fontWeight: '700',
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  background: isDialerCalling ? 'rgba(16, 185, 129, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                  color: isDialerCalling ? '#10B981' : '#94A3B8',
-                  border: isDialerCalling ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  background: isDialerCalling ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-bg-subtle)',
+                  color: isDialerCalling ? '#10B981' : 'var(--vy-text-secondary)',
+                  border: isDialerCalling ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid var(--vy-border-subtle)',
                 }}>
                   {isDialerCalling ? `● CALL CONNECTED (${formatSeconds(dialerCallDuration)})` : '● WEBRTC BROWSER READY'}
                 </span>
-                <h3 style={{ margin: '8px 0 2px', fontSize: '1.1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ margin: '8px 0 2px', fontSize: '1.1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   WebRTC Softphone Dialer
                 </h3>
-                <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                   Direct microphone headset bridge
                 </span>
               </div>
 
               {/* Quick Lead Autofill Chips */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <span style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: '600' }}>QUICK SELECT LEAD:</span>
+                <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', fontWeight: '600' }}>QUICK SELECT LEAD:</span>
                 <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '2px' }}>
                   {[
                     { name: 'Elena Rostova', phone: '+14158902234' },
@@ -1297,9 +1297,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                       style={{
                         padding: '3px 8px',
                         borderRadius: '5px',
-                        background: 'rgba(218, 174, 98, 0.1)',
-                        border: '1px solid rgba(218, 174, 98, 0.25)',
-                        color: '#ECC986',
+                        background: 'var(--vy-accent-soft)',
+                        border: '1px solid var(--vy-border-accent)',
+                        color: 'var(--vy-accent-hi)',
                         fontSize: '0.68rem',
                         cursor: 'pointer',
                         whiteSpace: 'nowrap',
@@ -1313,8 +1313,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
               {/* Number Input Display */}
               <div style={{
-                background: 'rgba(15, 23, 42, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--vy-bg-glass)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '10px',
                 padding: '12px 14px',
                 textAlign: 'center',
@@ -1332,7 +1332,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     textAlign: 'center',
                     fontSize: '1.2rem',
                     fontWeight: '800',
-                    color: '#ECC986',
+                    color: 'var(--vy-accent-hi)',
                     letterSpacing: '0.05em',
                     outline: 'none',
                   }}
@@ -1397,9 +1397,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     style={{
                       height: '52px',
                       borderRadius: '10px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
-                      color: '#F8FAFC',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
+                      color: 'var(--vy-text-primary)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -1409,7 +1409,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     }}
                   >
                     <span style={{ fontSize: '1.1rem', fontWeight: '800', lineHeight: 1 }}>{key.n}</span>
-                    {key.sub && <span style={{ fontSize: '0.55rem', color: '#64748B', marginTop: '2px' }}>{key.sub}</span>}
+                    {key.sub && <span style={{ fontSize: '0.55rem', color: 'var(--vy-text-tertiary)', marginTop: '2px' }}>{key.sub}</span>}
                   </button>
                 ))}
               </div>
@@ -1422,9 +1422,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '42px',
                     height: '42px',
                     borderRadius: '50%',
-                    background: isMuted ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255, 255, 255, 0.06)',
-                    border: `1px solid ${isMuted ? '#EF4444' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: isMuted ? '#EF4444' : '#94A3B8',
+                    background: isMuted ? 'rgba(239, 68, 68, 0.2)' : 'var(--vy-border-subtle)',
+                    border: `1px solid ${isMuted ? '#EF4444' : 'var(--vy-border-subtle)'}`,
+                    color: isMuted ? '#EF4444' : 'var(--vy-text-secondary)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -1466,7 +1466,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                       borderRadius: '50%',
                       background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
                       border: 'none',
-                      color: '#04101A',
+                      color: 'var(--vy-bg-canvas)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1484,9 +1484,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '42px',
                     height: '42px',
                     borderRadius: '50%',
-                    background: isRecording ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.06)',
-                    border: `1px solid ${isRecording ? '#10B981' : 'rgba(255, 255, 255, 0.1)'}`,
-                    color: isRecording ? '#10B981' : '#94A3B8',
+                    background: isRecording ? 'rgba(16, 185, 129, 0.2)' : 'var(--vy-border-subtle)',
+                    border: `1px solid ${isRecording ? '#10B981' : 'var(--vy-border-subtle)'}`,
+                    color: isRecording ? '#10B981' : 'var(--vy-text-secondary)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -1509,8 +1509,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             maxWidth: '800px',
             margin: '0 auto',
             width: '100%',
-            background: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: 'var(--vy-bg-glass)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '16px',
             padding: '24px',
             display: 'flex',
@@ -1518,10 +1518,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             gap: '20px',
           }}>
             <div>
-              <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', fontWeight: '800', color: '#F8FAFC' }}>
+              <h2 style={{ margin: '0 0 4px', fontSize: '1.15rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                 AI Voice Persona &amp; Carrier Configurator
               </h2>
-              <p style={{ margin: 0, fontSize: '0.8rem', color: '#94A3B8' }}>
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                 Customize conversational tone, script prompts, speed-to-lead automation triggers, and calendar booking link.
               </p>
             </div>
@@ -1529,7 +1529,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {/* Persona Settings */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                   AGENT IDENTITY / NAME
                 </label>
                 <input
@@ -1540,9 +1540,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(11, 17, 32, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
                   }}
@@ -1550,7 +1550,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                   CONVERSATIONAL TONE
                 </label>
                 <select
@@ -1565,9 +1565,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(11, 17, 32, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#ECC986',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.85rem',
                     outline: 'none',
                   }}
@@ -1580,7 +1580,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                   PRIMARY LANGUAGE / LOCALIZATION
                 </label>
                 <select
@@ -1595,9 +1595,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(11, 17, 32, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#ECC986',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.85rem',
                     outline: 'none',
                   }}
@@ -1616,7 +1616,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                   VOICE ACCENT / NEURAL MODEL
                 </label>
                 <select
@@ -1631,9 +1631,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(11, 17, 32, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#ECC986',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.85rem',
                     outline: 'none',
                   }}
@@ -1650,7 +1650,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                   CALENDAR BOOKING URL
                 </label>
                 <input
@@ -1661,9 +1661,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(11, 17, 32, 0.8)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#F8FAFC',
+                    background: 'var(--vy-bg-glass)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
                   }}
@@ -1673,7 +1673,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
             {/* System Prompt Script */}
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: '#94A3B8', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                 AI VOICE PROMPT SCRIPT
               </label>
               <textarea
@@ -1684,9 +1684,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   width: '100%',
                   padding: '10px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(11, 17, 32, 0.8)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  color: '#F8FAFC',
+                  background: 'var(--vy-bg-glass)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-primary)',
                   fontSize: '0.82rem',
                   lineHeight: '1.5',
                   outline: 'none',
@@ -1696,7 +1696,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
             {/* Speed-to-Lead Criteria */}
             <div style={{
-              background: 'rgba(255, 255, 255, 0.03)',
+              background: 'var(--vy-bg-subtle)',
               borderRadius: '10px',
               padding: '14px',
               display: 'flex',
@@ -1704,10 +1704,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               justifyContent: 'space-between',
             }}>
               <div>
-                <div style={{ fontSize: '0.85rem', fontWeight: '700', color: '#F8FAFC' }}>
+                <div style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                   Speed-to-Lead Autodial Trigger (&lt;45s)
                 </div>
-                <div style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                   Auto-dial high-intent inbound prospects who score &ge; {agentConfig.minLeadScoreForCall || 70}/100 within 45 seconds.
                 </div>
               </div>
@@ -1722,7 +1722,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
             {/* Dedicated Business Line (Assigned Caller ID) */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(218, 174, 98, 0.06) 100%)',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--vy-accent-soft) 100%)',
               border: '1px solid rgba(16, 185, 129, 0.25)',
               borderRadius: '12px',
               padding: '18px 20px',
@@ -1743,10 +1743,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     <PhoneCall size={18} color="#10B981" />
                   </div>
                   <div>
-                    <div style={{ fontSize: '0.92rem', fontWeight: '800', color: '#F8FAFC', letterSpacing: '-0.01em' }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: '800', color: 'var(--vy-text-primary)', letterSpacing: '-0.01em' }}>
                       Dedicated Business Virtual Caller ID
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                       Verified enterprise caller ID assigned specifically to {activeWorkspace?.name || 'your workspace'}
                     </div>
                   </div>
@@ -1772,7 +1772,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
               <div style={{
                 background: '#0B132B',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 padding: '14px 16px',
                 display: 'flex',
@@ -1783,39 +1783,39 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 marginTop: '10px',
               }}>
                 <div>
-                  <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Outbound &amp; Return Dialing Number
                   </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: '900', color: '#ECC986', fontFamily: 'monospace', letterSpacing: '0.04em', marginTop: '3px' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '900', color: 'var(--vy-accent-hi)', fontFamily: 'monospace', letterSpacing: '0.04em', marginTop: '3px' }}>
                     {activeWorkspace?.dedicatedCallerId || (activeWorkspace?.baseCountry === 'IN' ? '+91 80 4719 2837' : '+1 (512) 987-6543')}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '0.68rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Carrier Route
                   </div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: '700', color: '#F1F5F9', marginTop: '3px' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginTop: '3px' }}>
                     {activeWorkspace?.baseCountry === 'IN' ? '🇮🇳 Exotel Domestic PRI (TRAI Certified)' : '🌍 Telnyx Wholesale Carrier Fiber Trunk'}
                   </div>
                 </div>
               </div>
 
-              <div style={{ fontSize: '0.74rem', color: '#94A3B8', marginTop: '10px', lineHeight: 1.5 }}>
+              <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', marginTop: '10px', lineHeight: 1.5 }}>
                 💡 <strong>How it works:</strong> All outbound calls dispatched by your AI Closer (Maya) and human SDR reps will show this dedicated number on your prospect’s phone screen. Prospects calling this number back route straight into your VYUHOX Voice Studio inbound queue.
               </div>
             </div>
 
             {/* Carrier Telephony Infrastructure & BYOC Access */}
             <div style={{
-              background: 'rgba(255, 255, 255, 0.02)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
               borderRadius: '10px',
               padding: '16px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <ShieldCheck size={18} color="#10B981" />
-                  <span style={{ fontSize: '0.88rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <span style={{ fontSize: '0.88rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     Carrier Telephony Routing &amp; Caller ID
                   </span>
                 </div>
@@ -1824,36 +1824,36 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   fontWeight: '700',
                   padding: '2px 8px',
                   borderRadius: '6px',
-                  background: activeWorkspace?.byocEnabled ? 'rgba(16, 185, 129, 0.15)' : 'rgba(218, 174, 98, 0.15)',
-                  color: activeWorkspace?.byocEnabled ? '#34D399' : '#ECC986',
-                  border: `1px solid ${activeWorkspace?.byocEnabled ? 'rgba(16, 185, 129, 0.3)' : 'rgba(218, 174, 98, 0.3)'}`,
+                  background: activeWorkspace?.byocEnabled ? 'rgba(16, 185, 129, 0.15)' : 'var(--vy-accent-soft)',
+                  color: activeWorkspace?.byocEnabled ? '#34D399' : 'var(--vy-accent-hi)',
+                  border: `1px solid ${activeWorkspace?.byocEnabled ? 'rgba(16, 185, 129, 0.3)' : 'var(--vy-border-accent)'}`,
                 }}>
                   {activeWorkspace?.byocEnabled ? 'CUSTOM VIP (BYOC Active)' : 'Managed High-Throughput Rail'}
                 </span>
               </div>
 
               {activeWorkspace?.byocEnabled ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8rem', color: '#CBD5E1' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                   <p style={{ margin: 0 }}>
                     👑 <strong>Custom VIP Active:</strong> This enterprise workspace routes outbound calls through your dedicated corporate carrier accounts (Exotel for India domestic or Telnyx/Twilio for Global).
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '6px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.7rem', color: '#94A3B8', marginBottom: '4px' }}>EXOTEL CALLER ID (INDIA +91)</label>
+                      <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>EXOTEL CALLER ID (INDIA +91)</label>
                       <input
                         type="text"
                         placeholder="+91 80 4719 2837"
                         defaultValue={activeWorkspace?.ownerPhone || ''}
-                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: '#0B132B', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#FFFFFF', fontSize: '0.8rem' }}
+                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: '#0B132B', border: '1px solid var(--vy-border-strong)', color: 'var(--vy-text-primary)', fontSize: '0.8rem' }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.7rem', color: '#94A3B8', marginBottom: '4px' }}>TELNYX CALLER ID (GLOBAL)</label>
+                      <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', marginBottom: '4px' }}>TELNYX CALLER ID (GLOBAL)</label>
                       <input
                         type="text"
                         placeholder="+1 (512) 000-0000"
                         defaultValue="+15129876543"
-                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: '#0B132B', border: '1px solid rgba(255, 255, 255, 0.15)', color: '#FFFFFF', fontSize: '0.8rem' }}
+                        style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', background: '#0B132B', border: '1px solid var(--vy-border-strong)', color: 'var(--vy-text-primary)', fontSize: '0.8rem' }}
                       />
                     </div>
                   </div>
@@ -1862,8 +1862,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 <div style={{
                   padding: '12px 14px',
                   borderRadius: '8px',
-                  background: 'rgba(15, 23, 42, 0.8)',
-                  border: '1px dashed rgba(255, 255, 255, 0.15)',
+                  background: 'var(--vy-bg-glass)',
+                  border: '1px dashed var(--vy-border-strong)',
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: '12px',
@@ -1873,10 +1873,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     <div style={{ fontSize: '0.82rem', fontWeight: '700', color: '#FBBF24', marginBottom: '3px' }}>
                       Enterprise Carrier Integration (BYOC) — Custom VIP Exclusive
                     </div>
-                    <div style={{ fontSize: '0.74rem', color: '#94A3B8', lineHeight: 1.45 }}>
+                    <div style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', lineHeight: 1.45 }}>
                       Connecting custom corporate carrier trunks (Exotel, Telnyx, Twilio) is available exclusively on bespoke Custom VIP Enterprise agreements. Standard workspaces are routed automatically through VYUHOX verified high-throughput rails backed by your compute wallet.
                     </div>
-                    <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '0.7rem', color: '#ECC986' }}>
+                    <div style={{ display: 'flex', gap: '16px', marginTop: '8px', fontSize: '0.7rem', color: 'var(--vy-accent-hi)' }}>
                       <span>🇮🇳 India (+91): <strong>Exotel Domestic Rail (TRAI Compliant)</strong></span>
                       <span>🌍 Global: <strong>Telnyx Fiber Wholesale Rail</strong></span>
                     </div>
@@ -1894,9 +1894,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 style={{
                   padding: '10px 24px',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                  background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                   border: 'none',
-                  color: '#04101A',
+                  color: 'var(--vy-bg-canvas)',
                   fontWeight: '800',
                   fontSize: '0.82rem',
                   cursor: 'pointer',
@@ -1917,24 +1917,24 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
         {/* ========================================================================= */}
         {activeTab === 'analytics' && (
           <div style={{
-            background: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: 'var(--vy-bg-glass)',
+            border: '1px solid var(--vy-border-subtle)',
             borderRadius: '14px',
             overflow: 'hidden',
           }}>
             {/* Table Header */}
             <div style={{
               padding: '16px 20px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Call Records &amp; Audio Transcripts
                 </h3>
-                <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
                   {calls.length} Total Voice Sessions logged across Bland.ai and Twilio WebRTC
                 </span>
               </div>
@@ -1942,10 +1942,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               <button
                 onClick={loadCallsData}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '6px',
-                  color: '#94A3B8',
+                  color: 'var(--vy-text-secondary)',
                   padding: '6px 10px',
                   cursor: 'pointer',
                   display: 'flex',
@@ -1988,7 +1988,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                           key={c._id || c.callId}
                           className="grid-row-interactive"
                           style={{
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
+                            borderBottom: '1px solid var(--vy-bg-subtle)',
                             transition: 'background var(--duration-fast)',
                           }}
                         >
@@ -2005,7 +2005,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                             {c.toNumber}
                           </td>
 
-                          <td className="tabular-nums" style={{ padding: '9px 12px', color: '#ECC986', fontWeight: '700', fontSize: '0.8rem' }}>
+                          <td className="tabular-nums" style={{ padding: '9px 12px', color: 'var(--vy-accent-hi)', fontWeight: '700', fontSize: '0.8rem' }}>
                             {formatSeconds(c.durationSeconds)}
                           </td>
 
@@ -2027,7 +2027,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                             </span>
                           </td>
 
-                          <td style={{ padding: '14px 14px', maxWidth: '280px', color: '#94A3B8' }}>
+                          <td style={{ padding: '14px 14px', maxWidth: '280px', color: 'var(--vy-text-secondary)' }}>
                             <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                               {c.aiSummary || 'AI phone qualification session'}
                             </div>
@@ -2042,9 +2042,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                                   width: '32px',
                                   height: '32px',
                                   borderRadius: '8px',
-                                  background: isPlaying ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255, 255, 255, 0.05)',
-                                  border: `1px solid ${isPlaying ? '#10B981' : 'rgba(255, 255, 255, 0.12)'}`,
-                                  color: isPlaying ? '#10B981' : '#CBD5E1',
+                                  background: isPlaying ? 'rgba(16, 185, 129, 0.25)' : 'var(--vy-bg-subtle)',
+                                  border: `1px solid ${isPlaying ? '#10B981' : 'var(--vy-border-subtle)'}`,
+                                  color: isPlaying ? '#10B981' : 'var(--vy-text-secondary)',
                                   cursor: 'pointer',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -2071,9 +2071,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                                 style={{
                                   padding: '5px 9px',
                                   borderRadius: '6px',
-                                  background: 'rgba(218, 174, 98, 0.1)',
-                                  border: '1px solid rgba(218, 174, 98, 0.3)',
-                                  color: '#ECC986',
+                                  background: 'var(--vy-accent-soft)',
+                                  border: '1px solid var(--vy-border-accent)',
+                                  color: 'var(--vy-accent-hi)',
                                   fontSize: '0.74rem',
                                   fontWeight: '600',
                                   cursor: 'pointer',
@@ -2105,8 +2105,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {/* Top Receptionist Telemetry Banner */}
             <div
               style={{
-                background: 'var(--vy-bg-surface, #111114)',
-                border: '1px solid var(--vy-border-accent, rgba(218, 174, 98, 0.42))',
+                background: 'var(--vy-bg-surface)',
+                border: '1px solid var(--vy-border-accent, var(--vy-border-accent))',
                 borderRadius: '14px',
                 padding: '20px 24px',
                 display: 'flex',
@@ -2114,7 +2114,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '16px',
-                boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(218, 174, 98, 0.1)',
+                boxShadow: '0 8px 30px rgba(0, 0, 0, 0.5), 0 0 24px var(--vy-accent-soft)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -2123,18 +2123,18 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     width: '46px',
                     height: '46px',
                     borderRadius: '12px',
-                    background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.2) 0%, rgba(154, 114, 48, 0.3) 100%)',
-                    border: '1px solid rgba(218, 174, 98, 0.5)',
+                    background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, rgba(154, 114, 48, 0.3) 100%)',
+                    border: '1px solid var(--vy-border-accent)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Bot size={24} color="#ECC986" />
+                  <Bot size={24} color='var(--vy-accent-hi)' />
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                    <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                       Maya — 24/7 Inbound Voice Receptionist
                     </h2>
                     <span
@@ -2151,7 +2151,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                       ● LIVE INBOUND STANDBY
                     </span>
                   </div>
-                  <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: 'var(--vy-text-secondary, #A1A1AA)' }}>
+                  <p style={{ margin: '3px 0 0', fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
                     Answers caller questions dynamically via Business Brain, qualifies intent, and atomically reserves conflict-free calendar slots.
                   </p>
                 </div>
@@ -2159,11 +2159,11 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.78rem' }}>
                 <div>
-                  <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>Active Voice: </span>
-                  <span style={{ fontWeight: 700, color: 'var(--vy-accent-gold, #DAAE62)' }}>Maya US Warm Executive</span>
+                  <span style={{ color: 'var(--vy-text-secondary)' }}>Active Voice: </span>
+                  <span style={{ fontWeight: 700, color: 'var(--vy-accent-gold)' }}>Maya US Warm Executive</span>
                 </div>
                 <div>
-                  <span style={{ color: 'var(--vy-text-secondary, #A1A1AA)' }}>SIP Telephony: </span>
+                  <span style={{ color: 'var(--vy-text-secondary)' }}>SIP Telephony: </span>
                   <span style={{ fontWeight: 700, color: '#22C58B' }}>Connected</span>
                 </div>
               </div>
@@ -2180,8 +2180,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               {/* Left Pane: Interactive Receptionist Voice Turn Simulator */}
               <div
                 style={{
-                  background: 'var(--vy-bg-surface, #111114)',
-                  border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                  background: 'var(--vy-bg-surface)',
+                  border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                   borderRadius: '14px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -2192,14 +2192,14 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 <div
                   style={{
                     padding: '14px 18px',
-                    borderBottom: '1px solid rgba(244, 241, 234, 0.08)',
+                    borderBottom: '1px solid var(--vy-border-subtle)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    background: 'rgba(244, 241, 234, 0.02)',
+                    background: 'var(--vy-bg-subtle)',
                   }}
                 >
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--vy-text-primary)' }}>
                     Live Inbound Call Simulator
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2246,7 +2246,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                         <div
                           style={{
                             fontSize: '0.7rem',
-                            color: isMaya ? 'var(--vy-accent-gold, #DAAE62)' : 'var(--vy-text-secondary, #A1A1AA)',
+                            color: isMaya ? 'var(--vy-accent-gold)' : 'var(--vy-text-secondary)',
                             fontWeight: 700,
                             marginBottom: '4px',
                           }}
@@ -2258,11 +2258,11 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                             maxWidth: '85%',
                             padding: '10px 14px',
                             borderRadius: '12px',
-                            background: isMaya ? 'rgba(218, 174, 98, 0.1)' : 'var(--vy-bg-elevated, #18181D)',
+                            background: isMaya ? 'var(--vy-accent-soft)' : 'var(--vy-bg-elevated)',
                             border: isMaya
-                              ? '1px solid rgba(218, 174, 98, 0.25)'
-                              : '1px solid rgba(244, 241, 234, 0.08)',
-                            color: 'var(--vy-text-primary, #F4F1EA)',
+                              ? '1px solid var(--vy-border-accent)'
+                              : '1px solid var(--vy-border-subtle)',
+                            color: 'var(--vy-text-primary)',
                             fontSize: '0.825rem',
                             lineHeight: 1.5,
                           }}
@@ -2273,7 +2273,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                               style={{
                                 marginTop: '8px',
                                 paddingTop: '8px',
-                                borderTop: '1px solid rgba(218, 174, 98, 0.2)',
+                                borderTop: '1px solid var(--vy-accent-soft)',
                                 fontSize: '0.75rem',
                                 color: '#22C58B',
                                 fontWeight: 700,
@@ -2293,10 +2293,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   onSubmit={handleSimulateReceptionistTurn}
                   style={{
                     padding: '14px 18px',
-                    borderTop: '1px solid rgba(244, 241, 234, 0.08)',
+                    borderTop: '1px solid var(--vy-border-subtle)',
                     display: 'flex',
                     gap: '10px',
-                    background: 'rgba(244, 241, 234, 0.01)',
+                    background: 'var(--vy-bg-subtle)',
                   }}
                 >
                   <input
@@ -2316,8 +2316,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                       height: '38px',
                       borderRadius: '8px',
                       border: 'none',
-                      background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-                      color: '#09090B',
+                      background: 'var(--vy-cta-gradient)',
+                      color: 'var(--vy-on-accent)',
                       fontWeight: 700,
                       fontSize: '0.825rem',
                       cursor: simulatingTurn || !simCallerInput.trim() ? 'not-allowed' : 'pointer',
@@ -2334,22 +2334,22 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 {/* Knowledge Grounding Card */}
                 <div
                   style={{
-                    background: 'var(--vy-bg-surface, #111114)',
-                    border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                     borderRadius: '14px',
                     padding: '20px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <Bot size={16} color="#ECC986" />
-                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                    <Bot size={16} color='var(--vy-accent-hi)' />
+                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                       Universal Context &amp; Knowledge Grounding
                     </span>
                   </div>
-                  <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', lineHeight: 1.5 }}>
+                  <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5 }}>
                     Maya is grounded in your workspace's Business Brain, pricing tiers, operating hours, and case studies. Zero canned hallucinations.
                   </p>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div>• Grounding: {activeWorkspace?.name || 'Workspace Enterprise'} Knowledge Vault</div>
                     <div>• Regional Currency: {activeWorkspace?.currency || 'USD'}</div>
                     <div>• Max Response Latency: &lt; 850ms streaming turn</div>
@@ -2359,22 +2359,22 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 {/* Calendar Conflict Resolution */}
                 <div
                   style={{
-                    background: 'var(--vy-bg-surface, #111114)',
-                    border: '1px solid var(--vy-border-subtle, rgba(244, 241, 234, 0.08))',
+                    background: 'var(--vy-bg-surface)',
+                    border: '1px solid var(--vy-border-subtle, var(--vy-border-subtle))',
                     borderRadius: '14px',
                     padding: '20px',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <Calendar size={16} color="#22C58B" />
-                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary, #F4F1EA)' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--vy-text-primary)' }}>
                       Atomic Calendar Booking Engine
                     </span>
                   </div>
-                  <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: 'var(--vy-text-secondary, #A1A1AA)', lineHeight: 1.5 }}>
+                  <p style={{ margin: '0 0 14px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5 }}>
                     When a caller requests a meeting, Maya checks the workspace calendar in real-time. If there is a scheduling conflict, she automatically calculates 2 adjacent alternatives and holds the slot.
                   </p>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted, #63636E)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--vy-text-muted)' }}>
                     Calendar Bridge: Cal.com / Google Calendar Real-Time Sync
                   </div>
                 </div>
@@ -2405,8 +2405,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             width: '560px',
             maxWidth: '92vw',
             maxHeight: '85vh',
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '16px',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8)',
             display: 'flex',
@@ -2416,16 +2416,16 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {/* Modal Header */}
             <div style={{
               padding: '16px 20px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Call Transcript &amp; AI Action Items
                 </h3>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>
                   {selectedCallForModal.leadId?.name || 'Prospect'} • Duration: {formatSeconds(selectedCallForModal.durationSeconds)}
                 </span>
               </div>
@@ -2436,9 +2436,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   style={{
                     padding: '5px 12px',
                     borderRadius: '6px',
-                    background: isAnalyzingCall ? 'rgba(16, 185, 129, 0.2)' : 'rgba(218, 174, 98, 0.15)',
-                    border: '1px solid rgba(218, 174, 98, 0.35)',
-                    color: '#ECC986',
+                    background: isAnalyzingCall ? 'rgba(16, 185, 129, 0.2)' : 'var(--vy-accent-soft)',
+                    border: '1px solid var(--vy-border-accent)',
+                    color: 'var(--vy-accent-hi)',
                     fontSize: '0.72rem',
                     fontWeight: '700',
                     cursor: (isAnalyzingCall || !selectedCallForModal.transcript || selectedCallForModal.transcript.length === 0) ? 'not-allowed' : 'pointer',
@@ -2454,7 +2454,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 </button>
                 <button
                   onClick={() => setSelectedCallForModal(null)}
-                  style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', fontSize: '1.1rem' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--vy-text-tertiary)', cursor: 'pointer', fontSize: '1.1rem' }}
                 >
                   ✕
                 </button>
@@ -2464,8 +2464,8 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {/* Audio Player Strip inside Modal */}
             <div style={{
               padding: '12px 18px',
-              background: 'rgba(15, 23, 42, 0.95)',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              background: 'var(--vy-bg-glass)',
+              borderBottom: '1px solid var(--vy-border-subtle)',
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
@@ -2476,15 +2476,15 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  background: playingCallId === selectedCallForModal.callId ? '#10B981' : '#DAAE62',
+                  background: playingCallId === selectedCallForModal.callId ? '#10B981' : 'var(--vy-accent-primary)',
                   border: 'none',
-                  color: '#040710',
+                  color: 'var(--vy-bg-canvas)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
                   fontWeight: 'bold',
-                  boxShadow: '0 0 14px rgba(218, 174, 98, 0.4)',
+                  boxShadow: '0 0 14px var(--vy-border-accent)',
                   flexShrink: 0,
                 }}
                 title={playingCallId === selectedCallForModal.callId ? 'Pause Call Audio' : 'Play Call Audio'}
@@ -2494,11 +2494,11 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem' }}>
-                  <span style={{ fontWeight: '700', color: '#ECC986', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontWeight: '700', color: 'var(--vy-accent-hi)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Volume2 size={13} />
                     {playingCallId === selectedCallForModal.callId ? 'Playing Recording...' : 'Bland.ai Call Recording (Stereo)'}
                   </span>
-                  <span style={{ color: '#94A3B8', fontFamily: 'monospace' }}>
+                  <span style={{ color: 'var(--vy-text-secondary)', fontFamily: 'monospace' }}>
                     {formatSeconds(playingCallId === selectedCallForModal.callId ? audioCurrentTime : 0)} / {formatSeconds(selectedCallForModal.durationSeconds || 15)}
                   </span>
                 </div>
@@ -2523,9 +2523,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 style={{
                   padding: '4px 8px',
                   borderRadius: '6px',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  color: '#CBD5E1',
+                  background: 'var(--vy-border-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -2542,9 +2542,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 style={{
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  background: playingCallId === `speech_${selectedCallForModal.callId}` ? 'rgba(16, 185, 129, 0.2)' : 'rgba(218, 174, 98, 0.1)',
-                  border: `1px solid ${playingCallId === `speech_${selectedCallForModal.callId}` ? '#10B981' : 'rgba(218, 174, 98, 0.3)'}`,
-                  color: playingCallId === `speech_${selectedCallForModal.callId}` ? '#10B981' : '#ECC986',
+                  background: playingCallId === `speech_${selectedCallForModal.callId}` ? 'rgba(16, 185, 129, 0.2)' : 'var(--vy-accent-soft)',
+                  border: `1px solid ${playingCallId === `speech_${selectedCallForModal.callId}` ? '#10B981' : 'var(--vy-border-accent)'}`,
+                  color: playingCallId === `speech_${selectedCallForModal.callId}` ? '#10B981' : 'var(--vy-accent-hi)',
                   fontSize: '0.72rem',
                   fontWeight: '700',
                   cursor: 'pointer',
@@ -2563,13 +2563,13 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {/* AI Summary Banner */}
             <div style={{
               padding: '12px 18px',
-              background: 'rgba(218, 174, 98, 0.08)',
-              borderBottom: '1px solid rgba(218, 174, 98, 0.2)',
+              background: 'var(--vy-accent-soft)',
+              borderBottom: '1px solid var(--vy-accent-soft)',
               fontSize: '0.78rem',
-              color: '#E2E8F0',
+              color: 'var(--vy-text-primary)',
               lineHeight: '1.45',
             }}>
-              <span style={{ fontWeight: '700', color: '#ECC986' }}>AI Executive Summary: </span>
+              <span style={{ fontWeight: '700', color: 'var(--vy-accent-hi)' }}>AI Executive Summary: </span>
               {selectedCallForModal.aiSummary || 'Awaiting call completion and AI analysis.'}
             </div>
 
@@ -2586,13 +2586,13 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                 <div style={{
                   padding: '36px 20px',
                   textAlign: 'center',
-                  background: 'rgba(15, 23, 42, 0.5)',
+                  background: 'var(--vy-bg-glass)',
                   borderRadius: '10px',
-                  border: '1px dashed rgba(255, 255, 255, 0.12)',
-                  color: '#94A3B8',
+                  border: '1px dashed var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
                   fontSize: '0.8rem',
                 }}>
-                  <div style={{ fontWeight: '700', color: '#CBD5E1', marginBottom: '6px' }}>
+                  <div style={{ fontWeight: '700', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
                     No Speech Transcript Available
                   </div>
                   <div>
@@ -2606,16 +2606,16 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
                     flexDirection: 'column',
                     alignItems: t.role === 'assistant' ? 'flex-start' : 'flex-end',
                   }}>
-                    <span style={{ fontSize: '0.68rem', color: '#64748B', marginBottom: '2px' }}>
+                    <span style={{ fontSize: '0.68rem', color: 'var(--vy-text-tertiary)', marginBottom: '2px' }}>
                       {t.role === 'assistant' ? 'Maya (Voice AI)' : t.role === 'human_rep' ? 'Human Rep' : selectedCallForModal.leadId?.name || 'Lead'}
                     </span>
                     <div style={{
                       padding: '8px 12px',
                       borderRadius: '8px',
-                      background: t.role === 'assistant' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.06)',
-                      border: t.role === 'assistant' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: t.role === 'assistant' ? 'rgba(16, 185, 129, 0.12)' : 'var(--vy-border-subtle)',
+                      border: t.role === 'assistant' ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid var(--vy-border-subtle)',
                       fontSize: '0.82rem',
-                      color: '#F8FAFC',
+                      color: 'var(--vy-text-primary)',
                       maxWidth: '85%',
                     }}>
                       {t.content}
@@ -2629,10 +2629,10 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             {selectedCallForModal.actionItems?.length > 0 && (
               <div style={{
                 padding: '14px 18px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-                background: 'rgba(15, 23, 42, 0.8)',
+                borderTop: '1px solid var(--vy-border-subtle)',
+                background: 'var(--vy-bg-glass)',
               }}>
-                <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)', fontWeight: '700', textTransform: 'uppercase' }}>
                   Extracted Action Items
                 </span>
                 <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '0.78rem', color: '#10B981' }}>
@@ -2657,7 +2657,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
           transform: 'translateX(-50%)',
           width: '680px',
           maxWidth: '92vw',
-          background: 'rgba(11, 17, 32, 0.96)',
+          background: 'var(--vy-bg-glass)',
           backdropFilter: 'blur(20px)',
           border: '1px solid rgba(16, 185, 129, 0.5)',
           borderRadius: '16px',
@@ -2672,9 +2672,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
           {/* Animated Waveform Bars */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '3px', height: '22px' }}>
             <span style={{ width: '3px', height: '14px', background: '#10B981', borderRadius: '2px', animation: 'eqPulse 0.5s infinite ease-in-out' }} />
-            <span style={{ width: '3px', height: '22px', background: '#ECC986', borderRadius: '2px', animation: 'eqPulse 0.35s infinite ease-in-out' }} />
+            <span style={{ width: '3px', height: '22px', background: 'var(--vy-accent-hi)', borderRadius: '2px', animation: 'eqPulse 0.35s infinite ease-in-out' }} />
             <span style={{ width: '3px', height: '10px', background: '#10B981', borderRadius: '2px', animation: 'eqPulse 0.6s infinite ease-in-out' }} />
-            <span style={{ width: '3px', height: '18px', background: '#ECC986', borderRadius: '2px', animation: 'eqPulse 0.4s infinite ease-in-out' }} />
+            <span style={{ width: '3px', height: '18px', background: 'var(--vy-accent-hi)', borderRadius: '2px', animation: 'eqPulse 0.4s infinite ease-in-out' }} />
           </div>
 
           {/* Call Metadata */}
@@ -2682,7 +2682,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             <div style={{
               fontSize: '0.82rem',
               fontWeight: '700',
-              color: '#F8FAFC',
+              color: 'var(--vy-text-primary)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -2691,7 +2691,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             </div>
             <div style={{
               fontSize: '0.7rem',
-              color: '#94A3B8',
+              color: 'var(--vy-text-secondary)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -2709,7 +2709,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
               borderRadius: '50%',
               background: '#10B981',
               border: 'none',
-              color: '#040710',
+              color: 'var(--vy-bg-canvas)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -2725,7 +2725,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
 
           {/* Scrubber & Time */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#94A3B8', fontFamily: 'monospace' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontFamily: 'monospace' }}>
               <span style={{ color: '#10B981', fontWeight: '700' }}>{formatSeconds(audioCurrentTime)}</span>
               <span>{formatSeconds(audioDuration || playingCall?.durationSeconds || 15)}</span>
             </div>
@@ -2751,9 +2751,9 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             style={{
               padding: '4px 8px',
               borderRadius: '6px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#ECC986',
+              background: 'var(--vy-border-subtle)',
+              border: '1px solid var(--vy-border-strong)',
+              color: 'var(--vy-accent-hi)',
               fontSize: '0.72rem',
               fontWeight: '700',
               cursor: 'pointer',
@@ -2770,7 +2770,7 @@ export default function VoiceStudio({ activeWorkspace, socket, user }) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#64748B',
+              color: 'var(--vy-text-tertiary)',
               cursor: 'pointer',
               padding: '4px',
               display: 'flex',

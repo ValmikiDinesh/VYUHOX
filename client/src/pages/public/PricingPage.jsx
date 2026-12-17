@@ -129,7 +129,7 @@ export default function PricingPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '880px', margin: '0 auto' }}>
@@ -144,14 +144,14 @@ export default function PricingPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             Transparent Economics.{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88E3E 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -160,7 +160,7 @@ export default function PricingPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 32px auto', maxWidth: '720px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 32px auto', maxWidth: '720px' }}>
             All plans load live from the platform regional price book. Switch cleanly between India (INR + GST) and Global (USD) billing.
           </p>
 
@@ -170,8 +170,8 @@ export default function PricingPage({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-subtle)',
                 borderRadius: '8px',
                 padding: '3px',
               }}
@@ -180,8 +180,8 @@ export default function PricingPage({
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
                 style={{
-                  background: !isAnnual ? '#9A7230' : 'transparent',
-                  color: !isAnnual ? '#FFFFFF' : '#94A3B8',
+                  background: !isAnnual ? 'var(--vy-accent-deep)' : 'transparent',
+                  color: !isAnnual ? '#FFFFFF' : 'var(--vy-text-secondary)',
                   border: 'none',
                   borderRadius: '6px',
                   padding: '6px 14px',
@@ -196,8 +196,8 @@ export default function PricingPage({
                 type="button"
                 onClick={() => setBillingCycle('annual')}
                 style={{
-                  background: isAnnual ? '#9A7230' : 'transparent',
-                  color: isAnnual ? '#FFFFFF' : '#94A3B8',
+                  background: isAnnual ? 'var(--vy-accent-deep)' : 'transparent',
+                  color: isAnnual ? '#FFFFFF' : 'var(--vy-text-secondary)',
                   border: 'none',
                   borderRadius: '6px',
                   padding: '6px 14px',
@@ -213,7 +213,7 @@ export default function PricingPage({
                 <span
                   style={{
                     background: '#10B981',
-                    color: '#06080D',
+                    color: 'var(--vy-on-accent)',
                     fontSize: '0.6875rem',
                     fontWeight: '800',
                     padding: '1px 6px',
@@ -230,8 +230,8 @@ export default function PricingPage({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   borderRadius: '8px',
                   padding: '3px',
                 }}
@@ -240,8 +240,8 @@ export default function PricingPage({
                   type="button"
                   onClick={() => setCurrency('USD')}
                   style={{
-                    background: currency === 'USD' ? 'rgba(218, 174, 98, 0.3)' : 'transparent',
-                    color: currency === 'USD' ? '#ECC986' : '#94A3B8',
+                    background: currency === 'USD' ? 'var(--vy-border-accent)' : 'transparent',
+                    color: currency === 'USD' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     border: 'none',
                     borderRadius: '6px',
                     padding: '6px 12px',
@@ -256,8 +256,8 @@ export default function PricingPage({
                   type="button"
                   onClick={() => setCurrency('INR')}
                   style={{
-                    background: currency === 'INR' ? 'rgba(218, 174, 98, 0.3)' : 'transparent',
-                    color: currency === 'INR' ? '#ECC986' : '#94A3B8',
+                    background: currency === 'INR' ? 'var(--vy-border-accent)' : 'transparent',
+                    color: currency === 'INR' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
                     border: 'none',
                     borderRadius: '6px',
                     padding: '6px 12px',
@@ -277,16 +277,16 @@ export default function PricingPage({
       {/* Pricing Cards Grid */}
       <section style={{ padding: '40px 24px 80px 24px', maxWidth: '1280px', margin: '0 auto' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '48px', color: 'var(--vy-text-secondary, #9E9B93)' }}>
+          <div style={{ textAlign: 'center', padding: '48px', color: 'var(--vy-text-secondary)' }}>
             Loading live regional pricing from price book...
           </div>
         ) : loadError ? (
           <SurfaceCard variant="base" padding="32px" style={{ textAlign: 'center', maxWidth: '600px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--vy-status-danger, #E5484D)', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--vy-status-danger)', marginBottom: '8px' }}>
               <AlertCircle size={18} />
               <strong>Unable to load pricing</strong>
             </div>
-            <p style={{ margin: 0, color: 'var(--vy-text-secondary, #9E9B93)', fontSize: '0.875rem' }}>{loadError}</p>
+            <p style={{ margin: 0, color: 'var(--vy-text-secondary)', fontSize: '0.875rem' }}>{loadError}</p>
           </SurfaceCard>
         ) : (
           <div
@@ -321,22 +321,22 @@ export default function PricingPage({
                       </Badge>
                     </div>
 
-                    <h3 style={{ fontSize: '1.4rem', fontWeight: '800', color: '#FFFFFF', margin: '0 0 6px 0' }}>
+                    <h3 style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--vy-text-primary)', margin: '0 0 6px 0' }}>
                       {plan.name}
                     </h3>
 
-                    <p style={{ fontSize: '0.8125rem', color: '#94A3B8', lineHeight: 1.5, margin: '0 0 20px 0', minHeight: '38px' }}>
+                    <p style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5, margin: '0 0 20px 0', minHeight: '38px' }}>
                       {plan.description}
                     </p>
 
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '2.5rem', fontWeight: '800', color: '#FFFFFF', fontFamily: 'var(--font-display, var(--font-sans))' }}>
+                      <span style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--vy-text-primary)', fontFamily: 'var(--font-display, var(--font-sans))' }}>
                         {formatNativePrice(activePrice)}
                       </span>
-                      <span style={{ fontSize: '0.875rem', color: '#94A3B8' }}>/ month</span>
+                      <span style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)' }}>/ month</span>
                     </div>
 
-                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-gold-hi, #ECC986)', marginBottom: '20px', fontWeight: '600' }}>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--vy-accent-gold-hi)', marginBottom: '20px', fontWeight: '600' }}>
                       {gstNote}
                     </div>
 
@@ -344,7 +344,7 @@ export default function PricingPage({
                       {(plan.features || []).map((feat, fIdx) => (
                         <li key={fIdx} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                           <CheckCircle2 size={16} color="#10B981" style={{ marginTop: '2px', flexShrink: 0 }} />
-                          <span style={{ fontSize: '0.8125rem', color: '#CBD5E1', lineHeight: 1.5 }}>
+                          <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5 }}>
                             {feat}
                           </span>
                         </li>
@@ -392,14 +392,14 @@ export default function PricingPage({
                 <Badge variant="emerald" size="sm">
                   AES-256-GCM ENCRYPTED VAULTS
                 </Badge>
-                <span style={{ fontSize: '0.8125rem', color: '#94A3B8' }}>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--vy-text-secondary)' }}>
                   Strict 1:1 Tenant Isolation &amp; Zero-Trust Multi-Tenancy
                 </span>
               </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#FFFFFF', margin: '0 0 6px 0' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: '0 0 6px 0' }}>
                 Zero-Key Client AI Inheritance
               </h3>
-              <p style={{ fontSize: '0.875rem', color: '#94A3B8', margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: 1.5 }}>
                 Every workspace automatically inherits enterprise AI compute through VYUHOX&apos;s centrally governed LLM Control Plane (Gemini, OpenAI, Anthropic). Keys remain encrypted server-side in AES-256-GCM vaults.
               </p>
             </div>
@@ -412,9 +412,9 @@ export default function PricingPage({
         <section
           style={{
             padding: '80px 24px',
-            background: 'var(--surface-base, #0D1119)',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            background: 'var(--surface-base)',
+            borderTop: '1px solid var(--vy-border-subtle)',
+            borderBottom: '1px solid var(--vy-border-subtle)',
           }}
         >
           <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -428,10 +428,10 @@ export default function PricingPage({
             <SurfaceCard variant="elevated" padding="0">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(255, 255, 255, 0.03)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                    <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Utility Capability</th>
-                    <th style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '700' }}>Rate ({pricingData?.currency || 'INR'})</th>
-                    <th style={{ padding: '16px 20px', color: '#94A3B8', fontWeight: '600' }}>Billing Model</th>
+                  <tr style={{ background: 'var(--vy-bg-subtle)', borderBottom: '1px solid var(--vy-border-subtle)' }}>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Utility Capability</th>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>Rate ({pricingData?.currency || 'INR'})</th>
+                    <th style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)', fontWeight: '600' }}>Billing Model</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -439,15 +439,15 @@ export default function PricingPage({
                     <tr
                       key={row.item}
                       style={{
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                        background: idx % 2 === 0 ? 'transparent' : 'rgba(255, 255, 255, 0.01)',
+                        borderBottom: '1px solid var(--vy-bg-subtle)',
+                        background: idx % 2 === 0 ? 'transparent' : 'var(--vy-bg-subtle)',
                       }}
                     >
-                      <td style={{ padding: '16px 20px', fontWeight: '600', color: '#F8FAFC' }}>{row.item}</td>
-                      <td style={{ padding: '16px 20px', color: '#ECC986', fontWeight: '600' }}>
+                      <td style={{ padding: '16px 20px', fontWeight: '600', color: 'var(--vy-text-primary)' }}>{row.item}</td>
+                      <td style={{ padding: '16px 20px', color: 'var(--vy-accent-hi)', fontWeight: '600' }}>
                         {formatNativePrice(row.rate)} / {row.unit}
                       </td>
-                      <td style={{ padding: '16px 20px', color: '#94A3B8' }}>{row.model}</td>
+                      <td style={{ padding: '16px 20px', color: 'var(--vy-text-secondary)' }}>{row.model}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -479,12 +479,12 @@ export default function PricingPage({
                 style={{ cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h4 style={{ fontSize: '1rem', fontWeight: '700', color: '#F8FAFC', margin: 0 }}>
+                  <h4 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--vy-text-primary)', margin: 0 }}>
                     {faq.q}
                   </h4>
                   <ChevronDown
                     size={18}
-                    color="#ECC986"
+                    color='var(--vy-accent-hi)'
                     style={{
                       transform: isOpen ? 'rotate(180deg)' : 'none',
                       transition: 'transform 0.2s ease',
@@ -495,7 +495,7 @@ export default function PricingPage({
                 </div>
 
                 {isOpen && (
-                  <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.6, marginTop: '14px', marginBottom: 0 }}>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, marginTop: '14px', marginBottom: 0 }}>
                     {faq.a}
                   </p>
                 )}
@@ -506,12 +506,12 @@ export default function PricingPage({
       </section>
 
       {/* Bottom Conversion */}
-      <section style={{ padding: '80px 24px', textAlign: 'center', background: 'var(--surface-base, #0D1119)', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+      <section style={{ padding: '80px 24px', textAlign: 'center', background: 'var(--surface-base)', borderTop: '1px solid var(--vy-border-subtle)' }}>
         <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Launch with instant website intelligence.
           </h2>
-          <p style={{ fontSize: '1rem', color: '#94A3B8', marginBottom: '32px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', marginBottom: '32px' }}>
             Provision your isolated 1:1 workspace in minutes with zero client LLM keys required.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>

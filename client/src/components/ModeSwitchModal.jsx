@@ -58,7 +58,7 @@ export default function ModeSwitchModal({
         maxWidth: '92vw',
         padding: '32px',
         borderRadius: '16px',
-        border: '1px solid rgba(218, 174, 98, 0.3)',
+        border: '1px solid var(--vy-border-accent)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -71,7 +71,7 @@ export default function ModeSwitchModal({
                 Dual-Mode Architecture
               </span>
             </div>
-            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.45rem', fontWeight: '800', color: '#F8FAFC', marginTop: '6px' }}>
+            <h2 style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.45rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '6px' }}>
               Operating Mode & Autonomous Team Switchboard
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginTop: '2px' }}>
@@ -81,7 +81,7 @@ export default function ModeSwitchModal({
 
           <button
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}
           >
             <X size={20} />
           </button>
@@ -96,11 +96,11 @@ export default function ModeSwitchModal({
               padding: '24px',
               borderRadius: '14px',
               background: selectedMode === 'TOOL'
-                ? 'rgba(218, 174, 98, 0.08)'
-                : 'rgba(15, 23, 42, 0.6)',
+                ? 'var(--vy-accent-soft)'
+                : 'var(--vy-bg-glass)',
               border: selectedMode === 'TOOL'
-                ? '2px solid #DAAE62'
-                : '1px solid rgba(255, 255, 255, 0.08)',
+                ? '2px solid var(--vy-accent-primary)'
+                : '1px solid var(--vy-border-subtle)',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
@@ -115,22 +115,22 @@ export default function ModeSwitchModal({
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  background: 'rgba(218, 174, 98, 0.15)',
+                  background: 'var(--vy-accent-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                  <Wrench size={20} color="#ECC986" />
+                  <Wrench size={20} color='var(--vy-accent-hi)' />
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: '#F8FAFC' }}>
+                  <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                     $49<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
                   </div>
-                  <div style={{ fontSize: '0.675rem', color: '#ECC986', fontWeight: '700' }}>+ Usage Wallet</div>
+                  <div style={{ fontSize: '0.675rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>+ Usage Wallet</div>
                 </div>
               </div>
 
-              <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', marginTop: '12px' }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '12px' }}>
                 Mode A: AI Starter Engine
               </h3>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px', lineHeight: '1.4' }}>
@@ -145,8 +145,8 @@ export default function ModeSwitchModal({
                   'Meta & Google Ads Campaign Manager',
                   'Modular "Hire As You Grow" Agent option ($39/mo)',
                 ].map((feat, idx) => (
-                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: '#CBD5E1' }}>
-                    <CheckCircle2 size={13} color="#DAAE62" style={{ flexShrink: 0 }} />
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: 'var(--vy-text-secondary)' }}>
+                    <CheckCircle2 size={13} color='var(--vy-accent-primary)' style={{ flexShrink: 0 }} />
                     <span>{feat}</span>
                   </div>
                 ))}
@@ -155,7 +155,7 @@ export default function ModeSwitchModal({
 
             <div style={{
               paddingTop: '12px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              borderTop: '1px solid var(--vy-border-subtle)',
               fontSize: '0.7rem',
               color: 'var(--text-dim)',
             }}>
@@ -171,10 +171,10 @@ export default function ModeSwitchModal({
               borderRadius: '14px',
               background: selectedMode === 'AI_COMPANY'
                 ? 'rgba(16, 185, 129, 0.08)'
-                : 'rgba(15, 23, 42, 0.6)',
+                : 'var(--vy-bg-glass)',
               border: selectedMode === 'AI_COMPANY'
                 ? '2px solid #10B981'
-                : '1px solid rgba(255, 255, 255, 0.08)',
+                : '1px solid var(--vy-border-subtle)',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
@@ -204,7 +204,7 @@ export default function ModeSwitchModal({
                 </div>
               </div>
 
-              <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: '#F8FAFC', marginTop: '12px' }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginTop: '12px' }}>
                 Mode B: Autonomous AI Company
               </h3>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '4px', lineHeight: '1.4' }}>
@@ -219,7 +219,7 @@ export default function ModeSwitchModal({
                   'Sub-45s Speed-to-Lead Inbound Voice Dialing',
                   'Autonomous Cross-Agent Feedback Loop',
                 ].map((feat, idx) => (
-                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: '#CBD5E1' }}>
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.725rem', color: 'var(--vy-text-secondary)' }}>
                     <CheckCircle2 size={13} color="#10B981" style={{ flexShrink: 0 }} />
                     <span>{feat}</span>
                   </div>
@@ -229,7 +229,7 @@ export default function ModeSwitchModal({
 
             <div style={{
               paddingTop: '12px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+              borderTop: '1px solid var(--vy-border-subtle)',
               fontSize: '0.7rem',
               color: 'var(--text-dim)',
             }}>
@@ -243,7 +243,7 @@ export default function ModeSwitchModal({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          borderTop: '1px solid var(--vy-border-subtle)',
           paddingTop: '18px',
           flexWrap: 'wrap',
           gap: '12px',
@@ -256,7 +256,7 @@ export default function ModeSwitchModal({
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#ECC986',
+              color: 'var(--vy-accent-hi)',
               fontSize: '0.775rem',
               fontWeight: '600',
               cursor: 'pointer',
@@ -280,7 +280,7 @@ export default function ModeSwitchModal({
                 fontSize: '0.8rem',
                 background: selectedMode === 'AI_COMPANY'
                   ? 'linear-gradient(135deg, #10B981 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #DAAE62 0%, #DAAE62 100%)',
+                  : 'var(--vy-cta-gradient)',
               }}
             >
               {switching

@@ -1,19 +1,11 @@
 import React, { useRef, useState } from 'react';
 
-/**
- * MagneticButton.jsx
- * 
- * Subtle cursor-attracted primary Burnished Gold CTA wrapper.
- * Features a bounded magnetic pull (max 4px translation), fluid spring return,
- * and strict prefers-reduced-motion safety.
- */
-
 export const MagneticButton = ({
   children,
   onClick,
   className = '',
   style = {},
-  variant = 'primary', // 'primary' | 'secondary' | 'ghost'
+  variant = 'primary',
   disabled = false,
   type = 'button',
   ...restProps
@@ -23,7 +15,6 @@ export const MagneticButton = ({
 
   const handleMouseMove = (e) => {
     if (disabled || typeof window === 'undefined') return;
-
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -38,7 +29,6 @@ export const MagneticButton = ({
     const deltaX = e.clientX - centerX;
     const deltaY = e.clientY - centerY;
 
-    // Bounded magnetic attraction (maximum 4px)
     const pullFactor = 0.12;
     const maxPull = 4;
 
@@ -48,28 +38,26 @@ export const MagneticButton = ({
     setOffset({ x, y });
   };
 
-  const handleMouseLeave = () => {
-    setOffset({ x: 0, y: 0 });
-  };
+  const handleMouseLeave = () => setOffset({ x: 0, y: 0 });
 
   const variantStyles = {
     primary: {
-      background: 'linear-gradient(135deg, #ECC986 0%, #DAAE62 60%, #B88B3E 100%)',
-      color: '#09090B',
-      border: '1px solid rgba(244, 241, 234, 0.25)',
-      boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.4), 0 8px 24px -4px rgba(218, 174, 98, 0.35)',
+      background: 'var(--vy-cta-gradient)',
+      color: 'var(--vy-on-accent)',
+      border: '1px solid rgba(255, 255, 255, 0.2)',
+      boxShadow: 'var(--vy-shadow-cta)',
       fontWeight: 600,
     },
     secondary: {
-      background: 'rgba(24, 24, 29, 0.85)',
-      color: '#F4F1EA',
-      border: '1px solid rgba(244, 241, 234, 0.12)',
-      boxShadow: 'inset 0 1px 0 0 rgba(244, 241, 234, 0.08), 0 4px 16px rgba(0, 0, 0, 0.4)',
+      background: 'var(--vy-bg-elevated)',
+      color: 'var(--vy-text-primary)',
+      border: '1px solid var(--vy-border-strong)',
+      boxShadow: 'var(--vy-shadow-sm)',
       fontWeight: 500,
     },
     ghost: {
       background: 'transparent',
-      color: '#F4F1EA',
+      color: 'var(--vy-text-primary)',
       border: '1px solid transparent',
       fontWeight: 500,
     },
@@ -92,7 +80,7 @@ export const MagneticButton = ({
         padding: '10px 22px',
         fontSize: '14px',
         fontFamily: 'inherit',
-        borderRadius: '12px',
+        borderRadius: '11px',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.6 : 1,
         outline: 'none',

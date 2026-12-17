@@ -38,7 +38,7 @@ export default function AboutPage({
       icon: Cpu,
       title: 'Autonomous Alignment Over Isolated Chatbots',
       desc: 'Point solutions sell text prompt boxes. VYUHOX builds aligned AI organizations where Sanjaya and 6 specialized executives share real-time context, coordinate pipeline handoffs, and report to the founder.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       icon: ShieldCheck,
@@ -50,7 +50,7 @@ export default function AboutPage({
       icon: Target,
       title: 'Radical Financial Transparency',
       desc: 'No artificial markups or hidden carrier penalties. Every unit of compute is tracked in a transparent double-entry financial ledger at wholesale utility pass-through cost.',
-      color: '#ECC986',
+      color: 'var(--vy-accent-hi)',
     },
     {
       icon: Compass,
@@ -73,7 +73,7 @@ export default function AboutPage({
         style={{
           padding: '80px 24px 60px 24px',
           textAlign: 'center',
-          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(218, 174, 98, 0.15), transparent 70%)',
+          background: 'radial-gradient(ellipse 80% 50% at 50% -20%, var(--vy-accent-soft), transparent 70%)',
         }}
       >
         <div style={{ maxWidth: '860px', margin: '0 auto' }}>
@@ -88,14 +88,14 @@ export default function AboutPage({
               fontWeight: '800',
               lineHeight: 1.1,
               letterSpacing: '-0.03em',
-              color: '#FFFFFF',
+              color: 'var(--vy-text-primary)',
               margin: '0 0 20px 0',
             }}
           >
             We Are Building the{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #ECC986 0%, #ECC986 50%, #ECC986 100%)',
+                background: 'var(--vy-cta-gradient)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -104,7 +104,7 @@ export default function AboutPage({
             </span>
           </h1>
 
-          <p style={{ fontSize: '1.125rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
+          <p style={{ fontSize: '1.125rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: '0 auto 36px auto', maxWidth: '720px' }}>
             Modern go-to-market teams spend 60% of their workday managing tool subscriptions, formatting CSVs, and duct-taping disjointed point solutions. We believe the future belongs to lean founders empowered by an autonomous digital workforce.
           </p>
         </div>
@@ -113,19 +113,19 @@ export default function AboutPage({
       {/* The Story / Problem Section */}
       <section style={{ padding: '0 24px 80px 24px', maxWidth: '1000px', margin: '0 auto' }}>
         <SurfaceCard variant="base" padding="40px">
-          <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Why We Built VYUHOX
           </h2>
 
-          <p style={{ fontSize: '1rem', color: '#CBD5E1', lineHeight: 1.7, marginBottom: '20px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', lineHeight: 1.7, marginBottom: '20px' }}>
             In ancient epic lore, <strong>Sanjaya (सञ्जय)</strong> was gifted divine vision to observe the entire battlefield in real-time, cutting through the fog of war to report truth without illusion.
           </p>
 
-          <p style={{ fontSize: '1rem', color: '#CBD5E1', lineHeight: 1.7, marginBottom: '20px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', lineHeight: 1.7, marginBottom: '20px' }}>
             In modern business, founders and revenue leaders are trapped in an endless maze of fragmented software: Apollo for leads, HubSpot for pipelines, Hootsuite for social, Madgicx for ads, Bland for phone calls, and Slack for endless pinging. Critical context leaks across tools, deals slip through the cracks, and founders spend evenings doing manual data hygiene instead of building products.
           </p>
 
-          <p style={{ fontSize: '1rem', color: '#CBD5E1', lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', lineHeight: 1.7, margin: 0 }}>
             VYUHOX unites every phase of revenue generation under one brain: Sanjaya as your multilingual AI Co-Founder, partnered with 7 autonomous C-Suite executives executing prospecting, CRM progression, ad optimization, social publishing, and phone closing synchronously.
           </p>
         </SurfaceCard>
@@ -135,9 +135,9 @@ export default function AboutPage({
       <section
         style={{
           padding: '80px 24px',
-          background: 'var(--surface-base, #0D1119)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--surface-base)',
+          borderTop: '1px solid var(--vy-border-subtle)',
+          borderBottom: '1px solid var(--vy-border-subtle)',
         }}
       >
         <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
@@ -158,7 +158,7 @@ export default function AboutPage({
                       width: '40px',
                       height: '40px',
                       borderRadius: '8px',
-                      background: `${p.color}18`,
+                      background: `color-mix(in srgb, ${p.color} 12%, transparent)`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -168,11 +168,11 @@ export default function AboutPage({
                     {renderSafeIcon(p.icon, { size: 20, color: p.color })}
                   </div>
 
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: '#FFFFFF', marginBottom: '10px' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--vy-text-primary)', marginBottom: '10px' }}>
                     {p.title}
                   </h3>
 
-                  <p style={{ fontSize: '0.875rem', color: '#94A3B8', lineHeight: 1.6, margin: 0 }}>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--vy-text-secondary)', lineHeight: 1.6, margin: 0 }}>
                     {p.desc}
                   </p>
                 </SurfaceCard>
@@ -185,10 +185,10 @@ export default function AboutPage({
       {/* Bottom Conversion */}
       <section style={{ padding: '80px 24px', textAlign: 'center' }}>
         <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#FFFFFF', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--vy-text-primary)', marginBottom: '16px' }}>
             Join the autonomous revenue revolution.
           </h2>
-          <p style={{ fontSize: '1rem', color: '#94A3B8', marginBottom: '32px' }}>
+          <p style={{ fontSize: '1rem', color: 'var(--vy-text-secondary)', marginBottom: '32px' }}>
             Deploy your unified AI company in minutes.
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>

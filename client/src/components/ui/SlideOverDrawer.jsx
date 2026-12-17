@@ -1,10 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-/**
- * SlideOverDrawer - High-craft executive slide-over inspection drawer
- * Features: Obsidian glass backdrop blur, slide-in from right with cubic-bezier transition, header with close X.
- */
 export default function SlideOverDrawer({
   isOpen = false,
   onClose,
@@ -16,7 +12,6 @@ export default function SlideOverDrawer({
   className = '',
   style = {},
 }) {
-  // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen && onClose) {
@@ -47,20 +42,17 @@ export default function SlideOverDrawer({
         justifyContent: 'flex-end',
       }}
     >
-      {/* Backdrop */}
       <div
         onClick={onClose}
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'rgba(4, 6, 10, 0.72)',
+          background: 'rgba(5, 9, 12, 0.58)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
-          transition: 'opacity 0.25s ease',
         }}
       />
 
-      {/* Drawer Panel */}
       <div
         className={`vyuhox-slideover-panel ${className}`}
         style={{
@@ -68,9 +60,9 @@ export default function SlideOverDrawer({
           width: '100%',
           maxWidth: width,
           height: '100%',
-          background: 'var(--surface-base, #0D1119)',
-          borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
-          boxShadow: '-12px 0 36px rgba(0, 0, 0, 0.7)',
+          background: 'var(--vy-bg-surface)',
+          borderLeft: '1px solid var(--vy-border-strong)',
+          boxShadow: 'var(--vy-shadow-lg)',
           display: 'flex',
           flexDirection: 'column',
           zIndex: 1,
@@ -78,7 +70,6 @@ export default function SlideOverDrawer({
           ...style,
         }}
       >
-        {/* Specular hairline top reflection */}
         <div
           style={{
             position: 'absolute',
@@ -86,21 +77,20 @@ export default function SlideOverDrawer({
             left: 0,
             right: 0,
             height: '1px',
-            background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent)',
+            background: 'linear-gradient(90deg, transparent, var(--vy-specular-line), transparent)',
             pointerEvents: 'none',
           }}
         />
 
-        {/* Drawer Header */}
         <div
           style={{
             padding: '20px 24px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+            borderBottom: '1px solid var(--vy-border-subtle)',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
             gap: '16px',
-            background: 'rgba(255, 255, 255, 0.01)',
+            background: 'var(--vy-bg-subtle)',
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -108,7 +98,7 @@ export default function SlideOverDrawer({
               style={{
                 fontSize: '1.125rem',
                 fontWeight: '700',
-                color: '#FFFFFF',
+                color: 'var(--vy-text-primary)',
                 fontFamily: 'var(--font-display, "Plus Jakarta Sans", sans-serif)',
                 margin: 0,
                 letterSpacing: '-0.02em',
@@ -119,8 +109,8 @@ export default function SlideOverDrawer({
             {subtitle && (
               <p
                 style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--text-secondary, #94A3B8)',
+                  fontSize: '0.76rem',
+                  color: 'var(--vy-text-secondary)',
                   fontFamily: 'var(--font-sans, Inter, sans-serif)',
                   margin: 0,
                 }}
@@ -131,55 +121,39 @@ export default function SlideOverDrawer({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close drawer"
             style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--text-tertiary, #64748B)',
+              background: 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-subtle)',
+              color: 'var(--vy-text-secondary)',
               cursor: 'pointer',
               padding: '6px',
-              borderRadius: '6px',
+              borderRadius: '8px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              transition: 'all 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = '#FFFFFF';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--text-tertiary, #64748B)';
-              e.currentTarget.style.background = 'transparent';
             }}
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Drawer Content */}
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: '24px',
-          }}
-        >
+        <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
           {children}
         </div>
 
-        {/* Drawer Footer */}
         {footer && (
           <div
             style={{
               padding: '16px 24px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-              background: 'rgba(255, 255, 255, 0.02)',
+              borderTop: '1px solid var(--vy-border-subtle)',
+              background: 'var(--vy-bg-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
-              gap: '12px',
+              gap: '10px',
             }}
           >
             {footer}

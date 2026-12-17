@@ -175,18 +175,18 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
       case 'meta_ads':
         return <MetaLogo size={24} />;
       case 'google_ads':
-        return <TrendingUp size={24} color="#ECC986" />;
+        return <TrendingUp size={24} color='var(--vy-accent-hi)' />;
       case 'telegram':
         return <TelegramLogo size={24} />;
       case 'linkedin':
         return <LinkedInLogo size={24} />;
       default:
-        return <Link2 size={24} color="#CBD5E1" />;
+        return <Link2 size={24} color='var(--vy-text-secondary)' />;
     }
   };
 
   return (
-    <div style={{ padding: '32px', maxWidth: '1400px', margin: '0 auto', color: '#F8FAFC' }}>
+    <div style={{ padding: '32px', maxWidth: '1400px', margin: '0 auto', color: 'var(--vy-text-primary)' }}>
       {/* Toast Notification */}
       {toast && (
         <div style={{
@@ -214,20 +214,20 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
         justifyContent: 'space-between',
         marginBottom: '28px',
         paddingBottom: '20px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+        borderBottom: '1px solid var(--vy-border-subtle)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{
             width: '48px',
             height: '48px',
             borderRadius: '12px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 20px rgba(218, 174, 98, 0.35)',
+            boxShadow: '0 0 20px var(--vy-border-accent)',
           }}>
-            <Link2 size={26} color="#040710" />
+            <Link2 size={26} color='var(--vy-bg-canvas)' />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -246,7 +246,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                 Strict Tenant Isolation
               </span>
             </div>
-            <p style={{ fontSize: '0.82rem', color: '#94A3B8', margin: '4px 0 0' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-secondary)', margin: '4px 0 0' }}>
               Connect corporate mailboxes, WhatsApp Business, Voice caller IDs, and Ad Accounts in 2 clicks.
             </p>
           </div>
@@ -257,15 +257,15 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'var(--vy-bg-subtle)',
+          border: '1px solid var(--vy-border-subtle)',
           padding: '8px 14px',
           borderRadius: '10px',
         }}>
           <Lock size={14} color="#10B981" />
           <div style={{ fontSize: '0.74rem' }}>
-            <span style={{ color: '#64748B' }}>Workspace Tenant: </span>
-            <strong style={{ color: '#ECC986' }}>{activeWorkspace?.name || 'Default Workspace'}</strong>
+            <span style={{ color: 'var(--vy-text-tertiary)' }}>Workspace Tenant: </span>
+            <strong style={{ color: 'var(--vy-accent-hi)' }}>{activeWorkspace?.name || 'Default Workspace'}</strong>
           </div>
         </div>
       </div>
@@ -285,8 +285,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
             <div
               key={item._id || item.serviceName}
               style={{
-                background: 'rgba(11, 17, 32, 0.85)',
-                border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255, 255, 255, 0.08)'}`,
+                background: 'var(--vy-bg-glass)',
+                border: `1px solid ${isConnected ? 'rgba(16, 185, 129, 0.3)' : 'var(--vy-border-subtle)'}`,
                 borderRadius: '16px',
                 padding: '22px',
                 display: 'flex',
@@ -304,8 +304,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       width: '42px',
                       height: '42px',
                       borderRadius: '10px',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      background: 'var(--vy-bg-subtle)',
+                      border: '1px solid var(--vy-border-subtle)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -313,10 +313,10 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       {getChannelIcon(item.serviceName)}
                     </div>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: '700', color: '#F8FAFC' }}>
+                      <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
                         {item.displayName}
                       </h3>
-                      <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--vy-text-tertiary)' }}>
                         Service: {item.serviceName}
                       </span>
                     </div>
@@ -343,8 +343,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                 {/* Account Details / Latency */}
                 {isConnected ? (
                   <div style={{
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
                     borderRadius: '8px',
                     padding: '10px 12px',
                     fontSize: '0.76rem',
@@ -353,31 +353,31 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     gap: '4px',
                   }}>
                     {item.oauthDetails?.accountEmail && (
-                      <div style={{ color: '#E2E8F0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Mail size={12} color="#ECC986" />
+                      <div style={{ color: 'var(--vy-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Mail size={12} color='var(--vy-accent-hi)' />
                         <span><strong>Account:</strong> {item.oauthDetails.accountEmail}</span>
                       </div>
                     )}
                     {item.oauthDetails?.callerIdPhone && (
-                      <div style={{ color: '#E2E8F0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ color: 'var(--vy-text-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <PhoneCall size={12} color="#10B981" />
                         <span><strong>Caller ID:</strong> {item.oauthDetails.callerIdPhone}</span>
                       </div>
                     )}
-                    <div style={{ color: '#64748B', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
+                    <div style={{ color: 'var(--vy-text-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
                       <span>Latency: <strong style={{ color: '#10B981' }}>{item.lastPingLatencyMs || 34}ms</strong></span>
                       <span>Verified: {new Date(item.lastPingAt || Date.now()).toLocaleTimeString()}</span>
                     </div>
                   </div>
                 ) : (
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#94A3B8', lineHeight: '1.45' }}>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: '1.45' }}>
                     Click "Connect 2-Click OAuth" to authorize this channel with zero manual API key configuration.
                   </p>
                 )}
               </div>
 
               {/* Action Buttons */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderTop: '1px solid var(--vy-border-subtle)', paddingTop: '14px' }}>
                 {isConnected ? (
                   <>
                     <button
@@ -387,9 +387,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         flex: 1,
                         padding: '8px 12px',
                         borderRadius: '8px',
-                        background: 'rgba(255, 255, 255, 0.04)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        color: '#ECC986',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        color: 'var(--vy-accent-hi)',
                         fontSize: '0.75rem',
                         fontWeight: '700',
                         cursor: isPingingThis ? 'not-allowed' : 'pointer',
@@ -428,9 +428,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       width: '100%',
                       padding: '9px 16px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                      background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                       border: 'none',
-                      color: '#040710',
+                      color: 'var(--vy-bg-canvas)',
                       fontSize: '0.78rem',
                       fontWeight: '800',
                       cursor: 'pointer',
@@ -438,7 +438,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '6px',
-                      boxShadow: '0 0 16px rgba(218, 174, 98, 0.3)',
+                      boxShadow: '0 0 16px var(--vy-border-accent)',
                     }}
                   >
                     <span>Connect 2-Click OAuth</span>
@@ -465,15 +465,15 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
           padding: '20px',
         }}>
           <div style={{
-            background: '#0B1120',
-            border: '1px solid rgba(218, 174, 98, 0.4)',
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-accent)',
             borderRadius: '20px',
             width: '100%',
             maxWidth: '680px',
             padding: '28px',
             maxHeight: '92vh',
             overflowY: 'auto',
-            boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px rgba(218, 174, 98, 0.25)',
+            boxShadow: '0 24px 80px rgba(0, 0, 0, 0.95), 0 0 50px var(--vy-border-accent)',
           }}>
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
@@ -482,8 +482,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -491,17 +491,17 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   {getChannelIcon(selectedChannel.serviceName)}
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, color: '#F8FAFC' }}>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: '800', margin: 0, color: 'var(--vy-text-primary)' }}>
                     Connect {selectedChannel.displayName}
                   </h3>
-                  <span style={{ fontSize: '0.74rem', color: '#94A3B8' }}>
-                    Isolated strictly to workspace: <strong style={{ color: '#ECC986' }}>{activeWorkspace?.name}</strong>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)' }}>
+                    Isolated strictly to workspace: <strong style={{ color: 'var(--vy-accent-hi)' }}>{activeWorkspace?.name}</strong>
                   </span>
                 </div>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '1.2rem', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '1.2rem', cursor: 'pointer' }}
               >
                 ✕
               </button>
@@ -511,7 +511,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
             <div style={{
               display: 'flex',
               gap: '6px',
-              background: 'rgba(255, 255, 255, 0.04)',
+              background: 'var(--vy-bg-subtle)',
               padding: '4px',
               borderRadius: '10px',
               marginBottom: '20px',
@@ -524,8 +524,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   padding: '9px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: connectTab === 'ONE_CLICK' ? 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)' : 'transparent',
-                  color: connectTab === 'ONE_CLICK' ? '#040710' : '#94A3B8',
+                  background: connectTab === 'ONE_CLICK' ? 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)' : 'transparent',
+                  color: connectTab === 'ONE_CLICK' ? 'var(--vy-bg-canvas)' : 'var(--vy-text-secondary)',
                   fontWeight: connectTab === 'ONE_CLICK' ? '800' : '600',
                   fontSize: '0.8rem',
                   cursor: 'pointer',
@@ -547,8 +547,8 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   padding: '9px 14px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: connectTab === 'STEP_BY_STEP' ? 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)' : 'transparent',
-                  color: connectTab === 'STEP_BY_STEP' ? '#FFFFFF' : '#94A3B8',
+                  background: connectTab === 'STEP_BY_STEP' ? 'var(--vy-cta-gradient)' : 'transparent',
+                  color: connectTab === 'STEP_BY_STEP' ? '#FFFFFF' : 'var(--vy-text-secondary)',
                   fontWeight: connectTab === 'STEP_BY_STEP' ? '800' : '600',
                   fontSize: '0.8rem',
                   cursor: 'pointer',
@@ -575,7 +575,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10B981', fontWeight: '700', fontSize: '0.85rem', marginBottom: '6px' }}>
                     <ShieldCheck size={16} /> Autonomous Tenant Isolation Active
                   </div>
-                  <p style={{ fontSize: '0.78rem', color: '#CBD5E1', margin: 0, lineHeight: '1.45' }}>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: '1.45' }}>
                     {selectedChannel.serviceName === 'whatsapp_cloud'
                       ? `Our platform automatically provisions a high-throughput WhatsApp Business Cloud API session for ${activeWorkspace?.name}. Inbound leads will be routed through Maya Voice AI & WhatsApp closers with zero manual Meta developer portal setup.`
                       : selectedChannel.serviceName === 'telegram'
@@ -590,7 +590,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {selectedChannel.serviceName.includes('mail') || selectedChannel.serviceName.includes('google') || selectedChannel.serviceName.includes('outlook') ? (
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                         Corporate Mailbox Address
                       </label>
                       <input
@@ -602,9 +602,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                           width: '100%',
                           padding: '10px 12px',
                           borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.04)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
-                          color: '#F8FAFC',
+                          background: 'var(--vy-bg-subtle)',
+                          border: '1px solid var(--vy-border-subtle)',
+                          color: 'var(--vy-text-primary)',
                           fontSize: '0.84rem',
                           boxSizing: 'border-box',
                         }}
@@ -612,7 +612,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     </div>
                   ) : selectedChannel.serviceName.includes('voice') ? (
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
                         Outbound Caller ID Phone (+E.164)
                       </label>
                       <input
@@ -624,9 +624,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                           width: '100%',
                           padding: '10px 12px',
                           borderRadius: '8px',
-                          background: 'rgba(255, 255, 255, 0.04)',
-                          border: '1px solid rgba(255, 255, 255, 0.12)',
-                          color: '#F8FAFC',
+                          background: 'var(--vy-bg-subtle)',
+                          border: '1px solid var(--vy-border-subtle)',
+                          color: 'var(--vy-text-primary)',
                           fontSize: '0.84rem',
                           boxSizing: 'border-box',
                         }}
@@ -641,9 +641,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     style={{
                       padding: '10px 18px',
                       borderRadius: '8px',
-                      background: 'rgba(255, 255, 255, 0.06)',
+                      background: 'var(--vy-border-subtle)',
                       border: 'none',
-                      color: '#CBD5E1',
+                      color: 'var(--vy-text-secondary)',
                       fontWeight: '600',
                       cursor: 'pointer',
                     }}
@@ -656,9 +656,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     style={{
                       padding: '10px 26px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+                      background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
                       border: 'none',
-                      color: '#040710',
+                      color: 'var(--vy-bg-canvas)',
                       fontWeight: '800',
                       fontSize: '0.84rem',
                       cursor: connecting === selectedChannel.serviceName ? 'not-allowed' : 'pointer',
@@ -684,9 +684,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#25D366', marginBottom: '8px' }}>
                         📋 Meta WhatsApp Business Cloud API — 4-Step Setup Guide
                       </div>
-                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#CBD5E1', lineHeight: '1.6' }}>
+                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: '1.6' }}>
                         <li>
-                          Open <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" style={{ color: '#ECC986', fontWeight: '700' }}>Meta for Developers</a> &gt; Click <strong>My Apps</strong> &gt; <strong>Create App</strong> (Select App Type: <strong>"Business"</strong>).
+                          Open <a href="https://developers.facebook.com" target="_blank" rel="noreferrer" style={{ color: 'var(--vy-accent-hi)', fontWeight: '700' }}>Meta for Developers</a> &gt; Click <strong>My Apps</strong> &gt; <strong>Create App</strong> (Select App Type: <strong>"Business"</strong>).
                         </li>
                         <li>
                           Under <strong>Add Products to Your App</strong>, find <strong>WhatsApp</strong> and click <strong>Set Up</strong>.
@@ -700,27 +700,27 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       </ol>
 
                       {/* Webhook Copy Box */}
-                      <div style={{ marginTop: '10px', background: '#020617', padding: '10px 12px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                      <div style={{ marginTop: '10px', background: '#020617', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--vy-border-subtle)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Callback URL:</span>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>Callback URL:</span>
                           <button
                             type="button"
                             onClick={() => copyToClipboard('https://api.vyuhox.com/api/webhooks/whatsapp', 'wa_url')}
-                            style={{ background: 'none', border: 'none', color: '#ECC986', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                            style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                           >
                             <Copy size={12} /> {copiedKey === 'wa_url' ? 'Copied!' : 'Copy URL'}
                           </button>
                         </div>
-                        <code style={{ fontSize: '0.74rem', color: '#ECC986', wordBreak: 'break-all', display: 'block', marginBottom: '8px' }}>
+                        <code style={{ fontSize: '0.74rem', color: 'var(--vy-accent-hi)', wordBreak: 'break-all', display: 'block', marginBottom: '8px' }}>
                           https://api.vyuhox.com/api/webhooks/whatsapp
                         </code>
 
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                          <span style={{ fontSize: '0.7rem', color: '#94A3B8' }}>Verify Token:</span>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>Verify Token:</span>
                           <button
                             type="button"
                             onClick={() => copyToClipboard('vyuhox_webhook_verify_token', 'wa_token')}
-                            style={{ background: 'none', border: 'none', color: '#ECC986', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+                            style={{ background: 'none', border: 'none', color: 'var(--vy-accent-hi)', cursor: 'pointer', fontSize: '0.7rem', display: 'flex', alignItems: 'center', gap: '4px' }}
                           >
                             <Copy size={12} /> {copiedKey === 'wa_token' ? 'Copied!' : 'Copy Token'}
                           </button>
@@ -728,7 +728,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         <code style={{ fontSize: '0.74rem', color: '#10B981' }}>
                           vyuhox_webhook_verify_token
                         </code>
-                        <div style={{ fontSize: '0.68rem', color: '#94A3B8', marginTop: '6px' }}>
+                        <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', marginTop: '6px' }}>
                           ⚠️ In Meta Webhook Fields, check <strong>"messages"</strong> to enable incoming customer chat routing.
                         </div>
                       </div>
@@ -736,7 +736,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
 
                     {/* Inputs */}
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         Phone Number ID (from Meta API Setup)
                       </label>
                       <input
@@ -744,12 +744,12 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder="e.g. 104829102847291"
                         value={customPhoneId}
                         onChange={(e) => setCustomPhoneId(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         Permanent System User Access Token
                       </label>
                       <input
@@ -757,18 +757,18 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder="EAABw..."
                         value={customApiKey}
                         onChange={(e) => setCustomApiKey(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
                 ) : selectedChannel.serviceName === 'telegram' ? (
                   /* TELEGRAM STEP-BY-STEP */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <div style={{ background: 'rgba(218, 174, 98, 0.05)', border: '1px solid rgba(218, 174, 98, 0.25)', borderRadius: '12px', padding: '14px' }}>
-                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#ECC986', marginBottom: '8px' }}>
+                    <div style={{ background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-border-accent)', borderRadius: '12px', padding: '14px' }}>
+                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: 'var(--vy-accent-hi)', marginBottom: '8px' }}>
                         🤖 Telegram Bot 3-Step Setup Guide
                       </div>
-                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#CBD5E1', lineHeight: '1.6' }}>
+                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: '1.6' }}>
                         <li>Open Telegram and message <strong>@BotFather</strong>.</li>
                         <li>Send command <code>/newbot</code>, give your bot a name and username (e.g. <code>{activeWorkspace?.name?.replace(/\s+/g, '_')}_GTM_bot</code>).</li>
                         <li>Copy the HTTP API Bot Token provided by @BotFather and paste it below.</li>
@@ -776,7 +776,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         Telegram Bot Token
                       </label>
                       <input
@@ -784,7 +784,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder="e.g. 123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"
                         value={customApiKey}
                         onChange={(e) => setCustomApiKey(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
@@ -795,7 +795,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                       <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#10B981', marginBottom: '8px' }}>
                         📞 Twilio &amp; Bland.ai Voice Caller Setup Guide
                       </div>
-                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: '#CBD5E1', lineHeight: '1.6' }}>
+                      <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '0.78rem', color: 'var(--vy-text-secondary)', lineHeight: '1.6' }}>
                         <li>Log in to your <strong>Twilio Console</strong> &gt; Copy your <strong>Account SID</strong> and <strong>Auth Token</strong>.</li>
                         <li>Buy or allocate a phone number with Voice capabilities in <strong>+E.164</strong> format (e.g. <code>+14158902234</code>).</li>
                         <li>Configure Voice Webhook to: <code>https://api.vyuhox.com/api/voice/webhook</code></li>
@@ -803,7 +803,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         Verified Outbound Caller ID Phone (+E.164)
                       </label>
                       <input
@@ -811,12 +811,12 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder={activeWorkspace?.billingRegion === 'IN' ? '+91 80471 00000' : '+1 512 987 0000'}
                         value={customPhone}
                         onChange={(e) => setCustomPhone(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         Twilio Auth Token / API Secret
                       </label>
                       <input
@@ -824,24 +824,24 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder="Auth Token"
                         value={customApiKey}
                         onChange={(e) => setCustomApiKey(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
                 ) : (
                   /* GENERAL API INTEGRATION */
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '14px' }}>
-                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: '#ECC986', marginBottom: '6px' }}>
+                    <div style={{ background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', borderRadius: '12px', padding: '14px' }}>
+                      <div style={{ fontWeight: '800', fontSize: '0.85rem', color: 'var(--vy-accent-hi)', marginBottom: '6px' }}>
                         🔐 Enterprise API Authentication
                       </div>
-                      <p style={{ fontSize: '0.78rem', color: '#CBD5E1', margin: 0, lineHeight: '1.5' }}>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', margin: 0, lineHeight: '1.5' }}>
                         Enter your private developer credentials or system user access token for {selectedChannel.displayName}. All credentials are encrypted with AES-256-GCM.
                       </p>
                     </div>
 
                     <div>
-                      <label style={{ fontSize: '0.74rem', color: '#CBD5E1', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '0.74rem', color: 'var(--vy-text-secondary)', fontWeight: '700', display: 'block', marginBottom: '4px' }}>
                         API Key / Access Token
                       </label>
                       <input
@@ -849,7 +849,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                         placeholder="Enter API key or access token"
                         value={customApiKey}
                         onChange={(e) => setCustomApiKey(e.target.value)}
-                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#F8FAFC', fontSize: '0.82rem', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.82rem', boxSizing: 'border-box' }}
                       />
                     </div>
                   </div>
@@ -858,7 +858,7 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
                   <button
                     onClick={() => setModalOpen(false)}
-                    style={{ padding: '10px 18px', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.06)', border: 'none', color: '#CBD5E1', fontWeight: '600', cursor: 'pointer' }}
+                    style={{ padding: '10px 18px', borderRadius: '8px', background: 'var(--vy-border-subtle)', border: 'none', color: 'var(--vy-text-secondary)', fontWeight: '600', cursor: 'pointer' }}
                   >
                     Cancel
                   </button>
@@ -868,9 +868,9 @@ export default function IntegrationsHub({ activeWorkspace, socket }) {
                     style={{
                       padding: '10px 26px',
                       borderRadius: '8px',
-                      background: 'linear-gradient(135deg, #DAAE62 0%, #ECC986 100%)',
+                      background: 'var(--vy-cta-gradient)',
                       border: 'none',
-                      color: '#FFF',
+                      color: 'var(--vy-text-primary)',
                       fontWeight: '800',
                       fontSize: '0.84rem',
                       cursor: connecting === selectedChannel.serviceName ? 'not-allowed' : 'pointer',

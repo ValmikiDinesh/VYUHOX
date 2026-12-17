@@ -143,7 +143,7 @@ export const WorkspaceMediaPicker = ({
     >
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '16px' }}>
         {/* Navigation Tabs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid rgba(244, 241, 234, 0.08)', paddingBottom: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderBottom: '1px solid var(--vy-border-subtle)', paddingBottom: '12px' }}>
           <button
             type="button"
             onClick={() => setActiveTab('library')}
@@ -156,9 +156,9 @@ export const WorkspaceMediaPicker = ({
               fontSize: '12px',
               fontWeight: 500,
               fontFamily: 'inherit',
-              border: activeTab === 'library' ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
-              background: activeTab === 'library' ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
-              color: activeTab === 'library' ? '#ECC986' : '#A1A1AA',
+              border: activeTab === 'library' ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+              background: activeTab === 'library' ? 'var(--vy-accent-soft)' : 'transparent',
+              color: activeTab === 'library' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
               cursor: 'pointer',
               transition: 'all 160ms ease',
             }}
@@ -179,14 +179,14 @@ export const WorkspaceMediaPicker = ({
               fontSize: '12px',
               fontWeight: 500,
               fontFamily: 'inherit',
-              border: activeTab === 'generate' ? '1px solid rgba(218, 174, 98, 0.42)' : '1px solid transparent',
-              background: activeTab === 'generate' ? 'rgba(218, 174, 98, 0.14)' : 'transparent',
-              color: activeTab === 'generate' ? '#ECC986' : '#A1A1AA',
+              border: activeTab === 'generate' ? '1px solid var(--vy-border-accent)' : '1px solid transparent',
+              background: activeTab === 'generate' ? 'var(--vy-accent-soft)' : 'transparent',
+              color: activeTab === 'generate' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
               cursor: 'pointer',
               transition: 'all 160ms ease',
             }}
           >
-            {renderSafeIcon(Sparkles, { size: 16, color: '#DAAE62' })}
+            {renderSafeIcon(Sparkles, { size: 16, color: 'var(--vy-accent-primary)' })}
             Generate with AI
           </button>
 
@@ -199,10 +199,10 @@ export const WorkspaceMediaPicker = ({
               borderRadius: '8px',
               fontSize: '12px',
               fontWeight: 500,
-              color: '#A1A1AA',
+              color: 'var(--vy-text-secondary)',
               cursor: 'pointer',
               marginLeft: 'auto',
-              border: '1px solid rgba(244, 241, 234, 0.08)',
+              border: '1px solid var(--vy-border-subtle)',
               background: 'transparent',
             }}
           >
@@ -218,7 +218,7 @@ export const WorkspaceMediaPicker = ({
             {/* Filter Controls */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div style={{ position: 'relative', flex: 1 }}>
-                <Search style={{ width: '14px', height: '14px', position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#A1A1AA' }} />
+                <Search style={{ width: '14px', height: '14px', position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--vy-text-secondary)' }} />
                 <input
                   type="text"
                   placeholder="Search assets by prompt or name..."
@@ -246,9 +246,9 @@ export const WorkspaceMediaPicker = ({
                 style={{
                   padding: '8px',
                   borderRadius: '10px',
-                  border: '1px solid rgba(244, 241, 234, 0.12)',
-                  background: 'var(--vy-bg-input, #0C0C0F)',
-                  color: '#A1A1AA',
+                  border: '1px solid var(--vy-border-subtle)',
+                  background: 'var(--vy-bg-input)',
+                  color: 'var(--vy-text-secondary)',
                   cursor: 'pointer',
                 }}
               >
@@ -279,14 +279,14 @@ export const WorkspaceMediaPicker = ({
                     style={{
                       position: 'relative',
                       borderRadius: '12px',
-                      border: isSelected ? '1px solid var(--vy-accent-gold, #DAAE62)' : '1px solid rgba(244, 241, 234, 0.08)',
+                      border: isSelected ? '1px solid var(--vy-accent-gold)' : '1px solid var(--vy-border-subtle)',
                       padding: '8px',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
-                      background: isSelected ? 'rgba(218, 174, 98, 0.1)' : 'var(--vy-bg-surface, #111114)',
-                      boxShadow: isSelected ? '0 0 16px rgba(218, 174, 98, 0.25)' : 'none',
+                      background: isSelected ? 'var(--vy-accent-soft)' : 'var(--vy-bg-surface)',
+                      boxShadow: isSelected ? '0 0 16px var(--vy-border-accent)' : 'none',
                       transition: 'all 160ms ease',
                     }}
                   >
@@ -296,7 +296,7 @@ export const WorkspaceMediaPicker = ({
                         width: '100%',
                         aspectRatio: '1/1',
                         borderRadius: '8px',
-                        background: 'rgba(9, 9, 11, 0.5)',
+                        background: 'var(--vy-bg-glass)',
                         overflow: 'hidden',
                         display: 'flex',
                         alignItems: 'center',
@@ -305,12 +305,12 @@ export const WorkspaceMediaPicker = ({
                       }}
                     >
                       {isVideo ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: '#A1A1AA' }}>
-                          {renderSafeIcon(Video, { size: 32, color: '#DAAE62' })}
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: 'var(--vy-text-secondary)' }}>
+                          {renderSafeIcon(Video, { size: 32, color: 'var(--vy-accent-primary)' })}
                           <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>Reel / Video</span>
                         </div>
                       ) : isAudio ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: '#A1A1AA' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: 'var(--vy-text-secondary)' }}>
                           {renderSafeIcon(Music, { size: 32, color: '#22C58B' })}
                           <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>Audio Clip</span>
                         </div>
@@ -336,8 +336,8 @@ export const WorkspaceMediaPicker = ({
                             borderRadius: '4px',
                             fontSize: '9px',
                             fontFamily: 'var(--font-mono, monospace)',
-                            background: 'rgba(9, 9, 11, 0.8)',
-                            color: '#F4F1EA',
+                            background: 'var(--vy-bg-glass)',
+                            color: 'var(--vy-text-primary)',
                           }}
                         >
                           {asset.aspectRatio}
@@ -354,8 +354,8 @@ export const WorkspaceMediaPicker = ({
                             width: '20px',
                             height: '20px',
                             borderRadius: '50%',
-                            background: 'var(--vy-accent-gold, #DAAE62)',
-                            color: '#09090B',
+                            background: 'var(--vy-accent-gold)',
+                            color: 'var(--vy-on-accent)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -368,10 +368,10 @@ export const WorkspaceMediaPicker = ({
 
                     {/* Metadata */}
                     <div style={{ marginTop: '8px', textAlign: 'left' }}>
-                      <p style={{ fontSize: '11px', fontWeight: 500, color: '#F4F1EA', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
+                      <p style={{ fontSize: '11px', fontWeight: 500, color: 'var(--vy-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
                         {asset.generationPrompt || asset.originalName || asset.filename}
                       </p>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-mono, monospace)', color: '#A1A1AA', marginTop: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-mono, monospace)', color: 'var(--vy-text-secondary)', marginTop: '4px' }}>
                         <span>{asset.providerUsed || 'storage'}</span>
                         <span style={{ fontVariantNumeric: 'tabular-nums' }}>
                           {asset.fileSizeBytes ? `${Math.round(asset.fileSizeBytes / 1024)} KB` : ''}
@@ -383,10 +383,10 @@ export const WorkspaceMediaPicker = ({
               })}
 
               {!loading && filteredAssets.length === 0 && (
-                <div style={{ gridColumn: '1 / -1', padding: '48px 0', textAlign: 'center', color: '#A1A1AA' }}>
+                <div style={{ gridColumn: '1 / -1', padding: '48px 0', textAlign: 'center', color: 'var(--vy-text-secondary)' }}>
                   {renderSafeIcon(ImageIcon, { size: 32, style: { margin: '0 auto 8px auto', opacity: 0.4 } })}
                   <p style={{ fontSize: '12px', margin: 0 }}>No media assets found in this filter.</p>
-                  <p style={{ fontSize: '11px', color: '#A1A1AA', marginTop: '4px' }}>Generate one with AI or upload a file.</p>
+                  <p style={{ fontSize: '11px', color: 'var(--vy-text-secondary)', marginTop: '4px' }}>Generate one with AI or upload a file.</p>
                 </div>
               )}
             </div>
@@ -397,7 +397,7 @@ export const WorkspaceMediaPicker = ({
         {activeTab === 'generate' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '8px 0' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-primary)', marginBottom: '6px' }}>
                 Visual Concept / Prompt
               </label>
               <textarea
@@ -411,7 +411,7 @@ export const WorkspaceMediaPicker = ({
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-primary)', marginBottom: '6px' }}>
                   Task Type
                 </label>
                 <select
@@ -426,7 +426,7 @@ export const WorkspaceMediaPicker = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#F4F1EA', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-primary)', marginBottom: '6px' }}>
                   Aspect Ratio
                 </label>
                 <select
@@ -463,7 +463,7 @@ export const WorkspaceMediaPicker = ({
         )}
 
         {/* Footer Actions */}
-        <div style={{ paddingTop: '12px', borderTop: '1px solid rgba(244, 241, 234, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ paddingTop: '12px', borderTop: '1px solid var(--vy-border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Cancel
           </Button>

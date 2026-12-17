@@ -34,7 +34,7 @@ export default function DnsTester({ onNavigateHome }) {
     <div style={{
       minHeight: '100vh',
       background: '#040810',
-      color: '#F8FAFC',
+      color: 'var(--vy-text-primary)',
       fontFamily: 'Outfit, -apple-system, sans-serif',
       padding: '40px 20px',
       display: 'flex',
@@ -48,12 +48,12 @@ export default function DnsTester({ onNavigateHome }) {
             width: '32px',
             height: '32px',
             borderRadius: '8px',
-            background: 'linear-gradient(135deg, #DAAE62 0%, #10B981 100%)',
+            background: 'linear-gradient(135deg, var(--vy-accent-primary) 0%, #10B981 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: '900',
-            color: '#04101A',
+            color: 'var(--vy-bg-canvas)',
           }}>
             V
           </div>
@@ -79,16 +79,16 @@ export default function DnsTester({ onNavigateHome }) {
           <h1 style={{ fontSize: '2.4rem', fontWeight: '900', letterSpacing: '-0.03em', margin: '8px 0' }}>
             Domain MX, SPF, DKIM &amp; DMARC Deliverability Tester
           </h1>
-          <p style={{ color: '#94A3B8', fontSize: '0.95rem', maxWidth: '640px', margin: '0 auto' }}>
+          <p style={{ color: 'var(--vy-text-secondary)', fontSize: '0.95rem', maxWidth: '640px', margin: '0 auto' }}>
             Verify that your domain records comply with 2026 Google Workspace, Microsoft 365, and Yahoo DMARC sender enforcement guidelines.
           </p>
         </div>
 
         {/* Input Card */}
-        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div className="glass-panel" style={{ padding: '28px', borderRadius: '16px', background: 'var(--vy-bg-glass)', border: '1px solid var(--vy-border-subtle)' }}>
           <form onSubmit={handleTest} style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: '280px' }}>
-              <Globe size={18} color="#DAAE62" style={{ position: 'absolute', left: '14px', top: '13px' }} />
+              <Globe size={18} color='var(--vy-accent-primary)' style={{ position: 'absolute', left: '14px', top: '13px' }} />
               <input
                 type="text"
                 required
@@ -124,19 +124,19 @@ export default function DnsTester({ onNavigateHome }) {
           <div className="glass-panel" style={{
             padding: '28px',
             borderRadius: '16px',
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(16, 185, 129, 0.08) 100%)',
-            border: `1px solid ${getScoreColor(result.healthScore)}44`,
+            background: 'linear-gradient(135deg, var(--vy-bg-glass) 0%, rgba(16, 185, 129, 0.08) 100%)',
+            border: `1px solid color-mix(in srgb, ${getScoreColor(result.healthScore)} 32%, transparent)`,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#94A3B8', textTransform: 'uppercase', fontWeight: '700' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>
                   Domain Deliverability Health
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '2px' }}>
                   <span style={{ fontSize: '3rem', fontWeight: '900', color: getScoreColor(result.healthScore) }}>
                     {result.healthScore}
                   </span>
-                  <span style={{ fontSize: '1.2rem', color: '#64748B' }}>/ 100</span>
+                  <span style={{ fontSize: '1.2rem', color: 'var(--vy-text-tertiary)' }}>/ 100</span>
                   <span className={`badge ${result.healthScore >= 80 ? 'badge-emerald' : 'badge-amber'}`} style={{ marginLeft: '8px' }}>
                     {result.status.replace(/_/g, ' ')}
                   </span>
@@ -144,9 +144,9 @@ export default function DnsTester({ onNavigateHome }) {
               </div>
 
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '0.75rem', color: '#94A3B8', display: 'block' }}>Tested Domain</span>
-                <span style={{ fontSize: '1.1rem', fontWeight: '700', color: '#CBD5E1' }}>{result.domain}</span>
-                <span style={{ fontSize: '0.75rem', color: '#ECC986', display: 'block', marginTop: '2px' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-text-secondary)', display: 'block' }}>Tested Domain</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--vy-text-secondary)' }}>{result.domain}</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--vy-accent-hi)', display: 'block', marginTop: '2px' }}>
                   Primary MX: {result.primaryMx}
                 </span>
               </div>
@@ -168,7 +168,7 @@ export default function DnsTester({ onNavigateHome }) {
                   <div style={{ fontSize: '0.85rem', fontWeight: '700', color: result.hasMx ? '#34D399' : '#F87171' }}>
                     MX Records ({result.mxCount})
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>{result.hasMx ? 'Mail Server Active' : 'No Mail Server'}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>{result.hasMx ? 'Mail Server Active' : 'No Mail Server'}</div>
                 </div>
               </div>
 
@@ -186,7 +186,7 @@ export default function DnsTester({ onNavigateHome }) {
                   <div style={{ fontSize: '0.85rem', fontWeight: '700', color: result.hasSpf ? '#34D399' : '#F87171' }}>
                     SPF Sender Policy
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>{result.hasSpf ? 'Anti-Spoofing Valid' : 'Missing SPF TXT'}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>{result.hasSpf ? 'Anti-Spoofing Valid' : 'Missing SPF TXT'}</div>
                 </div>
               </div>
 
@@ -204,18 +204,18 @@ export default function DnsTester({ onNavigateHome }) {
                   <div style={{ fontSize: '0.85rem', fontWeight: '700', color: result.hasDmarc ? '#34D399' : '#F87171' }}>
                     DMARC Enforcement
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#94A3B8' }}>{result.hasDmarc ? '2026 Compliant' : 'Missing DMARC'}</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)' }}>{result.hasDmarc ? '2026 Compliant' : 'Missing DMARC'}</div>
                 </div>
               </div>
             </div>
 
             {/* Recommendations */}
             {result.recommendations?.length > 0 && (
-              <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)', marginBottom: '20px' }}>
+              <div style={{ padding: '16px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', marginBottom: '20px' }}>
                 <div style={{ fontSize: '0.75rem', fontWeight: '700', color: '#F59E0B', textTransform: 'uppercase', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <AlertTriangle size={14} /> DNS Configuration Action Items
                 </div>
-                <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.85rem', color: '#CBD5E1', lineHeight: '1.6' }}>
+                <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '0.85rem', color: 'var(--vy-text-secondary)', lineHeight: '1.6' }}>
                   {result.recommendations.map((rec, i) => (
                     <li key={i}>{rec}</li>
                   ))}
@@ -227,8 +227,8 @@ export default function DnsTester({ onNavigateHome }) {
             <div style={{
               padding: '18px 20px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(218, 174, 98, 0.15) 0%, rgba(16, 185, 129, 0.12) 100%)',
-              border: '1px solid rgba(218, 174, 98, 0.35)',
+              background: 'linear-gradient(135deg, var(--vy-accent-soft) 0%, rgba(16, 185, 129, 0.12) 100%)',
+              border: '1px solid var(--vy-border-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -236,10 +236,10 @@ export default function DnsTester({ onNavigateHome }) {
               gap: '14px',
             }}>
               <div>
-                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: '#F8FAFC' }}>
+                <div style={{ fontSize: '0.95rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
                   Automate 100% Deliverability with VYUHOX Safeguards
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#94A3B8', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)', marginTop: '2px' }}>
                   Automatic mailbox warmup, rotating sender pools, and 10DLC compliance built directly into the platform.
                 </div>
               </div>
