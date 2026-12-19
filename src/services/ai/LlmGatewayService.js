@@ -170,6 +170,18 @@ export class LlmGatewayService {
             timeoutMs: effectiveTimeoutMs,
             temperature,
           });
+        } else if (providerId === 'meta') {
+          result = await this.callMetaAI({
+            prompt,
+            systemInstruction,
+            history,
+            jsonResponse,
+            modelName,
+            apiKey,
+            baseUrl: step.baseUrl,
+            timeoutMs: effectiveTimeoutMs,
+            temperature,
+          });
         } else if (providerId === 'openrouter' || providerId === 'custom') {
           result = await this.callOpenRouter({
             prompt,
@@ -746,6 +758,64 @@ export class LlmGatewayService {
   }
 
   /**
+   * Provider 5B: Meta Model API (Muse Text / Ads Copy / Reasoning)
+   */
+  static async callMetaAI({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, baseUrl, timeoutMs, temperature }) {
+    if (!apiKey) throw new Error('No Meta Model API key configured.');
+
+    const url = (baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '') + '/chat/completions';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs || 25000);
+
+    const messages = [];
+    if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    if (Array.isArray(history) && history.length > 0) {
+      for (const turn of history) {
+        if (!turn || !turn.content) continue;
+        const role = turn.role === 'model' ? 'assistant' : turn.role;
+        messages.push({ role, content: turn.content });
+      }
+    }
+    messages.push({ role: 'user', content: prompt });
+
+    const bodyPayload = {
+      model: modelName || 'muse-spark-1.3',
+      messages,
+      temperature: temperature ?? 0.2,
+      max_tokens: 4096,
+    };
+
+    if (jsonResponse) {
+      bodyPayload.response_format = { type: 'json_object' };
+    }
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(bodyPayload),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Meta Model API HTTP ${res.status}: ${errText.substring(0, 200)}`);
+      }
+
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || '';
+      return { text, modelUsed: data.model || modelName || 'muse-spark-1.3' };
+    } catch (err) {
+      clearTimeout(timeout);
+      throw err;
+    }
+  }
+
+  /**
    * Provider 6: OpenRouter & Custom OpenAI-Compatible Endpoints
    */
   static async callOpenRouter({ prompt, systemInstruction, history = [], jsonResponse, modelName, apiKey, baseUrl, timeoutMs, temperature }) {
@@ -1119,6 +1189,7 @@ Return strictly valid JSON with no markdown code fences:
     else if (providerId === 'anthropic' || providerId === 'claude') costPerMillion = 0.40;
     else if (providerId === 'groq') costPerMillion = 0.05;
     else if (providerId === 'deepseek') costPerMillion = 0.14;
+    else if (providerId === 'meta') costPerMillion = 0.18;
     else if (providerId === 'openrouter') costPerMillion = 0.25;
 
     return +((tokensUsed / 1000000) * costPerMillion).toFixed(6);

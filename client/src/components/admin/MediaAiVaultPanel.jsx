@@ -34,6 +34,16 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
 
   const PROVIDER_DEFINITIONS = [
     {
+      id: 'meta',
+      name: 'Meta Model API (Muse Visual & Video)',
+      category: 'IMAGE / VIDEO RENDERING',
+      desc: 'Meta Muse Image 2.0 & Muse Video 2.0 with native audio for Meta & Google Ads creatives.',
+      defaultModel: 'muse-image-2.0',
+      modelTierKey: 'balanced',
+      models: ['muse-image-2.0', 'muse-image-1.0', 'muse-video-2.0'],
+      iconColor: '#0EA5E9',
+    },
+    {
       id: 'gemini',
       name: 'Google Gemini Media Engine',
       category: 'IMAGE / MULTIMODAL / TTS',
@@ -268,12 +278,12 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
           {[
             {
               task: 'Image Ads & Social Graphics',
-              cascade: ['fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
+              cascade: ['Meta Muse Image 2.0', 'fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
               color: 'var(--vy-accent-hi)',
             },
             {
               task: 'Motion Reels & Video Scenes',
-              cascade: ['fal.ai (Video Engine)', 'Native Canvas Reel Compositor'],
+              cascade: ['Meta Muse Video 2.0', 'Runway Gen-3 / fal.ai Video', 'Native Canvas Reel Compositor'],
               color: 'var(--vy-accent-primary)',
             },
             {
@@ -341,9 +351,9 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '18px' }}>
         {PROVIDER_DEFINITIONS.map((def) => {
           const providerState = config?.providers?.[def.id] || {};
-          const isConfiguredEnv = Boolean(providerState.configuredViaEnv);
-          const isConfiguredDb = Boolean(providerState.configuredViaDb);
-          const isConfigured = isConfiguredEnv || isConfiguredDb;
+          const isConfiguredEnv = providerState.status === 'Configured • ENV' || Boolean(providerState.configuredViaEnv);
+          const isConfiguredDb = providerState.status === 'Configured • DB' || Boolean(providerState.configuredViaDb);
+          const isConfigured = isConfiguredEnv || isConfiguredDb || Boolean(providerState.isConfigured);
           const ping = testResults[def.id];
           const isTesting = testingProvider[def.id];
           const isRevealed = revealedKeys[def.id];

@@ -321,6 +321,59 @@ Synthesize the studio art direction specification now in pure JSON:`;
           if (!b64) throw new Error('OpenAI returned no image b64 payload');
           imageBytes = Buffer.from(b64, 'base64');
           mimeType = 'image/png';
+        } else if (provider === 'meta') {
+          modelUsed = quality === 'fast'
+            ? (pConfig.defaultModels?.fast || 'muse-image-1.0')
+            : (pConfig.defaultModels?.balanced || pConfig.defaultModels?.studio || 'muse-image-2.0');
+          const sizeMap = {
+            '1:1': '1024x1024',
+            '16:9': '1280x720',
+            '9:16': '720x1280',
+            '4:5': '1024x1024',
+          };
+          const size = sizeMap[aspectRatio] || '1024x1024';
+          const base = (pConfig.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
+
+          const res = await fetch(`${base}/images/generations`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${pConfig.apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: modelUsed,
+              prompt: finalPrompt,
+              size,
+              response_format: 'b64_json',
+            }),
+            signal: AbortSignal.timeout(45000),
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(`Meta Muse Image failed with HTTP ${res.status}: ${errData.error?.message || res.statusText}`);
+          }
+
+          const data = await res.json();
+          const b64 = data.data?.[0]?.b64_json;
+          const imgUrl = data.data?.[0]?.url;
+          if (b64) {
+            imageBytes = Buffer.from(b64, 'base64');
+          } else if (imgUrl) {
+            const dlRes = await fetch(imgUrl, { signal: AbortSignal.timeout(25000) });
+            if (!dlRes.ok) throw new Error(`Meta Muse Image URL fetch failed with HTTP ${dlRes.status}`);
+            imageBytes = Buffer.from(await dlRes.arrayBuffer());
+          } else {
+            throw new Error('Meta Muse Image returned no image data');
+          }
+
+          if (imageBytes.length >= 12 && imageBytes.slice(0, 4).toString('ascii') === 'RIFF' && imageBytes.slice(8, 12).toString('ascii') === 'WEBP') {
+            mimeType = 'image/webp';
+          } else if (imageBytes.length >= 2 && imageBytes[0] === 0xff && imageBytes[1] === 0xd8) {
+            mimeType = 'image/jpeg';
+          } else {
+            mimeType = 'image/png';
+          }
         } else if (provider === 'fal') {
           modelUsed = taskType === 'imageBrandVector'
             ? (pConfig.defaultModels?.vector || 'fal-ai/recraft-v3')
@@ -769,103 +822,179 @@ Return pure JSON with format:
       };
     }
 
-    // Cloud Video Generation (Runway / Fal / Kling / HeyGen)
-    if (activeVideoProvider === 'runway') {
-      try {
-        const pConfig = activeConfig.providers.runway;
-        const runwayRes = await fetch('https://api.dev.runwayml.com/v1/tasks', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${pConfig.apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            taskType: 'gen3a_turbo',
-            promptText: prompt,
-            duration: Math.min(10, durationSeconds),
-            ratio: aspectRatio === '9:16' ? '768:1280' : '1280:768',
-          }),
-        });
+    // Cloud Video Generation Cascade (Meta Muse Video / Runway / configured cloud engines)
+    const persistCloudVideo = async ({ videoBytes, providerName, modelName }) => {
+      const filename = `reel_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.mp4`;
+      const stored = await ObjectStorageService.saveObject({
+        workspaceId,
+        category: 'videos',
+        filename,
+        buffer: videoBytes,
+        mimeType: 'video/mp4',
+      });
 
-        if (runwayRes.ok) {
-          const taskData = await runwayRes.json();
-          const taskId = taskData.id;
+      const asset = await WorkspaceAsset.create({
+        workspaceId,
+        url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
+        filename: path.basename(stored.key),
+        originalName: `${finalPrompt.slice(0, 30)}.mp4`,
+        mimeType: 'video/mp4',
+        size: stored.size,
+        assetType: 'VIDEO',
+        status: 'PRIVATE',
+        storagePath: stored.key,
+        storageKey: stored.key,
+        storageProvider: stored.provider,
+        providerUsed: providerName,
+        modelUsed: modelName,
+        mediaTaskType: 'videoCommercial',
+        generationPrompt: finalPrompt,
+        durationSeconds: finalDuration,
+        aspectRatio,
+        linkedModule,
+        linkedEntityId: linkedEntityId ? new mongoose.Types.ObjectId(linkedEntityId) : null,
+        durabilityStatus: 'PERSISTED',
+        userAuthorized: true,
+      });
+      if (stored.provider !== 'r2') {
+        asset.url = `/api/assets/${asset._id}`;
+        await asset.save();
+      }
 
-          // Poll task
-          let attempts = 0;
-          let videoUrl = null;
-          while (!videoUrl && attempts < 20) {
-            await new Promise((r) => setTimeout(r, 2000));
-            attempts++;
-            const pollRes = await fetch(`https://api.dev.runwayml.com/v1/tasks/${taskId}`, {
-              headers: { Authorization: `Bearer ${pConfig.apiKey}` },
-            });
-            if (pollRes.ok) {
-              const pollJson = await pollRes.json();
-              if (pollJson.status === 'SUCCEEDED' && pollJson.output?.[0]) {
-                videoUrl = pollJson.output[0];
-                break;
-              } else if (pollJson.status === 'FAILED') {
-                throw new Error(pollJson.failure || 'Runway task failed');
+      return {
+        success: true,
+        liveMedia: true,
+        mode: 'CLOUD_MP4_VIDEO',
+        provider: providerName,
+        model: modelName,
+        asset,
+        url: asset.url,
+        durationSeconds: finalDuration,
+        storyboard,
+      };
+    };
+
+    for (const vp of videoRouting) {
+      const vpConfig = activeConfig.providers?.[vp];
+      if (!vpConfig || !vpConfig.isConfigured || !vpConfig.enabled) continue;
+
+      if (vp === 'meta') {
+        try {
+          const base = (vpConfig.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
+          const modelUsed = vpConfig.defaultModels?.commercial || vpConfig.defaultModels?.video || 'muse-video-2.0';
+          const videoRatio = aspectRatio === '16:9' ? '16:9' : aspectRatio === '1:1' ? '1:1' : '9:16';
+          const clipDuration = Math.min(30, Math.max(4, Math.round(Number(finalDuration) || 8)));
+
+          const metaRes = await fetch(`${base}/videos`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${vpConfig.apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: modelUsed,
+              prompt: finalPrompt,
+              duration: clipDuration,
+              ratio: videoRatio,
+            }),
+            signal: AbortSignal.timeout(30000),
+          });
+
+          if (metaRes.ok) {
+            const jobData = await metaRes.json();
+            const jobId = jobData.id;
+            let videoBytes = null;
+
+            if (jobId) {
+              for (let attempt = 0; attempt < 30; attempt++) {
+                await new Promise((r) => setTimeout(r, 2000));
+                const pollRes = await fetch(`${base}/videos/${encodeURIComponent(jobId)}`, {
+                  headers: { Authorization: `Bearer ${vpConfig.apiKey}` },
+                  signal: AbortSignal.timeout(15000),
+                });
+                if (!pollRes.ok) continue;
+                const pollJson = await pollRes.json();
+                const statusLower = String(pollJson.status || '').toLowerCase();
+
+                if (statusLower === 'failed' || statusLower === 'error' || statusLower === 'cancelled') {
+                  throw new Error(pollJson.error?.message || `Meta Muse Video job ${statusLower}`);
+                }
+
+                if (statusLower === 'completed' || statusLower === 'succeeded' || statusLower === 'ready') {
+                  const directUrl = pollJson.output_url || pollJson.url || pollJson.video_url || pollJson.data?.[0]?.url;
+                  if (directUrl) {
+                    const dlRes = await fetch(directUrl, { signal: AbortSignal.timeout(30000) });
+                    if (dlRes.ok) videoBytes = Buffer.from(await dlRes.arrayBuffer());
+                  } else {
+                    const contentRes = await fetch(`${base}/videos/${encodeURIComponent(jobId)}/content`, {
+                      headers: { Authorization: `Bearer ${vpConfig.apiKey}` },
+                      signal: AbortSignal.timeout(30000),
+                    });
+                    if (contentRes.ok) videoBytes = Buffer.from(await contentRes.arrayBuffer());
+                  }
+                  break;
+                }
               }
             }
+
+            if (videoBytes && videoBytes.length > 0) {
+              return await persistCloudVideo({ videoBytes, providerName: 'meta', modelName: modelUsed });
+            }
+          } else {
+            const errTxt = await metaRes.text().catch(() => '');
+            console.warn(`[MediaGatewayService] Meta Muse Video HTTP ${metaRes.status}: ${errTxt.slice(0, 180)}`);
           }
+        } catch (err) {
+          console.warn('[MediaGatewayService] Meta Muse Video execution error:', err.message);
+        }
+      } else if (vp === 'runway') {
+        try {
+          const runwayRes = await fetch('https://api.dev.runwayml.com/v1/tasks', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${vpConfig.apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              taskType: 'gen3a_turbo',
+              promptText: finalPrompt,
+              duration: Math.min(10, finalDuration),
+              ratio: aspectRatio === '9:16' ? '768:1280' : '1280:768',
+            }),
+          });
 
-          if (videoUrl) {
-            const dlRes = await fetch(videoUrl);
-            const videoBytes = Buffer.from(await dlRes.arrayBuffer());
-            const filename = `reel_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.mp4`;
-            const stored = await ObjectStorageService.saveObject({
-              workspaceId,
-              category: 'videos',
-              filename,
-              buffer: videoBytes,
-              mimeType: 'video/mp4',
-            });
+          if (runwayRes.ok) {
+            const taskData = await runwayRes.json();
+            const taskId = taskData.id;
 
-            const asset = await WorkspaceAsset.create({
-              workspaceId,
-              url: stored.provider === 'r2' ? stored.url : `/api/assets/pending_${Date.now()}`,
-              filename: path.basename(stored.key),
-              originalName: `${prompt.slice(0, 30)}.mp4`,
-              mimeType: 'video/mp4',
-              size: stored.size,
-              assetType: 'VIDEO',
-              status: 'PRIVATE',
-              storagePath: stored.key,
-              storageKey: stored.key,
-              storageProvider: stored.provider,
-              providerUsed: 'runway',
-              modelUsed: 'gen3a_turbo',
-              mediaTaskType: 'videoCommercial',
-              generationPrompt: prompt,
-              durationSeconds,
-              aspectRatio,
-              linkedModule,
-              linkedEntityId: linkedEntityId ? new mongoose.Types.ObjectId(linkedEntityId) : null,
-              durabilityStatus: 'PERSISTED',
-              userAuthorized: true,
-            });
-            if (stored.provider !== 'r2') {
-              asset.url = `/api/assets/${asset._id}`;
-              await asset.save();
+            let attempts = 0;
+            let videoUrl = null;
+            while (!videoUrl && attempts < 20) {
+              await new Promise((r) => setTimeout(r, 2000));
+              attempts++;
+              const pollRes = await fetch(`https://api.dev.runwayml.com/v1/tasks/${taskId}`, {
+                headers: { Authorization: `Bearer ${vpConfig.apiKey}` },
+              });
+              if (pollRes.ok) {
+                const pollJson = await pollRes.json();
+                if (pollJson.status === 'SUCCEEDED' && pollJson.output?.[0]) {
+                  videoUrl = pollJson.output[0];
+                  break;
+                } else if (pollJson.status === 'FAILED') {
+                  throw new Error(pollJson.failure || 'Runway task failed');
+                }
+              }
             }
 
-            return {
-              success: true,
-              liveMedia: true,
-              mode: 'CLOUD_MP4_VIDEO',
-              provider: 'runway',
-              model: 'gen3a_turbo',
-              asset,
-              url: asset.url,
-              durationSeconds,
-              storyboard,
-            };
+            if (videoUrl) {
+              const dlRes = await fetch(videoUrl);
+              const videoBytes = Buffer.from(await dlRes.arrayBuffer());
+              return await persistCloudVideo({ videoBytes, providerName: 'runway', modelName: 'gen3a_turbo' });
+            }
           }
+        } catch (err) {
+          console.warn('[MediaGatewayService] Runway execution error:', err.message);
         }
-      } catch (err) {
-        console.warn('[MediaGatewayService] Runway execution error:', err.message);
       }
     }
 

@@ -475,6 +475,17 @@ const platformConfigSchema = new mongoose.Schema(
           },
           customModels: [{ type: String }],
         },
+        meta: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.meta.ai/v1' },
+          defaultModels: {
+            fast: { type: String, default: 'muse-ember-1.1' },
+            balanced: { type: String, default: 'muse-spark-1.3' },
+            deep: { type: String, default: 'muse-spark-1.3' },
+          },
+          customModels: [{ type: String }],
+        },
         openrouter: {
           enabled: { type: Boolean, default: false },
           encryptedApiKey: { type: String, default: '' },
@@ -501,7 +512,7 @@ const platformConfigSchema = new mongoose.Schema(
       routing: {
         failoverOrder: {
           type: [String],
-          default: ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
+          default: ['gemini', 'meta', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
         },
         tierDefaults: {
           fast: {
@@ -608,6 +619,20 @@ const platformConfigSchema = new mongoose.Schema(
           },
           customModels: [{ type: String }],
         },
+        meta: {
+          enabled: { type: Boolean, default: true },
+          encryptedApiKey: { type: String, default: '' },
+          baseUrl: { type: String, default: 'https://api.meta.ai/v1' },
+          defaultModels: {
+            fast: { type: String, default: 'muse-image-1.0' },
+            balanced: { type: String, default: 'muse-image-2.0' },
+            studio: { type: String, default: 'muse-image-2.0' },
+            poster: { type: String, default: 'muse-image-2.0' },
+            video: { type: String, default: 'muse-video-2.0' },
+            commercial: { type: String, default: 'muse-video-2.0' },
+          },
+          customModels: [{ type: String }],
+        },
         recraft: {
           enabled: { type: Boolean, default: true },
           encryptedApiKey: { type: String, default: '' },
@@ -692,7 +717,7 @@ const platformConfigSchema = new mongoose.Schema(
       routing: {
         imagePhotorealistic: {
           type: [String],
-          default: ['fal', 'gemini', 'openai', 'replicate'],
+          default: ['meta', 'fal', 'gemini', 'openai', 'replicate'],
         },
         imageBrandVector: {
           type: [String],
@@ -700,11 +725,11 @@ const platformConfigSchema = new mongoose.Schema(
         },
         imageAdPoster: {
           type: [String],
-          default: ['ideogram', 'gemini', 'fal', 'openai'],
+          default: ['meta', 'ideogram', 'gemini', 'fal', 'openai'],
         },
         videoCommercial: {
           type: [String],
-          default: ['runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'],
+          default: ['meta', 'runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'],
         },
         videoSpokesperson: {
           type: [String],
