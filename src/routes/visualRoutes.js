@@ -5,6 +5,7 @@ import { GtmStrategy } from '../models/GtmStrategy.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { MediaGatewayService } from '../services/media/MediaGatewayService.js';
+import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 import { CanvaConnectService } from '../services/media/CanvaConnectService.js';
 
 const router = express.Router();
@@ -55,9 +56,14 @@ router.post('/generate-image', authMiddleware, verifyWorkspaceAccess('workspaceI
       });
     }
 
+    const signedResult = AssetDeliveryService.signObjectMediaFields(result, workspaceId, ['url', 'audioUrl']);
+    if (signedResult.asset) {
+      signedResult.asset = AssetDeliveryService.signObjectMediaFields(signedResult.asset, workspaceId, ['url', 'thumbnailUrl']);
+    }
+
     return res.json({
       success: true,
-      ...result,
+      ...signedResult,
     });
   } catch (error) {
     console.error('[VisualRoutes] Image generation failed:', error);
@@ -106,9 +112,14 @@ router.post('/generate-video', authMiddleware, verifyWorkspaceAccess('workspaceI
       });
     }
 
+    const signedResult = AssetDeliveryService.signObjectMediaFields(result, workspaceId, ['url', 'audioUrl']);
+    if (signedResult.asset) {
+      signedResult.asset = AssetDeliveryService.signObjectMediaFields(signedResult.asset, workspaceId, ['url', 'thumbnailUrl']);
+    }
+
     return res.json({
       success: true,
-      ...result,
+      ...signedResult,
     });
   } catch (error) {
     console.error('[VisualRoutes] Video generation failed:', error);
@@ -152,9 +163,14 @@ router.post('/generate-voiceover', authMiddleware, verifyWorkspaceAccess('worksp
       });
     }
 
+    const signedResult = AssetDeliveryService.signObjectMediaFields(result, workspaceId, ['url', 'audioUrl']);
+    if (signedResult.asset) {
+      signedResult.asset = AssetDeliveryService.signObjectMediaFields(signedResult.asset, workspaceId, ['url', 'thumbnailUrl']);
+    }
+
     return res.json({
       success: true,
-      ...result,
+      ...signedResult,
     });
   } catch (error) {
     console.error('[VisualRoutes] Voiceover generation failed:', error);
@@ -199,9 +215,14 @@ router.post('/reroll', authMiddleware, verifyWorkspaceAccess('workspaceId'), asy
       });
     }
 
+    const signedResult = AssetDeliveryService.signObjectMediaFields(result, workspaceId, ['url', 'audioUrl']);
+    if (signedResult.asset) {
+      signedResult.asset = AssetDeliveryService.signObjectMediaFields(signedResult.asset, workspaceId, ['url', 'thumbnailUrl']);
+    }
+
     return res.json({
       success: true,
-      ...result,
+      ...signedResult,
     });
   } catch (error) {
     console.error('[VisualRoutes] Reroll error:', error);

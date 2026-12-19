@@ -65,6 +65,12 @@ export const resolveSafeAdMediaUrl = (url, workspace, width = 1080, height = 108
   return resolveSafeMediaUrl(url, workspace, { width, height, isReel: false });
 };
 
+const isVideoCreative = (creative, url = '') => {
+  if (String(creative?.mediaType || '').toUpperCase() === 'VIDEO') return true;
+  if (/\.(mp4|mov|webm)(\?|$)/i.test(String(url || ''))) return true;
+  return false;
+};
+
 export default function AdsManager({
   activeWorkspace,
   socket,
@@ -850,6 +856,27 @@ export default function AdsManager({
             </button>
 
             <button
+              type="button"
+              onClick={() => setMediaPickerOpen(true)}
+              style={{
+                padding: '9px 14px',
+                borderRadius: '9px',
+                background: 'var(--vy-bg-subtle)',
+                border: '1px solid var(--vy-border-accent)',
+                color: 'var(--vy-accent-hi)',
+                fontSize: '0.78rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+              title="View and select generated images and videos from Workspace Media Vault"
+            >
+              <ImageIcon size={14} /> Media Library
+            </button>
+
+            <button
               onClick={() => setIsCreateModalOpen(true)}
               style={{
                 padding: '9px 18px',
@@ -1357,15 +1384,26 @@ export default function AdsManager({
                 border: '1px solid var(--vy-border-subtle)',
                 marginBottom: '10px',
               }}>
-                <img
-                  src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
-                  alt="Ad Creative"
-                  style={{ width: '100%', height: '220px', objectFit: 'cover' }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
-                  }}
-                />
+                {isVideoCreative(activeCreative, activeCreative.mediaUrl) ? (
+                  <video
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    controls
+                    playsInline
+                    muted
+                    loop
+                    style={{ width: '100%', height: '220px', objectFit: 'cover', background: '#000' }}
+                  />
+                ) : (
+                  <img
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    alt="Ad Creative"
+                    style={{ width: '100%', height: '220px', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
+                    }}
+                  />
+                )}
                 <div style={{
                   padding: '12px 14px',
                   background: 'var(--vy-bg-surface)',
@@ -1431,15 +1469,26 @@ export default function AdsManager({
                 height: '360px',
                 background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 100%)',
               }}>
-                <img
-                  src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
-                  alt="Reels Media"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
-                  }}
-                />
+                {isVideoCreative(activeCreative, activeCreative.mediaUrl) ? (
+                  <video
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    controls
+                    playsInline
+                    muted
+                    loop
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', background: '#000' }}
+                  />
+                ) : (
+                  <img
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    alt="Reels Media"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
+                    }}
+                  />
+                )}
 
                 {/* Right-Side Interactive Action Stack */}
                 <div style={{
@@ -1907,15 +1956,26 @@ export default function AdsManager({
                 background: '#000',
                 height: '230px',
               }}>
-                <img
-                  src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
-                  alt="YouTube Ad"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
-                  }}
-                />
+                {isVideoCreative(activeCreative, activeCreative.mediaUrl) ? (
+                  <video
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    controls
+                    playsInline
+                    muted
+                    loop
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', background: '#000' }}
+                  />
+                ) : (
+                  <img
+                    src={resolveSafeAdMediaUrl(activeCreative.mediaUrl, activeWorkspace)}
+                    alt="YouTube Ad"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
+                    }}
+                  />
+                )}
 
                 {/* Yellow Timeline Progress */}
                 <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '4px', background: 'var(--vy-border-strong)' }}>
@@ -4049,29 +4109,43 @@ export default function AdsManager({
                                   background: '#0a0a0a',
                                   position: 'relative',
                                 }}>
-                                  <img
-                                    src={resolveSafeAdMediaUrl(creative.thumbnailUrl || creative.mediaUrl, activeWorkspace)}
-                                    alt="Video thumbnail"
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-                                    onError={(e) => {
-                                      e.target.onerror = null;
-                                      e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
-                                    }}
-                                  />
+                                  {creative.mediaUrl ? (
+                                    <video
+                                      src={resolveSafeAdMediaUrl(creative.mediaUrl, activeWorkspace)}
+                                      controls
+                                      playsInline
+                                      muted
+                                      loop
+                                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    />
+                                  ) : (
+                                    <img
+                                      src={resolveSafeAdMediaUrl(creative.thumbnailUrl || creative.mediaUrl, activeWorkspace)}
+                                      alt="Video thumbnail"
+                                      style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
+                                      onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = getDynamicBrandPlaceholder(activeWorkspace);
+                                      }}
+                                    />
+                                  )}
                                   <div style={{
                                     position: 'absolute',
-                                    padding: '8px 14px',
+                                    top: '10px',
+                                    left: '10px',
+                                    padding: '5px 10px',
                                     borderRadius: '20px',
                                     background: 'rgba(0,0,0,0.65)',
                                     color: 'var(--vy-text-primary)',
-                                    fontSize: '0.72rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: '700',
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: '6px',
                                     backdropFilter: 'blur(6px)',
+                                    pointerEvents: 'none',
                                   }}>
-                                    <Video size={13} color='var(--vy-accent-primary)' />
+                                    <Video size={12} color='var(--vy-accent-primary)' />
                                     <span>Motion Reel Creative (9:16)</span>
                                   </div>
                                 </div>
@@ -4444,8 +4518,13 @@ export default function AdsManager({
         isOpen={mediaPickerOpen}
         onClose={() => setMediaPickerOpen(false)}
         activeWorkspace={activeWorkspace}
-        onSelectAsset={(asset) => {
-          if (asset?.url) setFormMediaUrl(asset.url);
+        onSelect={(asset) => {
+          if (asset?.url) {
+            setFormMediaUrl(asset.url);
+            if (!isCreateModalOpen) {
+              setIsCreateModalOpen(true);
+            }
+          }
           setMediaPickerOpen(false);
         }}
       />

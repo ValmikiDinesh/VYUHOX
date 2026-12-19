@@ -73,25 +73,15 @@ export function isPlatformOAuthConfigured(workspaceConfig, platform) {
 }
 
 /**
- * Signs private workspace audio asset URLs for immediate, secure browser playback.
+ * Signs private workspace audio, image, and video asset URLs for immediate, secure browser playback.
  */
 const signPostAudioUrl = (postDoc, workspaceId) => {
-  if (!postDoc) return postDoc;
-  const post = typeof postDoc.toObject === 'function' ? postDoc.toObject() : { ...postDoc };
-  if (post.audioUrl && typeof post.audioUrl === 'string' && post.audioUrl.startsWith('/api/assets/')) {
-    const match = post.audioUrl.match(/\/api\/assets\/([a-f\d]{24})/i);
-    if (match) {
-      try {
-        const signedToken = AssetDeliveryService.generateSignedMediaToken({
-          assetId: match[1],
-          workspaceId: workspaceId || post.workspaceId,
-          expiresInSeconds: 86400,
-        });
-        post.audioUrl = `/api/assets/view/${signedToken}`;
-      } catch (_) {}
-    }
-  }
-  return post;
+  return AssetDeliveryService.signObjectMediaFields(postDoc, workspaceId, [
+    'audioUrl',
+    'voiceoverUrl',
+    'mediaUrl',
+    'thumbnailUrl',
+  ]);
 };
 
 // Supported MIME types and extensions for strict whitelist validation

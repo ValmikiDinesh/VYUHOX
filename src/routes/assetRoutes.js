@@ -52,11 +52,23 @@ router.get('/workspace', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
     }
 
     const total = await WorkspaceAsset.countDocuments(filter);
-    const assets = await WorkspaceAsset.find(filter)
+    const rawAssets = await WorkspaceAsset.find(filter)
       .sort({ createdAt: -1 })
       .skip((pageNum - 1) * limitNum)
       .limit(limitNum)
       .lean();
+
+    const assets = rawAssets.map((a) => {
+      const signedUrl = AssetDeliveryService.signAssetUrl(a.url, workspaceId);
+      const signedThumb = a.thumbnailUrl ? AssetDeliveryService.signAssetUrl(a.thumbnailUrl, workspaceId) : null;
+      return {
+        ...a,
+        canonicalUrl: a.url,
+        signedUrl,
+        url: signedUrl,
+        ...(signedThumb ? { thumbnailUrl: signedThumb } : {}),
+      };
+    });
 
     return res.json({
       success: true,

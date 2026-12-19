@@ -27,6 +27,7 @@ import { CumulativeContextService } from '../services/ai/CumulativeContextServic
 import { CreativeDirectorAgent } from '../services/ads/CreativeDirectorAgent.js';
 import { MultiProviderVisualGateway } from '../services/visual/MultiProviderVisualGateway.js';
 import { UniversalBusinessContext } from '../services/ai/UniversalBusinessContext.js';
+import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { validateWebhookHmacTimingSafe } from '../middleware/security.js';
 
@@ -42,7 +43,10 @@ router.get('/campaigns/:workspaceId', authMiddleware, verifyWorkspaceAccess('wor
 
     const campaigns = await AdCampaign.find({ workspaceId }).sort({ createdAt: -1 }).lean();
     const campaignIds = campaigns.map((c) => c._id);
-    const creatives = await AdCreative.find({ campaignId: { $in: campaignIds }, workspaceId }).lean();
+    const rawCreatives = await AdCreative.find({ campaignId: { $in: campaignIds }, workspaceId }).lean();
+    const creatives = rawCreatives.map((cr) =>
+      AssetDeliveryService.signObjectMediaFields(cr, workspaceId, ['mediaUrl', 'thumbnailUrl'])
+    );
 
     // Attach creative to campaign
     const populated = campaigns.map((camp) => {
@@ -135,6 +139,17 @@ router.post('/generate-campaign-ai', authMiddleware, verifyWorkspaceAccess('work
       });
     }
 
+    if (Array.isArray(result.creatives)) {
+      result.creatives = result.creatives.map((cr) =>
+        AssetDeliveryService.signObjectMediaFields(cr, workspaceId, ['mediaUrl', 'thumbnailUrl'])
+      );
+    }
+    if (Array.isArray(result.socialPosts)) {
+      result.socialPosts = result.socialPosts.map((sp) =>
+        AssetDeliveryService.signObjectMediaFields(sp, workspaceId, ['mediaUrl', 'thumbnailUrl', 'audioUrl', 'voiceoverUrl'])
+      );
+    }
+
     return res.status(200).json(result);
   } catch (error) {
     console.error('[AdsRoutes] generate-campaign-ai error:', error);
@@ -167,6 +182,17 @@ router.post('/approve-and-launch', authMiddleware, verifyWorkspaceAccess('worksp
         campaignId,
         approvedAt: new Date(),
       });
+    }
+
+    if (Array.isArray(result.creatives)) {
+      result.creatives = result.creatives.map((cr) =>
+        AssetDeliveryService.signObjectMediaFields(cr, workspaceId, ['mediaUrl', 'thumbnailUrl'])
+      );
+    }
+    if (Array.isArray(result.socialPosts)) {
+      result.socialPosts = result.socialPosts.map((sp) =>
+        AssetDeliveryService.signObjectMediaFields(sp, workspaceId, ['mediaUrl', 'thumbnailUrl', 'audioUrl', 'voiceoverUrl'])
+      );
     }
 
     return res.status(200).json(result);

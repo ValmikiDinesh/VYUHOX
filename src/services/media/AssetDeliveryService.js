@@ -187,6 +187,53 @@ export class AssetDeliveryService {
   }
 
   /**
+   * Signs an internal `/api/assets/<24-hex-id>` URL into `/api/assets/view/<signedToken>`
+   * so browser <img>, <video>, and <audio> elements can stream workspace-scoped media without 401.
+   */
+  static signAssetUrl(rawUrl, workspaceId, expiresInSeconds = 86400) {
+    if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+    const trimmed = rawUrl.trim();
+    if (!trimmed.startsWith('/api/assets/') || trimmed.startsWith('/api/assets/view/')) {
+      return rawUrl;
+    }
+    const match = trimmed.match(/\/api\/assets\/([a-f\d]{24})(?:\?.*)?$/i);
+    if (!match || !workspaceId) return rawUrl;
+    try {
+      const signedToken = this.generateSignedMediaToken({
+        assetId: match[1],
+        workspaceId,
+        expiresInSeconds,
+      });
+      return `/api/assets/view/${signedToken}`;
+    } catch {
+      return rawUrl;
+    }
+  }
+
+  /**
+   * Clones a plain/Mongoose object and signs specified internal media URL fields.
+   */
+  static signObjectMediaFields(
+    doc,
+    workspaceId,
+    fields = ['url', 'thumbnailUrl', 'mediaUrl', 'audioUrl', 'voiceoverUrl'],
+    expiresInSeconds = 86400
+  ) {
+    if (!doc) return doc;
+    const obj = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+    const wsId = workspaceId || obj.workspaceId;
+    for (const f of fields) {
+      if (obj[f] && typeof obj[f] === 'string') {
+        obj[f] = this.signAssetUrl(obj[f], wsId, expiresInSeconds);
+      }
+    }
+    if (Array.isArray(obj.mediaUrls)) {
+      obj.mediaUrls = obj.mediaUrls.map((u) => this.signAssetUrl(u, wsId, expiresInSeconds));
+    }
+    return obj;
+  }
+
+  /**
    * Verifies an asset-specific signed media token.
    * Enforces expiration, signature integrity, and scope validation.
    */

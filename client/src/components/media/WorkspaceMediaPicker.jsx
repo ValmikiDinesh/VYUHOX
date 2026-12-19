@@ -3,6 +3,7 @@ import SlideOverDrawer from '../ui/SlideOverDrawer';
 import Button from '../ui/Button';
 import { renderSafeIcon } from '../ui/renderSafeIcon';
 import { authStorage } from '../../services/authStorage';
+import { resolveSafeMediaUrl } from '../../utils/safeMediaResolver';
 import {
   getWorkspaceAssets,
   uploadWorkspaceAsset,
@@ -29,7 +30,9 @@ import {
 export const WorkspaceMediaPicker = ({
   isOpen = false,
   onClose = () => {},
-  onSelect = () => {},
+  onSelect = null,
+  onSelectAsset = null,
+  activeWorkspace = null,
   initialTab = 'library',
   title = 'Workspace Media Vault',
 }) => {
@@ -48,7 +51,7 @@ export const WorkspaceMediaPicker = ({
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState(null);
 
-  const workspaceId = authStorage.getActiveWsId();
+  const workspaceId = activeWorkspace?._id || authStorage.getActiveWsId();
 
   const fetchAssets = async () => {
     if (!workspaceId) return;
@@ -305,9 +308,33 @@ export const WorkspaceMediaPicker = ({
                       }}
                     >
                       {isVideo ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: 'var(--vy-text-secondary)' }}>
-                          {renderSafeIcon(Video, { size: 32, color: 'var(--vy-accent-primary)' })}
-                          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono, monospace)' }}>Reel / Video</span>
+                        <div style={{ position: 'relative', width: '100%', height: '100%', background: '#05080F' }}>
+                          <video
+                            src={resolveSafeMediaUrl(asset.url || asset.originalUrl, activeWorkspace, { isReel: true })}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: '6px',
+                              left: '6px',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
+                              fontSize: '9px',
+                              fontWeight: 700,
+                              fontFamily: 'var(--font-mono, monospace)',
+                              background: 'rgba(0,0,0,0.75)',
+                              color: '#38BDF8',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            {renderSafeIcon(Video, { size: 10 })} VIDEO
+                          </span>
                         </div>
                       ) : isAudio ? (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', color: 'var(--vy-text-secondary)' }}>
@@ -316,7 +343,7 @@ export const WorkspaceMediaPicker = ({
                         </div>
                       ) : (
                         <img
-                          src={asset.thumbnailUrl || asset.url || asset.originalUrl}
+                          src={resolveSafeMediaUrl(asset.thumbnailUrl || asset.url || asset.originalUrl, activeWorkspace)}
                           alt={asset.generationPrompt || asset.filename}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           onError={(e) => {
@@ -374,7 +401,7 @@ export const WorkspaceMediaPicker = ({
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-mono, monospace)', color: 'var(--vy-text-secondary)', marginTop: '4px' }}>
                         <span>{asset.providerUsed || 'storage'}</span>
                         <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                          {asset.fileSizeBytes ? `${Math.round(asset.fileSizeBytes / 1024)} KB` : ''}
+                          {(asset.size || asset.fileSizeBytes) ? `${Math.round((asset.size || asset.fileSizeBytes) / 1024)} KB` : ''}
                         </span>
                       </div>
                     </div>
@@ -474,7 +501,8 @@ export const WorkspaceMediaPicker = ({
             disabled={!selectedAsset}
             onClick={() => {
               if (selectedAsset) {
-                onSelect(selectedAsset);
+                if (typeof onSelect === 'function') onSelect(selectedAsset);
+                if (typeof onSelectAsset === 'function') onSelectAsset(selectedAsset);
                 onClose();
               }
             }}

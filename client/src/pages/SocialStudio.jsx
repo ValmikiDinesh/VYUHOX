@@ -58,12 +58,15 @@ export const resolveSafeSocialMediaUrl = (url, workspace, isReel = true) => {
 
 export default function SocialStudio({ activeWorkspace, socket }) {
   // Navigation / Tabs
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'reel_player' | 'carousels' | 'config'
+  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'reel_player' | 'canvas_studio' | 'media_library' | 'config'
   const [calendarView, setCalendarView] = useState('monthly'); // 'monthly' | 'weekly'
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // Data State
   const [posts, setPosts] = useState([]);
+  const [workspaceAssets, setWorkspaceAssets] = useState([]);
+  const [loadingAssets, setLoadingAssets] = useState(false);
+  const [assetFilter, setAssetFilter] = useState('ALL');
   const [analytics, setAnalytics] = useState({
     totalScheduled: 0,
     totalPublished: 0,
@@ -526,7 +529,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       if (platformFilter !== 'ALL') params.platform = platformFilter;
       if (typeFilter !== 'ALL') params.type = typeFilter;
 
-      const res = await api.getSocialPosts(activeWorkspace._id, params);
+      const [res, assetsRes] = await Promise.all([
+        api.getSocialPosts(activeWorkspace._id, params),
+        api.getWorkspaceAssets({ workspaceId: activeWorkspace._id, limit: 60 }).catch(() => null),
+      ]);
       if (res.success) {
         setPosts(res.posts || []);
         if (res.analytics) setAnalytics(res.analytics);
@@ -534,6 +540,9 @@ export default function SocialStudio({ activeWorkspace, socket }) {
           const firstReel = res.posts.find((p) => p.type === 'REEL') || res.posts[0];
           setSelectedPost(firstReel);
         }
+      }
+      if (assetsRes?.success && Array.isArray(assetsRes.assets)) {
+        setWorkspaceAssets(assetsRes.assets);
       }
     } catch (err) {
       console.error('Failed to load social posts:', err);
@@ -981,6 +990,28 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             {config?.autopilotEnabled ? 'Autopilot: Enabled' : 'Review & Approve'}
           </button>
 
+          {/* Media Vault Quick Open Button */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('media_library')}
+            style={{
+              padding: '8px 14px',
+              borderRadius: '8px',
+              background: activeTab === 'media_library' ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+              border: '1px solid var(--vy-border-accent)',
+              color: 'var(--vy-accent-hi)',
+              fontWeight: '700',
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <ImageIcon size={14} />
+            Media Vault ({workspaceAssets.length})
+          </button>
+
           {/* Primary CTA: Generate New AI Visual / Reel */}
           <button
             onClick={() => setIsCreatingReelModalOpen(true)}
@@ -1109,6 +1140,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             { id: 'calendar', label: 'Visual Content Calendar', icon: CalendarIcon },
             { id: 'reel_player', label: '9:16 Video & Motion Reel Studio', icon: Smartphone, badge: 'Interactive' },
             { id: 'canvas_studio', label: 'Layered Canvas & Carousel Studio', icon: Palette, badge: 'Deck Studio' },
+            { id: 'media_library', label: 'Generated Images & Videos', icon: ImageIcon, badge: `${workspaceAssets.length}` },
             { id: 'config', label: 'Brand Voice & Channels', icon: Settings },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -1318,15 +1350,25 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                       justifyContent: 'center',
                     }}>
                       {(post.thumbnailUrl || post.mediaUrl) && (
-                        <img
-                          src={resolveSafeSocialMediaUrl(post.thumbnailUrl || post.mediaUrl, activeWorkspace, post.type === 'REEL')}
-                          alt={post.title}
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src = getDynamicSocialPlaceholder(activeWorkspace, post.type === 'REEL');
-                          }}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
-                        />
+                        isReel && post.mediaUrl && (post.mediaUrl.includes('/api/assets/view/') || /\.(mp4|mov|webm)(\?|$)/i.test(post.mediaUrl)) && !post.thumbnailUrl?.startsWith('data:image') ? (
+                          <video
+                            src={resolveSafeSocialMediaUrl(post.mediaUrl, activeWorkspace, true)}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.9 }}
+                          />
+                        ) : (
+                          <img
+                            src={resolveSafeSocialMediaUrl(post.thumbnailUrl || post.mediaUrl, activeWorkspace, post.type === 'REEL')}
+                            alt={post.title}
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = getDynamicSocialPlaceholder(activeWorkspace, post.type === 'REEL');
+                            }}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
+                          />
+                        )
                       )}
 
                       {/* Overlay Badges */}
@@ -1732,6 +1774,190 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 loadSocialData();
               }}
             />
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 3B: GENERATED IMAGES & VIDEOS MEDIA VAULT                             */}
+        {/* ========================================================================= */}
+        {activeTab === 'media_library' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', background: 'var(--vy-bg-surface)', padding: '16px 20px', borderRadius: '14px', border: '1px solid var(--vy-border-subtle)' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
+                  Workspace Media Library (All AI Images, Videos &amp; Voiceovers)
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: '0.76rem', color: 'var(--vy-text-secondary)' }}>
+                  Every visual, video reel, and voiceover created in Creative Studio or Paid Growth is stored here for instant playback &amp; reuse.
+                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {['ALL', 'IMAGE', 'VIDEO', 'AUDIO'].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setAssetFilter(f)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      background: assetFilter === f ? 'var(--vy-accent-soft)' : 'var(--vy-bg-subtle)',
+                      border: `1px solid ${assetFilter === f ? 'var(--vy-accent-primary)' : 'var(--vy-border-subtle)'}`,
+                      color: assetFilter === f ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
+                      fontSize: '0.74rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {f}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!activeWorkspace?._id) return;
+                    setLoadingAssets(true);
+                    try {
+                      const aRes = await api.getWorkspaceAssets({ workspaceId: activeWorkspace._id, limit: 60 });
+                      if (aRes?.success && Array.isArray(aRes.assets)) setWorkspaceAssets(aRes.assets);
+                    } finally {
+                      setLoadingAssets(false);
+                    }
+                  }}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
+                    fontSize: '0.74rem',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <RefreshCw size={12} className={loadingAssets ? 'animate-spin' : ''} /> Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMediaPickerOpen(true)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '8px',
+                    background: 'var(--vy-cta-gradient)',
+                    border: 'none',
+                    color: 'var(--vy-on-accent)',
+                    fontSize: '0.74rem',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                  }}
+                >
+                  <Plus size={13} /> Upload / Generate New
+                </button>
+              </div>
+            </div>
+
+            {workspaceAssets.filter((a) => {
+              if (assetFilter === 'ALL') return true;
+              if (assetFilter === 'VIDEO') return a.assetType === 'VIDEO' || a.mimeType?.includes('video');
+              if (assetFilter === 'AUDIO') return a.assetType === 'AUDIO' || a.mimeType?.includes('audio');
+              return !a.mimeType?.includes('video') && !a.mimeType?.includes('audio');
+            }).length === 0 ? (
+              <div style={{ padding: '48px', textAlign: 'center', background: 'var(--vy-bg-surface)', borderRadius: '14px', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-secondary)', fontSize: '0.85rem' }}>
+                No assets match this filter yet. Click <strong>Upload / Generate New</strong> or create a campaign/reel.
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '16px' }}>
+                {workspaceAssets
+                  .filter((a) => {
+                    if (assetFilter === 'ALL') return true;
+                    if (assetFilter === 'VIDEO') return a.assetType === 'VIDEO' || a.mimeType?.includes('video');
+                    if (assetFilter === 'AUDIO') return a.assetType === 'AUDIO' || a.mimeType?.includes('audio');
+                    return !a.mimeType?.includes('video') && !a.mimeType?.includes('audio');
+                  })
+                  .map((asset) => {
+                    const isVid = asset.assetType === 'VIDEO' || asset.mimeType?.includes('video');
+                    const isAud = asset.assetType === 'AUDIO' || asset.mimeType?.includes('audio');
+                    const safeUrl = resolveSafeSocialMediaUrl(asset.url, activeWorkspace, isVid);
+                    return (
+                      <div
+                        key={asset._id}
+                        style={{
+                          background: 'var(--vy-bg-surface)',
+                          borderRadius: '12px',
+                          border: '1px solid var(--vy-border-subtle)',
+                          overflow: 'hidden',
+                          display: 'flex',
+                          flexDirection: 'column',
+                        }}
+                      >
+                        <div style={{ height: '190px', background: '#05080F', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {isVid ? (
+                            <video src={safeUrl} controls playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : isAud ? (
+                            <div style={{ padding: '16px', width: '100%' }}>
+                              <audio src={safeUrl} controls style={{ width: '100%' }} />
+                            </div>
+                          ) : (
+                            <img src={safeUrl} alt={asset.originalName || 'Asset'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          )}
+                          <span style={{ position: 'absolute', top: '8px', left: '8px', padding: '3px 7px', borderRadius: '5px', background: 'rgba(0,0,0,0.75)', color: 'var(--vy-accent-hi)', fontSize: '0.66rem', fontWeight: '700' }}>
+                            {asset.providerUsed || 'vault'}{asset.modelUsed ? ` • ${asset.modelUsed}` : ''}
+                          </span>
+                        </div>
+                        <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--vy-text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {asset.generationPrompt || asset.originalName || asset.filename}
+                          </div>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {isVid && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveReelPackage({
+                                    title: asset.originalName || 'Workspace Reel',
+                                    cloudVideoUrl: asset.url,
+                                    provider: asset.providerUsed || 'meta',
+                                  });
+                                  setActiveTab('reel_player');
+                                }}
+                                style={{ padding: '5px 10px', borderRadius: '6px', background: 'var(--vy-accent-soft)', border: '1px solid var(--vy-border-accent)', color: 'var(--vy-accent-hi)', fontSize: '0.7rem', fontWeight: '700', cursor: 'pointer' }}
+                              >
+                                Play in Reel Studio
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUploadPreviewUrl(safeUrl);
+                                setUploadIsVideo(isVid);
+                                setUploadPostType(isVid ? 'REEL' : 'STATIC_GRAPHIC');
+                                setUploadCaption(asset.generationPrompt || '');
+                                setIsUploadModalOpen(true);
+                              }}
+                              style={{ padding: '5px 10px', borderRadius: '6px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-primary)', fontSize: '0.7rem', fontWeight: '600', cursor: 'pointer' }}
+                            >
+                              Create Post
+                            </button>
+                            <a
+                              href={safeUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ padding: '5px 10px', borderRadius: '6px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', color: 'var(--vy-text-secondary)', fontSize: '0.7rem', textDecoration: 'none' }}
+                            >
+                              Open ↗
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         )}
 
@@ -3102,7 +3328,25 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         isOpen={mediaPickerOpen}
         onClose={() => setMediaPickerOpen(false)}
         activeWorkspace={activeWorkspace}
-        onSelectAsset={(asset) => {
+        onSelect={(asset) => {
+          loadSocialData();
+          if (asset?.url) {
+            const isVid = asset.assetType === 'VIDEO' || asset.mimeType?.includes('video');
+            if (isVid) {
+              setActiveReelPackage({
+                title: asset.originalName || 'Workspace Reel',
+                cloudVideoUrl: asset.url,
+                provider: asset.providerUsed || 'meta',
+              });
+              setActiveTab('reel_player');
+            } else {
+              setUploadPreviewUrl(resolveSafeSocialMediaUrl(asset.url, activeWorkspace, false));
+              setUploadIsVideo(false);
+              setUploadPostType('STATIC_GRAPHIC');
+              setUploadCaption(asset.generationPrompt || '');
+              setIsUploadModalOpen(true);
+            }
+          }
           setMediaPickerOpen(false);
         }}
       />
