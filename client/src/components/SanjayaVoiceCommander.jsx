@@ -668,33 +668,59 @@ export default function SanjayaVoiceCommander({
         ) || voices.find((v) => v.lang.startsWith('en'));
       }
 
-      const cleanSlice = textToSpeak.slice(0, 320);
-      lastSpokenTextRef.current = cleanSlice.toLowerCase();
+      const normalizedSpeech = textToSpeak.replace(/\s+/g, ' ').trim();
+      const spokenBounded = normalizedSpeech.slice(0, 1100);
+      lastSpokenTextRef.current = spokenBounded.toLowerCase();
 
-      const utterance = new SpeechSynthesisUtterance(cleanSlice);
-      utterance.rate = 1.02;
-      utterance.pitch = 1.0;
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
+      // Split into clean sentence chunks so Chrome SpeechSynthesis never drops or cuts mid-sentence
+      const rawSentences = spokenBounded.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) || [spokenBounded];
+      const chunks = [];
+      let currentChunk = '';
+      for (const s of rawSentences) {
+        const piece = s.trim();
+        if (!piece) continue;
+        if ((currentChunk + ' ' + piece).trim().length <= 190) {
+          currentChunk = (currentChunk + ' ' + piece).trim();
+        } else {
+          if (currentChunk) chunks.push(currentChunk);
+          currentChunk = piece;
+        }
       }
+      if (currentChunk) chunks.push(currentChunk);
 
-      utterance.onstart = () => {
-        isSpeakingRef.current = true;
-        setIsSpeaking(true);
+      let activeIdx = 0;
+      const speakNextChunk = () => {
+        if (activeIdx >= chunks.length) {
+          setIsSpeaking(false);
+          setTimeout(() => {
+            isSpeakingRef.current = false;
+          }, 600);
+          return;
+        }
+        const utterance = new SpeechSynthesisUtterance(chunks[activeIdx]);
+        utterance.rate = 1.02;
+        utterance.pitch = 1.0;
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+        }
+        utterance.onstart = () => {
+          isSpeakingRef.current = true;
+          setIsSpeaking(true);
+        };
+        utterance.onend = () => {
+          activeIdx += 1;
+          speakNextChunk();
+        };
+        utterance.onerror = () => {
+          setIsSpeaking(false);
+          setTimeout(() => {
+            isSpeakingRef.current = false;
+          }, 600);
+        };
+        window.speechSynthesis.speak(utterance);
       };
 
-      const handleSpeechEnd = () => {
-        setIsSpeaking(false);
-        // Wait 600ms cooldown after speech ends before clearing echo lock
-        setTimeout(() => {
-          isSpeakingRef.current = false;
-        }, 600);
-      };
-
-      utterance.onend = handleSpeechEnd;
-      utterance.onerror = handleSpeechEnd;
-
-      window.speechSynthesis.speak(utterance);
+      speakNextChunk();
     } catch (err) {
       console.warn('[SpeechSynthesis Error]:', err);
       setIsSpeaking(false);

@@ -69,8 +69,8 @@ export const LEGACY_TAB_TO_HUB = {
   reviews: { hub: 'revenue', subTab: 'reviews', label: 'Verified Reviews' },
 
   // Creative Studio
-  creative: { hub: 'creative', subTab: 'creative', label: 'Creative Studio' },
-  social: { hub: 'creative', subTab: 'creative', label: 'Creative Studio' },
+  creative: { hub: 'creative', subTab: 'social', label: 'Creative Studio' },
+  social: { hub: 'creative', subTab: 'social', label: 'Creative Studio' },
 
   // Paid Growth
   growth: { hub: 'ads', subTab: 'ads', label: 'Paid Growth' },
@@ -1798,7 +1798,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'social' && (
+        {(activeTab === 'social' || activeTab === 'creative') && (
           <SocialStudio
             activeWorkspace={activeWorkspace}
             socket={socket}

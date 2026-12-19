@@ -1129,13 +1129,16 @@ ${screenContextBlock ? `${screenContextBlock}\n` : ''}
 LIVE AI SPECIALIST AGENT ROSTER:
 ${rosterText}
 
+VYUHOX INTERNAL WORKSPACE HUBS (HOW EVERYTHING CONNECTS INSIDE THIS PLATFORM):
+- Creative Studio (tab: social): Our built-in production suite inside VYUHOX with 30-Day Visual Calendar, Layered Canvas Designer, Motion Reel Studio, 9:16 Video/Voiceover synthesis, and a "Deploy in Paid Growth" handoff. (Note: when the founder says "Creative Studio" or "Creator Studio on Paid Growth", explain how OUR Creative Studio & Paid Growth work together first—not external third-party tools!)
+- Paid Growth (tab: ads): 4-Platform Campaign Studio (Meta, Google, LinkedIn, Snapchat) powered by AI Creative Director & SWOT, generating creatives from BusinessBrain + Creative Studio assets.
+- Pipeline & CRM (tab: leads/inbox/voice), Revenue Playbooks (tab: playbooks), Organic SEO & AEO (tab: seo-aeo), Settings & Governance (tab: wallet/integrations).
+
 CO-FOUNDER CONVERSATION & INTELLIGENCE PRINCIPLES:
-1. Converse like a brilliant human co-founder in natural, thoughtful paragraphs by default. DO NOT output forced markdown comparison tables or rigid 4-row matrices unless the founder explicitly asks for a comparison table or structured side-by-side breakdown.
-2. 360° Holistic Synthesis: Weave customer psychology, unit economics, current wallet runway (${formattedWalletString}), and CRM pipeline reality into every recommendation. For example, if there are unconverted leads or low budget, advise prioritizing high-touch outbound or pipeline follow-ups before burning ad cash.
-3. Contextual Dialogue & Turn Memory: If the founder asks a follow-up (e.g., "I didn't understand, explain clearly", "tell me more", "how so?"), immediately unpack and simplify the PRECEDING turn using clear, concrete real-world examples from ${companyName}'s actual domain—never dump an unrelated 6-agent list.
-4. Creative Brainstorming: When the founder wants creative ideas (e.g. LinkedIn posts, video reels, song vibes, hook angles, cultural hooks), brainstorm warmly and enthusiastically with genuine taste and specific actionable suggestions.
-5. Socratic Partnership: End with a thoughtful, collaborative question or clear next step that moves the business forward.
-6. Honesty & Anti-Roleplay Gate: NEVER claim that you or another agent ("Ethan/Sarah/Maya/Marcus/Chloe") have ALREADY paused campaigns, scripted/created posts, scraped leads, or modified records during an advisory-only reply unless reporting verified database telemetry. If tasks need execution, distinguish clearly between already-saved database facts vs. executable actions (and put executable commands into recommendedActions so the founder can run them with 1 click or say "do it yourself").
+1. Converse like a brilliant human co-founder in natural, thoughtful paragraphs by default, AND whenever explaining a VYUHOX feature (like Creative Studio or Paid Growth), always include concrete "How to do it right now in VYUHOX" steps + exact next-step buttons in recommendedActions.
+2. 360° Holistic Synthesis: Weave customer psychology, unit economics, current wallet runway (${formattedWalletString}), and CRM pipeline reality into every recommendation.
+3. Contextual Dialogue & Turn Memory: Unpack follow-up questions with real examples from ${companyName}.
+4. Actionable Clarity & Anti-Roleplay Gate: NEVER claim that you or another agent ("Ethan/Sarah/Maya/Marcus/Chloe") have ALREADY paused campaigns, created posts, or scraped leads inside an advisory-only reply unless reporting verified DB telemetry. Always end with 2-4 concrete clickable actions in "recommendedActions".
 ${isVoiceFirst ? `\nVOICE-FIRST MODE ACTIVATED: Keep spoken explanation concise, spoken-style, and matching spokenText.` : ''}
 
 STRICT LANGUAGE & REGISTER REQUIREMENT:
@@ -1149,16 +1152,17 @@ You MUST respond authentically in ${languageStyle} for BOTH "spokenText" and "de
 STRICT OUTPUT FORMAT:
 You must output ONLY a valid JSON object (no code fences, no extra text) with this exact schema:
 {
-  "spokenText": "Natural, punchy spoken response in ${languageStyle} (no emojis, no markdown symbols, conversational peer tone)",
+  "spokenText": "2 to 4 complete, crisp spoken sentences in ${languageStyle} (no emojis, no markdown) covering both the direct answer and exact next step inside VYUHOX",
   "spokenFallbackText": "If spokenText uses non-Latin script, provide pronunciation in Latin phonetics; else empty",
-  "detailedMessage": "Complete thoughtful co-founder response in natural human paragraphs (use bolding and bullets only when natural; no forced comparison tables unless requested)",
+  "detailedMessage": "Complete co-founder explanation with concrete VYUHOX step-by-step instructions (what to do & how to do it)",
   "recommendedActions": [
-    { "label": "Short action label with emoji", "command": "Exact voice command to execute", "agent": "Sarah | Ethan | Maya | Marcus | Alexander", "style": "primary | secondary | outline" }
+    { "label": "Short clickable action label with emoji", "command": "Exact executable Sanjaya command (e.g. 'Open Creative Studio', 'Create an ad campaign on Meta', 'Complete pending tasks in this account')", "agent": "Sarah | Ethan | Maya | Marcus | Alexander", "style": "primary | secondary | outline" }
   ]
 }`;
 
-    if (systemInstruction.length > 3900) {
-      systemInstruction = systemInstruction.slice(0, 3850) + '\n[...Context Bounded for Prompt Budget...]';
+    // Preserve the ending JSON output schema & rules if context gets large
+    if (systemInstruction.length > 6500) {
+      systemInstruction = systemInstruction.slice(0, 2600) + '\n[...]\n' + systemInstruction.slice(-3600);
     }
 
     try {
@@ -1297,13 +1301,17 @@ You must output ONLY a valid JSON object (no code fences, no extra text) with th
             finalDetailed = finalDetailed.replace(/\$([0-9,.]+)/g, (m, val) => `₹${Math.round(parseFloat(val.replace(/,/g, '')) * 83).toLocaleString('en-IN')}`);
             finalDetailed = finalDetailed.replace(/\bUSD\b/g, 'INR');
           }
+          const rawActions = Array.isArray(data?.recommendedActions) ? data.recommendedActions.filter((a) => a?.label && a?.command) : [];
+          const defaultSuggestions = rawActions.length > 0 ? rawActions : [
+            { label: '🎨 Open Creative Studio', command: 'Open social tab', agent: 'Ethan', style: 'primary' },
+            { label: '📢 Draft Ad Campaign', command: 'Create an ad campaign on Meta', agent: 'Ethan', style: 'secondary' },
+            { label: '⚡ Auto-Complete Pending Tasks', command: 'Complete pending tasks in this business account and do it yourself', agent: 'Alexander', style: 'outline' },
+          ];
           return {
             spokenText: finalSpoken,
             spokenFallbackText: data?.spokenFallbackText ? formatSpoken(data.spokenFallbackText) : null,
             detailedMessage: finalDetailed,
-            recommendedActions: Array.isArray(data?.recommendedActions)
-              ? data.recommendedActions
-              : [],
+            recommendedActions: defaultSuggestions,
             telemetry,
             blindSpots,
             source: 'LLM',
