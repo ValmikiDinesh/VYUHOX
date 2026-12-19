@@ -114,21 +114,29 @@ export default function SocialStudio({ activeWorkspace, socket }) {
       }
 
       let scenes = null;
-      if (videoRes.status === 'fulfilled' && videoRes.value?.success && videoRes.value?.scenes) {
-        scenes = videoRes.value.scenes;
+      let cloudVideoUrl = null;
+      let videoProvider = null;
+      if (videoRes.status === 'fulfilled' && videoRes.value?.success) {
+        if (videoRes.value.scenes) scenes = videoRes.value.scenes;
+        if (videoRes.value.url || videoRes.value.asset?.url) {
+          cloudVideoUrl = videoRes.value.url || videoRes.value.asset?.url;
+          videoProvider = videoRes.value.provider || videoRes.value.asset?.providerUsed || null;
+        }
       } else if (videoRes.status === 'fulfilled' && videoRes.value?.error?.includes('MEDIA_PROVIDER_UNAVAILABLE')) {
         setReelQuotaBanner(
-          'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
+          'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a Meta Muse / fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
         );
       }
 
       setActiveReelPackage({
-        title: `${activeWorkspace?.name || 'Enterprise'} 9:16 Motion Reel`,
+        title: `${activeWorkspace?.name || 'Enterprise'} ${reelAspectRatio} Motion Reel`,
         hook: selectedPost?.caption || topic,
         valueProp: selectedPost?.hook || 'Autonomous Multi-Agent Speed',
         proof: '3.8x Qualified Pipeline',
         cta: 'Scale with VYUHOX Today',
         audioUrl,
+        cloudVideoUrl,
+        provider: videoProvider,
         scenes: scenes || [
           {
             id: 'scene-1',
@@ -1645,7 +1653,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                 </select>
 
                 <div style={{ display: 'flex', gap: '4px', background: 'var(--vy-bg-subtle)', padding: '2px', borderRadius: '8px' }}>
-                  {['9:16', '16:9'].map((r) => (
+                  {['9:16', '16:9', '1:1'].map((r) => (
                     <button
                       key={r}
                       type="button"
@@ -1699,6 +1707,8 @@ export default function SocialStudio({ activeWorkspace, socket }) {
             <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--vy-border-subtle)' }}>
               <MotionReelStudio
                 reelPackage={activeReelPackage}
+                cloudVideoUrl={activeReelPackage?.cloudVideoUrl || null}
+                provider={activeReelPackage?.provider || null}
                 activeWorkspace={activeWorkspace}
                 onSaveAsset={() => {
                   loadSocialData();
@@ -2884,6 +2894,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <option value="AUTO_ROTATE">⚡ Auto-Rotating Engine</option>
+                  <option value="META_MUSE">Meta Model API (Muse Image 2.0 &amp; Video 2.0)</option>
                   <option value="OPENAI_DALLE_3">OpenAI DALL-E 3</option>
                   <option value="STABILITY_AI">Stability AI (SD 3.5 & SDXL)</option>
                   <option value="NANO_BANANA_GPU">Nano Banana / SDXL</option>
@@ -2896,6 +2907,11 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
                 {/* Dynamic Visual Engine Intelligence Notice */}
                 <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
+                  {promptPreferredVisualProvider === 'META_MUSE' && (
+                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(14, 165, 233, 0.12)', border: '1px solid rgba(14, 165, 233, 0.3)', color: '#7DD3FC' }}>
+                      ✨ <strong>Meta Model API (Muse 2.0):</strong> Generates studio images (`muse-image-2.0`), reels/videos (`muse-video-2.0`), and captions (`muse-spark-1.3`) using your Super Admin vault key.
+                    </div>
+                  )}
                   {promptPreferredVisualProvider === 'GOOGLE_FLOW_IMAGEN' && (
                     <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(66, 133, 244, 0.1)', border: '1px solid rgba(66, 133, 244, 0.25)', color: '#93C5FD' }}>
                       🎨 <strong>Google Flow Studio:</strong> Browser web studio (flow.google.com). Use "🎨 Open Google Flow Studio ↗" button below to design interactively, or let VYUHOX generate 8K visuals automatically.

@@ -147,6 +147,7 @@ Synthesize the studio art direction specification now in pure JSON:`;
     taskType = 'imagePhotorealistic',
     aspectRatio = '1:1',
     quality = 'balanced',
+    preferredProvider = null,
     referenceAssetIds = [],
     linkedModule = 'general',
     linkedEntityId = null,
@@ -205,7 +206,29 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
     // 2. Resolve Active Media Config & Routing Cascade
     const activeConfig = await MediaConfigService.getActiveConfig();
-    const routingOrder = activeConfig.routing?.[taskType] || ['fal', 'gemini', 'openai', 'replicate'];
+    const baseRoutingOrder = activeConfig.routing?.[taskType] || ['meta', 'fal', 'gemini', 'openai', 'replicate'];
+    const aliasMap = {
+      META_MUSE: 'meta',
+      META_MUSE_IMAGE: 'meta',
+      META: 'meta',
+      meta: 'meta',
+      OPENAI_DALLE_3: 'openai',
+      OPENAI: 'openai',
+      openai: 'openai',
+      GOOGLE_FLOW_IMAGEN: 'gemini',
+      GEMINI: 'gemini',
+      gemini: 'gemini',
+      REPLICATE_FAL_FLUX: 'fal',
+      FAL: 'fal',
+      fal: 'fal',
+      RECRAFT: 'recraft',
+      IDEOGRAM: 'ideogram',
+      REPLICATE: 'replicate',
+    };
+    const mappedPref = preferredProvider ? aliasMap[String(preferredProvider).trim()] || String(preferredProvider).toLowerCase() : null;
+    const routingOrder = mappedPref
+      ? Array.from(new Set([mappedPref, ...baseRoutingOrder]))
+      : baseRoutingOrder;
 
     let lastError = null;
 
@@ -739,6 +762,7 @@ Synthesize the studio art direction specification now in pure JSON:`;
     durationSeconds = 15,
     targetDurationSeconds = 15,
     aspectRatio = '9:16',
+    preferredProvider = null,
     linkedModule = 'social',
     linkedEntityId = null,
   }) {
@@ -774,7 +798,26 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
     const startMs = Date.now();
     const activeConfig = await MediaConfigService.getActiveConfig();
-    const videoRouting = activeConfig.routing?.videoCommercial || ['runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'];
+    const baseVideoRouting = activeConfig.routing?.videoCommercial || ['meta', 'runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'];
+    const videoAliasMap = {
+      META_MUSE: 'meta',
+      META_MUSE_VIDEO: 'meta',
+      META: 'meta',
+      meta: 'meta',
+      RUNWAY_GEN: 'runway',
+      runway: 'runway',
+      fal: 'fal',
+      kling: 'kling',
+      luma: 'luma',
+      heygen: 'heygen',
+      replicate: 'replicate',
+    };
+    const mappedVideoPref = preferredProvider
+      ? videoAliasMap[String(preferredProvider).trim()] || String(preferredProvider).toLowerCase()
+      : null;
+    const videoRouting = mappedVideoPref
+      ? Array.from(new Set([mappedVideoPref, ...baseVideoRouting]))
+      : baseVideoRouting;
 
     // Check if any cloud video provider is configured with an active key
     let activeVideoProvider = null;

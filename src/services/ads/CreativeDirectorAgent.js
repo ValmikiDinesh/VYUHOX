@@ -289,6 +289,7 @@ Return STRICTLY a JSON object with this exact structure:
             prompt: `${dynamicVisualPrompt}, commercial advertising video`,
             durationSeconds: 15,
             aspectRatio: platformSpec.aspectRatio === '1:1' ? '1:1' : '9:16',
+            preferredProvider: preferredVisualProvider || null,
             linkedModule: 'paidAds',
           });
           mediaAssetDoc = videoRes.videoAsset || videoRes.asset;
@@ -334,6 +335,7 @@ Return STRICTLY a JSON object with this exact structure:
             prompt: `${dynamicVisualPrompt}, award-winning commercial advertising photography, pristine lighting`,
             taskType: 'imageAdPoster',
             aspectRatio: platformSpec.aspectRatio || '1:1',
+            preferredProvider: preferredVisualProvider || null,
             linkedModule: 'paidAds',
           });
           mediaAssetDoc = imgRes.asset;

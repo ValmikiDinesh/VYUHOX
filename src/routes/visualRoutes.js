@@ -22,6 +22,7 @@ router.post('/generate-image', authMiddleware, verifyWorkspaceAccess('workspaceI
       taskType = 'imagePhotorealistic',
       aspectRatio = '1:1',
       quality = 'balanced',
+      preferredProvider = null,
       referenceAssetIds = [],
       linkedModule = 'general',
       linkedEntityId = null,
@@ -38,6 +39,7 @@ router.post('/generate-image', authMiddleware, verifyWorkspaceAccess('workspaceI
       taskType,
       aspectRatio,
       quality,
+      preferredProvider,
       referenceAssetIds,
       linkedModule,
       linkedEntityId,
@@ -75,6 +77,7 @@ router.post('/generate-video', authMiddleware, verifyWorkspaceAccess('workspaceI
       brief,
       durationSeconds = 15,
       aspectRatio = '9:16',
+      preferredProvider = null,
       linkedModule = 'social',
       linkedEntityId = null,
     } = req.body;
@@ -90,6 +93,7 @@ router.post('/generate-video', authMiddleware, verifyWorkspaceAccess('workspaceI
       brief: rawPrompt.trim(),
       durationSeconds: Number(durationSeconds) || 15,
       aspectRatio,
+      preferredProvider,
       linkedModule,
       linkedEntityId,
     });

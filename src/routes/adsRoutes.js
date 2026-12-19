@@ -200,6 +200,7 @@ router.post('/generate-visual', authMiddleware, async (req, res) => {
         prompt,
         aspectRatio: width > height ? '16:9' : height > width ? '9:16' : '1:1',
         durationSeconds: 15,
+        preferredProvider,
         headline,
         subtext,
         brandName,
