@@ -5,6 +5,8 @@ import { dncComplianceService } from '../services/compliance/DNCComplianceServic
 import { GLOBAL_COUNTRIES, getCountryByIso } from '../config/GlobalCountryCompliance.js';
 import { DomainWarmup } from '../models/DomainWarmup.js';
 import { DncRecord } from '../models/DncRecord.js';
+import { ConsentLedger } from '../models/ConsentLedger.js';
+import { Lead } from '../models/Lead.js';
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -311,6 +313,86 @@ router.get('/countries', (req, res) => {
 router.get('/country/:iso', (req, res) => {
   const country = getCountryByIso(req.params.iso);
   return res.json({ success: true, country });
+});
+
+/* ==========================================================================
+   4. DPDP 2023 / TRAI DLT CONSENT PROVENANCE LEDGER & SENSITIVE GUARD
+   ========================================================================== */
+
+/**
+ * GET /api/compliance/consent-ledger
+ * Retrieve workspace consent & suppression provenance entries
+ */
+router.get('/consent-ledger', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { category, status, limit = 100 } = req.query;
+    const query = { workspaceId };
+    if (category) query.category = String(category).toUpperCase();
+    if (status) query.status = String(status).toUpperCase();
+
+    const entries = await ConsentLedger.find(query)
+      .sort({ recordedAt: -1 })
+      .limit(Math.min(Number(limit) || 100, 250))
+      .lean();
+
+    return res.json({ success: true, count: entries.length, entries });
+  } catch (error) {
+    console.error('[ComplianceRoutes] Consent ledger error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/compliance/consent
+ * Record explicit DPDP 2023 / TRAI DLT opt-in grant or revocation
+ */
+router.post('/consent', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const {
+      leadId = null,
+      contactPhone = '',
+      contactEmail = '',
+      channel = 'ALL',
+      category = 'MARKETING',
+      status = 'GRANTED',
+      source = 'API',
+      dltTemplateId = '',
+      note = '',
+    } = req.body;
+
+    let leadDoc = null;
+    if (leadId) {
+      leadDoc = await Lead.findOne({ _id: leadId, workspaceId });
+      if (!leadDoc) {
+        return res.status(404).json({ success: false, message: 'Lead not found in workspace.' });
+      }
+    }
+
+    const entry = await dncComplianceService.recordConsentEvent({
+      workspaceId,
+      leadId: leadDoc?._id || null,
+      contactPhone: contactPhone || leadDoc?.phone || '',
+      contactEmail: contactEmail || leadDoc?.email || '',
+      channel,
+      category,
+      status,
+      source,
+      evidence: {
+        ip: req.ip || '',
+        userAgent: req.headers['user-agent'] || '',
+        dltTemplateId,
+        note,
+      },
+      recordedBy: req.user?.email || 'OPERATOR',
+    });
+
+    return res.status(201).json({ success: true, entry });
+  } catch (error) {
+    console.error('[ComplianceRoutes] Record consent error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
 });
 
 export default router;

@@ -38,6 +38,11 @@ const dripSequenceSchema = new mongoose.Schema(
       default: 'EMAIL',
       required: true,
     },
+    category: {
+      type: String,
+      enum: ['MARKETING', 'UTILITY', 'TRANSACTIONAL'],
+      default: 'UTILITY',
+    },
     steps: [dripStepSchema],
     activeLeadIds: [
       {

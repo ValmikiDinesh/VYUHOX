@@ -20,6 +20,7 @@ import { Lead } from '../../models/Lead.js';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { PlaybookExecutionLog } from '../../models/PlaybookExecutionLog.js';
 import { RevenuePlaybookConfig } from '../../models/RevenuePlaybookConfig.js';
+import { DripSequence } from '../../models/DripSequence.js';
 import { AutonomousPlaybookEngine } from './AutonomousPlaybookEngine.js';
 
 export class QuotePaymentBridgeService {
@@ -171,7 +172,7 @@ export class QuotePaymentBridgeService {
     };
     await quote.save();
 
-    // 1. Atomically cancel all remaining pending follow-up steps (CANCELLED_PAID)
+    // 1. Atomically cancel all remaining pending follow-up steps (CANCELLED_PAID) & pull lead from active drips
     await PlaybookExecutionLog.updateMany(
       {
         workspaceId,
@@ -186,6 +187,13 @@ export class QuotePaymentBridgeService {
         },
       }
     );
+
+    if (quote.leadId) {
+      await DripSequence.updateMany(
+        { workspaceId, activeLeadIds: quote.leadId },
+        { $pull: { activeLeadIds: quote.leadId } }
+      ).catch(() => {});
+    }
 
     // 2. Advance CRM Lead to Won
     if (quote.leadId) {

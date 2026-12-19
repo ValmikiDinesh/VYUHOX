@@ -365,6 +365,38 @@ const businessBrainSchema = new mongoose.Schema(
       calibratedAt: { type: Date, default: null },
       calibratedBy: { type: String, default: '' },
     },
+
+    // -------------------------------------------------------------------------
+    // Fact Confidence, Approval Gates & Staleness Governance
+    // -------------------------------------------------------------------------
+    factLedger: [
+      {
+        claim: { type: String, required: true, trim: true },
+        category: {
+          type: String,
+          enum: ['OFFERING', 'PRICING', 'CASE_STUDY', 'POLICY', 'OBJECTION', 'USP'],
+          default: 'OFFERING',
+        },
+        sourceUrl: { type: String, default: '' },
+        sourceType: { type: String, default: 'CRAWLED_PAGE' },
+        confidenceScore: { type: Number, min: 0, max: 1, default: 0.85 },
+        approvalStatus: {
+          type: String,
+          enum: ['APPROVED', 'PENDING_REVIEW', 'REJECTED'],
+          default: 'APPROVED',
+        },
+        verifiedAt: { type: Date, default: Date.now },
+        staleAfterDays: { type: Number, default: 90 },
+        approvedBy: { type: String, default: 'SYSTEM' },
+        approvedAt: { type: Date, default: Date.now },
+      },
+    ],
+    stalenessPolicy: {
+      maxAgeDays: { type: Number, default: 90 },
+      minFactConfidence: { type: Number, min: 0, max: 1, default: 0.6 },
+      blockStaleGeneration: { type: Boolean, default: false },
+      lastRefreshedAt: { type: Date, default: Date.now },
+    },
   },
   { timestamps: true }
 );

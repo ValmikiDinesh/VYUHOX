@@ -50,18 +50,24 @@ export class AutonomousPlaybookEngine {
   }
 
   /**
-   * Helper: verify DNC and Opt-Out
+   * Helper: verify Sensitive Recipient, DPDP/TRAI Consent, DNC & Opt-Out
    */
-  static async checkContactDnc(workspaceId, lead) {
+  static async checkContactDnc(workspaceId, lead, { channel = 'SMS', category = 'UTILITY' } = {}) {
     if (!lead) return { blacklisted: false };
-    if (lead.dncStatus === 'DNC_BLOCKED' || lead.optedOut === true || lead.dnc === true) {
-      return { blacklisted: true, reason: 'Lead marked as DNC / Opted Out in CRM' };
-    }
-    return await dncComplianceService.isBlacklisted({
+    const compliance = await dncComplianceService.evaluateOutboundCompliance({
       workspaceId,
-      phone: lead.phone,
-      email: lead.email,
+      lead,
+      channel,
+      category,
     });
+    if (!compliance.allowed) {
+      return {
+        blacklisted: true,
+        code: compliance.code || 'BLOCKED_DNC',
+        reason: compliance.details || compliance.reason || 'Blocked by outbound compliance gate',
+      };
+    }
+    return { blacklisted: false };
   }
 
   /**

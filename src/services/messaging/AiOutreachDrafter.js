@@ -373,13 +373,14 @@ Output STRICT JSON only:
     }
 
     // DNC compliance check
-    const dncCheck = await dncComplianceService.isBlacklisted({
+    const complianceCheck = await dncComplianceService.evaluateOutboundCompliance({
       workspaceId,
-      phone: lead.phone,
-      email: lead.email,
+      lead,
+      channel: targetChannel,
+      category: 'UTILITY',
     });
-    if (dncCheck.blacklisted) {
-      throw new Error(`Outbound message blocked: Contact is on the Universal DNC Registry (${dncCheck.reason})`);
+    if (!complianceCheck.allowed) {
+      throw new Error(`Outbound message blocked (${complianceCheck.code || complianceCheck.reason}): ${complianceCheck.details || complianceCheck.reason}`);
     }
 
     // 1. Dispatch through appropriate gateway

@@ -34,12 +34,21 @@ export class AdOptimizerEngine {
       const conversions = metrics.conversions || 0;
       const roas = metrics.roas || 0;
       const ctr = metrics.ctr || 0;
+      const impressions = Number(metrics.impressions ?? 0);
+      const clicks = Number(metrics.clicks ?? 0);
+      const hoursSinceLastOpt = campaign.lastOptimizedAt
+        ? (Date.now() - new Date(campaign.lastOptimizedAt).getTime()) / (1000 * 60 * 60)
+        : Infinity;
+
+      // Minimum statistical quality & 12h cooldown gates prevent noise-driven kills/scales
+      const hasKillSample = (metrics.impressions === undefined && metrics.clicks === undefined) || (impressions >= 300 || clicks >= 15);
+      const hasScaleSample = spend >= Math.max(Number(dailyBudget) || 0, 1) && hoursSinceLastOpt >= 12;
 
       // -------------------------------------------------------------
       // 1. 🛑 KILL RULE
-      // If Spend > 2 * Target CPA with 0 conversions -> Pause Campaign
+      // If Spend > 2 * Target CPA with 0 conversions + statistical sample -> Pause Campaign
       // -------------------------------------------------------------
-      if (status === 'ACTIVE' && spend > targetCpa * 2 && conversions === 0) {
+      if (status === 'ACTIVE' && spend > targetCpa * 2 && conversions === 0 && hasKillSample) {
         campaign.status = 'PAUSED';
         campaign.lastOptimizedAt = new Date();
         await campaign.save();
@@ -71,9 +80,9 @@ export class AdOptimizerEngine {
 
       // -------------------------------------------------------------
       // 2. 🚀 SCALE RULE
-      // If ROAS > 3.0x with > 5 conversions -> Increase daily budget by 15%
+      // If ROAS > 3.0x with >= 5 conversions + spend >= dailyBudget + 12h cooldown -> +15%
       // -------------------------------------------------------------
-      if (status === 'ACTIVE' && roas >= 3.0 && conversions >= 5) {
+      if (status === 'ACTIVE' && roas >= 3.0 && conversions >= 5 && hasScaleSample) {
         const oldBudget = dailyBudget;
         const maxBudgetCap = currSym === '₹' ? 200000 : 2500;
         const scaledBudget = Math.min(Math.round(oldBudget * 1.15), maxBudgetCap);

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Globe,
   Sparkles,
+  Search,
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
@@ -40,6 +41,13 @@ export default function ContactPage({
   const [submitError, setSubmitError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState(null);
+
+  const [lookupRef, setLookupRef] = useState('');
+  const [lookupEmail, setLookupEmail] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState(null);
+  const [lookupResult, setLookupResult] = useState(null);
 
   const validate = () => {
     const errs = {};
@@ -66,6 +74,9 @@ export default function ContactPage({
       const res = await api.submitPublicContact(formData);
       if (res?.success) {
         setSubmitted(true);
+        setSubmittedRef(res.referenceCode || null);
+        if (res.referenceCode) setLookupRef(res.referenceCode);
+        if (formData.email) setLookupEmail(formData.email);
       } else {
         setSubmitError(res?.message || 'Unable to submit inquiry right now. Please retry.');
       }
@@ -157,9 +168,17 @@ export default function ContactPage({
                   Thank you, <strong>{formData.fullName}</strong>. An enterprise solutions architect will review your company requirements and contact you at <strong>{formData.email}</strong> within 4 business hours.
                 </p>
 
-                <Button variant="secondary" size="md" onClick={() => setSubmitted(false)}>
-                  Send Another Inquiry
-                </Button>
+                {submittedRef && (
+                  <div style={{ display: 'inline-block', padding: '8px 14px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', fontSize: '0.85rem', fontWeight: '700', color: 'var(--vy-accent-primary)', marginBottom: '20px' }}>
+                    Reference ID: {submittedRef}
+                  </div>
+                )}
+
+                <div>
+                  <Button variant="secondary" size="md" onClick={() => setSubmitted(false)}>
+                    Send Another Inquiry
+                  </Button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -382,6 +401,96 @@ export default function ContactPage({
                   24/7 Monitoring
                 </Badge>
               </div>
+            </SurfaceCard>
+
+            <SurfaceCard variant="base" padding="28px">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                <Search size={18} style={{ color: 'var(--vy-accent-primary)' }} />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
+                  Track Ticket / Inquiry Status
+                </h3>
+              </div>
+              <p style={{ fontSize: '0.82rem', color: 'var(--vy-text-secondary)', lineHeight: 1.5, marginBottom: '14px' }}>
+                Non-logged-in verification: enter both your reference code (e.g. <code>INQ-...</code> or <code>VYX-...</code>) and submitted email.
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setLookupError(null);
+                  setLookupResult(null);
+                  if (!lookupRef.trim() || !lookupEmail.trim()) {
+                    setLookupError('Enter both reference ID and matching email.');
+                    return;
+                  }
+                  setLookupLoading(true);
+                  try {
+                    const res = await api.lookupPublicSupportTicket(lookupRef.trim(), lookupEmail.trim());
+                    if (res?.success && res?.record) {
+                      setLookupResult(res.record);
+                    } else {
+                      setLookupError(res?.message || 'No matching ticket or inquiry found.');
+                    }
+                  } catch {
+                    setLookupError('Lookup failed. Please retry.');
+                  } finally {
+                    setLookupLoading(false);
+                  }
+                }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
+              >
+                <input
+                  type="text"
+                  value={lookupRef}
+                  onChange={(e) => setLookupRef(e.target.value)}
+                  placeholder="Reference ID (e.g. INQ-123456)"
+                  style={{
+                    width: '100%',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    borderRadius: '8px',
+                    padding: '9px 12px',
+                    color: 'var(--vy-text-primary)',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                  }}
+                />
+                <input
+                  type="email"
+                  value={lookupEmail}
+                  onChange={(e) => setLookupEmail(e.target.value)}
+                  placeholder="Submitted email address"
+                  style={{
+                    width: '100%',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    borderRadius: '8px',
+                    padding: '9px 12px',
+                    color: 'var(--vy-text-primary)',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                  }}
+                />
+                <Button type="submit" variant="secondary" size="sm" disabled={lookupLoading}>
+                  {lookupLoading ? 'Checking...' : 'Check Status'}
+                </Button>
+              </form>
+              {lookupError && (
+                <div style={{ marginTop: '10px', fontSize: '0.8rem', color: '#EF4444' }}>
+                  {lookupError}
+                </div>
+              )}
+              {lookupResult && (
+                <div style={{ marginTop: '12px', padding: '12px', borderRadius: '8px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)', fontSize: '0.8rem', color: 'var(--vy-text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ color: 'var(--vy-text-primary)' }}>{lookupResult.referenceCode}</strong>
+                    <Badge variant="accent">{lookupResult.status}</Badge>
+                  </div>
+                  {lookupResult.subject && <div>Topic: {lookupResult.subject}</div>}
+                  {lookupResult.updatedAt && (
+                    <div>Updated: {new Date(lookupResult.updatedAt).toLocaleString()}</div>
+                  )}
+                </div>
+              )}
             </SurfaceCard>
           </div>
         </div>

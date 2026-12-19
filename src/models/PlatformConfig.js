@@ -120,6 +120,14 @@ const platformConfigSchema = new mongoose.Schema(
         },
       },
     },
+    draftRegionalPricing: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    draftPricingMeta: {
+      updatedAt: { type: Date, default: null },
+      updatedBy: { type: String, default: '' },
+    },
     // Utility usage pricing (Direct Clients)
     usageRates: {
       voicePerMinuteUSD: { type: Number, default: 0.012 },

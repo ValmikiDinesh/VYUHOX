@@ -99,6 +99,11 @@ export default function SuperAdminDashboard({
   const [adminAttachments, setAdminAttachments] = useState([]);
   const [isUploadingAdminFile, setIsUploadingAdminFile] = useState(false);
   const [resolvingTicket, setResolvingTicket] = useState(false);
+  const [publicInquiries, setPublicInquiries] = useState([]);
+  const [loadingInquiries, setLoadingInquiries] = useState(false);
+  const [inquiryFilter, setInquiryFilter] = useState('ALL');
+  const [complianceOverview, setComplianceOverview] = useState(null);
+  const [loadingCompliance, setLoadingCompliance] = useState(false);
 
   // Standalone Credit Injector Modal
   const [injectModalOpen, setInjectModalOpen] = useState(false);
@@ -427,18 +432,38 @@ export default function SuperAdminDashboard({
   const loadTenantsAndTickets = async () => {
     setLoadingTenants(true);
     setLoadingTickets(true);
+    setLoadingInquiries(true);
     try {
-      const [tenantsRes, ticketsRes] = await Promise.all([
+      const [tenantsRes, ticketsRes, inqRes] = await Promise.all([
         api.getTenants(),
         api.getSupportTickets(),
+        api.getAdminInquiries().catch(() => null),
       ]);
       if (tenantsRes?.success) setTenants(tenantsRes.tenants || []);
       if (ticketsRes?.success) setSupportTickets(ticketsRes.tickets || []);
+      if (inqRes?.success) setPublicInquiries(inqRes.inquiries || []);
     } catch (err) {
       console.warn('Error loading tenants/tickets:', err);
     } finally {
       setLoadingTenants(false);
       setLoadingTickets(false);
+      setLoadingInquiries(false);
+    }
+  };
+
+  const handleUpdateInquiryStatus = async (inquiryId, status) => {
+    try {
+      const res = await api.updateAdminInquiry(inquiryId, { status });
+      if (res?.success && res.inquiry) {
+        setPublicInquiries((prev) =>
+          prev.map((item) => (item._id === inquiryId ? res.inquiry : item))
+        );
+        showToast(`Inquiry updated to ${status}`);
+      } else {
+        showToast(res?.message || 'Failed to update inquiry');
+      }
+    } catch {
+      showToast('Error updating inquiry status');
     }
   };
 
@@ -518,13 +543,19 @@ export default function SuperAdminDashboard({
 
   const loadAuditLogs = async () => {
     setLoadingLogs(true);
+    setLoadingCompliance(true);
     try {
-      const res = await api.getAuditLogs({ limit: 100 });
+      const [res, compRes] = await Promise.all([
+        api.getAuditLogs({ limit: 100 }),
+        api.getAdminComplianceOverview().catch(() => null),
+      ]);
       if (res?.success) setAuditLogs(res.logs || []);
+      if (compRes?.success && compRes.overview) setComplianceOverview(compRes.overview);
     } catch (err) {
       console.warn('Error loading audit logs:', err);
     } finally {
       setLoadingLogs(false);
+      setLoadingCompliance(false);
     }
   };
 
@@ -1773,6 +1804,120 @@ export default function SuperAdminDashboard({
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Public Inquiries & Demo Request Triage Queue */}
+          <div className="specular-glass" style={{ padding: '24px 28px', borderRadius: '16px', background: 'var(--vy-bg-elevated)', border: '1px solid var(--vy-border-subtle)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Mail size={18} style={{ color: 'var(--vy-accent-hi)' }} />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
+                    Public Inquiries & Demo Triage ({publicInquiries.length})
+                  </h3>
+                  <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
+                    Non-logged-in inbound contact/demo leads trackable via /contact reference lookup.
+                  </p>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <select
+                  value={inquiryFilter}
+                  onChange={(e) => setInquiryFilter(e.target.value)}
+                  style={{
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-primary)',
+                    borderRadius: '8px',
+                    padding: '6px 10px',
+                    fontSize: '0.76rem',
+                  }}
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="NEW">New</option>
+                  <option value="REVIEWED">Reviewed</option>
+                  <option value="CONVERTED">Converted</option>
+                  <option value="UNSUBSCRIBED">Unsubscribed</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={loadTenantsAndTickets}
+                  disabled={loadingInquiries}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    background: 'var(--vy-bg-subtle)',
+                    border: '1px solid var(--vy-border-subtle)',
+                    color: 'var(--vy-text-secondary)',
+                    fontSize: '0.75rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <RefreshCw size={12} />
+                </button>
+              </div>
+            </div>
+
+            {publicInquiries.filter((i) => inquiryFilter === 'ALL' || i.status === inquiryFilter).length === 0 ? (
+              <div style={{ padding: '20px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
+                No public inquiries match this filter.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {publicInquiries
+                  .filter((i) => inquiryFilter === 'ALL' || i.status === inquiryFilter)
+                  .map((inq) => (
+                    <div
+                      key={inq._id}
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '10px',
+                        background: 'var(--vy-bg-subtle)',
+                        border: '1px solid var(--vy-border-subtle)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-secondary)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <strong style={{ color: 'var(--vy-text-primary)' }}>{inq.fullName}</strong>
+                          <span>({inq.company})</span>
+                          {inq.referenceCode && (
+                            <code style={{ color: 'var(--vy-accent-hi)', fontSize: '0.72rem' }}>{inq.referenceCode}</code>
+                          )}
+                        </div>
+                        <div>
+                          {inq.email} • {inq.primaryInterest} • Team: {inq.teamSize}
+                        </div>
+                        {inq.message && (
+                          <div style={{ marginTop: '4px', color: 'var(--vy-text-tertiary)' }}>{inq.message}</div>
+                        )}
+                      </div>
+                      <select
+                        value={inq.status || 'NEW'}
+                        onChange={(e) => handleUpdateInquiryStatus(inq._id, e.target.value)}
+                        style={{
+                          background: 'var(--vy-bg-elevated)',
+                          border: '1px solid var(--vy-border-accent)',
+                          color: 'var(--vy-text-primary)',
+                          borderRadius: '6px',
+                          padding: '6px 10px',
+                          fontSize: '0.75rem',
+                          fontWeight: '700',
+                        }}
+                      >
+                        <option value="NEW">NEW</option>
+                        <option value="REVIEWED">REVIEWED</option>
+                        <option value="CONVERTED">CONVERTED</option>
+                        <option value="UNSUBSCRIBED">UNSUBSCRIBED</option>
+                      </select>
+                    </div>
+                  ))}
               </div>
             )}
           </div>
@@ -4193,6 +4338,68 @@ export default function SuperAdminDashboard({
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* DPDP / TRAI Compliance & Mobile Distribution Readiness */}
+          <div className="specular-glass" style={{ padding: '24px 28px', borderRadius: '16px', background: 'var(--vy-bg-elevated)', border: '1px solid var(--vy-border-subtle)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <ShieldCheck size={18} style={{ color: 'var(--vy-accent-hi)' }} />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '700', color: 'var(--vy-text-primary)' }}>
+                    Compliance Provenance & Mobile Readiness
+                  </h3>
+                  <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--vy-text-secondary)' }}>
+                    Live DPDP 2023 / TRAI ConsentLedger telemetry, active DNC suppressions, and PWA / App Store readiness.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={loadAuditLogs}
+                disabled={loadingCompliance}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  background: 'var(--vy-bg-subtle)',
+                  border: '1px solid var(--vy-border-subtle)',
+                  color: 'var(--vy-text-secondary)',
+                  fontSize: '0.75rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <RefreshCw size={12} />
+              </button>
+            </div>
+
+            {complianceOverview ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>DPDP / TRAI Consent Ledger</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
+                    Granted: {complianceOverview.grantedCount ?? 0} • Revoked: {complianceOverview.revokedCount ?? 0} • Blocked: {complianceOverview.blockedCount ?? 0}
+                  </div>
+                </div>
+                <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>Global DNC & Suppression</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--vy-text-primary)', fontWeight: '700' }}>
+                    Active DNC Rules: {complianceOverview.activeDncEntries ?? 0} • Ledger Events: {complianceOverview.consentLedgerTotal ?? 0}
+                  </div>
+                </div>
+                <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--vy-bg-subtle)', border: '1px solid var(--vy-border-subtle)' }}>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>PWA & Mobile Store Keys</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-primary)', lineHeight: 1.5 }}>
+                    PWA Shell: <strong>{complianceOverview.mobileDistribution?.pwaWebShell || 'READY'}</strong><br />
+                    Google Play: <strong>{complianceOverview.mobileDistribution?.playStoreSigning || 'SETUP_REQUIRED'}</strong><br />
+                    App Store: <strong>{complianceOverview.mobileDistribution?.appStoreConnect || 'SETUP_REQUIRED'}</strong>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ fontSize: '0.8rem', color: 'var(--vy-text-secondary)' }}>
+                Loading compliance overview...
               </div>
             )}
           </div>

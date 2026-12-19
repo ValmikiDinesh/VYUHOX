@@ -42,17 +42,19 @@ export class SpeedToLeadEngine {
     const lead = await Lead.findOne({ _id: leadId, workspaceId });
     if (!lead) throw new Error('Lead not found in workspace for Speed-to-Lead trigger');
 
-    // Enforce DNC & Calling Window compliance before initiating outbound voice dial
-    const dncCheck = await dncComplianceService.isBlacklisted({
+    // Enforce Sensitive Recipient, DPDP/TRAI Consent & Universal DNC + Calling Window compliance
+    const complianceCheck = await dncComplianceService.evaluateOutboundCompliance({
       workspaceId,
-      phone: lead.phone,
-      email: lead.email,
+      lead,
+      channel: 'VOICE',
+      category: 'UTILITY',
     });
-    if (dncCheck.blacklisted) {
+    if (!complianceCheck.allowed) {
+      const code = complianceCheck.code === 'SENSITIVE_RECIPIENT_BLOCKED' ? 'SENSITIVE_RECIPIENT_BLOCKED' : 'BLOCKED_DNC';
       return {
         success: false,
-        code: 'BLOCKED_DNC',
-        message: `Outbound voice dial blocked: Lead is on DNC Registry (${dncCheck.reason})`,
+        code,
+        message: `Outbound voice dial blocked (${code}): ${complianceCheck.details || complianceCheck.reason}`,
         lead,
       };
     }

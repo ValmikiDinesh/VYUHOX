@@ -102,6 +102,11 @@ export class CreativeDirectorAgent {
 
     // 1. Ingest 100% unified multi-dimensional business context
     const businessContext = await UniversalBusinessContext.getCompleteIntelligence(workspaceId);
+    if (businessContext?.isBrainStale && businessContext?.blockStaleGeneration) {
+      const err = new Error(businessContext.brainStalenessReason || 'BusinessBrain facts are stale and require verification before generating paid campaigns.');
+      err.code = 'STALE_BUSINESS_BRAIN';
+      throw err;
+    }
     const contextPrompt = UniversalBusinessContext.formatIntelligenceForPrompt(businessContext, 'ADS_MANAGER');
 
     const platformSpec = this.PLATFORM_SPECS[platform] || this.PLATFORM_SPECS.META_FEED;

@@ -53,6 +53,17 @@ const publicInquirySchema = new mongoose.Schema(
       enum: ['NEW', 'REVIEWED', 'CONVERTED', 'UNSUBSCRIBED'],
       default: 'NEW',
     },
+    referenceCode: {
+      type: String,
+      trim: true,
+      index: true,
+      default: () => `INQ-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
+    },
+    adminNotes: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     ipAddress: {
       type: String,
       default: '',

@@ -298,6 +298,44 @@ export class UniversalBusinessContext {
       socialPostingPlan: brain?.socialPostingPlan || analysis?.socialPostingPerPlatform || {},
       brandVoiceAndProof: brain?.brandVoiceAndProof || null,
       visualBrandKit: brain?.visualBrandKit || null,
+      ...(() => {
+        const policy = brain?.stalenessPolicy || {};
+        const maxAgeDays = Number(policy.maxAgeDays ?? 90);
+        const minConf = Number(policy.minFactConfidence ?? 0.6);
+        const blockStaleGeneration = Boolean(policy.blockStaleGeneration);
+        const nowMs = Date.now();
+        const rawFacts = Array.isArray(brain?.factLedger) ? brain.factLedger : [];
+        const approvedFacts = [];
+        let blockedFactsCount = 0;
+
+        for (const f of rawFacts) {
+          const verifiedMs = f.verifiedAt ? new Date(f.verifiedAt).getTime() : new Date(brain?.updatedAt || nowMs).getTime();
+          const factMaxMs = Number(f.staleAfterDays ?? maxAgeDays) * 86400000;
+          const isStale = (nowMs - verifiedMs) > factMaxMs;
+          const confOk = Number(f.confidenceScore ?? 0) >= minConf;
+          const approved = f.approvalStatus === 'APPROVED';
+          if (approved && confOk && !isStale) {
+            approvedFacts.push(f);
+          } else {
+            blockedFactsCount += 1;
+          }
+        }
+
+        const refreshedAt = policy.lastRefreshedAt || brain?.founderCalibration?.calibratedAt || brain?.updatedAt || null;
+        const brainAgeDays = refreshedAt ? (nowMs - new Date(refreshedAt).getTime()) / 86400000 : 0;
+        const isBrainStale = Boolean(brain && brainAgeDays > maxAgeDays);
+
+        return {
+          approvedFacts,
+          blockedFactsCount,
+          isBrainStale,
+          blockStaleGeneration,
+          brainStalenessReason: isBrainStale
+            ? `BusinessBrain facts were last verified ${Math.floor(brainAgeDays)} days ago (max threshold: ${maxAgeDays} days). Re-crawl or re-verify facts.`
+            : null,
+          activeGoals: Array.isArray(strategy?.goals) ? strategy.goals.filter((g) => g.status !== 'PAUSED') : [],
+        };
+      })(),
       telemetry: {
         totalLeads: leadsCount,
         recentLeads: recentLeads.map((l) => ({ id: l._id, name: l.name, title: l.title, company: l.company, stage: l.stage })),
@@ -357,6 +395,9 @@ export class UniversalBusinessContext {
 
     const bvp = data.brandVoiceAndProof;
     let bvpBlock = '';
+    if (Array.isArray(data.approvedFacts) && data.approvedFacts.length > 0) {
+      bvpBlock += `\n=== VERIFIED APPROVED FACTS (CONFIDENCE & FRESHNESS CHECKED) ===\n${data.approvedFacts.map((f) => `  * [${f.category} • ${(Number(f.confidenceScore) * 100).toFixed(0)}%] ${f.claim}`).join('\n')}\n`;
+    }
     if (bvp && (bvp.toneStyle || bvp.bannedWords?.length || bvp.proofPoints?.length || bvp.doRules?.length)) {
       bvpBlock = `
 === BRAND VOICE & PROOF LIBRARY ===

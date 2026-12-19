@@ -1089,6 +1089,196 @@ router.get('/employee-roles', authMiddleware, (req, res) => {
   }
 });
 
+// =========================================================================
+// FACT CONFIDENCE, APPROVAL GATES & STALENESS POLICY + DYNAMIC GOALS CRUD
+// =========================================================================
+
+// GET /api/strategy/facts/:workspaceId - Inspect BusinessBrain facts with confidence & staleness status
+router.get('/facts/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const brain = await BusinessBrain.findOne({ workspaceId }).lean();
+    if (!brain) {
+      return res.json({ success: true, facts: [], stalenessPolicy: { maxAgeDays: 90, minFactConfidence: 0.6, blockStaleGeneration: false } });
+    }
+    const policy = brain.stalenessPolicy || { maxAgeDays: 90, minFactConfidence: 0.6, blockStaleGeneration: false };
+    const nowMs = Date.now();
+    const facts = (brain.factLedger || []).map((f) => {
+      const verifiedMs = f.verifiedAt ? new Date(f.verifiedAt).getTime() : new Date(brain.updatedAt || nowMs).getTime();
+      const staleDays = Number(f.staleAfterDays ?? policy.maxAgeDays ?? 90);
+      const isStale = (nowMs - verifiedMs) > staleDays * 86400000;
+      const isEligibleForAi = f.approvalStatus === 'APPROVED' && Number(f.confidenceScore ?? 0) >= Number(policy.minFactConfidence ?? 0.6) && !isStale;
+      return { ...f, isStale, isEligibleForAi };
+    });
+    return res.json({ success: true, facts, stalenessPolicy: policy });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// POST /api/strategy/facts/:workspaceId - Add fact or update BusinessBrain staleness policy
+router.post('/facts/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { claim, category = 'OFFERING', sourceUrl = '', sourceType = 'FOUNDER_VERIFIED', confidenceScore = 0.85, approvalStatus, staleAfterDays = 90, stalenessPolicy } = req.body;
+
+    let brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) {
+      const ws = await Workspace.findById(workspaceId).select('name').lean();
+      brain = new BusinessBrain({ workspaceId, businessName: ws?.name || 'Workspace' });
+    }
+
+    if (stalenessPolicy && typeof stalenessPolicy === 'object') {
+      brain.stalenessPolicy = {
+        ...(brain.stalenessPolicy?.toObject?.() || brain.stalenessPolicy || {}),
+        ...(stalenessPolicy.maxAgeDays !== undefined ? { maxAgeDays: Number(stalenessPolicy.maxAgeDays) } : {}),
+        ...(stalenessPolicy.minFactConfidence !== undefined ? { minFactConfidence: Number(stalenessPolicy.minFactConfidence) } : {}),
+        ...(stalenessPolicy.blockStaleGeneration !== undefined ? { blockStaleGeneration: Boolean(stalenessPolicy.blockStaleGeneration) } : {}),
+        ...(stalenessPolicy.lastRefreshedAt !== undefined ? { lastRefreshedAt: new Date(stalenessPolicy.lastRefreshedAt) } : { lastRefreshedAt: new Date() }),
+      };
+    }
+
+    let addedFact = null;
+    if (claim && String(claim).trim()) {
+      const score = Math.min(1, Math.max(0, Number(confidenceScore) || 0));
+      const minConf = Number(brain.stalenessPolicy?.minFactConfidence ?? 0.6);
+      const resolvedStatus = approvalStatus || (score >= minConf ? 'APPROVED' : 'PENDING_REVIEW');
+      brain.factLedger.push({
+        claim: String(claim).trim(),
+        category,
+        sourceUrl,
+        sourceType,
+        confidenceScore: score,
+        approvalStatus: resolvedStatus,
+        verifiedAt: new Date(),
+        staleAfterDays: Number(staleAfterDays) || 90,
+        approvedBy: resolvedStatus === 'APPROVED' ? (req.user?.email || 'OPERATOR') : '',
+        approvedAt: resolvedStatus === 'APPROVED' ? new Date() : null,
+      });
+      addedFact = brain.factLedger[brain.factLedger.length - 1];
+    }
+
+    await brain.save();
+    return res.status(201).json({ success: true, fact: addedFact, stalenessPolicy: brain.stalenessPolicy });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PATCH /api/strategy/facts/:workspaceId/:factId - Approve, reject, or refresh a BusinessBrain fact
+router.patch('/facts/:workspaceId/:factId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { factId } = req.params;
+    const { approvalStatus, confidenceScore, refreshFreshness = true } = req.body;
+    const brain = await BusinessBrain.findOne({ workspaceId });
+    if (!brain) return res.status(404).json({ success: false, message: 'BusinessBrain not found' });
+
+    const fact = brain.factLedger.id(factId);
+    if (!fact) return res.status(404).json({ success: false, message: 'Fact not found' });
+
+    if (approvalStatus && ['APPROVED', 'PENDING_REVIEW', 'REJECTED'].includes(approvalStatus)) {
+      fact.approvalStatus = approvalStatus;
+      if (approvalStatus === 'APPROVED') {
+        fact.approvedBy = req.user?.email || 'OPERATOR';
+        fact.approvedAt = new Date();
+      }
+    }
+    if (confidenceScore !== undefined) {
+      fact.confidenceScore = Math.min(1, Math.max(0, Number(confidenceScore) || 0));
+    }
+    if (refreshFreshness) {
+      fact.verifiedAt = new Date();
+      if (brain.stalenessPolicy) brain.stalenessPolicy.lastRefreshedAt = new Date();
+    }
+
+    await brain.save();
+    return res.json({ success: true, fact });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/strategy/goals/:workspaceId - Retrieve versioned dynamic goals (auto-discover if missing)
+router.get('/goals/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const strategy = await GtmStrategy.findOne({ workspaceId, status: 'ACTIVE' }).sort({ createdAt: -1 });
+    if (!strategy) {
+      return res.json({ success: true, goals: [], currentGoalVersion: 1, goalVersions: [] });
+    }
+    if ((!strategy.goals || strategy.goals.length === 0) && req.query.discover === 'true') {
+      const ws = await Workspace.findById(workspaceId).select('currency billingRegion industry').lean();
+      const curr = ws?.currency === 'INR' || ws?.billingRegion === 'IN' ? 'INR' : 'USD';
+      strategy.goals = [
+        { title: 'Qualified Monthly Pipeline Leads', metric: 'LEADS', targetValue: 50, currentValue: 0, unit: 'leads', status: 'ACTIVE', source: 'AI_DISCOVERED' },
+        { title: `Attributed Monthly Revenue (${curr})`, metric: 'REVENUE', targetValue: curr === 'INR' ? 500000 : 10000, currentValue: 0, unit: curr, status: 'ACTIVE', source: 'AI_DISCOVERED' },
+        { title: 'Blended Paid ROAS Benchmark', metric: 'ROAS', targetValue: 3.5, currentValue: 0, unit: 'x', status: 'ACTIVE', source: 'AI_DISCOVERED' },
+      ];
+      strategy.goalVersions.push({
+        version: strategy.currentGoalVersion || 1,
+        snapshot: strategy.goals.map((g) => g.toObject()),
+        editedBy: 'AI_GOAL_DISCOVERY',
+        rationale: 'Auto-discovered initial commercial GTM goals from BusinessBrain & regional currency',
+      });
+      await strategy.save();
+    }
+    return res.json({
+      success: true,
+      goals: strategy.goals || [],
+      currentGoalVersion: strategy.currentGoalVersion || 1,
+      goalVersions: strategy.goalVersions || [],
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// PUT /api/strategy/goals/:workspaceId - Edit goals and append immutable version snapshot
+router.put('/goals/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const { goals, rationale = 'Founder goal update' } = req.body;
+    if (!Array.isArray(goals)) {
+      return res.status(400).json({ success: false, message: 'goals array is required' });
+    }
+    const strategy = await GtmStrategy.findOne({ workspaceId, status: 'ACTIVE' }).sort({ createdAt: -1 });
+    if (!strategy) {
+      return res.status(404).json({ success: false, message: 'No active strategy found for workspace' });
+    }
+
+    const nextVersion = (strategy.currentGoalVersion || 1) + 1;
+    strategy.goals = goals.map((g) => ({
+      title: String(g.title || 'GTM Goal').trim(),
+      metric: g.metric || 'LEADS',
+      targetValue: Number(g.targetValue) || 0,
+      currentValue: Number(g.currentValue) || 0,
+      unit: g.unit || 'count',
+      deadline: g.deadline || '',
+      status: ['ACTIVE', 'COMPLETED', 'PAUSED'].includes(g.status) ? g.status : 'ACTIVE',
+      source: 'FOUNDER_EDITED',
+    }));
+    strategy.currentGoalVersion = nextVersion;
+    strategy.goalVersions.push({
+      version: nextVersion,
+      snapshot: strategy.goals.map((g) => (g.toObject ? g.toObject() : g)),
+      editedBy: req.user?.email || 'FOUNDER',
+      rationale,
+      editedAt: new Date(),
+    });
+
+    await strategy.save();
+    return res.json({
+      success: true,
+      goals: strategy.goals,
+      currentGoalVersion: strategy.currentGoalVersion,
+      goalVersions: strategy.goalVersions,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // GET /api/strategy/:workspaceId - Retrieve active GTM strategy & business plan document
 router.get('/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {

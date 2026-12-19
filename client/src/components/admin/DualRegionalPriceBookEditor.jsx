@@ -17,8 +17,11 @@ import { api } from '../../services/api';
 export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
   const [activeRegion, setActiveRegion] = useState('IN'); // 'IN' | 'GLOBAL'
   const [pricingData, setPricingData] = useState(null);
+  const [draftPricing, setDraftPricing] = useState(null);
+  const [draftMeta, setDraftMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [draftBusy, setDraftBusy] = useState(false);
 
   const loadPricing = async () => {
     try {
@@ -26,6 +29,8 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
       const res = await api.getRegionalPricing();
       if (res?.success && res.regionalPricing) {
         setPricingData(res.regionalPricing);
+        setDraftPricing(res.draftRegionalPricing || null);
+        setDraftMeta(res.draftPricingMeta || null);
       }
     } catch {
       showToast('Failed to load Regional Pricing Books', 'error');
@@ -110,6 +115,61 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
       showToast('Error saving regional price books', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveDraft = async () => {
+    try {
+      setDraftBusy(true);
+      const res = await api.saveDraftRegionalPricing({ regionalPricing: pricingData, notes: 'Staged from Super Admin' });
+      if (res?.success) {
+        setDraftPricing(res.draftRegionalPricing || pricingData);
+        setDraftMeta(res.draftPricingMeta || null);
+        showToast('Draft pricing staged (live pricing unchanged until published)', 'success');
+      } else {
+        showToast(res?.message || 'Failed to stage pricing draft', 'error');
+      }
+    } catch {
+      showToast('Error staging pricing draft', 'error');
+    } finally {
+      setDraftBusy(false);
+    }
+  };
+
+  const handlePublishDraft = async () => {
+    try {
+      setDraftBusy(true);
+      const res = await api.publishDraftRegionalPricing();
+      if (res?.success) {
+        if (res.regionalPricing) setPricingData(res.regionalPricing);
+        setDraftPricing(null);
+        setDraftMeta(null);
+        showToast('Staged draft published live across Public & Client pricing!', 'success');
+      } else {
+        showToast(res?.message || 'Failed to publish pricing draft', 'error');
+      }
+    } catch {
+      showToast('Error publishing pricing draft', 'error');
+    } finally {
+      setDraftBusy(false);
+    }
+  };
+
+  const handleDiscardDraft = async () => {
+    try {
+      setDraftBusy(true);
+      const res = await api.discardDraftRegionalPricing();
+      if (res?.success) {
+        setDraftPricing(null);
+        setDraftMeta(null);
+        showToast('Staged pricing draft discarded', 'success');
+      } else {
+        showToast(res?.message || 'Failed to discard draft', 'error');
+      }
+    } catch {
+      showToast('Error discarding draft', 'error');
+    } finally {
+      setDraftBusy(false);
     }
   };
 
@@ -233,6 +293,28 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
 
           <button
             type="button"
+            onClick={handleSaveDraft}
+            disabled={draftBusy || saving}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 14px',
+              borderRadius: '8px',
+              background: 'var(--vy-bg-elevated)',
+              border: '1px solid var(--vy-border-accent)',
+              color: 'var(--vy-accent-hi)',
+              fontSize: '0.8rem',
+              fontWeight: '700',
+              cursor: draftBusy ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <Layers size={14} />
+            {draftBusy ? 'Staging...' : 'Save Draft'}
+          </button>
+
+          <button
+            type="button"
             onClick={handleSave}
             disabled={saving}
             style={{
@@ -254,6 +336,84 @@ export default function DualRegionalPriceBookEditor({ showToast = () => {} }) {
           </button>
         </div>
       </div>
+
+      {draftPricing && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '12px',
+            flexWrap: 'wrap',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            background: 'var(--vy-accent-soft)',
+            border: '1px solid var(--vy-border-accent)',
+          }}
+        >
+          <div style={{ fontSize: '0.78rem', color: 'var(--vy-text-primary)' }}>
+            <strong>Staged Price Book Draft Ready</strong>
+            {draftMeta?.updatedAt && (
+              <span style={{ color: 'var(--vy-text-secondary)', marginLeft: '8px' }}>
+                Updated {new Date(draftMeta.updatedAt).toLocaleString()}
+              </span>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setPricingData(draftPricing)}
+              disabled={draftBusy}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '6px',
+                background: 'var(--vy-bg-elevated)',
+                border: '1px solid var(--vy-border-subtle)',
+                color: 'var(--vy-text-primary)',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+              }}
+            >
+              Load Draft Into Editor
+            </button>
+            <button
+              type="button"
+              onClick={handlePublishDraft}
+              disabled={draftBusy}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '6px',
+                background: 'var(--vy-accent-primary)',
+                border: 'none',
+                color: 'var(--vy-accent-fg)',
+                fontSize: '0.75rem',
+                fontWeight: '700',
+                cursor: 'pointer',
+              }}
+            >
+              Publish Draft Live
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscardDraft}
+              disabled={draftBusy}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '6px',
+                background: 'rgba(239,68,68,0.12)',
+                border: '1px solid rgba(239,68,68,0.3)',
+                color: '#F87171',
+                fontSize: '0.75rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+              }}
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* India GST Notice / Switch */}
       {activeRegion === 'IN' && (

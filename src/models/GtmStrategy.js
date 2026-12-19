@@ -98,6 +98,40 @@ const gtmStrategySchema = new mongoose.Schema(
       },
       visitorBookingsCount: { type: Number, default: 0 },
     },
+    // Dynamic Goal Discovery, Editing & Immutable Versioning
+    goals: [
+      {
+        title: { type: String, required: true, trim: true },
+        metric: { type: String, default: 'LEADS' },
+        targetValue: { type: Number, default: 0 },
+        currentValue: { type: Number, default: 0 },
+        unit: { type: String, default: 'count' },
+        deadline: { type: String, default: '' },
+        status: {
+          type: String,
+          enum: ['ACTIVE', 'COMPLETED', 'PAUSED'],
+          default: 'ACTIVE',
+        },
+        source: {
+          type: String,
+          enum: ['AI_DISCOVERED', 'FOUNDER_EDITED'],
+          default: 'AI_DISCOVERED',
+        },
+      },
+    ],
+    currentGoalVersion: {
+      type: Number,
+      default: 1,
+    },
+    goalVersions: [
+      {
+        version: { type: Number, required: true },
+        snapshot: { type: mongoose.Schema.Types.Mixed, default: [] },
+        editedBy: { type: String, default: 'FOUNDER' },
+        rationale: { type: String, default: '' },
+        editedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

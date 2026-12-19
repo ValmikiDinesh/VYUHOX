@@ -9,6 +9,7 @@ import { resolveGeoIntent } from '../middleware/geoPersonalization.js';
 import { PlatformConfig } from '../models/PlatformConfig.js';
 import { PricingPlan } from '../models/PricingPlan.js';
 import { PublicInquiry } from '../models/PublicInquiry.js';
+import { SupportTicket } from '../models/SupportTicket.js';
 import { Quote } from '../models/Quote.js';
 import { Workspace } from '../models/Workspace.js';
 import { SeoAuditReport } from '../models/SeoAuditReport.js';
@@ -455,6 +456,7 @@ router.post('/contact', rateLimitIp, async (req, res) => {
     return res.status(201).json({
       success: true,
       inquiryId: inquiry._id,
+      referenceCode: inquiry.referenceCode,
       message: 'Executive inquiry received and logged. Our enterprise architecture team will respond shortly.',
     });
   } catch (error) {
@@ -572,6 +574,75 @@ router.get('/llms/:slug', async (req, res) => {
     return res.status(200).type('text/markdown; charset=utf-8').send(content);
   } catch (error) {
     return res.status(500).type('text/plain').send(`# Error\n${error.message}`);
+  }
+});
+
+/**
+ * GET /api/public/support-ticket
+ * Non-user / logged-out safe status lookup requiring BOTH reference/ticketNumber AND matching email.
+ */
+router.get('/support-ticket', rateLimitIp, async (req, res) => {
+  try {
+    const rawRef = String(req.query.reference || req.query.ticketNumber || '').trim();
+    const rawEmail = String(req.query.email || '').trim().toLowerCase();
+
+    if (!rawRef || !rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Both ticket/inquiry reference code and matching email address are required.',
+      });
+    }
+
+    const ticket = await SupportTicket.findOne({
+      ticketNumber: rawRef,
+      userEmail: rawEmail,
+    })
+      .select('ticketNumber subject status priority resolutionNotes createdAt updatedAt')
+      .lean();
+
+    if (ticket) {
+      return res.json({
+        success: true,
+        kind: 'SUPPORT_TICKET',
+        record: {
+          referenceCode: ticket.ticketNumber,
+          subject: ticket.subject,
+          status: ticket.status,
+          priority: ticket.priority,
+          resolutionSummary: ticket.resolutionNotes || '',
+          createdAt: ticket.createdAt,
+          updatedAt: ticket.updatedAt,
+        },
+      });
+    }
+
+    const inquiry = await PublicInquiry.findOne({
+      referenceCode: rawRef,
+      email: rawEmail,
+    })
+      .select('referenceCode inquiryType primaryInterest company status createdAt updatedAt')
+      .lean();
+
+    if (inquiry) {
+      return res.json({
+        success: true,
+        kind: 'PUBLIC_INQUIRY',
+        record: {
+          referenceCode: inquiry.referenceCode,
+          subject: `${inquiry.inquiryType} • ${inquiry.primaryInterest || inquiry.company || 'Inquiry'}`,
+          status: inquiry.status,
+          createdAt: inquiry.createdAt,
+          updatedAt: inquiry.updatedAt,
+        },
+      });
+    }
+
+    return res.status(404).json({
+      success: false,
+      message: 'No matching ticket or inquiry found for that reference and email.',
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 

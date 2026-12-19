@@ -1,0 +1,25 @@
+{
+  "name": "VYUHOX — Autonomous AI Revenue OS",
+  "short_name": "VYUHOX",
+  "description": "Autonomous AI Co-Founder, GTM Strategy, Revenue Playbooks, and Paid Growth OS.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070B0E",
+  "theme_color": "#18B77E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192' fill='none'><rect width='192' height='192' rx='40' fill='%23070B0E'/><path d='M96 24L162 96L96 168L30 96L96 24Z' stroke='%2318B77E' stroke-width='12'/><path d='M96 57L129 96L96 135L63 96L96 57Z' fill='%2318B77E' fill-opacity='0.28' stroke='%233FE0A6' stroke-width='9'/><circle cx='96' cy='96' r='14' fill='%23F2F7F5'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='none'><rect width='512' height='512' rx='96' fill='%23070B0E'/><path d='M256 64L432 256L256 448L80 256L256 64Z' stroke='%2318B77E' stroke-width='30'/><path d='M256 152L344 256L256 360L168 256L256 152Z' fill='%2318B77E' fill-opacity='0.28' stroke='%233FE0A6' stroke-width='22'/><circle cx='256' cy='256' r='36' fill='%23F2F7F5'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

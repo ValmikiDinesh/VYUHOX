@@ -250,7 +250,7 @@ class CalendarService {
         const lead = await Lead.findOne({ _id: leadId, workspaceId });
         if (lead) {
           lead.stage = 'Demo_Booked';
-          lead.score = (lead.score || 0) + 25;
+          lead.score = Math.min(100, (lead.score || 0) + 25);
           lead.lastContactedAt = new Date();
           await lead.save();
         } else {

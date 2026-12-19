@@ -8,6 +8,7 @@
 
 import { DripSequence } from '../models/DripSequence.js';
 import { Lead } from '../models/Lead.js';
+import { Quote } from '../models/Quote.js';
 import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
 import { RevenuePlaybookConfig } from '../models/RevenuePlaybookConfig.js';
@@ -35,12 +36,20 @@ export async function processActiveDripSequences(io = null, { now = new Date() }
         const lead = await Lead.findOne({ _id: leadId, workspaceId: seq.workspaceId });
         if (!lead) continue;
 
-        const dnc = await dncComplianceService.isBlacklisted({
+        const compliance = await dncComplianceService.evaluateOutboundCompliance({
           workspaceId: seq.workspaceId,
-          phone: lead.phone,
-          email: lead.email,
+          lead,
+          channel: seq.channel || 'EMAIL',
+          category: seq.category || 'UTILITY',
         });
-        if (dnc.blacklisted || lead.optedOut || lead.dncStatus === 'DNC_BLOCKED') {
+        if (!compliance.allowed) {
+          continue;
+        }
+
+        // Quote-Paid Invariant: Never send drip follow-up if lead has an already PAID quote on this workspace
+        const paidQuote = await Quote.findOne({ workspaceId: seq.workspaceId, leadId: lead._id, status: 'PAID' }).select('_id').lean();
+        if (paidQuote) {
+          await DripSequence.updateOne({ _id: seq._id }, { $pull: { activeLeadIds: lead._id } }).catch(() => {});
           continue;
         }
 

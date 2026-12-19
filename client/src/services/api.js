@@ -2257,6 +2257,50 @@ export const api = {
       body: JSON.stringify(payload || {}),
     });
   },
+  lookupPublicSupportTicket: async (reference, email) => {
+    const q = new URLSearchParams({
+      reference: String(reference || '').trim(),
+      email: String(email || '').trim(),
+    }).toString();
+    return safeFetchJson(`${API_BASE}/public/support-ticket?${q}`);
+  },
+  saveDraftRegionalPricing: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/regional-pricing/draft`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  publishDraftRegionalPricing: async () => {
+    return safeFetchJson(`${API_BASE}/admin/regional-pricing/publish`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+    });
+  },
+  discardDraftRegionalPricing: async () => {
+    return safeFetchJson(`${API_BASE}/admin/regional-pricing/draft`, {
+      method: 'DELETE',
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminInquiries: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/inquiries${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  updateAdminInquiry: async (inquiryId, payload) => {
+    return safeFetchJson(`${API_BASE}/admin/inquiries/${encodeURIComponent(inquiryId)}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getAdminComplianceOverview: async () => {
+    return safeFetchJson(`${API_BASE}/admin/compliance-overview`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
 };
 
 export const getAdminMediaConfig = () => api.getAdminMediaConfig();
