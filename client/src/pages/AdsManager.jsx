@@ -168,6 +168,7 @@ export default function AdsManager({
   const [aiDirectorCustomGoal, setAiDirectorCustomGoal] = useState('');
   const [aiDirectorNumVariations, setAiDirectorNumVariations] = useState(3);
   const [aiDirectorPreferredVisualProvider, setAiDirectorPreferredVisualProvider] = useState('AUTO_ROTATE');
+  const [aiDirectorDraftSocialPosts, setAiDirectorDraftSocialPosts] = useState(true);
   const [aiDirectorLoading, setAiDirectorLoading] = useState(false);
   const [aiDirectorStepIndex, setAiDirectorStepIndex] = useState(0);
   const [aiDirectorResult, setAiDirectorResult] = useState(null);
@@ -385,6 +386,7 @@ export default function AdsManager({
         objective: formObjective,
         productFocus: activeWorkspace.industry || 'Core Enterprise Offering',
         numVariations: 1,
+        alsoDraftSocialPosts: false,
       });
 
       if (res.success && res.creatives?.[0]) {
@@ -431,10 +433,11 @@ export default function AdsManager({
         workspaceId: activeWorkspace._id,
         platform: aiDirectorPlatform,
         objective: aiDirectorObjective,
-        productFocus: aiDirectorProductFocus || activeWorkspace.name,
+        productFocus: aiDirectorProductFocus || activeWorkspace.industry || activeWorkspace.name,
         customGoal: aiDirectorCustomGoal,
         numVariations: aiDirectorNumVariations,
         preferredVisualProvider: aiDirectorPreferredVisualProvider === 'AUTO_ROTATE' ? null : aiDirectorPreferredVisualProvider,
+        alsoDraftSocialPosts: aiDirectorDraftSocialPosts,
       });
 
       clearTimeout(stepTimer1);
@@ -443,7 +446,8 @@ export default function AdsManager({
       if (res.success) {
         setAiDirectorResult(res);
         setSelectedCreativeIdsToApprove((res.creatives || []).map((c) => c._id));
-        showToast(`🎯 Strategic campaign drafted with ${res.creatives?.length || 0} variations! Review and approve before launch.`);
+        const socialMsg = res.socialPosts?.length ? ` + ${res.socialPosts.length} organic social post drafts` : '';
+        showToast(`🎯 Drafted ${res.creatives?.length || 0} ad creatives${socialMsg} from BusinessBrain! Review & approve before launch.`);
         await loadAdsData();
       } else {
         showToast(res.message || 'Strategic generation encountered an issue', true);
@@ -850,8 +854,8 @@ export default function AdsManager({
               style={{
                 padding: '9px 18px',
                 borderRadius: '9px',
-                background: 'var(--vy-cta-gradient)', color: 'var(--vy-on-accent)',
-                border: 'none',
+                background: 'var(--vy-bg-elevated)',
+                border: '1px solid var(--vy-border-strong)',
                 color: 'var(--vy-text-primary)',
                 fontSize: '0.8rem',
                 fontWeight: '800',
@@ -859,11 +863,11 @@ export default function AdsManager({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: '0 4px 18px var(--vy-border-accent)',
                 letterSpacing: '0.01em',
               }}
+              title="Open step-by-step campaign builder with BusinessBrain AI pre-fill"
             >
-              <Plus size={15} /> Launch AI Campaign
+              <Plus size={15} /> Custom Campaign Wizard
             </button>
           </div>
         </div>
@@ -3811,6 +3815,15 @@ export default function AdsManager({
                     <option value={4}>4 Distinct Strategic Variations</option>
                     <option value={5}>5 Maximum Multi-Angle Variations</option>
                   </select>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '0.72rem', color: 'var(--vy-text-secondary)', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={aiDirectorDraftSocialPosts}
+                      onChange={(e) => setAiDirectorDraftSocialPosts(e.target.checked)}
+                      style={{ accentColor: '#10B981' }}
+                    />
+                    Also draft matching Organic Social Posts (Creative Studio)
+                  </label>
                 </div>
 
                 <div>

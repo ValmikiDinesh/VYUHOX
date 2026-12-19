@@ -156,6 +156,7 @@ export class SanjayaVoiceCommander {
       commandText: explicitCommandText,
       command,
       directive,
+      rawText: explicitRawText,
       workspaceId,
       threadId = null,
       sessionId = null,
@@ -165,7 +166,7 @@ export class SanjayaVoiceCommander {
       idempotencyKey = null,
     } = opts;
 
-    const rawText = (explicitCommandText || command || directive || '').trim();
+    const rawText = (explicitCommandText || command || directive || explicitRawText || '').trim();
     const targetActionId = actionId || customParams?.actionId || customParams?.stagedActionId;
     const requestedThreadId = threadId || sessionId || customParams?.threadId || customParams?.sessionId || 'active';
 
@@ -225,6 +226,7 @@ export class SanjayaVoiceCommander {
       commandText: explicitCommandText,
       command,
       directive,
+      rawText: explicitRawText,
       workspaceId,
       userName: explicitUserName,
       user,
@@ -239,7 +241,7 @@ export class SanjayaVoiceCommander {
       uiContext = null,
     } = opts;
     const effectiveThreadParam = threadId || sessionId || customParams?.threadId || customParams?.sessionId || null;
-    const commandText = explicitCommandText || command || directive || '';
+    const commandText = explicitCommandText || command || directive || explicitRawText || '';
     const userName = explicitUserName || user?.name || 'Founder';
     const userId = explicitUserId || user?._id || null;
     const rawText = (commandText || '').trim();
@@ -1133,6 +1135,7 @@ CO-FOUNDER CONVERSATION & INTELLIGENCE PRINCIPLES:
 3. Contextual Dialogue & Turn Memory: If the founder asks a follow-up (e.g., "I didn't understand, explain clearly", "tell me more", "how so?"), immediately unpack and simplify the PRECEDING turn using clear, concrete real-world examples from ${companyName}'s actual domain—never dump an unrelated 6-agent list.
 4. Creative Brainstorming: When the founder wants creative ideas (e.g. LinkedIn posts, video reels, song vibes, hook angles, cultural hooks), brainstorm warmly and enthusiastically with genuine taste and specific actionable suggestions.
 5. Socratic Partnership: End with a thoughtful, collaborative question or clear next step that moves the business forward.
+6. Honesty & Anti-Roleplay Gate: NEVER claim that you or another agent ("Ethan/Sarah/Maya/Marcus/Chloe") have ALREADY paused campaigns, scripted/created posts, scraped leads, or modified records during an advisory-only reply unless reporting verified database telemetry. If tasks need execution, distinguish clearly between already-saved database facts vs. executable actions (and put executable commands into recommendedActions so the founder can run them with 1 click or say "do it yourself").
 ${isVoiceFirst ? `\nVOICE-FIRST MODE ACTIVATED: Keep spoken explanation concise, spoken-style, and matching spokenText.` : ''}
 
 STRICT LANGUAGE & REGISTER REQUIREMENT:
@@ -1381,7 +1384,7 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
   - "CREATE_SOCIAL_POST" (user asks Ethan / AI CMO to write or draft social posts on LinkedIn, Twitter, Instagram, Facebook)
   - "CREATE_AD_CAMPAIGN" (user asks Ethan / Marcus to create or draft Meta/Google ad campaigns with a daily budget)
   - "AUDIT_AND_QUALIFY_LEADS" (user asks Sarah / AI SDR to score, qualify, or audit the lead database)
-  - "EXECUTE_GROWTH_PLAN" (user asks Alexander Vance / AI CEO to execute growth plan or multi-agent GTM playbook)
+  - "EXECUTE_GROWTH_PLAN" (user asks Alexander / Sanjaya / agents to execute growth plan, complete pending workspace tasks, finish setup, automate execution, or says "do it yourself", "finish what is missing", "complete this account", "it's your work, do it")
   - "GOVERNANCE_CONTROL" (user wants to change autonomy level e.g. Level 1 to 5, or adjust agent permissions)
   - "LEAD_DISCOVERY" (EXPLICIT imperative action command ONLY: user explicitly commands to find/scrape leads now)
   - "VOICE_CALL" (EXPLICIT command ONLY: user explicitly instructs Maya to dial/call a prospect now)
@@ -1704,12 +1707,12 @@ Analyze the user's spoken or typed voice command and return a clean JSON object 
     };
   }
 
-  // 6. Execute Growth Plan (Alexander Vance • AI CEO)
-  if (/execute.*growth|growth\s+playbook|growth\s+plan|deploy.*gtm|run.*playbook/i.test(lower)) {
+  // 6. Execute Growth Plan / Complete Pending Workspace Tasks
+  if (/execute.*growth|growth\s+playbook|growth\s+plan|deploy.*gtm|run.*playbook|complete.*pending|finish.*pending|do\s+it\s+yourself|it'?s\s+your\s+work|complete.*tasks?|finish.*setup/i.test(lower)) {
     return {
       intent: 'EXECUTE_GROWTH_PLAN',
       parameters: {},
-      confidence: 0.93,
+      confidence: 0.94,
     };
   }
 
@@ -2809,44 +2812,159 @@ Maya has synthesized an ultra-low latency sales script and objection handling fr
     }
 
     case 'EXECUTE_GROWTH_PLAN': {
+      const completedSteps = [];
+      const warnings = [];
+      let draftedCampaignId = null;
+      let draftedSocialCount = 0;
+      let draftedCreativesCount = 0;
+      let pausedUnfundedAds = 0;
+      let seoAuditedScore = null;
+
+      try {
+        const [{ SeoAuditReport }, { CreativeDirectorAgent }, { AutonomousPlaybookEngine }] = await Promise.all([
+          import('../../models/SeoAuditReport.js'),
+          import('../ads/CreativeDirectorAgent.js'),
+          import('../playbooks/AutonomousPlaybookEngine.js'),
+        ]);
+
+        const [walletDoc, activeAdsCount, draftAdsCount, socialCount, seoCount, leadCount] = await Promise.all([
+          Wallet.findOne({ workspaceId: effectiveWsId }).select('balanceUSD').lean(),
+          AdCampaign.countDocuments({ workspaceId: effectiveWsId, status: 'ACTIVE' }),
+          AdCampaign.countDocuments({ workspaceId: effectiveWsId, status: 'DRAFT' }),
+          SocialPost.countDocuments({ workspaceId: effectiveWsId }),
+          SeoAuditReport.countDocuments({ workspaceId: effectiveWsId }),
+          Lead.countDocuments({ workspaceId: effectiveWsId }),
+        ]);
+
+        const walletUSD = Number(walletDoc?.balanceUSD ?? 0);
+
+        // 1. Protect zero-balance wallets from blind active paid burn
+        if (walletUSD <= 0 && activeAdsCount > 0) {
+          const pauseRes = await AdCampaign.updateMany(
+            { workspaceId: effectiveWsId, status: 'ACTIVE' },
+            { $set: { status: 'PAUSED' } }
+          );
+          pausedUnfundedAds = pauseRes.modifiedCount || activeAdsCount;
+          if (pausedUnfundedAds > 0) {
+            completedSteps.push(`Paused ${pausedUnfundedAds} unfunded active ad campaign(s) to protect ₹0/$0 balance`);
+          }
+        }
+
+        // 2. Initialize Playbook config if missing (zero cost)
+        try {
+          await AutonomousPlaybookEngine.getOrCreateConfig(effectiveWsId);
+          completedSteps.push('Verified & armed Autonomous Revenue Playbooks configuration');
+        } catch (pbErr) {
+          warnings.push(`Playbook setup skipped: ${pbErr.message}`);
+        }
+
+        // 3. Stage BusinessBrain-grounded Ad Campaign + Creatives + Companion Social Posts (DRAFT, $0 spend)
+        if (draftAdsCount === 0 || socialCount < 2) {
+          try {
+            const drafted = await CreativeDirectorAgent.planAndDraftCampaign({
+              workspaceId: effectiveWsId,
+              platform: 'META_FEED',
+              objective: 'LEAD_GENERATION',
+              numVariations: 2,
+              alsoDraftSocialPosts: socialCount < 2,
+            });
+            draftedCampaignId = drafted?.campaign?._id?.toString() || null;
+            draftedCreativesCount = drafted?.creatives?.length || 0;
+            draftedSocialCount = drafted?.socialPosts?.length || 0;
+            if (draftedCreativesCount > 0) {
+              completedSteps.push(`Drafted AI ad campaign "${drafted.campaign?.campaignName}" with ${draftedCreativesCount} BusinessBrain creatives (DRAFT, zero ad spend)`);
+            }
+            if (draftedSocialCount > 0) {
+              completedSteps.push(`Created ${draftedSocialCount} organic social post draft(s) in Creative Studio`);
+            }
+          } catch (cdErr) {
+            warnings.push(`AI Creative drafting note: ${cdErr.message}`);
+          }
+        }
+
+        // 4. Run Baseline Technical SEO/AEO Audit if missing and workspace has businessUrl
+        if (seoCount === 0 && ws?.businessUrl && /^https?:\/\//i.test(ws.businessUrl)) {
+          try {
+            const { LiveSeoCrawlerService } = await import('../seo/LiveSeoCrawlerService.js');
+            const crawlResult = await LiveSeoCrawlerService.crawlWebsite(ws.businessUrl);
+            if (crawlResult?.technicalScore !== undefined) {
+              const savedAudit = await SeoAuditReport.create({
+                workspaceId: effectiveWsId,
+                url: crawlResult.url || ws.businessUrl,
+                crawledAt: crawlResult.crawledAt || new Date(),
+                technicalScore: crawlResult.technicalScore,
+                technicalMetrics: crawlResult.technicalMetrics,
+                technicalIssues: crawlResult.technicalIssues,
+              });
+              seoAuditedScore = savedAudit.technicalScore;
+              completedSteps.push(`Completed baseline Technical SEO & AEO Audit (score: ${seoAuditedScore}/100)`);
+            }
+          } catch (seoErr) {
+            warnings.push(`SEO audit skipped: ${seoErr.message}`);
+          }
+        }
+
+        if (leadCount === 0) {
+          warnings.push(
+            walletUSD <= 0
+              ? 'CRM has 0 leads: top up compute wallet to run automated lead discovery or import CSV leads manually at zero cost.'
+              : 'CRM has 0 leads: click "Scrape 25 Target Leads" to populate pipeline.'
+          );
+        }
+      } catch (execErr) {
+        console.warn('[EXECUTE_GROWTH_PLAN Warning]:', execErr.message);
+        warnings.push(execErr.message);
+      }
+
       await AgentActivityLog.create({
         workspaceId: effectiveWsId,
         agentRole: 'CEO',
-        actionTitle: 'Multi-Agent GTM Growth Plan Dispatched',
-        description: 'Alexander Vance coordinated Ethan (CMO), Sarah (SDR), Maya (Telephony), and Marcus (CFO) for autonomous market expansion.',
+        actionTitle: 'Autonomous Pending Tasks Executed',
+        description: completedSteps.length > 0 ? completedSteps.join(' | ') : 'Audited workspace backlog and verified configuration.',
         category: 'EXECUTIVE_STRATEGY',
-        status: 'COMPLETED',
+        status: completedSteps.length > 0 ? 'COMPLETED' : 'FLAGGED',
       }).catch(err => console.warn('[AgentActivityLog Warning]:', err.message));
+
+      const targetTab = draftedCampaignId ? 'ads' : (draftedSocialCount > 0 ? 'social' : 'dashboard');
+      const executedSummary = completedSteps.length > 0
+        ? `Executed ${completedSteps.length} real workspace task(s):\n• ${completedSteps.join('\n• ')}${warnings.length > 0 ? `\n\nPending owner action:\n• ${warnings.join('\n• ')}` : ''}`
+        : `Account audit complete — no zero-budget backlog items left to stage automatically.${warnings.length > 0 ? `\n\nRequires your input:\n• ${warnings.join('\n• ')}` : ''}`;
 
       const executedTask = {
         taskType: 'EXECUTE_GROWTH_PLAN',
-        status: 'COMPLETED',
+        status: completedSteps.length > 0 ? 'COMPLETED' : 'FLAGGED',
         agentName: 'Alexander Vance',
         agentRole: 'AI Chief Executive Officer',
-        title: 'Full Autonomous GTM Playbook',
-        summary: `Coordinated Ethan (CMO), Sarah (SDR), Maya (Voice), and Marcus (CFO).`,
-        artifactId: effectiveWsId.toString(),
+        title: `Completed ${completedSteps.length} Workspace Task(s)`,
+        summary: completedSteps[0] || 'Workspace backlog audited',
+        artifactId: draftedCampaignId || effectiveWsId.toString(),
         metrics: {
-          activeAgents: 6,
-          orchestrationStatus: 'ACTIVE',
-          revenuePacing: 'ACCELERATING',
+          completedSteps: completedSteps.length,
+          pausedUnfundedAds,
+          draftedCreativesCount,
+          draftedSocialCount,
+          seoAuditedScore,
         },
-        targetTab: 'evolution',
+        targetTab,
       };
 
       return {
-        actionTaken: 'Alexander Vance dispatched autonomous growth playbook across all 6 agents.',
-        speechResponse: `${userName}, Alexander Vance has initiated the full GTM playbook. Ethan is prepping ad creatives, Sarah is sourcing high-intent accounts, Maya is warming telephony lines, and Marcus has locked unit economics.`,
-        spokenText: 'Alexander Vance has initiated the full autonomous GTM playbook across all 6 specialist agents.',
+        actionTaken: completedSteps.length > 0
+          ? `Executed ${completedSteps.length} pending workspace tasks in MongoDB.`
+          : 'Completed real account backlog audit.',
+        speechResponse: executedSummary,
+        spokenText: completedSteps.length > 0
+          ? `Done. I completed ${completedSteps.length} pending setup tasks directly in your workspace, including ${draftedCreativesCount} ad creatives and ${draftedSocialCount} social post drafts ready for review.`
+          : 'I audited your workspace backlog. Everything safe to run at zero cost is ready; only wallet-funded actions await your confirmation.',
         recommendedActions: [
+          ...(draftedCampaignId ? [{ label: '📢 Review Drafted Ads', command: 'Open ads tab' }] : []),
+          ...(draftedSocialCount > 0 ? [{ label: '🎨 Open Creative Studio', command: 'Open social tab' }] : []),
           { label: '🎯 Scrape 25 Target Leads', command: 'Scrape 25 leads for our target market' },
-          { label: '🚀 Launch Meta Ad', command: 'Create an ad campaign on Meta' },
-          { label: '🎙️ Maya Voice Script', command: 'Prepare a voice script for Maya' },
-          { label: '📊 Audit Account Blind Spots', command: 'Track my ads and CRM and tell me what we are missing' },
+          { label: '💰 Check Wallet & Runway', command: 'Check my wallet balance and stats' },
         ],
-        targetTab: 'evolution',
+        targetTab,
         executedTask,
-        details: { activeAgents: 6, status: 'DISPATCHED' },
+        details: { completedSteps, warnings, draftedCampaignId, draftedCreativesCount, draftedSocialCount, pausedUnfundedAds, seoAuditedScore },
       };
     }
 

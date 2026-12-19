@@ -61,7 +61,14 @@ router.post(
       }
 
       if (!req.file || !req.file.buffer) {
-        return res.status(400).json({ success: false, message: 'Audio file is required.' });
+        return res.status(400).json({ success: false, code: 'AUDIO_MISSING', message: 'Audio file is required.' });
+      }
+      if (req.file.buffer.length < 1024) {
+        return res.status(400).json({
+          success: false,
+          code: 'AUDIO_TOO_SHORT',
+          message: 'Recorded audio was empty or too short. Please tap the orb and speak clearly.',
+        });
       }
 
       const mimeType = req.file.mimetype || 'audio/webm';
@@ -84,7 +91,8 @@ router.post(
       });
     } catch (error) {
       console.error('[POST /api/sanjaya/transcribe-audio Error]:', error);
-      return res.status(500).json({ success: false, message: error.message });
+      const status = error?.code === 'INVALID_AUDIO_DATA' ? 400 : 500;
+      return res.status(status).json({ success: false, code: error?.code || 'STT_ERROR', message: error.message });
     }
   }
 );

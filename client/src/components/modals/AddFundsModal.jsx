@@ -172,12 +172,18 @@ export default function AddFundsModal({
               Active Wallet Balance
             </span>
             <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.2rem', fontWeight: '800', color: '#10B981' }}>
-              ${currentBalance?.toFixed(2) || '0.00'} USD
-              {exchangeRate ? (
-                <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-tertiary)', fontWeight: '500', marginLeft: '6px' }}>
-                  (~₹{((currentBalance || 0) * exchangeRate).toLocaleString('en-IN', { maximumFractionDigits: 0 })})
-                </span>
-              ) : null}
+              {isINR ? (
+                <>
+                  ₹{Math.round((currentBalance || 0) * (exchangeRate || 85)).toLocaleString('en-IN')} INR
+                  <span style={{ fontSize: '0.8rem', color: 'var(--vy-text-tertiary)', fontWeight: '500', marginLeft: '6px' }}>
+                    (${Number(currentBalance || 0).toFixed(2)} USD)
+                  </span>
+                </>
+              ) : (
+                <>
+                  ${Number(currentBalance || 0).toFixed(2)} USD
+                </>
+              )}
             </div>
           </div>
           <span className="badge badge-emerald" style={{ fontSize: '0.7rem' }}>

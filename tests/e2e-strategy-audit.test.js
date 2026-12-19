@@ -42,11 +42,23 @@ import billingRoutes from '../src/routes/billingRoutes.js';
 import adminMediaRoutes from '../src/routes/adminMediaRoutes.js';
 import supportRoutes from '../src/routes/supportRoutes.js';
 import seoToolsRoutes from '../src/routes/seoToolsRoutes.js';
+import sanjayaRoutes from '../src/routes/sanjayaRoutes.js';
 
 import { LlmGatewayService } from '../src/services/ai/LlmGatewayService.js';
 import { LlmConfigService } from '../src/services/ai/LlmConfigService.js';
 import { AiCfoService } from '../src/services/finops/AiCfoService.js';
 import { AdSelfHealingService } from '../src/services/ads/AdSelfHealingService.js';
+import { CreativeDirectorAgent } from '../src/services/ads/CreativeDirectorAgent.js';
+import { SanjayaVoiceCommander } from '../src/services/ai/SanjayaVoiceCommander.js';
+import { AutonomyGovernanceService } from '../src/services/governance/AutonomyGovernanceService.js';
+import { AdCampaign } from '../src/models/AdCampaign.js';
+import { AdCreative } from '../src/models/AdCreative.js';
+import { SocialPost } from '../src/models/SocialPost.js';
+import { SanjayaSession } from '../src/models/SanjayaSession.js';
+import { SanjayaTurn } from '../src/models/SanjayaTurn.js';
+import { AgentActivityLog } from '../src/models/AgentActivityLog.js';
+import { RevenuePlaybookConfig } from '../src/models/RevenuePlaybookConfig.js';
+import { WorkspaceAsset } from '../src/models/WorkspaceAsset.js';
 import { calendarService } from '../src/services/calendar/CalendarService.js';
 import { processActiveDripSequences } from '../src/cron/dripSequenceCron.js';
 import { LiveSeoCrawlerService } from '../src/services/seo/LiveSeoCrawlerService.js';
@@ -109,6 +121,7 @@ describe('End-to-End Strategy, Feature & Business-Logic Audit Verification', () 
     app.use('/api/admin', adminMediaRoutes);
     app.use('/api/support', supportRoutes);
     app.use('/api/seo', seoToolsRoutes);
+    app.use('/api/sanjaya', sanjayaRoutes);
 
     await new Promise((resolve) => {
       serverInstance = app.listen(0, '127.0.0.1', () => {
@@ -209,6 +222,13 @@ describe('End-to-End Strategy, Feature & Business-Logic Audit Verification', () 
         PlaybookExecutionLog.deleteMany({ workspaceId: { $in: created.wsIds } }),
         Conversation.deleteMany({ workspaceId: { $in: created.wsIds } }),
         Message.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        AdCampaign.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        AdCreative.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        SocialPost.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        SanjayaSession.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        AgentActivityLog.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        RevenuePlaybookConfig.deleteMany({ workspaceId: { $in: created.wsIds } }),
+        WorkspaceAsset.deleteMany({ workspaceId: { $in: created.wsIds } }),
       ]);
     }
     if (created.userIds.length > 0) {
@@ -612,5 +632,91 @@ describe('End-to-End Strategy, Feature & Business-Logic Audit Verification', () 
     });
     assert.equal(purgeRes.status, 200);
     assert.equal(await Workspace.countDocuments({ _id: wsGlobal._id }), 0);
+  });
+
+  it('4. Sanjaya Live Execution, Exact Wallet Governance, STT Buffer Guard, LlmGateway userPrompt & Paid Growth Visual/Social Sync', async () => {
+    // 4a. AutonomyGovernanceService returns exact live walletBalanceUSD (0 when empty, 40 after credit)
+    await Wallet.updateOne({ workspaceId: wsIndia._id }, { $set: { balanceUSD: 0 } });
+    const zeroGov = await AutonomyGovernanceService.getWorkspaceGovernance(wsIndia._id);
+    assert.equal(zeroGov.walletBalanceUSD, 0);
+
+    // 4b. STT endpoint rejects empty/header-only WebM buffers (<1024 bytes) cleanly with HTTP 400
+    const tinyForm = new FormData();
+    tinyForm.append('audio', new Blob([Buffer.alloc(400, 0x1a)], { type: 'audio/webm' }), 'short.webm');
+    tinyForm.append('workspaceId', String(wsIndia._id));
+    const sttRes = await fetch(`${API_BASE}/api/sanjaya/transcribe-audio`, {
+      method: 'POST',
+      headers: { Authorization: headersIndia.Authorization, 'x-workspace-id': String(wsIndia._id) },
+      body: tinyForm,
+    });
+    assert.equal(sttRes.status, 400);
+    const sttBody = await sttRes.json();
+    assert.equal(sttBody.code, 'AUDIO_TOO_SHORT');
+
+    // 4c. LlmGatewayService.execute accepts userPrompt + expectJson compatibility alias
+    LlmGatewayService.setTestDriver(async (opts) => ({
+      text: JSON.stringify({ echoedPrompt: opts.prompt, ok: true }),
+    }));
+    const userPromptRes = await LlmGatewayService.execute({
+      workspaceId: wsIndia._id,
+      module: 'mediaArtDirector',
+      userPrompt: 'Art direction prompt alias test',
+      expectJson: true,
+    });
+    assert.equal(userPromptRes.parsedJson.echoedPrompt, 'Art direction prompt alias test');
+
+    // 4d. CreativeDirectorAgent always yields usable visual mediaUrl + companion SocialPost drafts
+    LlmGatewayService.setTestDriver(async () => ({
+      text: JSON.stringify({
+        campaignName: 'Audit Logistics AI Growth',
+        swotAnalysis: { strengths: ['Fast'], weaknesses: ['New'], opportunities: ['Enterprise'], threats: ['Rivals'] },
+        competitiveMoat: 'Sub-minute speed',
+        targetAudienceSummary: 'Supply chain heads',
+        psychologicalAngles: [{ name: 'Pain-Agitate-Solve', coreTrigger: 'Efficiency' }],
+        variations: [
+          {
+            variationIndex: 1,
+            strategicAngle: 'PAIN_AGITATE_SOLVE',
+            headline: 'Automate Supply Chain Pipeline',
+            primaryText: 'Cut manual delays in half across Indian warehouses.',
+            description: 'Book a live walkthrough',
+            callToAction: 'LEARN_MORE',
+            visualCreativeConcept: { title: 'Logistics', detailedVisualPrompt: 'Modern automated logistics warehouse photography' },
+          },
+        ],
+      }),
+    }));
+    const cdRes = await CreativeDirectorAgent.planAndDraftCampaign({
+      workspaceId: wsIndia._id,
+      platform: 'META_FEED',
+      objective: 'LEAD_GENERATION',
+      numVariations: 1,
+      alsoDraftSocialPosts: true,
+    });
+    assert.equal(cdRes.success, true);
+    assert.equal(cdRes.creatives.length, 1);
+    assert.ok(cdRes.creatives[0].mediaUrl && cdRes.creatives[0].mediaUrl.length > 0, 'Creative must always resolve a non-empty visual URL');
+    assert.equal(cdRes.socialPosts.length, 1);
+    LlmGatewayService.clearTestDriver();
+
+    // 4e. Sanjaya processCommand("complete pending tasks and do it yourself") pauses unfunded active ads & runs real tasks
+    const activeBurnAd = await AdCampaign.create({
+      workspaceId: wsIndia._id,
+      campaignName: 'Unfunded Burn Campaign',
+      platform: 'META',
+      objective: 'LEAD_GENERATION',
+      dailyBudget: 50,
+      status: 'ACTIVE',
+    });
+    const sanRes = await SanjayaVoiceCommander.processCommand({
+      workspaceId: wsIndia._id,
+      commandText: 'Complete pending tasks in this business account and do it yourself',
+    });
+    assert.equal(sanRes.executedTask?.taskType, 'EXECUTE_GROWTH_PLAN');
+    assert.equal(sanRes.details.pausedUnfundedAds, 1);
+    const refreshedAd = await AdCampaign.findById(activeBurnAd._id).lean();
+    assert.equal(refreshedAd.status, 'PAUSED');
+
+    LlmGatewayService.clearTestDriver();
   });
 });

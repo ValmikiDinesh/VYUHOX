@@ -177,6 +177,16 @@ Synthesize the studio art direction specification now in pure JSON:`;
       return res;
     }
 
+    if (process.env.NODE_ENV === 'test' && !process.env.ALLOW_EXTERNAL_AI_IN_TESTS) {
+      return {
+        success: false,
+        liveMedia: false,
+        code: 'EXTERNAL_MEDIA_DISABLED_IN_TEST_MODE',
+        error: 'External media API calls are disabled in test mode.',
+        latencyMs: 0,
+      };
+    }
+
     // 1. Stage 1 Art Direction
     let artDirectorSpec = null;
     let finalPrompt = finalUserPrompt;

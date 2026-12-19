@@ -1916,6 +1916,7 @@ export default function App() {
         onClose={() => setIsSanjayaOpen(false)}
         activeWorkspace={activeWorkspace}
         uiContext={uiContext}
+        walletBalance={wallet?.balanceUSD ?? 0}
         onNavigateTab={(tab) => setActiveTab(tab)}
         onToggleOperatingMode={handleToggleOperatingMode}
         onOpenAddFundsModal={() => setIsAddFundsModalOpen(true)}

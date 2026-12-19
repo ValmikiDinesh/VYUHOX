@@ -223,6 +223,7 @@ export default function SanjayaVoiceCommander({
   onRefreshData,
   uiContext,
   socket,
+  walletBalance = null,
 }) {
   const [isListening, setIsListening] = useState(false);
   const [viewMode, setViewMode] = useState('copilot'); // 'copilot' (side HUD) | 'warroom' (expanded overlay) | 'holographic' (liquid-glass voice)
@@ -302,6 +303,8 @@ export default function SanjayaVoiceCommander({
   const audioChunksRef = useRef([]);
   const silenceTimerRef = useRef(null);
   const isRecordingAudioRef = useRef(false);
+  const recordingLockRef = useRef(false);
+  const recordingStartTimeRef = useRef(0);
   const speechDetectedRef = useRef(false);
   const vadIntervalRef = useRef(null);
 
@@ -701,6 +704,7 @@ export default function SanjayaVoiceCommander({
 
   // Stop active MediaRecorder and Web Audio VAD
   const stopAudioRecording = () => {
+    recordingLockRef.current = false;
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
@@ -725,14 +729,24 @@ export default function SanjayaVoiceCommander({
 
   // Start Any-Language Audio Recording with Web Audio VAD silence auto-stop
   const startAudioRecording = async () => {
-    if (isSpeakingRef.current) return;
+    if (isSpeakingRef.current || recordingLockRef.current || isRecordingAudioRef.current || mediaRecorderRef.current?.state === 'recording') {
+      return;
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       startListening();
       return;
     }
 
+    recordingLockRef.current = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!stream.getAudioTracks().length) {
+        stream.getTracks().forEach((t) => t.stop());
+        recordingLockRef.current = false;
+        notifyToast('No active microphone audio track found.', 'error');
+        return;
+      }
+
       let mimeType = 'audio/webm;codecs=opus';
       if (typeof MediaRecorder !== 'undefined') {
         if (!MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
@@ -740,6 +754,8 @@ export default function SanjayaVoiceCommander({
             mimeType = 'audio/webm';
           } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
             mimeType = 'audio/mp4';
+          } else if (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')) {
+            mimeType = 'audio/ogg;codecs=opus';
           } else {
             mimeType = '';
           }
@@ -758,13 +774,19 @@ export default function SanjayaVoiceCommander({
       };
 
       recorder.onstop = async () => {
+        recordingLockRef.current = false;
         stream.getTracks().forEach((t) => t.stop());
         const chunks = audioChunksRef.current;
         audioChunksRef.current = [];
-        if (!chunks.length) return;
+        const elapsedMs = Date.now() - (recordingStartTimeRef.current || Date.now());
+        if (!chunks.length) {
+          setInterimTranscript('');
+          return;
+        }
 
         const recordedBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
-        if (recordedBlob.size < 500) {
+        if (recordedBlob.size < 1500 || elapsedMs < 350 || (!speechDetectedRef.current && recordedBlob.size < 3000)) {
+          setInterimTranscript('No clear speech detected — tap the orb, speak clearly, then pause.');
           return;
         }
 
@@ -789,8 +811,11 @@ export default function SanjayaVoiceCommander({
             });
           } else {
             setInterimTranscript('');
-            const failMsg = transRes?.message || 'Speech audio transcription failed. Please check microphone or try again.';
-            console.warn('[Audio Transcribe Warning]:', failMsg);
+            const rawMsg = transRes?.message || '';
+            const failMsg = /empty|corrupted|malformed|INVALID_AUDIO|AUDIO_TOO_SHORT/i.test(rawMsg)
+              ? 'Audio clip was too short or silent to decode. Click the orb, speak clearly, then pause.'
+              : (rawMsg || 'Speech audio transcription failed. Please check microphone or try again.');
+            console.warn('[Audio Transcribe Warning]:', rawMsg);
             setResponseLog((prev) => [
               ...prev,
               {
@@ -805,6 +830,9 @@ export default function SanjayaVoiceCommander({
           }
         } catch (err) {
           setInterimTranscript('');
+          const errMsg = /empty|corrupted|malformed/i.test(err.message || '')
+            ? 'Audio clip could not be decoded cleanly. Click the orb, speak clearly, then pause.'
+            : `Could not process voice audio: ${err.message}. Please verify microphone permissions.`;
           console.warn('[Audio Transcribe Error]:', err.message);
           setResponseLog((prev) => [
             ...prev,
@@ -812,7 +840,7 @@ export default function SanjayaVoiceCommander({
               id: `audio-err-${Date.now()}`,
               role: 'sanjaya',
               title: 'Audio Capture Failure',
-              message: `Could not process voice audio: ${err.message}. Please verify microphone permissions.`,
+              message: errMsg,
               action: 'ERROR',
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             },
@@ -866,12 +894,15 @@ export default function SanjayaVoiceCommander({
         console.warn('[VAD AudioContext Error]:', vadErr);
       }
 
-      recorder.start(250);
+      recordingStartTimeRef.current = Date.now();
+      recorder.start();
       isRecordingAudioRef.current = true;
+      recordingLockRef.current = false;
       setIsListening(true);
       setTranscript('');
       setInterimTranscript('Listening in any language... speak naturally');
     } catch (err) {
+      recordingLockRef.current = false;
       console.warn('[MediaRecorder Error]:', err);
       startListening();
     }
@@ -1579,7 +1610,6 @@ export default function SanjayaVoiceCommander({
               justifyContent: 'center',
               filter: 'drop-shadow(0 0 35px var(--vy-border-accent))',
             }}
-            onClick={handleToggleListening}
           >
             <DivyaDrishtiCore3D
               size={140}
@@ -1627,6 +1657,8 @@ export default function SanjayaVoiceCommander({
             alignItems: 'center',
             gap: '8px',
             overflowX: 'auto',
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'var(--vy-border-accent) transparent',
           }}
         >
           <span style={{ fontSize: '0.68rem', fontWeight: '800', color: 'var(--vy-accent-hi)', textTransform: 'uppercase', flexShrink: 0, letterSpacing: '0.04em' }}>
@@ -1759,6 +1791,8 @@ export default function SanjayaVoiceCommander({
           alignItems: 'center',
           justifyContent: 'space-between',
           background: 'var(--vy-bg-glass)',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1961,6 +1995,10 @@ export default function SanjayaVoiceCommander({
             alignItems: 'center',
             gap: '8px',
             overflowX: 'auto',
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'var(--vy-border-accent) transparent',
+            position: 'relative',
+            zIndex: 2,
           }}
         >
           <span
@@ -2023,6 +2061,8 @@ export default function SanjayaVoiceCommander({
           flexWrap: 'wrap',
           gap: '8px',
           fontSize: '0.72rem',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -2072,7 +2112,7 @@ export default function SanjayaVoiceCommander({
               color: 'var(--vy-text-secondary)',
             }}
             title={isIndia
-              ? `Today Spend: ₹${Math.round((governance?.todaySpendUSD || 0) * fxRate).toLocaleString('en-IN')} INR / Daily Cap: ₹8,500 INR`
+              ? `Today Spend: ₹${Math.round((governance?.todaySpendUSD || 0) * fxRate).toLocaleString('en-IN')} INR / Daily Cap: ₹${Math.round((governance?.maxDailySpendUSD ?? 100) * fxRate).toLocaleString('en-IN')} INR`
               : `Today Spend: $${governance?.todaySpendUSD || 0} USD / Daily Cap: $${governance?.maxDailySpendUSD || 100} USD`}
           >
             {isIndia ? (
@@ -2086,7 +2126,11 @@ export default function SanjayaVoiceCommander({
                 : `$${governance?.todaySpendUSD || 0}`}
             </span>
             <span>/</span>
-            <span>{isIndia ? '₹8,500 cap' : `$${governance?.maxDailySpendUSD || 100} cap`}</span>
+            <span>
+              {isIndia
+                ? `₹${Math.round((governance?.maxDailySpendUSD ?? 100) * fxRate).toLocaleString('en-IN')} cap`
+                : `$${governance?.maxDailySpendUSD || 100} cap`}
+            </span>
           </div>
 
           {/* Emergency Stop / Kill Switch */}
@@ -2383,18 +2427,43 @@ export default function SanjayaVoiceCommander({
                 gap: '6px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>Growth Wallet Runway</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: '700', color: '#22C58B', background: 'rgba(34, 197, 139, 0.12)', padding: '2px 6px', borderRadius: '4px' }}>Funded</span>
-              </div>
-              <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
-                {isIndia
-                  ? `₹${Math.round((governance?.walletBalanceUSD ?? 25.89) * fxRate).toLocaleString('en-IN')}`
-                  : `$${Number(governance?.walletBalanceUSD ?? 25.89).toFixed(2)}`}
-              </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>
-                {isIndia ? '₹8,500 daily cap • ~18 days autonomous runtime' : '$100 daily cap • ~18 days autonomous runtime'}
-              </div>
+            {(() => {
+              const realBalUSD = governance?.walletBalanceUSD !== undefined && governance?.walletBalanceUSD !== null
+                ? Number(governance.walletBalanceUSD)
+                : Number(walletBalance ?? 0);
+              const dailyCapUSD = Number(governance?.maxDailySpendUSD ?? 100);
+              const isFunded = realBalUSD > 0.01;
+              const estDays = isFunded ? Math.max(1, Math.floor(realBalUSD / Math.max(governance?.todaySpendUSD || 0, 5))) : 0;
+              return (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.68rem', fontWeight: '700', color: 'var(--vy-text-secondary)', textTransform: 'uppercase' }}>Growth Wallet Runway</span>
+                    <span
+                      style={{
+                        fontSize: '0.65rem',
+                        fontWeight: '700',
+                        color: isFunded ? '#22C58B' : '#F59E0B',
+                        background: isFunded ? 'rgba(34, 197, 139, 0.12)' : 'rgba(245, 158, 11, 0.14)',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      {isFunded ? 'Funded' : 'Empty • Top Up'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
+                    {isIndia
+                      ? `₹${Math.round(realBalUSD * fxRate).toLocaleString('en-IN')}`
+                      : `$${realBalUSD.toFixed(2)}`}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-secondary)' }}>
+                    {isIndia
+                      ? `₹${Math.round(dailyCapUSD * fxRate).toLocaleString('en-IN')} daily cap • ${isFunded ? `~${estDays}d est. runway` : '0d runway (Top up for paid calls/ads)'}`
+                      : `$${dailyCapUSD} daily cap • ${isFunded ? `~${estDays}d est. runway` : '0d runway (Top up for paid calls/ads)'}`}
+                  </div>
+                </>
+              );
+            })()}
               <button
                 onClick={onOpenAddFundsModal}
                 style={{

@@ -107,6 +107,7 @@ router.post('/generate-campaign-ai', authMiddleware, verifyWorkspaceAccess('work
       customGoal = '',
       numVariations = 3,
       preferredVisualProvider = null,
+      alsoDraftSocialPosts = true,
     } = req.body;
 
     if (!workspaceId) {
@@ -121,6 +122,7 @@ router.post('/generate-campaign-ai', authMiddleware, verifyWorkspaceAccess('work
       customGoal,
       numVariations: Math.min(Math.max(Number(numVariations) || 3, 1), 5),
       preferredVisualProvider,
+      alsoDraftSocialPosts: Boolean(alsoDraftSocialPosts),
     });
 
     // Notify connected UI via socket

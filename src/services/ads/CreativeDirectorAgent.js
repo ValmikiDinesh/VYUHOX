@@ -29,6 +29,7 @@ import { MultiProviderVisualGateway } from '../visual/MultiProviderVisualGateway
 import { CommercialVisualSynthesizer } from '../visual/CommercialVisualSynthesizer.js';
 import { AdCampaign } from '../../models/AdCampaign.js';
 import { AdCreative } from '../../models/AdCreative.js';
+import { SocialPost } from '../../models/SocialPost.js';
 import { AssetDeliveryService } from '../media/AssetDeliveryService.js';
 import { AdPayloadSchemaValidator } from './AdPayloadSchemaValidator.js';
 
@@ -95,6 +96,7 @@ export class CreativeDirectorAgent {
     customGoal = '',
     numVariations = 3,
     preferredVisualProvider = null,
+    alsoDraftSocialPosts = false,
   }) {
     console.log(`[CreativeDirectorAgent] Initiating strategic ad campaign plan for workspace: ${workspaceId}, platform: ${platform}, objective: ${objective}`);
 
@@ -298,17 +300,27 @@ Return STRICTLY a JSON object with this exact structure:
               mediaStatus: 'READY',
             };
           } else {
-            mediaStatus = videoRes.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+            const fallbackVideo = await MultiProviderVisualGateway.generateVideo({
+              prompt: `${dynamicVisualPrompt}, commercial advertising video`,
+              aspectRatio: platformSpec.aspectRatio === '1:1' ? '1:1' : '9:16',
+              durationSeconds: 15,
+              headline: layout.headline || variation.headline,
+              subtext: layout.description || variation.description,
+              brandName: businessContext.companyName || 'Brand',
+              preferredProvider: preferredVisualProvider,
+              productImageUrl: realProductImage || null,
+            });
             assetResult = {
-              mediaUrl: null,
-              thumbnailUrl: null,
-              provider: 'NONE',
-              providerName: 'Media Provider Unavailable',
-              isAiGenerated: false,
+              mediaUrl: fallbackVideo.videoUrl || fallbackVideo.thumbnailUrl || realProductImage || null,
+              thumbnailUrl: fallbackVideo.thumbnailUrl || realProductImage || null,
+              provider: fallbackVideo.provider || 'AUTONOMOUS_HTML5_REEL',
+              providerName: fallbackVideo.providerName || 'Multi-Provider Visual Fallback',
+              isAiGenerated: fallbackVideo.isAiGenerated === true,
+              requestedProvider: preferredVisualProvider || 'AUTO_ROTATE',
               aspectRatio: platformSpec.aspectRatio,
               mediaType: 'VIDEO',
-              fallbackReason: videoRes.error || 'Video provider quota limit',
-              mediaStatus,
+              fallbackReason: videoRes.error || 'Video provider quota fallback',
+              mediaStatus: (fallbackVideo.videoUrl || fallbackVideo.thumbnailUrl || realProductImage) ? 'READY' : (videoRes.code || 'MEDIA_PROVIDER_UNAVAILABLE'),
             };
           }
         } else {
@@ -333,34 +345,87 @@ Return STRICTLY a JSON object with this exact structure:
               mediaStatus: 'READY',
             };
           } else {
-            mediaStatus = imgRes.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+            const fallbackImg = await MultiProviderVisualGateway.generateImage({
+              prompt: dynamicVisualPrompt,
+              width: platformSpec.width || 1080,
+              height: platformSpec.height || 1080,
+              preferredProvider: preferredVisualProvider || (realProductImage ? 'CURATED_COMMERCIAL_PHOTO' : 'DYNAMIC_VECTOR_GRAPHIC'),
+              platform,
+              headline: layout.headline || variation.headline,
+              subtext: layout.description || variation.description,
+              brandName: businessContext.companyName || 'Brand',
+              productImageUrl: realProductImage || null,
+              badgeText: layout.textOverlayBadge || visualConcept.textOverlayBadge || '',
+              ctaLabel: layout.callToAction || variation.callToAction || 'Learn More',
+              businessContext,
+            });
             assetResult = {
-              mediaUrl: null,
-              thumbnailUrl: null,
-              provider: 'NONE',
-              providerName: 'Media Provider Unavailable',
-              isAiGenerated: false,
+              mediaUrl: fallbackImg.imageUrl || realProductImage || null,
+              thumbnailUrl: fallbackImg.imageUrl || realProductImage || null,
+              provider: fallbackImg.provider || 'Guaranteed_Failover_Vector',
+              providerName: fallbackImg.providerName || 'Brand Visual Fallback',
+              isAiGenerated: fallbackImg.isAiGenerated === true,
+              requestedProvider: preferredVisualProvider || 'AUTO_ROTATE',
               aspectRatio: platformSpec.aspectRatio,
               mediaType: 'IMAGE',
-              fallbackReason: imgRes.error || 'Media provider quota limit',
-              mediaStatus,
+              rotationLogs: fallbackImg.rotationLogs || [],
+              fallbackReason: imgRes.error || fallbackImg.fallbackReason || 'Primary media quota exhausted',
+              mediaStatus: (fallbackImg.imageUrl || realProductImage) ? 'READY' : (imgRes.code || 'MEDIA_PROVIDER_UNAVAILABLE'),
             };
           }
         }
       } catch (mediaErr) {
-        console.warn('[CreativeDirectorAgent] MediaGatewayService error:', mediaErr.message);
-        mediaStatus = mediaErr.code || 'MEDIA_PROVIDER_UNAVAILABLE';
-        assetResult = {
-          mediaUrl: null,
-          thumbnailUrl: null,
-          provider: 'NONE',
-          providerName: 'Unavailable',
-          isAiGenerated: false,
-          aspectRatio: platformSpec.aspectRatio,
-          mediaType: platformSpec.formatType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
-          fallbackReason: mediaErr.message,
-          mediaStatus,
-        };
+        console.warn('[CreativeDirectorAgent] MediaGatewayService error, trying MultiProviderVisualGateway:', mediaErr.message);
+        try {
+          const safeFallback = platformSpec.formatType === 'VIDEO'
+            ? await MultiProviderVisualGateway.generateVideo({
+                prompt: dynamicVisualPrompt,
+                aspectRatio: platformSpec.aspectRatio === '1:1' ? '1:1' : '9:16',
+                headline: layout.headline || variation.headline,
+                subtext: layout.description || variation.description,
+                brandName: businessContext.companyName || 'Brand',
+                productImageUrl: realProductImage || null,
+              })
+            : await MultiProviderVisualGateway.generateImage({
+                prompt: dynamicVisualPrompt,
+                width: platformSpec.width || 1080,
+                height: platformSpec.height || 1080,
+                preferredProvider: preferredVisualProvider || (realProductImage ? 'CURATED_COMMERCIAL_PHOTO' : 'DYNAMIC_VECTOR_GRAPHIC'),
+                platform,
+                headline: layout.headline || variation.headline,
+                subtext: layout.description || variation.description,
+                brandName: businessContext.companyName || 'Brand',
+                productImageUrl: realProductImage || null,
+                badgeText: layout.textOverlayBadge || visualConcept.textOverlayBadge || '',
+                ctaLabel: layout.callToAction || variation.callToAction || 'Learn More',
+                businessContext,
+              });
+          const resolvedUrl = safeFallback.imageUrl || safeFallback.videoUrl || safeFallback.thumbnailUrl || realProductImage || null;
+          assetResult = {
+            mediaUrl: resolvedUrl,
+            thumbnailUrl: safeFallback.thumbnailUrl || resolvedUrl,
+            provider: safeFallback.provider || 'Guaranteed_Failover_Vector',
+            providerName: safeFallback.providerName || 'Brand Visual Fallback',
+            isAiGenerated: safeFallback.isAiGenerated === true,
+            aspectRatio: platformSpec.aspectRatio,
+            mediaType: platformSpec.formatType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+            fallbackReason: mediaErr.message,
+            mediaStatus: resolvedUrl ? 'READY' : 'MEDIA_PROVIDER_UNAVAILABLE',
+          };
+        } catch (fbErr) {
+          mediaStatus = mediaErr.code || 'MEDIA_PROVIDER_UNAVAILABLE';
+          assetResult = {
+            mediaUrl: realProductImage || null,
+            thumbnailUrl: realProductImage || null,
+            provider: realProductImage ? 'Authorized_Product_Asset' : 'NONE',
+            providerName: realProductImage ? 'Workspace Product Asset' : 'Unavailable',
+            isAiGenerated: false,
+            aspectRatio: platformSpec.aspectRatio,
+            mediaType: platformSpec.formatType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+            fallbackReason: mediaErr.message,
+            mediaStatus: realProductImage ? 'READY' : mediaStatus,
+          };
+        }
       }
 
       variationsWithAssets.push({
@@ -400,7 +465,9 @@ Return STRICTLY a JSON object with this exact structure:
       totalSpend: 0,
       targetAudience: {
         summary: strategyResult.targetAudienceSummary || 'High-intent B2B decision makers & consumers',
-        locations: ['US', 'IN', 'GB', 'CA', 'AE'],
+        locations: Array.isArray(businessContext.targetCountries) && businessContext.targetCountries.length > 0
+          ? businessContext.targetCountries
+          : (businessContext.billingRegion === 'IN' ? ['IN'] : ['US', 'GB', 'CA', 'AU']),
         interests: [businessContext.industry || 'Technology', 'Business Growth'],
       },
       strategyBrief: {
@@ -456,12 +523,44 @@ Return STRICTLY a JSON object with this exact structure:
       creativeDocs.push(creative);
     }
 
+    // 6. Optional Companion Organic Social Posts seeded from generated creatives & BusinessBrain
+    const createdSocialPosts = [];
+    if (alsoDraftSocialPosts && creativeDocs.length > 0) {
+      const socialPlatforms = ['INSTAGRAM', 'LINKEDIN'];
+      for (let sIdx = 0; sIdx < Math.min(2, creativeDocs.length); sIdx++) {
+        const cr = creativeDocs[sIdx];
+        const sPlatform = socialPlatforms[sIdx % socialPlatforms.length];
+        try {
+          const post = await SocialPost.create({
+            workspaceId,
+            platform: sPlatform,
+            type: cr.mediaType === 'VIDEO' ? 'REEL' : 'STATIC_GRAPHIC',
+            title: `${cr.headline} (${sPlatform})`,
+            scriptHook: cr.headline,
+            scriptBody: cr.primaryText || cr.description || '',
+            scriptCta: cr.callToAction || 'Learn More',
+            mediaUrl: cr.mediaUrl || '',
+            thumbnailUrl: cr.thumbnailUrl || cr.mediaUrl || '',
+            caption: `${cr.headline}\n\n${cr.primaryText || cr.description || ''}`,
+            status: 'DRAFT',
+            deliveryStatus: 'DRAFT',
+          });
+          createdSocialPosts.push(post);
+        } catch (spErr) {
+          console.warn('[CreativeDirectorAgent] Companion SocialPost draft notice:', spErr.message);
+        }
+      }
+    }
+
     return {
       success: true,
       campaign: campaignDoc,
       creatives: creativeDocs,
+      socialPosts: createdSocialPosts,
       strategy: strategyResult,
-      message: `Strategic campaign and ${creativeDocs.length} variations generated and drafted. Awaiting client review and permission before launch.`,
+      message: createdSocialPosts.length > 0
+        ? `Strategic campaign (${creativeDocs.length} ad creatives) and ${createdSocialPosts.length} organic social post drafts generated from BusinessBrain.`
+        : `Strategic campaign and ${creativeDocs.length} variations generated and drafted. Awaiting client review and permission before launch.`,
     };
   }
 

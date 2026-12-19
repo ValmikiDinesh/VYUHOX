@@ -15,6 +15,7 @@
 
 import mongoose from 'mongoose';
 import { Workspace } from '../../models/Workspace.js';
+import { Wallet } from '../../models/Wallet.js';
 import { User } from '../../models/User.js';
 import { WalletLedger } from '../../models/WalletLedger.js';
 import { AgentActivityLog } from '../../models/AgentActivityLog.js';
@@ -352,8 +353,12 @@ export class AutonomyGovernanceService {
     const ws = await Workspace.findById(workspaceId).lean();
     if (!ws) return null;
 
-    const todaySpendUSD = await this.getTodaySpendUSD(ws._id);
+    const [todaySpendUSD, wallet] = await Promise.all([
+      this.getTodaySpendUSD(ws._id),
+      Wallet.findOne({ workspaceId: ws._id }).select('balanceUSD').lean(),
+    ]);
     const autonomyLevel = ws.autonomyLevel || 2;
+    const walletBalanceUSD = Number(wallet?.balanceUSD ?? 0);
 
     return {
       autonomyLevel,
@@ -362,6 +367,9 @@ export class AutonomyGovernanceService {
       maxSingleActionUSD: Number(ws.governance?.maxSingleActionUSD ?? 25),
       maxDailySpendUSD: Number(ws.governance?.maxDailySpendUSD ?? 100),
       todaySpendUSD,
+      walletBalanceUSD,
+      currency: ws.currency || (ws.billingRegion === 'IN' ? 'INR' : 'USD'),
+      billingRegion: ws.billingRegion || (ws.currency === 'INR' ? 'IN' : 'GLOBAL'),
       updatedAt: ws.governance?.updatedAt || ws.updatedAt,
     };
   }

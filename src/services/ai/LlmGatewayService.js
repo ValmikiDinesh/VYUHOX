@@ -36,9 +36,11 @@ export class LlmGatewayService {
     module = 'sanjaya',
     tier = 'balanced',
     prompt,
+    userPrompt = '',
     systemInstruction = '',
     history = [],
     jsonResponse = false,
+    expectJson = false,
     preferredProvider = null,
     providerOverride = null,
     modelOverride = null,
@@ -47,6 +49,11 @@ export class LlmGatewayService {
     timeoutMs = 25000,
     temperature = 0.2,
   }) {
+    prompt = prompt ?? userPrompt ?? '';
+    jsonResponse = Boolean(jsonResponse || expectJson);
+    if (!String(prompt).trim() && (!Array.isArray(history) || history.length === 0)) {
+      throw new Error('LLM prompt is required for execution.');
+    }
     // 1. Prevent accidental external API charges during normal test runs unless testDriver or explicit flag
     if (
       process.env.NODE_ENV === 'test' &&
@@ -839,12 +846,37 @@ export class LlmGatewayService {
     }
 
     if (!audioBuffer || !Buffer.isBuffer(audioBuffer) || audioBuffer.length === 0) {
-      throw new Error('Valid audio buffer is required for transcription.');
+      const err = new Error('Valid audio buffer is required for transcription.');
+      err.code = 'INVALID_AUDIO_DATA';
+      throw err;
     }
+
+    if (audioBuffer.length < 1024 && !this.testDriver && process.env.NODE_ENV !== 'test') {
+      const err = new Error('Recorded audio was empty or too short. Please tap the orb and speak clearly.');
+      err.code = 'INVALID_AUDIO_DATA';
+      throw err;
+    }
+
+    const detectAudioMimeType = (buf, rawType) => {
+      if (buf.length >= 4) {
+        if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'audio/webm';
+        if (buf.toString('ascii', 0, 4) === 'RIFF') return 'audio/wav';
+        if (buf.toString('ascii', 0, 4) === 'OggS') return 'audio/ogg';
+        if (buf.length >= 8 && buf.toString('ascii', 4, 8) === 'ftyp') return 'audio/mp4';
+        if (buf.toString('ascii', 0, 3) === 'ID3' || (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0)) return 'audio/mp3';
+      }
+      const cleaned = String(rawType || 'audio/webm').split(';')[0].trim().toLowerCase();
+      if (cleaned === 'video/webm' || cleaned === 'application/octet-stream' || !cleaned.startsWith('audio/')) {
+        return 'audio/webm';
+      }
+      return cleaned;
+    };
+    const resolvedMimeType = detectAudioMimeType(audioBuffer, mimeType);
 
     const config = await LlmConfigService.getConfig();
     const providers = config?.providers || {};
     let lastError = null;
+    let isMalformedAudio = false;
 
     // --- Path A: Gemini Multimodal Audio (Primary) ---
     const geminiDbKey = await LlmConfigService.getDecryptedKey('gemini').catch(() => null);
@@ -884,7 +916,7 @@ Return strictly valid JSON with no markdown code fences:
                     parts: [
                       {
                         inlineData: {
-                          mimeType: mimeType.split(';')[0].trim(),
+                          mimeType: resolvedMimeType,
                           data: base64Audio,
                         },
                       },
@@ -944,18 +976,27 @@ Return strictly valid JSON with no markdown code fences:
               }
             } else {
               const errTxt = await res.text();
+              if (res.status === 400 && /empty|corrupted|malformed|INVALID_ARGUMENT/i.test(errTxt)) {
+                isMalformedAudio = true;
+              }
               throw new Error(`Gemini STT (${model}) HTTP ${res.status}: ${errTxt.slice(0, 150)}`);
             }
           } catch (mErr) {
             clearTimeout(timeout);
             lastError = mErr;
-            if (mErr.message?.includes('429')) break; // try next provider
+            if (isMalformedAudio || mErr.message?.includes('429')) break; // stop retrying identical payload on 400/429
           }
         }
       } catch (geminiErr) {
         lastError = geminiErr;
         console.warn('[LlmGatewayService] Gemini audio transcription failed:', geminiErr.message);
       }
+    }
+
+    if (isMalformedAudio) {
+      const err = new Error('Captured audio could not be decoded cleanly (too short or silent). Please click the orb, speak clearly, then pause.');
+      err.code = 'INVALID_AUDIO_DATA';
+      throw err;
     }
 
     // --- Path B: OpenAI Whisper API (Fallback) ---
