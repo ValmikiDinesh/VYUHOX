@@ -4534,7 +4534,7 @@ export default function SuperAdminDashboard({
               <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: '800', color: '#10B981', margin: '4px 0', fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)' }}>
                 {llmConfig?.providers
                   ? Object.values(llmConfig.providers).filter((p) => p?.isActive).length
-                  : 1} / {llmConfig?.providers ? Object.keys(llmConfig.providers).length : 8}
+                  : 1} / {llmConfig?.providers ? Object.keys(llmConfig.providers).length : 7}
               </div>
               <div style={{ fontSize: '0.7rem', color: 'var(--vy-text-tertiary)' }}>In active failover cascade</div>
             </div>
@@ -4616,14 +4616,6 @@ export default function SuperAdminDashboard({
                     models: ['deepseek-chat', 'deepseek-reasoner'],
                     icon: Activity,
                     color: 'var(--vy-accent-primary)',
-                  },
-                  {
-                    id: 'meta',
-                    name: 'Meta Model API (Muse)',
-                    badge: 'Muse Text & Ads Copy',
-                    models: ['muse-spark-1.3', 'muse-ember-1.1', 'muse-ember-1.0', 'muse-wonder-1.0'],
-                    icon: Sparkles,
-                    color: '#0EA5E9',
                   },
                   {
                     id: 'openrouter',
@@ -4766,15 +4758,15 @@ export default function SuperAdminDashboard({
                         />
                       </div>
 
-                      {/* Custom Base URL (if custom or openrouter or meta) */}
-                      {(prov.id === 'custom' || prov.id === 'openrouter' || prov.id === 'meta') && (
+                      {/* Custom Base URL (if custom or openrouter) */}
+                      {(prov.id === 'custom' || prov.id === 'openrouter') && (
                         <div>
                           <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', fontWeight: '600', marginBottom: '4px' }}>
                             Endpoint Base URL
                           </label>
                           <input
                             type="text"
-                            placeholder={prov.id === 'openrouter' ? 'https://openrouter.ai/api/v1' : prov.id === 'meta' ? 'https://api.meta.ai/v1' : 'http://localhost:11434/v1'}
+                            placeholder={prov.id === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'http://localhost:11434/v1'}
                             value={pConfig.baseUrl || ''}
                             onChange={(e) => {
                               const val = e.target.value;
@@ -5090,7 +5082,7 @@ export default function SuperAdminDashboard({
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {(llmConfig?.failoverOrder || ['gemini', 'meta', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom']).map((provKey, idx, arr) => (
+                {(llmConfig?.failoverOrder || ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom']).map((provKey, idx, arr) => (
                   <div
                     key={provKey}
                     style={{
@@ -5195,7 +5187,7 @@ export default function SuperAdminDashboard({
                       width: '120px',
                     }}
                   >
-                    {['gemini', 'meta', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom'].map((p) => (
+                    {['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter', 'custom'].map((p) => (
                       <option key={p} value={p}>{p.toUpperCase()}</option>
                     ))}
                   </select>
@@ -5380,7 +5372,6 @@ export default function SuperAdminDashboard({
                       >
                         <option value="">Inherit Tier Default</option>
                         <option value="gemini">Google Gemini</option>
-                        <option value="meta">Meta Model API (Muse)</option>
                         <option value="openai">OpenAI</option>
                         <option value="anthropic">Anthropic Claude</option>
                         <option value="groq">Groq LPU</option>

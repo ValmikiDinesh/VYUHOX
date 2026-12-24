@@ -150,16 +150,6 @@ export class LlmConfigService {
           needsHeal = true;
         }
 
-        if (!doc.llmConfig.providers.meta) {
-          doc.llmConfig.providers.meta = this.getDefaultConfig().providers.meta;
-          needsHeal = true;
-        }
-        const fo = doc.llmConfig?.routing?.failoverOrder;
-        if (Array.isArray(fo) && !fo.includes('meta')) {
-          doc.llmConfig.routing.failoverOrder = [...fo, 'meta'];
-          needsHeal = true;
-        }
-
         if (needsHeal) {
           doc.markModified('llmConfig');
           await doc.save();
@@ -243,17 +233,6 @@ export class LlmConfigService {
           },
           customModels: [],
         },
-        meta: {
-          enabled: true,
-          encryptedApiKey: '',
-          baseUrl: 'https://api.meta.ai/v1',
-          defaultModels: {
-            fast: 'muse-ember-1.1',
-            balanced: 'muse-spark-1.3',
-            deep: 'muse-spark-1.3',
-          },
-          customModels: [],
-        },
         openrouter: {
           enabled: false,
           encryptedApiKey: '',
@@ -278,7 +257,7 @@ export class LlmConfigService {
         },
       },
       routing: {
-        failoverOrder: ['gemini', 'meta', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
+        failoverOrder: ['gemini', 'openai', 'anthropic', 'groq', 'deepseek', 'openrouter'],
         tierDefaults: {
           fast: { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
           balanced: { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
@@ -325,8 +304,6 @@ export class LlmConfigService {
         return process.env.GROQ_API_KEY || '';
       case 'deepseek':
         return process.env.DEEPSEEK_API_KEY || '';
-      case 'meta':
-        return process.env.META_API_KEY || process.env.META_MODEL_API_KEY || '';
       case 'openrouter':
         return process.env.OPENROUTER_API_KEY || '';
       case 'custom':
@@ -349,7 +326,6 @@ export class LlmConfigService {
       anthropic: process.env.ANTHROPIC_API_KEY || '',
       groq: process.env.GROQ_API_KEY || '',
       deepseek: process.env.DEEPSEEK_API_KEY || '',
-      meta: process.env.META_API_KEY || process.env.META_MODEL_API_KEY || '',
       openrouter: process.env.OPENROUTER_API_KEY || '',
       custom: process.env.CUSTOM_LLM_API_KEY || '',
     };
@@ -519,7 +495,6 @@ export class LlmConfigService {
       anthropic: ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'],
       groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768'],
       deepseek: ['deepseek-chat', 'deepseek-reasoner'],
-      meta: ['muse-spark-1.3', 'muse-ember-1.1', 'muse-ember-1.0', 'muse-wonder-1.0', 'muse-spark-1.2'],
       openrouter: ['google/gemini-2.5-flash', 'anthropic/claude-3.5-sonnet', 'openai/o3-mini', 'deepseek/deepseek-r1'],
     };
 
@@ -576,19 +551,6 @@ export class LlmConfigService {
         }
       } else if (provider === 'deepseek') {
         const url = 'https://api.deepseek.com/models';
-        const res = await fetch(url, {
-          headers: { Authorization: `Bearer ${key}` },
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.data)) {
-            discovered = data.data.map((m) => m.id);
-          }
-        }
-      } else if (provider === 'meta') {
-        const url = (providerConfig.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '') + '/models';
         const res = await fetch(url, {
           headers: { Authorization: `Bearer ${key}` },
           signal: controller.signal,

@@ -206,12 +206,8 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
     // 2. Resolve Active Media Config & Routing Cascade
     const activeConfig = await MediaConfigService.getActiveConfig();
-    const baseRoutingOrder = activeConfig.routing?.[taskType] || ['meta', 'fal', 'gemini', 'openai', 'replicate'];
+    const baseRoutingOrder = activeConfig.routing?.[taskType] || ['fal', 'gemini', 'openai', 'replicate'];
     const aliasMap = {
-      META_MUSE: 'meta',
-      META_MUSE_IMAGE: 'meta',
-      META: 'meta',
-      meta: 'meta',
       OPENAI_DALLE_3: 'openai',
       OPENAI: 'openai',
       openai: 'openai',
@@ -344,59 +340,6 @@ Synthesize the studio art direction specification now in pure JSON:`;
           if (!b64) throw new Error('OpenAI returned no image b64 payload');
           imageBytes = Buffer.from(b64, 'base64');
           mimeType = 'image/png';
-        } else if (provider === 'meta') {
-          modelUsed = quality === 'fast'
-            ? (pConfig.defaultModels?.fast || 'muse-image-1.0')
-            : (pConfig.defaultModels?.balanced || pConfig.defaultModels?.studio || 'muse-image-2.0');
-          const sizeMap = {
-            '1:1': '1024x1024',
-            '16:9': '1280x720',
-            '9:16': '720x1280',
-            '4:5': '1024x1024',
-          };
-          const size = sizeMap[aspectRatio] || '1024x1024';
-          const base = (pConfig.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
-
-          const res = await fetch(`${base}/images/generations`, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${pConfig.apiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: modelUsed,
-              prompt: finalPrompt,
-              size,
-              response_format: 'b64_json',
-            }),
-            signal: AbortSignal.timeout(45000),
-          });
-
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(`Meta Muse Image failed with HTTP ${res.status}: ${errData.error?.message || res.statusText}`);
-          }
-
-          const data = await res.json();
-          const b64 = data.data?.[0]?.b64_json;
-          const imgUrl = data.data?.[0]?.url;
-          if (b64) {
-            imageBytes = Buffer.from(b64, 'base64');
-          } else if (imgUrl) {
-            const dlRes = await fetch(imgUrl, { signal: AbortSignal.timeout(25000) });
-            if (!dlRes.ok) throw new Error(`Meta Muse Image URL fetch failed with HTTP ${dlRes.status}`);
-            imageBytes = Buffer.from(await dlRes.arrayBuffer());
-          } else {
-            throw new Error('Meta Muse Image returned no image data');
-          }
-
-          if (imageBytes.length >= 12 && imageBytes.slice(0, 4).toString('ascii') === 'RIFF' && imageBytes.slice(8, 12).toString('ascii') === 'WEBP') {
-            mimeType = 'image/webp';
-          } else if (imageBytes.length >= 2 && imageBytes[0] === 0xff && imageBytes[1] === 0xd8) {
-            mimeType = 'image/jpeg';
-          } else {
-            mimeType = 'image/png';
-          }
         } else if (provider === 'fal') {
           modelUsed = taskType === 'imageBrandVector'
             ? (pConfig.defaultModels?.vector || 'fal-ai/recraft-v3')
@@ -798,12 +741,8 @@ Synthesize the studio art direction specification now in pure JSON:`;
 
     const startMs = Date.now();
     const activeConfig = await MediaConfigService.getActiveConfig();
-    const baseVideoRouting = activeConfig.routing?.videoCommercial || ['meta', 'runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'];
+    const baseVideoRouting = activeConfig.routing?.videoCommercial || ['runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'];
     const videoAliasMap = {
-      META_MUSE: 'meta',
-      META_MUSE_VIDEO: 'meta',
-      META: 'meta',
-      meta: 'meta',
       RUNWAY_GEN: 'runway',
       runway: 'runway',
       fal: 'fal',
@@ -865,7 +804,7 @@ Return pure JSON with format:
       };
     }
 
-    // Cloud Video Generation Cascade (Meta Muse Video / Runway / configured cloud engines)
+    // Cloud Video Generation Cascade (Runway / configured cloud engines)
     const persistCloudVideo = async ({ videoBytes, providerName, modelName }) => {
       const filename = `reel_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.mp4`;
       const stored = await ObjectStorageService.saveObject({
@@ -921,76 +860,7 @@ Return pure JSON with format:
       const vpConfig = activeConfig.providers?.[vp];
       if (!vpConfig || !vpConfig.isConfigured || !vpConfig.enabled) continue;
 
-      if (vp === 'meta') {
-        try {
-          const base = (vpConfig.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
-          const modelUsed = vpConfig.defaultModels?.commercial || vpConfig.defaultModels?.video || 'muse-video-2.0';
-          const videoRatio = aspectRatio === '16:9' ? '16:9' : aspectRatio === '1:1' ? '1:1' : '9:16';
-          const clipDuration = Math.min(30, Math.max(4, Math.round(Number(finalDuration) || 8)));
-
-          const metaRes = await fetch(`${base}/videos`, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${vpConfig.apiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: modelUsed,
-              prompt: finalPrompt,
-              duration: clipDuration,
-              ratio: videoRatio,
-            }),
-            signal: AbortSignal.timeout(30000),
-          });
-
-          if (metaRes.ok) {
-            const jobData = await metaRes.json();
-            const jobId = jobData.id;
-            let videoBytes = null;
-
-            if (jobId) {
-              for (let attempt = 0; attempt < 30; attempt++) {
-                await new Promise((r) => setTimeout(r, 2000));
-                const pollRes = await fetch(`${base}/videos/${encodeURIComponent(jobId)}`, {
-                  headers: { Authorization: `Bearer ${vpConfig.apiKey}` },
-                  signal: AbortSignal.timeout(15000),
-                });
-                if (!pollRes.ok) continue;
-                const pollJson = await pollRes.json();
-                const statusLower = String(pollJson.status || '').toLowerCase();
-
-                if (statusLower === 'failed' || statusLower === 'error' || statusLower === 'cancelled') {
-                  throw new Error(pollJson.error?.message || `Meta Muse Video job ${statusLower}`);
-                }
-
-                if (statusLower === 'completed' || statusLower === 'succeeded' || statusLower === 'ready') {
-                  const directUrl = pollJson.output_url || pollJson.url || pollJson.video_url || pollJson.data?.[0]?.url;
-                  if (directUrl) {
-                    const dlRes = await fetch(directUrl, { signal: AbortSignal.timeout(30000) });
-                    if (dlRes.ok) videoBytes = Buffer.from(await dlRes.arrayBuffer());
-                  } else {
-                    const contentRes = await fetch(`${base}/videos/${encodeURIComponent(jobId)}/content`, {
-                      headers: { Authorization: `Bearer ${vpConfig.apiKey}` },
-                      signal: AbortSignal.timeout(30000),
-                    });
-                    if (contentRes.ok) videoBytes = Buffer.from(await contentRes.arrayBuffer());
-                  }
-                  break;
-                }
-              }
-            }
-
-            if (videoBytes && videoBytes.length > 0) {
-              return await persistCloudVideo({ videoBytes, providerName: 'meta', modelName: modelUsed });
-            }
-          } else {
-            const errTxt = await metaRes.text().catch(() => '');
-            console.warn(`[MediaGatewayService] Meta Muse Video HTTP ${metaRes.status}: ${errTxt.slice(0, 180)}`);
-          }
-        } catch (err) {
-          console.warn('[MediaGatewayService] Meta Muse Video execution error:', err.message);
-        }
-      } else if (vp === 'runway') {
+      if (vp === 'runway') {
         try {
           const runwayRes = await fetch('https://api.dev.runwayml.com/v1/tasks', {
             method: 'POST',

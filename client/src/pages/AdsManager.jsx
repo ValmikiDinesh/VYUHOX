@@ -3814,7 +3814,6 @@ export default function AdsManager({
                     }}
                   >
                     <option value="AUTO_ROTATE">⚡ Auto-Rotating Zero-Limit Engine</option>
-                    <option value="META_MUSE">Meta Model API (Muse Image 2.0 &amp; Video 2.0)</option>
                     <option value="OPENAI_DALLE_3">OpenAI DALL-E 3 (Master Engine)</option>
                     <option value="STABILITY_AI">Stability AI (SD 3.5 & SDXL)</option>
                     <option value="NANO_BANANA_GPU">Nano Banana / Serverless SDXL</option>
@@ -3827,11 +3826,6 @@ export default function AdsManager({
 
                   {/* Dynamic Visual Engine Intelligence Notice */}
                   <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
-                    {aiDirectorPreferredVisualProvider === 'META_MUSE' && (
-                      <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(14, 165, 233, 0.12)', border: '1px solid rgba(14, 165, 233, 0.3)', color: '#7DD3FC' }}>
-                        ✨ <strong>Meta Model API (Muse 2.0):</strong> Generates Meta &amp; Google ad copy (`muse-spark-1.3`), studio images (`muse-image-2.0`), and ad videos (`muse-video-2.0`).
-                      </div>
-                    )}
                     {aiDirectorPreferredVisualProvider === 'GOOGLE_FLOW_IMAGEN' && (
                       <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(66, 133, 244, 0.1)', border: '1px solid rgba(66, 133, 244, 0.25)', color: '#93C5FD' }}>
                         🎨 <strong>Google Flow Studio:</strong> Browser web studio (flow.google.com). On drafted creatives below, click "🎨 Open Google Flow" to launch Flow with pre-copied prompts. In autopilot, VYUHOX generates 8K visuals automatically.
@@ -4208,15 +4202,6 @@ export default function AdsManager({
                             }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
                                 <span style={{ color: 'var(--vy-text-secondary)', fontSize: '0.66rem' }}>AI Engine:</span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRerollVisual(cIdx, 'META_MUSE')}
-                                  disabled={rerollingIndex === cIdx}
-                                  title="Generate with Meta Model API (Muse 2.0)"
-                                  style={{ padding: '3px 7px', borderRadius: '4px', background: 'rgba(14, 165, 233, 0.15)', border: '1px solid rgba(14, 165, 233, 0.35)', color: '#38BDF8', fontSize: '0.64rem', fontWeight: '700', cursor: 'pointer' }}
-                                >
-                                  Meta Muse
-                                </button>
                                 <button
                                   type="button"
                                   onClick={() => handleRerollVisual(cIdx, 'GOOGLE_FLOW_IMAGEN')}
