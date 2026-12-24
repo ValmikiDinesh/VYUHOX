@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import { notifyToast } from '../utils/safeFormat';
 import {
   Sparkles,
@@ -25,12 +26,55 @@ export default function ModeSwitchModal({
 }) {
   const [selectedMode, setSelectedMode] = useState(currentMode || 'TOOL');
   const [switching, setSwitching] = useState(false);
+  const [resolvedExchangeRate, setResolvedExchangeRate] = useState(
+    Number(exchangeRate) > 1 ? Number(exchangeRate) : null
+  );
+  const [pricingBook, setPricingBook] = useState(null);
+
+  const isINR = currency === 'INR';
+
+  useEffect(() => {
+    if (Number(exchangeRate) > 1) {
+      setResolvedExchangeRate(Number(exchangeRate));
+    }
+  }, [exchangeRate]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    if (isINR && !(Number(exchangeRate) > 1)) {
+      api.getExchangeRate()
+        .then((data) => {
+          if (active && Number(data?.exchangeRate) > 1) {
+            setResolvedExchangeRate(Number(data.exchangeRate));
+          }
+        })
+        .catch(() => {});
+    }
+    api.getPublicPricing(isINR ? 'IN' : 'US')
+      .then((res) => {
+        if (active && res?.success && Array.isArray(res.plans)) {
+          setPricingBook(res);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [isOpen, isINR, exchangeRate]);
 
   if (!isOpen) return null;
 
-  const isINR = currency === 'INR';
-  const rate = Number(exchangeRate) > 1 ? Number(exchangeRate) : 83.5;
-  const fmtFee = (usd) => isINR ? `₹${Math.round(usd * rate).toLocaleString('en-IN')}` : `$${usd}`;
+  const hasValidRate = typeof resolvedExchangeRate === 'number' && Number.isFinite(resolvedExchangeRate) && resolvedExchangeRate > 1;
+  const fmtFee = (usd) => {
+    if (isINR && hasValidRate) {
+      return `₹${Math.round(usd * resolvedExchangeRate).toLocaleString('en-IN')}`;
+    }
+    return `$${usd.toLocaleString('en-US')}`;
+  };
+  const starterPlan = pricingBook?.plans?.find((p) => p.id === 'STARTER');
+  const pricingSym = pricingBook?.symbol || (isINR ? '₹' : '$');
+  const starterFeeDisplay = starterPlan?.priceMonthly
+    ? `${pricingSym}${Number(starterPlan.priceMonthly).toLocaleString(isINR ? 'en-IN' : 'en-US')}`
+    : fmtFee(49);
 
   const handleConfirmSwitch = async () => {
     if (selectedMode === currentMode) {
@@ -130,7 +174,7 @@ export default function ModeSwitchModal({
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontFamily: 'Outfit, sans-serif', fontSize: '1.35rem', fontWeight: '800', color: 'var(--vy-text-primary)' }}>
-                    {fmtFee(49)}<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
+                    {starterFeeDisplay}<span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: '500' }}>/mo</span>
                   </div>
                   <div style={{ fontSize: '0.675rem', color: 'var(--vy-accent-hi)', fontWeight: '700' }}>+ Usage Wallet</div>
                 </div>

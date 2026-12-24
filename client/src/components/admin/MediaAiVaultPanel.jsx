@@ -81,7 +81,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       defaultModel: 'recraftv3',
       modelTierKey: 'vector',
       models: ['recraftv3', 'recraft20b'],
-      iconColor: '#A855F7',
+      iconColor: 'var(--vy-accent-primary)',
     },
     {
       id: 'runway',
@@ -91,7 +91,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       defaultModel: 'gen3a_turbo',
       modelTierKey: 'video',
       models: ['gen3a_turbo', 'gen3a'],
-      iconColor: '#EC4899',
+      iconColor: 'var(--vy-accent-hi)',
     },
     {
       id: 'elevenlabs',
@@ -101,7 +101,7 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
       defaultModel: 'eleven_multilingual_v2',
       modelTierKey: 'tts',
       models: ['eleven_multilingual_v2', 'eleven_turbo_v2_5'],
-      iconColor: '#38BDF8',
+      iconColor: 'var(--vy-text-secondary)',
     },
   ];
 

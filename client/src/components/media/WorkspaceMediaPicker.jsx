@@ -327,7 +327,7 @@ export const WorkspaceMediaPicker = ({
                               fontWeight: 700,
                               fontFamily: 'var(--font-mono, monospace)',
                               background: 'rgba(0,0,0,0.75)',
-                              color: '#38BDF8',
+                              color: 'var(--vy-accent-hi)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '4px',
