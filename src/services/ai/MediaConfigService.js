@@ -80,20 +80,6 @@ export class MediaConfigService {
           },
           customModels: [],
         },
-        meta: {
-          enabled: true,
-          encryptedApiKey: '',
-          baseUrl: 'https://api.meta.ai/v1',
-          defaultModels: {
-            fast: 'muse-image-1.0',
-            balanced: 'muse-image-2.0',
-            studio: 'muse-image-2.0',
-            poster: 'muse-image-2.0',
-            video: 'muse-video-2.0',
-            commercial: 'muse-video-2.0',
-          },
-          customModels: [],
-        },
         recraft: {
           enabled: true,
           encryptedApiKey: '',
@@ -176,10 +162,10 @@ export class MediaConfigService {
         },
       },
       routing: {
-        imagePhotorealistic: ['meta', 'fal', 'gemini', 'openai', 'replicate'],
+        imagePhotorealistic: ['fal', 'gemini', 'openai', 'replicate'],
         imageBrandVector: ['recraft', 'ideogram', 'gemini', 'openai'],
-        imageAdPoster: ['meta', 'ideogram', 'gemini', 'fal', 'openai'],
-        videoCommercial: ['meta', 'runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'],
+        imageAdPoster: ['ideogram', 'gemini', 'fal', 'openai'],
+        videoCommercial: ['runway', 'fal', 'kling', 'luma', 'heygen', 'replicate'],
         videoSpokesperson: ['heygen', 'runway', 'fal'],
         ttsVoiceover: ['elevenlabs', 'gemini', 'openai'],
       },
@@ -190,7 +176,6 @@ export class MediaConfigService {
     const envMap = {
       gemini: process.env.GEMINI_API_KEY,
       openai: process.env.OPENAI_API_KEY,
-      meta: process.env.META_API_KEY || process.env.META_MODEL_API_KEY,
       fal: process.env.FAL_KEY,
       recraft: process.env.RECRAFT_API_KEY,
       ideogram: process.env.IDEOGRAM_API_KEY,
@@ -224,19 +209,6 @@ export class MediaConfigService {
         const defaults = this.getDefaultMediaConfig();
         doc.mediaConfig = defaults;
         await doc.save();
-      } else if (!doc.mediaConfig.providers.meta) {
-        const defaults = this.getDefaultMediaConfig();
-        doc.mediaConfig.providers.meta = defaults.providers.meta;
-        if (doc.mediaConfig.routing) {
-          for (const rk of ['imagePhotorealistic', 'imageAdPoster', 'videoCommercial']) {
-            const arr = Array.isArray(doc.mediaConfig.routing[rk]) ? doc.mediaConfig.routing[rk] : defaults.routing[rk];
-            if (!arr.includes('meta')) {
-              doc.mediaConfig.routing[rk] = ['meta', ...arr];
-            }
-          }
-        }
-        doc.markModified('mediaConfig');
-        await doc.save();
       }
 
       this.cachedConfig = doc.mediaConfig;
@@ -258,7 +230,7 @@ export class MediaConfigService {
     const sanitizedProviders = {};
 
     const providerList = [
-      'meta', 'gemini', 'openai', 'fal', 'recraft', 'ideogram',
+      'gemini', 'openai', 'fal', 'recraft', 'ideogram',
       'runway', 'kling', 'heygen', 'luma', 'replicate',
       'elevenlabs', 'canva'
     ];
@@ -335,7 +307,7 @@ export class MediaConfigService {
     const active = { providers: {}, routing: config.routing || this.getDefaultMediaConfig().routing };
 
     const providerList = [
-      'meta', 'gemini', 'openai', 'fal', 'recraft', 'ideogram',
+      'gemini', 'openai', 'fal', 'recraft', 'ideogram',
       'runway', 'kling', 'heygen', 'luma', 'replicate',
       'elevenlabs', 'canva'
     ];
@@ -517,18 +489,6 @@ export class MediaConfigService {
         return res.ok
           ? { ok: true, provider, model: model || p.defaultModels?.balanced || 'dall-e-3', latencyMs }
           : { ok: false, provider, model: model || 'default', latencyMs, error: `OpenAI HTTP ${res.status}` };
-      }
-
-      if (provider === 'meta') {
-        const base = (p.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
-        const res = await fetch(`${base}/models`, {
-          headers: { Authorization: `Bearer ${p.apiKey}` },
-          signal: AbortSignal.timeout(8000),
-        });
-        const latencyMs = Date.now() - startMs;
-        return res.ok
-          ? { ok: true, provider, model: model || p.defaultModels?.balanced || 'muse-image-2.0', latencyMs }
-          : { ok: false, provider, model: model || 'muse-image-2.0', latencyMs, error: `Meta Model API HTTP ${res.status}` };
       }
 
       if (provider === 'elevenlabs') {
