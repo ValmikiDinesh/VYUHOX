@@ -108,10 +108,23 @@ export default function OnboardingWizard({
         if (res.brain?.strategyPasses) {
           const pass1 = res.brain.strategyPasses.pass1UnitEconomics;
           const pass2 = res.brain.strategyPasses.pass2BuyerPsychology;
+          const rawGeo = pass1?.targetGeography;
+          const normalizedLocations = Array.isArray(rawGeo) && rawGeo.length > 0
+            ? rawGeo.map((loc) => String(loc).trim()).filter(Boolean)
+            : (typeof rawGeo === 'string' && rawGeo.trim()
+                ? (rawGeo.includes(',') && !rawGeo.includes('(')
+                    ? rawGeo.split(',').map((loc) => loc.trim()).filter(Boolean)
+                    : [rawGeo.trim()])
+                : ['Metro Hubs']);
+
           setCalibrationData({
-            targetLocations: pass1?.targetGeography || ['Metro Hubs'],
-            averageDealValue: pass1?.averageDealValue || (activeWorkspace?.currency === 'INR' ? 50000 : 2500),
-            targetIcpTitle: pass2?.buyerPersonas?.[0]?.jobTitle || 'Executive Decision Maker',
+            targetLocations: normalizedLocations,
+            averageDealValue: pass1?.averageDealSize ?? pass1?.averageDealValue ?? (activeWorkspace?.currency === 'INR' ? 50000 : 2500),
+            targetIcpTitle:
+              pass2?.personas?.[0]?.jobTitles?.[0] ||
+              pass2?.personas?.[0]?.personaRole ||
+              pass2?.buyerPersonas?.[0]?.jobTitle ||
+              'Executive Decision Maker',
             primaryValueProposition: pass1?.businessModel || '',
           });
         }

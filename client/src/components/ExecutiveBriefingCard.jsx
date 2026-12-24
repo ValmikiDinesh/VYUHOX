@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Sparkles,
   Zap,
@@ -23,6 +23,28 @@ export default function ExecutiveBriefingCard({
 }) {
   const [executingActionId, setExecutingActionId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [resolvedExchangeRate, setResolvedExchangeRate] = useState(
+    typeof exchangeRate === 'number' && Number.isFinite(exchangeRate) && exchangeRate > 0
+      ? exchangeRate
+      : null
+  );
+
+  useEffect(() => {
+    if (typeof exchangeRate === 'number' && Number.isFinite(exchangeRate) && exchangeRate > 0) {
+      setResolvedExchangeRate(exchangeRate);
+      return;
+    }
+    if (currency !== 'INR') return;
+    let active = true;
+    api.getExchangeRate()
+      .then((data) => {
+        if (active && typeof data?.exchangeRate === 'number' && Number.isFinite(data.exchangeRate) && data.exchangeRate > 0) {
+          setResolvedExchangeRate(data.exchangeRate);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [exchangeRate, currency]);
 
   if (!briefing) return null;
 
@@ -175,9 +197,19 @@ export default function ExecutiveBriefingCard({
         <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
           <div style={{ fontSize: '0.68rem', color: 'var(--vy-text-secondary)', textTransform: 'uppercase', fontWeight: '700' }}>Active Pipeline</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#10B981', marginTop: '2px' }}>
-            {currency === 'INR'
-              ? `₹${Math.round((kpis.pipelineValueUSD ?? 0) * (exchangeRate || 83.5)).toLocaleString('en-IN')}`
-              : `$${(kpis.pipelineValueUSD ?? 0).toLocaleString()}`}
+            {(() => {
+              const rawPipeline = Number(kpis.pipelineValueUSD ?? 0);
+              if (currency === 'INR') {
+                // DailyBriefingJob sums workspace Quote.totalAmount directly in workspace currency for client briefings
+                if (briefing.briefingScope !== 'SUPERADMIN_GLOBAL') {
+                  return `₹${Math.round(rawPipeline).toLocaleString('en-IN')}`;
+                }
+                return resolvedExchangeRate
+                  ? `₹${Math.round(rawPipeline * resolvedExchangeRate).toLocaleString('en-IN')}`
+                  : `$${rawPipeline.toLocaleString()}`;
+              }
+              return `$${rawPipeline.toLocaleString()}`;
+            })()}
           </div>
         </div>
         <div style={{ background: 'var(--vy-bg-subtle)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--vy-bg-subtle)' }}>
