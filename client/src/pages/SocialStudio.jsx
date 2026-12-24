@@ -127,7 +127,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         }
       } else if (videoRes.status === 'fulfilled' && videoRes.value?.error?.includes('MEDIA_PROVIDER_UNAVAILABLE')) {
         setReelQuotaBanner(
-          'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a Meta Muse / fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
+          'Live AI Image quota reached on active provider — enable Gemini Pay-As-You-Go or add a fal.ai / OpenAI / Recraft / Runway key in Super Admin -> Media AI Vault. You can still generate live TTS voiceovers and build/export real Motion Reels right now using uploaded product photos or Media Library assets!'
         );
       }
 
@@ -3120,7 +3120,6 @@ export default function SocialStudio({ activeWorkspace, socket }) {
                   }}
                 >
                   <option value="AUTO_ROTATE">⚡ Auto-Rotating Engine</option>
-                  <option value="META_MUSE">Meta Model API (Muse Image 2.0 &amp; Video 2.0)</option>
                   <option value="OPENAI_DALLE_3">OpenAI DALL-E 3</option>
                   <option value="STABILITY_AI">Stability AI (SD 3.5 & SDXL)</option>
                   <option value="NANO_BANANA_GPU">Nano Banana / SDXL</option>
@@ -3133,11 +3132,6 @@ export default function SocialStudio({ activeWorkspace, socket }) {
 
                 {/* Dynamic Visual Engine Intelligence Notice */}
                 <div style={{ marginTop: '6px', fontSize: '0.7rem', color: 'var(--vy-text-secondary)', lineHeight: '1.4' }}>
-                  {promptPreferredVisualProvider === 'META_MUSE' && (
-                    <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(14, 165, 233, 0.12)', border: '1px solid rgba(14, 165, 233, 0.3)', color: '#7DD3FC' }}>
-                      ✨ <strong>Meta Model API (Muse 2.0):</strong> Generates studio images (`muse-image-2.0`), reels/videos (`muse-video-2.0`), and captions (`muse-spark-1.3`) using your Super Admin vault key.
-                    </div>
-                  )}
                   {promptPreferredVisualProvider === 'GOOGLE_FLOW_IMAGEN' && (
                     <div style={{ padding: '6px 10px', borderRadius: '6px', background: 'rgba(66, 133, 244, 0.1)', border: '1px solid rgba(66, 133, 244, 0.25)', color: '#93C5FD' }}>
                       🎨 <strong>Google Flow Studio:</strong> Browser web studio (flow.google.com). Use "🎨 Open Google Flow Studio ↗" button below to design interactively, or let VYUHOX generate 8K visuals automatically.

@@ -34,16 +34,6 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
 
   const PROVIDER_DEFINITIONS = [
     {
-      id: 'meta',
-      name: 'Meta Model API (Muse Visual & Video)',
-      category: 'IMAGE / VIDEO RENDERING',
-      desc: 'Meta Muse Image 2.0 & Muse Video 2.0 with native audio for Meta & Google Ads creatives.',
-      defaultModel: 'muse-image-2.0',
-      modelTierKey: 'balanced',
-      models: ['muse-image-2.0', 'muse-image-1.0', 'muse-video-2.0'],
-      iconColor: '#0EA5E9',
-    },
-    {
       id: 'gemini',
       name: 'Google Gemini Media Engine',
       category: 'IMAGE / MULTIMODAL / TTS',
@@ -278,12 +268,12 @@ export default function MediaAiVaultPanel({ showToast = () => {} }) {
           {[
             {
               task: 'Image Ads & Social Graphics',
-              cascade: ['Meta Muse Image 2.0', 'fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
+              cascade: ['fal.ai (FLUX Schnell / Dev)', 'Google Gemini (Image Engine)', 'OpenAI (DALL-E 3)'],
               color: 'var(--vy-accent-hi)',
             },
             {
               task: 'Motion Reels & Video Scenes',
-              cascade: ['Meta Muse Video 2.0', 'Runway Gen-3 / fal.ai Video', 'Native Canvas Reel Compositor'],
+              cascade: ['Runway Gen-3 / fal.ai Video', 'Native Canvas Reel Compositor'],
               color: 'var(--vy-accent-primary)',
             },
             {

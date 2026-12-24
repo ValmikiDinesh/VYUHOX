@@ -19,14 +19,12 @@
 import mongoose from 'mongoose';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { CommercialVisualCatalog } from './CommercialVisualCatalog.js';
-import { MediaConfigService } from '../ai/MediaConfigService.js';
 
 export class MultiProviderVisualGateway {
   /**
    * Available visual image providers in priority rotation sequence
    */
   static IMAGE_PROVIDERS = [
-    { id: 'META_MUSE', name: 'Meta Model API (Muse Image 2.0)', isFree: false },
     { id: 'OPENAI_DALLE_3', name: 'OpenAI DALL-E 3 Enterprise API', isFree: false },
     { id: 'STABILITY_AI', name: 'Stability AI (SD 3.5 & SDXL)', isFree: false },
     { id: 'REPLICATE_FAL_FLUX', name: 'Fal.ai / Replicate High-Speed Flux', isFree: false },
@@ -41,7 +39,6 @@ export class MultiProviderVisualGateway {
    * Available video providers in rotation sequence
    */
   static VIDEO_PROVIDERS = [
-    { id: 'META_MUSE_VIDEO', name: 'Meta Model API (Muse Video 2.0)', isFree: false },
     { id: 'RUNWAY_GEN', name: 'Runway Gen-3 Alpha Cinematic Video', isFree: false },
     { id: 'LUMA_AI', name: 'Luma Dream Machine Video Engine', isFree: false },
     { id: 'REPLICATE_VIDEO', name: 'Replicate Serverless Video Cloud (Minimax / SVD)', isFree: false },
@@ -105,13 +102,9 @@ export class MultiProviderVisualGateway {
     const seed = Math.floor(Math.random() * 9999999);
     const rotationLogs = [];
 
-    // 1. Fetch master credentials from Super Admin PlatformConfig & MediaConfigService
-    const [masterConfig, mediaActive] = await Promise.all([
-      this.getMasterConfig(),
-      MediaConfigService.getActiveConfig().catch(() => null),
-    ]);
+    // 1. Fetch master credentials from Super Admin PlatformConfig
+    const masterConfig = await this.getMasterConfig();
     const integrations = masterConfig?.integrations || {};
-    const metaMedia = mediaActive?.providers?.meta || {};
 
     const dalleConfig = integrations.dalleVisualAi || {};
     const stabilityConfig = integrations.stabilityVisualAi || {};
@@ -132,73 +125,6 @@ export class MultiProviderVisualGateway {
         rotationLogs.push(`Attempting provider: ${providerId}`);
 
         switch (providerId) {
-          // 0. Meta Model API (Muse Image 2.0)
-          case 'META_MUSE': {
-            const metaKey = metaMedia?.apiKey?.trim() || apiKey || process.env.META_API_KEY || process.env.META_MODEL_API_KEY;
-            if (!metaKey || metaMedia?.enabled === false) {
-              rotationLogs.push('Meta Muse skipped: No API key configured in Super Admin Media Vault.');
-              continue;
-            }
-            const metaBase = (metaMedia?.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
-            const metaModel = metaMedia?.defaultModels?.balanced || 'muse-image-2.0';
-            const metaSize = width > height ? '1280x720' : height > width ? '720x1280' : '1024x1024';
-
-            const res = await fetch(`${metaBase}/images/generations`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${metaKey}`,
-              },
-              body: JSON.stringify({
-                model: metaModel,
-                prompt: cleanPrompt.slice(0, 950),
-                size: metaSize,
-                response_format: 'b64_json',
-              }),
-              signal: AbortSignal.timeout(45000),
-            });
-
-            if (!res.ok) {
-              const errBody = await res.json().catch(() => ({}));
-              throw new Error(errBody.error?.message || `HTTP ${res.status}`);
-            }
-
-            const data = await res.json();
-            const b64 = data.data?.[0]?.b64_json;
-            const imgUrl = data.data?.[0]?.url;
-            if (b64) {
-              const bytes = Buffer.from(b64, 'base64');
-              const mime = bytes.slice(0, 4).toString('ascii') === 'RIFF' && bytes.slice(8, 12).toString('ascii') === 'WEBP'
-                ? 'image/webp'
-                : bytes[0] === 0xff && bytes[1] === 0xd8
-                ? 'image/jpeg'
-                : 'image/png';
-              return {
-                success: true,
-                isAiGenerated: true,
-                imageUrl: `data:${mime};base64,${b64}`,
-                provider: 'meta',
-                providerName: `Meta Model API (${metaModel})`,
-                width,
-                height,
-                rotationLogs,
-              };
-            }
-            if (imgUrl) {
-              return {
-                success: true,
-                isAiGenerated: true,
-                imageUrl: imgUrl,
-                provider: 'meta',
-                providerName: `Meta Model API (${metaModel})`,
-                width,
-                height,
-                rotationLogs,
-              };
-            }
-            break;
-          }
-
           // 1. OpenAI DALL-E 3 (Master or Direct Key)
           case 'OPENAI_DALLE_3': {
             const oaiKey = dalleConfig.apiKey?.trim() || apiKey || process.env.OPENAI_API_KEY;
@@ -677,13 +603,9 @@ export class MultiProviderVisualGateway {
         ? { width: 1280, height: 720 }
         : { width: 1080, height: 1080 };
 
-    // 1. Fetch master credentials from Super Admin PlatformConfig & MediaConfigService
-    const [masterConfig, mediaActive] = await Promise.all([
-      this.getMasterConfig(),
-      MediaConfigService.getActiveConfig().catch(() => null),
-    ]);
+    // 1. Fetch master credentials from Super Admin PlatformConfig
+    const masterConfig = await this.getMasterConfig();
     const integrations = masterConfig?.integrations || {};
-    const metaMedia = mediaActive?.providers?.meta || {};
 
     const runwayConfig = integrations.runwayVideoAi || {};
     const lumaConfig = integrations.lumaVideoAi || {};
@@ -691,46 +613,9 @@ export class MultiProviderVisualGateway {
     const replicateConfig = integrations.replicateVisualAi || {};
 
     let isAiGenerated = false;
-    let fallbackReason = (!metaMedia?.apiKey && !runwayConfig.apiKey && !lumaConfig.apiKey) ? 'MISSING_API_CREDENTIALS' : null;
+    let fallbackReason = (!runwayConfig.apiKey && !lumaConfig.apiKey) ? 'MISSING_API_CREDENTIALS' : null;
     let providerUsed = 'Dynamic_Motion_Simulator';
     let providerNameUsed = 'Interactive Dynamic Motion Simulator (Canvas Preview)';
-
-    // 1B. Meta Model API (Muse Video 2.0) if key configured
-    if (metaMedia?.apiKey && metaMedia?.enabled !== false && (!preferredProvider || preferredProvider === 'META_MUSE' || preferredProvider === 'META_MUSE_VIDEO')) {
-      try {
-        const metaBase = (metaMedia.baseUrl || 'https://api.meta.ai/v1').replace(/\/+$/, '');
-        const metaVideoModel = metaMedia.defaultModels?.commercial || metaMedia.defaultModels?.video || 'muse-video-2.0';
-        const videoRatio = aspectRatio === '16:9' ? '16:9' : aspectRatio === '1:1' ? '1:1' : '9:16';
-        const clipDuration = Math.min(30, Math.max(4, Math.round(Number(durationSeconds) || 8)));
-
-        const metaRes = await fetch(`${metaBase}/videos`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${metaMedia.apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: metaVideoModel,
-            prompt: cleanPrompt.slice(0, 500),
-            duration: clipDuration,
-            ratio: videoRatio,
-          }),
-          signal: AbortSignal.timeout(25000),
-        });
-
-        if (metaRes.ok) {
-          const mData = await metaRes.json();
-          if (mData.id) {
-            isAiGenerated = true;
-            fallbackReason = null;
-            providerUsed = 'meta';
-            providerNameUsed = `Meta Model API (${metaVideoModel})`;
-          }
-        }
-      } catch (e) {
-        console.warn('[MultiProviderVisualGateway] Meta Muse video dispatch notice:', e.message);
-      }
-    }
 
     // 2. Runway Gen-3 Alpha Cinematic Video (if key configured)
     if (runwayConfig.apiKey && (preferredProvider === 'RUNWAY_GEN' || !preferredProvider)) {
