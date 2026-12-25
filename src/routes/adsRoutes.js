@@ -206,7 +206,7 @@ router.post('/approve-and-launch', authMiddleware, verifyWorkspaceAccess('worksp
  * POST /api/ads/generate-visual
  * Multi-Provider Visual AI Gateway with automatic provider rotation & failover
  */
-router.post('/generate-visual', authMiddleware, async (req, res) => {
+router.post('/generate-visual', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const {
       prompt,
@@ -611,6 +611,14 @@ router.post('/campaigns/:id/toggle', authMiddleware, async (req, res) => {
       return res.status(403).json({ success: false, message: 'Forbidden: Access to another client campaign is prohibited.' });
     }
 
+    if (campaign.status !== 'ACTIVE' && !campaign.approvalDetails?.isApprovedByClient) {
+      return res.status(403).json({
+        success: false,
+        code: 'LAUNCH_AUTHORIZATION_REQUIRED',
+        message: 'Campaign must be explicitly approved by the client before activation.',
+      });
+    }
+
     campaign.status = campaign.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE';
     campaign.lastOptimizedAt = new Date();
     await campaign.save();
@@ -664,10 +672,36 @@ router.post('/campaigns/:id/update-budget', authMiddleware, async (req, res) => 
       return res.status(403).json({ success: false, message: 'Forbidden: Access to another client campaign is prohibited.' });
     }
 
-    if (dailyBudget) {
+    if (dailyBudget !== undefined) {
+      if (req.body.clientAuthorized !== true) {
+        return res.status(403).json({
+          success: false,
+          code: 'BUDGET_AUTHORIZATION_REQUIRED',
+          message: 'Explicit client authorization (clientAuthorized: true) is required to modify advertising budgets.',
+        });
+      }
+      const prevBudget = campaign.dailyBudget;
       campaign.dailyBudget = Number(dailyBudget);
       campaign.lastOptimizedAt = new Date();
+      campaign.changeHistory = campaign.changeHistory || [];
+      campaign.changeHistory.push({
+        action: 'BUDGET_UPDATED',
+        field: 'dailyBudget',
+        previousValue: prevBudget,
+        newValue: campaign.dailyBudget,
+        actor: req.user?.email || 'client',
+        reason: req.body.reason || 'Authorized budget update',
+      });
       await campaign.save();
+      await AdOptimizationLog.create({
+        workspaceId: campaign.workspaceId,
+        campaignId: campaign._id,
+        ruleTriggered: 'BUDGET_CHANGE_AUTHORIZED',
+        actionTaken: `Budget changed from ${prevBudget} to ${campaign.dailyBudget}`,
+        previousValue: String(prevBudget),
+        newValue: String(campaign.dailyBudget),
+        rationale: req.body.reason || 'Authorized client budget update',
+      }).catch(() => {});
     }
 
     const io = req.app.get('io');
@@ -959,7 +993,25 @@ router.post('/self-heal/simulate', authMiddleware, verifyWorkspaceAccess('worksp
  * POST /api/ads/google/audit-store
  * Crawls client store URL for mandatory Google Shopping policies & tax IDs (GSTIN/EIN)
  */
-router.post('/google/audit-store', authMiddleware, async (req, res) => {
+const auditStoreRateBuckets = new Map();
+const AUDIT_STORE_WINDOW_MS = 60_000;
+const AUDIT_STORE_MAX_REQ = 15;
+function auditStoreRateLimit(req, res, next) {
+  const key = req.user?._id?.toString() || req.ip || 'unknown';
+  const now = Date.now();
+  const entry = auditStoreRateBuckets.get(key);
+  if (!entry || now > entry.resetAt) {
+    auditStoreRateBuckets.set(key, { count: 1, resetAt: now + AUDIT_STORE_WINDOW_MS });
+    return next();
+  }
+  if (entry.count >= AUDIT_STORE_MAX_REQ) {
+    return res.status(429).json({ success: false, code: 'RATE_LIMITED', message: 'Too many store audit requests. Please retry shortly.' });
+  }
+  entry.count += 1;
+  return next();
+}
+
+router.post('/google/audit-store', authMiddleware, auditStoreRateLimit, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const { storeUrl } = req.body;
     if (!storeUrl) {
@@ -982,16 +1034,28 @@ router.post('/webhooks/rejection', async (req, res) => {
   try {
     const appSecret = process.env.META_APP_SECRET || process.env.ADS_WEBHOOK_SECRET || '';
     const sigHeader = req.headers['x-hub-signature-256'] || req.headers['x-ads-signature-256'];
-    if (appSecret || sigHeader) {
-      const valid = validateWebhookHmacTimingSafe({
-        rawBody: req.rawBody || JSON.stringify(req.body || {}),
-        signature: sigHeader,
-        secret: appSecret,
-        prefix: 'sha256=',
+    if (!appSecret) {
+      return res.status(401).json({
+        success: false,
+        code: 'WEBHOOK_SECRET_UNCONFIGURED',
+        message: 'Ad rejection webhook secret is not configured. Rejecting fail-closed.',
       });
-      if (!valid) {
-        return res.status(401).json({ success: false, code: 'WEBHOOK_SIGNATURE_INVALID', message: 'Invalid ad webhook signature.' });
-      }
+    }
+    if (!sigHeader) {
+      return res.status(401).json({
+        success: false,
+        code: 'WEBHOOK_SIGNATURE_MISSING',
+        message: 'Missing webhook signature header.',
+      });
+    }
+    const valid = validateWebhookHmacTimingSafe({
+      rawBody: req.rawBody || JSON.stringify(req.body || {}),
+      signature: sigHeader,
+      secret: appSecret,
+      prefix: 'sha256=',
+    });
+    if (!valid) {
+      return res.status(401).json({ success: false, code: 'WEBHOOK_SIGNATURE_INVALID', message: 'Invalid ad webhook signature.' });
     }
 
     const { externalAdId, creativeId, rejectionCode, policyDetails, platform = 'META' } = req.body;

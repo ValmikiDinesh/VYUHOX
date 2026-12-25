@@ -1,27 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { io } from 'socket.io-client';
 import { getSocketEndpoint, getSocketOptions } from './services/runtimeConfig';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import DashboardView from './views/DashboardView';
 import ClientDashboardView from './views/ClientDashboardView';
-import SuperAdminDashboard from './pages/SuperAdminDashboard';
 import SuperAdminSidebar from './components/admin/SuperAdminSidebar';
 import SuperAdminTopBar from './components/admin/SuperAdminTopBar';
 import LeadsView from './views/LeadsView';
 import SettingsWalletView from './views/SettingsWalletView';
 import PhaseRoadmapPreview from './views/PhaseRoadmapPreview';
-import StrategyPlanner from './pages/StrategyPlanner';
-import LeadFinder from './pages/LeadFinder';
-import OmnichannelInbox from './pages/OmnichannelInbox';
-import VoiceStudio from './pages/VoiceStudio';
-import SocialStudio from './pages/SocialStudio';
-import AdsManager from './pages/AdsManager';
-import IntegrationsHub from './pages/IntegrationsHub';
-import CalendarSettings from './pages/CalendarSettings';
-import ComplianceSettings from './pages/ComplianceSettings';
-import AICompanyHQ from './pages/AICompanyHQ';
-import AgentStore from './pages/AgentStore';
 import LandingPage from './pages/LandingPage';
 import PublicLayout from './components/ui/PublicLayout';
 import HomePage from './pages/public/HomePage';
@@ -36,13 +24,28 @@ import LegalPage from './pages/public/LegalPage';
 import ClientAuthPage from './pages/ClientAuthPage';
 import AdminAuthPage from './pages/AdminAuthPage';
 import SetupPassword from './pages/auth/SetupPassword';
-import SeoAeoStudio from './pages/SeoAeoStudio';
-import RevenuePlaybooksStudio from './pages/RevenuePlaybooksStudio';
-import SpamChecker from './pages/FreeTools/SpamChecker';
-import IcpCalculator from './pages/FreeTools/IcpCalculator';
-import DnsTester from './pages/FreeTools/DnsTester';
-import AISoftwareOrganization from './pages/evolution/AISoftwareOrganization';
-import OnboardingWizard from './pages/OnboardingWizard';
+import ResetPassword from './pages/auth/ResetPassword';
+import AcceptInvite from './pages/auth/AcceptInvite';
+
+const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
+const StrategyPlanner = lazy(() => import('./pages/StrategyPlanner'));
+const LeadFinder = lazy(() => import('./pages/LeadFinder'));
+const OmnichannelInbox = lazy(() => import('./pages/OmnichannelInbox'));
+const VoiceStudio = lazy(() => import('./pages/VoiceStudio'));
+const SocialStudio = lazy(() => import('./pages/SocialStudio'));
+const AdsManager = lazy(() => import('./pages/AdsManager'));
+const IntegrationsHub = lazy(() => import('./pages/IntegrationsHub'));
+const CalendarSettings = lazy(() => import('./pages/CalendarSettings'));
+const ComplianceSettings = lazy(() => import('./pages/ComplianceSettings'));
+const AICompanyHQ = lazy(() => import('./pages/AICompanyHQ'));
+const AgentStore = lazy(() => import('./pages/AgentStore'));
+const SeoAeoStudio = lazy(() => import('./pages/SeoAeoStudio'));
+const RevenuePlaybooksStudio = lazy(() => import('./pages/RevenuePlaybooksStudio'));
+const SpamChecker = lazy(() => import('./pages/FreeTools/SpamChecker'));
+const IcpCalculator = lazy(() => import('./pages/FreeTools/IcpCalculator'));
+const DnsTester = lazy(() => import('./pages/FreeTools/DnsTester'));
+const AISoftwareOrganization = lazy(() => import('./pages/evolution/AISoftwareOrganization'));
+const OnboardingWizard = lazy(() => import('./pages/OnboardingWizard'));
 
 export const LEGACY_TAB_TO_HUB = {
   // Command HQ
@@ -113,7 +116,7 @@ import { Mic, Sparkles } from 'lucide-react';
 import { api } from './services/api';
 import { authStorage } from './services/authStorage';
 
-export default function App() {
+function AppContent() {
   const activePortal = authStorage.getPortalFromPath();
   const [workspaces, setWorkspaces] = useState([]);
   const [activeWorkspace, setActiveWorkspace] = useState(() => {
@@ -279,6 +282,12 @@ export default function App() {
     }
     if (path === '/setup-password' || path === '/auth/setup-password') {
       return 'setup_password';
+    }
+    if (path === '/reset-password' || path === '/auth/reset-password') {
+      return 'reset_password';
+    }
+    if (path === '/accept-invite' || path === '/auth/accept-invite') {
+      return 'accept_invite';
     }
     if (path === '/tools/spam-checker' || path === '/free-tools/spam-checker') {
       return 'tool_spam_checker';
@@ -1006,13 +1015,18 @@ export default function App() {
     navigateTo('/app');
   };
 
-  const handleSignOut = (portalOverride = null) => {
+  const handleSignOut = async (portalOverride = null) => {
     const portalToClear =
       portalOverride === 'admin' || portalOverride === 'client'
         ? portalOverride
         : currentView === 'admin_portal' || authStorage.getPortalFromPath() === 'admin'
         ? 'admin'
         : 'client';
+    try {
+      await api.logout(portalToClear);
+    } catch {
+      // Proceed with local cleanup even if network call fails
+    }
     authStorage.clearSession(portalToClear);
     if (socket) {
       socket.removeAllListeners();
@@ -1080,6 +1094,31 @@ export default function App() {
             navigateTo('/login');
           }
         }}
+        onBackToLanding={handleViewLanding}
+      />
+    );
+  }
+
+  // 3c. Password Reset View
+  if (currentView === 'reset_password') {
+    return (
+      <ResetPassword
+        onNavigateAuth={() => navigateTo('/login')}
+        onBackToLanding={handleViewLanding}
+      />
+    );
+  }
+
+  // 3d. Workspace Invitation Acceptance View
+  if (currentView === 'accept_invite') {
+    return (
+      <AcceptInvite
+        onAccepted={(user, workspace) => {
+          setCurrentUser(user);
+          if (workspace) setActiveWorkspace(workspace);
+          navigateTo('/app');
+        }}
+        onNavigateAuth={() => navigateTo('/login')}
         onBackToLanding={handleViewLanding}
       />
     );
@@ -1457,9 +1496,29 @@ export default function App() {
           currentUser={currentUser}
           workspaces={workspaces}
           activeWorkspace={activeWorkspace}
-          onSelectWorkspace={(ws) => {
+          onSelectWorkspace={async (ws) => {
+            if (!ws?._id) return;
+            const portal = isAdminPath ? 'admin' : 'client';
+            try {
+              const res = await api.switchWorkspace(ws._id);
+              if (res?.success && res.token && res.workspace) {
+                authStorage.setSession({
+                  token: res.token,
+                  user: currentUser
+                    ? { ...currentUser, workspaceId: res.workspace._id, workspaceRole: res.workspaceRole, permissions: res.permissions }
+                    : null,
+                  workspace: res.workspace,
+                  portal,
+                });
+                setActiveWorkspace(res.workspace);
+                setOperatingMode(res.workspace.operatingMode || 'AI_COMPANY');
+                return;
+              }
+            } catch {
+              // fallback to local switch if admin inspection
+            }
             setActiveWorkspace(ws);
-            if (ws?._id) authStorage.setActiveWsId(ws._id, isAdminPath ? 'admin' : 'client');
+            authStorage.setActiveWsId(ws._id, portal);
             setOperatingMode(ws.operatingMode || 'AI_COMPANY');
           }}
           onOpenNewWorkspaceModal={() => setIsNewWorkspaceModalOpen(true)}
@@ -1764,6 +1823,7 @@ export default function App() {
 
         {(activeTab === 'settings' || activeTab === 'wallet' || activeTab === 'brand_kit') && (
           <SettingsWalletView
+            currentUser={currentUser}
             activeWorkspace={activeWorkspace}
             onUpdateWorkspace={handleUpdateWorkspace}
             wallet={wallet}
@@ -2008,5 +2068,30 @@ export default function App() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            minHeight: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'var(--vy-bg-canvas)',
+            color: 'var(--vy-text-secondary)',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+          }}
+        >
+          Loading VYUHOX workspace...
+        </div>
+      }
+    >
+      <AppContent />
+    </Suspense>
   );
 }

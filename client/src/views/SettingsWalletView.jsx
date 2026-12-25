@@ -25,14 +25,19 @@ import {
   Trash2,
   Lock,
   UserCheck,
+  Users,
 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import SurfaceCard from '../components/ui/SurfaceCard';
 import StatusPill from '../components/ui/StatusPill';
+import BusinessProfilePanel from '../components/settings/BusinessProfilePanel';
+import TeamManagementPanel from '../components/settings/TeamManagementPanel';
+import SubscriptionBillingPanel from '../components/billing/SubscriptionBillingPanel';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 
 export default function SettingsWalletView({
+  currentUser,
   activeWorkspace,
   onUpdateWorkspace,
   wallet,
@@ -445,8 +450,11 @@ export default function SettingsWalletView({
       >
         {[
           { id: 'wallet', label: 'Growth Wallet & Ledger', icon: CreditCard },
+          { id: 'subscription', label: 'Subscription & Invoices', icon: DollarSign },
           { id: 'integrations', label: 'Channel Integrations', icon: Key },
           { id: 'workspace', label: 'Workspace & Autonomy', icon: Building2 },
+          { id: 'business_profile', label: 'Business Profile', icon: Sparkles },
+          { id: 'team', label: 'Team & Roles', icon: Users },
           { id: 'strategy', label: 'Strategy & Onboarding', icon: Globe },
           { id: 'brand_voice', label: 'Brand Voice & Proof Library', icon: Sparkles },
           { id: 'brand_kit', label: 'Visual Brand Kit', icon: Palette },
@@ -1958,6 +1966,27 @@ export default function SettingsWalletView({
             </form>
           )}
         </SurfaceCard>
+      )}
+
+      {/* SUBTAB: SUBSCRIPTION, COUPONS & INVOICES */}
+      {activeSubTab === 'subscription' && (
+        <SubscriptionBillingPanel activeWorkspace={activeWorkspace} />
+      )}
+
+      {/* SUBTAB: BUSINESS PROFILE (Synced to Single BusinessBrain) */}
+      {activeSubTab === 'business_profile' && (
+        <BusinessProfilePanel
+          activeWorkspace={activeWorkspace}
+          onWorkspaceUpdated={(updatedWs) => onUpdateWorkspace?.(updatedWs?._id, updatedWs)}
+        />
+      )}
+
+      {/* SUBTAB: TEAM MEMBERS, INVITATIONS & RBAC */}
+      {activeSubTab === 'team' && (
+        <TeamManagementPanel
+          activeWorkspace={activeWorkspace}
+          currentUser={currentUser}
+        />
       )}
 
       {/* SUBTAB 7: OPERATOR ACCOUNT PROFILE & PASSWORD ROTATION */}

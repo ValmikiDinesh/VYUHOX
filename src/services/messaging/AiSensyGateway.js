@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { IntegrationConfig } from '../../models/IntegrationConfig.js';
+import { revealSecret } from '../../utils/secretVault.js';
 
 dotenv.config();
 
@@ -31,7 +32,7 @@ class AiSensyGateway {
 
     const platform = await PlatformConfig.findOne().lean();
     return {
-      apiKey: platform?.integrations?.aisensy?.apiKey || process.env.AISENSY_API_KEY || '',
+      apiKey: revealSecret(platform?.integrations?.aisensy?.apiKey) || process.env.AISENSY_API_KEY || '',
       campaignName: platform?.integrations?.aisensy?.campaignName || process.env.AISENSY_CAMPAIGN_NAME || 'vyuhox_general',
       isByoc: false,
     };

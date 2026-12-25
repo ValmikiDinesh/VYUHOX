@@ -117,6 +117,39 @@ const callLogSchema = new mongoose.Schema(
     endedAt: {
       type: Date,
     },
+    // --- Phase 8: Voice Operations, Consent & Outcome Tracking ---
+    provider: {
+      type: String,
+      enum: ['EXOTEL', 'TELNYX', 'BLAND_AI', 'TWILIO', 'SANDBOX_TEST'],
+      default: 'SANDBOX_TEST',
+    },
+    purpose: {
+      type: String,
+      enum: ['LEAD_FOLLOW_UP', 'APPOINTMENT_CALL', 'CUSTOMER_COMMS', 'INBOUND_RECEPTION'],
+      default: 'LEAD_FOLLOW_UP',
+    },
+    outcome: {
+      type: String,
+      enum: ['PENDING', 'INTERESTED', 'CALLBACK_REQUESTED', 'BOOKED', 'NOT_INTERESTED', 'NO_ANSWER', 'VOICEMAIL', 'ESCALATED_TO_HUMAN'],
+      default: 'PENDING',
+      index: true,
+    },
+    recordingConsent: {
+      type: Boolean,
+      default: false,
+    },
+    escalatedToHuman: {
+      type: Boolean,
+      default: false,
+    },
+    escalationReason: {
+      type: String,
+      default: '',
+    },
+    processedWebhookEventIds: {
+      type: [String],
+      default: [],
+    },
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

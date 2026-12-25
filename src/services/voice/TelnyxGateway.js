@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { IntegrationConfig } from '../../models/IntegrationConfig.js';
 import { Workspace } from '../../models/Workspace.js';
+import { revealSecret } from '../../utils/secretVault.js';
 
 dotenv.config();
 
@@ -41,7 +42,7 @@ class TelnyxGateway {
 
     const platform = await PlatformConfig.findOne().lean();
     return {
-      apiKey: platform?.integrations?.telnyx?.apiKey || process.env.TELNYX_API_KEY || '',
+      apiKey: revealSecret(platform?.integrations?.telnyx?.apiKey) || process.env.TELNYX_API_KEY || '',
       callerId: workspaceDedicatedCallerId || platform?.integrations?.telnyx?.callerId || process.env.TELNYX_CALLER_ID || '+15129876543',
       connectionId: platform?.integrations?.telnyx?.connectionId || process.env.TELNYX_CONNECTION_ID || '',
       isByoc: false,

@@ -17,8 +17,96 @@ import { MultiProviderVisualGateway } from '../services/visual/MultiProviderVisu
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { stripMassAssignmentFields } from '../middleware/security.js';
 import { WorkspaceAsset } from '../models/WorkspaceAsset.js';
+import { BusinessBrain } from '../models/BusinessBrain.js';
 import { AssetDeliveryService } from '../services/media/AssetDeliveryService.js';
 import { ObjectStorageService } from '../services/storage/ObjectStorageService.js';
+import { encryptSecret, maskSecret } from '../utils/secretVault.js';
+
+const SOCIAL_PLATFORMS = ['instagram', 'tiktok', 'youtube', 'twitter', 'linkedin', 'facebook'];
+
+/**
+ * Official Platform API Capability Matrix (documents supported vs unavailable organic API capabilities).
+ */
+export const PLATFORM_API_CAPABILITIES = {
+  instagram: {
+    officialApi: 'Meta Graph API (Content Publishing)',
+    organicPost: true,
+    reels: true,
+    analytics: true,
+    personalProfilePosting: false,
+    notes: 'Requires Business/Creator account linked to a Facebook Page with instagram_content_publish scope.',
+  },
+  facebook: {
+    officialApi: 'Meta Graph API (Pages API)',
+    organicPost: true,
+    reels: true,
+    analytics: true,
+    personalProfilePosting: false,
+    notes: 'Supports Page publishing only; personal timeline publishing is unavailable via Meta API.',
+  },
+  linkedin: {
+    officialApi: 'LinkedIn Posts / Community Management API',
+    organicPost: true,
+    reels: false,
+    analytics: true,
+    personalProfilePosting: true,
+    notes: 'Requires w_member_social or w_organization_social approval.',
+  },
+  twitter: {
+    officialApi: 'X API v2',
+    organicPost: true,
+    reels: false,
+    analytics: true,
+    personalProfilePosting: true,
+    notes: 'Requires OAuth 2.0 tweet.write & users.read scopes; rate-limited by API tier.',
+  },
+  youtube: {
+    officialApi: 'YouTube Data API v3',
+    organicPost: true,
+    reels: true,
+    analytics: true,
+    personalProfilePosting: true,
+    notes: 'Supports Shorts/video uploads with youtube.upload scope.',
+  },
+  tiktok: {
+    officialApi: 'TikTok Content Posting API',
+    organicPost: true,
+    reels: true,
+    analytics: true,
+    personalProfilePosting: true,
+    notes: 'Requires audited app approval for direct public posting; sandbox posts remain PRIVATE.',
+  },
+};
+
+function computeAccountHealth(acct) {
+  if (!acct?.connected) return 'DISCONNECTED';
+  if (!acct.accessToken && !acct.oauthConnected) return 'ERROR';
+  if (acct.tokenExpiresAt) {
+    const msLeft = new Date(acct.tokenExpiresAt).getTime() - Date.now();
+    if (msLeft <= 0) return 'EXPIRED';
+    if (msLeft <= 7 * 24 * 60 * 60 * 1000) return 'EXPIRING_SOON';
+  }
+  return 'CONNECTED';
+}
+
+function maskSocialConfig(configDoc) {
+  if (!configDoc) return configDoc;
+  const obj = configDoc.toObject ? configDoc.toObject() : { ...configDoc };
+  const accounts = { ...(obj.connectedAccounts || {}) };
+  for (const key of SOCIAL_PLATFORMS) {
+    if (!accounts[key]) continue;
+    const raw = { ...accounts[key] };
+    raw.hasAccessToken = Boolean(raw.accessToken);
+    raw.accessToken = raw.accessToken ? maskSecret(raw.accessToken) : '';
+    raw.hasRefreshToken = Boolean(raw.refreshToken);
+    raw.refreshToken = raw.refreshToken ? maskSecret(raw.refreshToken) : '';
+    raw.healthStatus = computeAccountHealth(accounts[key]);
+    raw.capabilities = PLATFORM_API_CAPABILITIES[key];
+    accounts[key] = raw;
+  }
+  obj.connectedAccounts = accounts;
+  return obj;
+}
 
 const router = express.Router();
 
@@ -949,7 +1037,7 @@ router.post('/schedule', authMiddleware, verifyWorkspaceAccess('workspaceId'), a
 
 /**
  * POST /api/social/posts/:id/approve
- * Approves a drafted post for publishing
+ * Approves a drafted or reviewed post for scheduling/publishing (records reviewer & timestamp).
  */
 router.post('/posts/:id/approve', authMiddleware, async (req, res) => {
   try {
@@ -963,7 +1051,13 @@ router.post('/posts/:id/approve', authMiddleware, async (req, res) => {
     }
 
     post.status = 'SCHEDULED';
-    if (!post.scheduledAt || post.scheduledAt < new Date()) {
+    post.reviewStatus = 'APPROVED';
+    post.approvedBy = req.user?.email || 'client';
+    post.approvedAt = new Date();
+    post.reviewNote = typeof req.body?.reviewNote === 'string' ? req.body.reviewNote.slice(0, 500) : '';
+    if (req.body?.scheduledAt) {
+      post.scheduledAt = new Date(req.body.scheduledAt);
+    } else if (!post.scheduledAt || post.scheduledAt < new Date()) {
       post.scheduledAt = new Date(Date.now() + 1000 * 60 * 30); // in 30 minutes
     }
     await post.save();
@@ -971,6 +1065,130 @@ router.post('/posts/:id/approve', authMiddleware, async (req, res) => {
     return res.json({ success: true, post });
   } catch (error) {
     console.error('[SocialRoutes] Approve error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/posts/:id/submit-review
+ */
+router.post('/posts/:id/submit-review', authMiddleware, async (req, res) => {
+  try {
+    const post = await SocialPost.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    if (req.user?.role !== 'superadmin' && post.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+    post.reviewStatus = 'IN_REVIEW';
+    post.reviewNote = typeof req.body?.note === 'string' ? req.body.note.slice(0, 500) : '';
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/posts/:id/request-changes
+ */
+router.post('/posts/:id/request-changes', authMiddleware, async (req, res) => {
+  try {
+    const post = await SocialPost.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    if (req.user?.role !== 'superadmin' && post.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+    post.reviewStatus = 'CHANGES_REQUESTED';
+    post.status = 'DRAFT';
+    post.reviewNote = typeof req.body?.note === 'string' ? req.body.note.slice(0, 500) : 'Changes requested';
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/posts/:id/retry
+ * Recovers a failed post for retry (respects maxRetries).
+ */
+router.post('/posts/:id/retry', authMiddleware, async (req, res) => {
+  try {
+    const post = await SocialPost.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    if (req.user?.role !== 'superadmin' && post.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+    if (post.status !== 'FAILED') {
+      return res.status(400).json({ success: false, message: 'Only FAILED posts can be retried.' });
+    }
+    if ((post.retryCount || 0) >= (post.maxRetries || 3) && !req.body?.force) {
+      return res.status(409).json({
+        success: false,
+        code: 'MAX_RETRIES_REACHED',
+        message: 'Maximum retry attempts reached. Update the post or reconnect account before retrying.',
+      });
+    }
+    post.status = 'SCHEDULED';
+    post.deliveryStatus = 'SCHEDULED';
+    post.failureReason = '';
+    post.nextRetryAt = null;
+    post.scheduledAt = new Date();
+    post.retryCount = (post.retryCount || 0) + 1;
+    await post.save();
+    return res.json({ success: true, post });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/posts/:id/variations
+ * Creates platform-specific formatted content variations grounded in Developer 1's BusinessBrain (no second AI system).
+ */
+router.post('/posts/:id/variations', authMiddleware, async (req, res) => {
+  try {
+    const post = await SocialPost.findById(req.params.id);
+    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    if (req.user?.role !== 'superadmin' && post.workspaceId.toString() !== req.workspaceId?.toString()) {
+      return res.status(403).json({ success: false, message: 'Forbidden' });
+    }
+
+    const brain = await BusinessBrain.findOne({ workspaceId: post.workspaceId })
+      .select('businessName brandVoiceAndProof.toneStyle')
+      .lean();
+    const baseCaption = (post.caption || post.scriptBody || post.title || '').trim();
+    const baseTags = Array.isArray(post.hashtags) ? post.hashtags : [];
+    const toneLabel = brain?.brandVoiceAndProof?.toneStyle || 'Brand Voice';
+
+    const generated = [
+      {
+        label: `LinkedIn Executive (${toneLabel})`,
+        platform: 'LINKEDIN',
+        caption: `${post.title}\n\n${baseCaption}\n\nWhat is your team seeing right now?`,
+        hashtags: baseTags.slice(0, 5),
+        createdAt: new Date(),
+      },
+      {
+        label: 'X / Twitter Concise Hook',
+        platform: 'TWITTER',
+        caption: `${post.title}: ${baseCaption}`.slice(0, 240),
+        hashtags: baseTags.slice(0, 3),
+        createdAt: new Date(),
+      },
+      {
+        label: 'Instagram Visual Caption',
+        platform: 'INSTAGRAM',
+        caption: `${post.title}\n${baseCaption}\n\nSave & share with your team.`,
+        hashtags: baseTags.slice(0, 12),
+        createdAt: new Date(),
+      },
+    ];
+
+    post.variations = [...(post.variations || []), ...generated];
+    await post.save();
+    return res.json({ success: true, variations: generated, post });
+  } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
 });
@@ -1101,8 +1319,312 @@ router.post('/posts/:id/reschedule', authMiddleware, async (req, res) => {
 });
 
 /**
+ * GET /api/social/accounts
+ * Returns masked connected account status, scopes, expiration health & official API capability matrix.
+ */
+router.get('/accounts', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const config = await SocialAccountConfig.findOneAndUpdate(
+      { workspaceId },
+      { $setOnInsert: { workspaceId } },
+      { upsert: true, new: true }
+    );
+    const masked = maskSocialConfig(config);
+    return res.json({
+      success: true,
+      accounts: masked.connectedAccounts,
+      capabilities: PLATFORM_API_CAPABILITIES,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/social/accounts/health
+ */
+router.get('/accounts/health', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const config = await SocialAccountConfig.findOne({ workspaceId: req.workspaceId }).lean();
+    const health = {};
+    let expiringCount = 0;
+    let expiredCount = 0;
+    let connectedCount = 0;
+    for (const p of SOCIAL_PLATFORMS) {
+      const acct = config?.connectedAccounts?.[p];
+      const status = computeAccountHealth(acct);
+      if (status === 'CONNECTED') connectedCount++;
+      if (status === 'EXPIRING_SOON') expiringCount++;
+      if (status === 'EXPIRED') expiredCount++;
+      health[p] = {
+        status,
+        accountType: acct?.accountType || null,
+        tokenExpiresAt: acct?.tokenExpiresAt || null,
+        scopes: acct?.scopes || [],
+        lastError: acct?.lastError || '',
+      };
+    }
+    return res.json({
+      success: true,
+      summary: { connectedCount, expiringCount, expiredCount },
+      health,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/accounts/:platform/connect
+ * Securely encrypts access/refresh tokens via AES-256-GCM (secretVault) and records permissions & expiry.
+ */
+router.post('/accounts/:platform/connect', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const key = normalizePlatformKey(req.params.platform);
+    if (!SOCIAL_PLATFORMS.includes(key)) {
+      return res.status(400).json({ success: false, message: `Unsupported platform: ${req.params.platform}` });
+    }
+    const {
+      username = '',
+      companyName = '',
+      pageName = '',
+      channelName = '',
+      handle = '',
+      accessToken = '',
+      refreshToken = '',
+      scopes = [],
+      expiresInDays = 60,
+      followers = 0,
+      accountType = 'LIVE',
+    } = req.body || {};
+
+    if (!accessToken || typeof accessToken !== 'string' || !accessToken.trim()) {
+      return res.status(400).json({ success: false, message: 'Access token is required to connect account.' });
+    }
+
+    const now = new Date();
+    const tokenExpiresAt = new Date(now.getTime() + Math.max(Number(expiresInDays) || 60, -1) * 24 * 60 * 60 * 1000);
+    const encAccess = encryptSecret(accessToken.trim());
+    const encRefresh = refreshToken ? encryptSecret(refreshToken.trim()) : '';
+
+    const setPayload = {
+      [`connectedAccounts.${key}.connected`]: true,
+      [`connectedAccounts.${key}.oauthConnected`]: true,
+      [`connectedAccounts.${key}.accessToken`]: encAccess,
+      [`connectedAccounts.${key}.refreshToken`]: encRefresh,
+      [`connectedAccounts.${key}.tokenExpiresAt`]: tokenExpiresAt,
+      [`connectedAccounts.${key}.scopes`]: Array.isArray(scopes) ? scopes : [],
+      [`connectedAccounts.${key}.accountType`]: accountType === 'SANDBOX_TEST' ? 'SANDBOX_TEST' : 'LIVE',
+      [`connectedAccounts.${key}.healthStatus`]: tokenExpiresAt <= now ? 'EXPIRED' : 'CONNECTED',
+      [`connectedAccounts.${key}.lastCheckedAt`]: now,
+      [`connectedAccounts.${key}.lastError`]: '',
+      [`connectedAccounts.${key}.connectedAt`]: now,
+      [`connectedAccounts.${key}.${key === 'youtube' ? 'subscribers' : 'followers'}`]: Number(followers) || 0,
+    };
+    if (key === 'linkedin' && companyName) setPayload[`connectedAccounts.${key}.companyName`] = companyName;
+    if (key === 'facebook' && pageName) setPayload[`connectedAccounts.${key}.pageName`] = pageName;
+    if (key === 'youtube' && channelName) setPayload[`connectedAccounts.${key}.channelName`] = channelName;
+    if (key === 'twitter' && handle) setPayload[`connectedAccounts.${key}.handle`] = handle;
+    if ((key === 'instagram' || key === 'tiktok') && username) setPayload[`connectedAccounts.${key}.username`] = username;
+
+    const updated = await SocialAccountConfig.findOneAndUpdate(
+      { workspaceId: req.workspaceId },
+      { $set: setPayload },
+      { upsert: true, new: true }
+    );
+
+    return res.json({
+      success: true,
+      message: `${key} account connected securely.`,
+      account: maskSocialConfig(updated).connectedAccounts[key],
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * POST /api/social/accounts/:platform/disconnect
+ */
+router.post('/accounts/:platform/disconnect', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const key = normalizePlatformKey(req.params.platform);
+    if (!SOCIAL_PLATFORMS.includes(key)) {
+      return res.status(400).json({ success: false, message: `Unsupported platform: ${req.params.platform}` });
+    }
+    const updated = await SocialAccountConfig.findOneAndUpdate(
+      { workspaceId: req.workspaceId },
+      {
+        $set: {
+          [`connectedAccounts.${key}.connected`]: false,
+          [`connectedAccounts.${key}.oauthConnected`]: false,
+          [`connectedAccounts.${key}.accessToken`]: '',
+          [`connectedAccounts.${key}.refreshToken`]: '',
+          [`connectedAccounts.${key}.tokenExpiresAt`]: null,
+          [`connectedAccounts.${key}.scopes`]: [],
+          [`connectedAccounts.${key}.healthStatus`]: 'DISCONNECTED',
+          [`connectedAccounts.${key}.lastCheckedAt`]: new Date(),
+        },
+      },
+      { new: true }
+    );
+    return res.json({ success: true, message: `${key} disconnected.`, account: updated ? maskSocialConfig(updated).connectedAccounts[key] : null });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/social/calendar?view=month|week|day&date=YYYY-MM-DD
+ */
+router.get('/calendar', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const view = ['month', 'week', 'day'].includes(req.query?.view) ? req.query.view : 'month';
+    const baseDate = req.query?.date ? new Date(req.query.date) : new Date();
+    const safeDate = Number.isNaN(baseDate.getTime()) ? new Date() : baseDate;
+
+    let start;
+    let end;
+    if (view === 'day') {
+      start = new Date(safeDate.getFullYear(), safeDate.getMonth(), safeDate.getDate(), 0, 0, 0, 0);
+      end = new Date(safeDate.getFullYear(), safeDate.getMonth(), safeDate.getDate(), 23, 59, 59, 999);
+    } else if (view === 'week') {
+      const day = safeDate.getDay();
+      start = new Date(safeDate.getFullYear(), safeDate.getMonth(), safeDate.getDate() - day, 0, 0, 0, 0);
+      end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000 - 1);
+    } else {
+      start = new Date(safeDate.getFullYear(), safeDate.getMonth(), 1, 0, 0, 0, 0);
+      end = new Date(safeDate.getFullYear(), safeDate.getMonth() + 1, 0, 23, 59, 59, 999);
+    }
+
+    const posts = await SocialPost.find({
+      workspaceId: req.workspaceId,
+      $or: [
+        { scheduledAt: { $gte: start, $lte: end } },
+        { createdAt: { $gte: start, $lte: end }, scheduledAt: null },
+      ],
+    })
+      .sort({ scheduledAt: 1, createdAt: -1 })
+      .lean();
+
+    const byPillar = {};
+    for (const p of posts) {
+      const pillar = p.contentPillar || 'Uncategorized';
+      byPillar[pillar] = (byPillar[pillar] || 0) + 1;
+    }
+
+    return res.json({
+      success: true,
+      view,
+      range: { start, end },
+      posts,
+      pillars: byPillar,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * GET /api/social/analytics
+ * Real live organic social analytics aggregated strictly from DB records (zero hardcoded values).
+ */
+router.get('/analytics', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
+  try {
+    const workspaceId = req.workspaceId;
+    const [posts, config] = await Promise.all([
+      SocialPost.find({ workspaceId }).lean(),
+      SocialAccountConfig.findOne({ workspaceId }).lean(),
+    ]);
+
+    const totals = {
+      totalPosts: posts.length,
+      publishedPosts: 0,
+      scheduledPosts: 0,
+      draftPosts: 0,
+      failedPosts: 0,
+      awaitingApprovalPosts: 0,
+      reach: 0,
+      impressions: 0,
+      views: 0,
+      likes: 0,
+      comments: 0,
+      shares: 0,
+      clicks: 0,
+      followers: 0,
+    };
+    const byPlatform = {};
+
+    for (const p of posts) {
+      if (p.status === 'PUBLISHED') totals.publishedPosts++;
+      else if (p.status === 'SCHEDULED') totals.scheduledPosts++;
+      else if (p.status === 'FAILED') totals.failedPosts++;
+      else totals.draftPosts++;
+      if (p.reviewStatus === 'IN_REVIEW') totals.awaitingApprovalPosts++;
+
+      const m = p.metrics || {};
+      totals.reach += Number(m.reach || 0);
+      totals.impressions += Number(m.impressions || 0);
+      totals.views += Number(m.views || 0);
+      totals.likes += Number(m.likes || 0);
+      totals.comments += Number(m.comments || 0);
+      totals.shares += Number(m.shares || 0);
+      totals.clicks += Number(m.clicks || 0);
+
+      const plat = p.platform;
+      if (!byPlatform[plat]) {
+        byPlatform[plat] = { platform: plat, posts: 0, reach: 0, impressions: 0, engagement: 0, clicks: 0 };
+      }
+      byPlatform[plat].posts++;
+      byPlatform[plat].reach += Number(m.reach || 0);
+      byPlatform[plat].impressions += Number(m.impressions || 0);
+      byPlatform[plat].engagement += Number(m.likes || 0) + Number(m.comments || 0) + Number(m.shares || 0);
+      byPlatform[plat].clicks += Number(m.clicks || 0);
+    }
+
+    for (const key of SOCIAL_PLATFORMS) {
+      const acct = config?.connectedAccounts?.[key];
+      if (acct?.connected) {
+        totals.followers += Number(acct.followers || acct.subscribers || 0);
+      }
+    }
+
+    const totalEngagement = totals.likes + totals.comments + totals.shares;
+    const engagementRate = totals.impressions > 0
+      ? +((totalEngagement / totals.impressions) * 100).toFixed(2)
+      : 0;
+
+    const topPosts = [...posts]
+      .sort((a, b) => ((b.metrics?.likes || 0) + (b.metrics?.comments || 0) + (b.metrics?.shares || 0)) - ((a.metrics?.likes || 0) + (a.metrics?.comments || 0) + (a.metrics?.shares || 0)))
+      .slice(0, 5)
+      .map((p) => ({
+        _id: p._id,
+        title: p.title,
+        platform: p.platform,
+        status: p.status,
+        contentPillar: p.contentPillar || '',
+        metrics: p.metrics || {},
+      }));
+
+    return res.json({
+      success: true,
+      totals: {
+        ...totals,
+        engagement: totalEngagement,
+        engagementRate,
+      },
+      byPlatform: Object.values(byPlatform),
+      topPosts,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
  * GET /api/social/config/:workspaceId
- * Fetch workspace social media & autopilot configuration
+ * Fetch workspace social media & autopilot configuration (tokens strictly masked!)
  */
 router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
@@ -1112,7 +1634,7 @@ router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('worksp
       { $setOnInsert: { workspaceId } },
       { upsert: true, new: true }
     );
-    return res.json({ success: true, config });
+    return res.json({ success: true, config: maskSocialConfig(config) });
   } catch (error) {
     console.error('[SocialRoutes] Config fetch error:', error);
     return res.status(500).json({ success: false, message: error.message });
@@ -1121,18 +1643,30 @@ router.get('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('worksp
 
 /**
  * PUT /api/social/config/:workspaceId
- * Update workspace social media & autopilot configuration
+ * Update workspace social media & autopilot configuration (encrypts any submitted tokens)
  */
 router.put('/config/:workspaceId', authMiddleware, verifyWorkspaceAccess('workspaceId'), async (req, res) => {
   try {
     const workspaceId = req.workspaceId || req.params.workspaceId;
     const safeUpdate = stripMassAssignmentFields(req.body, ['_id', 'workspaceId']);
+    if (safeUpdate.connectedAccounts && typeof safeUpdate.connectedAccounts === 'object') {
+      const existing = await SocialAccountConfig.findOne({ workspaceId }).lean();
+      for (const key of SOCIAL_PLATFORMS) {
+        const incoming = safeUpdate.connectedAccounts[key];
+        if (!incoming) continue;
+        if (typeof incoming.accessToken === 'string' && incoming.accessToken.includes('••••')) {
+          incoming.accessToken = existing?.connectedAccounts?.[key]?.accessToken || '';
+        } else if (typeof incoming.accessToken === 'string' && incoming.accessToken.trim()) {
+          incoming.accessToken = encryptSecret(incoming.accessToken.trim());
+        }
+      }
+    }
     const config = await SocialAccountConfig.findOneAndUpdate(
       { workspaceId },
       { $set: safeUpdate },
       { new: true, upsert: true }
     );
-    return res.json({ success: true, config });
+    return res.json({ success: true, config: maskSocialConfig(config) });
   } catch (error) {
     console.error('[SocialRoutes] Config update error:', error);
     return res.status(500).json({ success: false, message: error.message });

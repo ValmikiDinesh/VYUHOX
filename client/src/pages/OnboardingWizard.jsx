@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
+import GuidedBusinessOnboarding from '../components/onboarding/GuidedBusinessOnboarding';
 
 export default function OnboardingWizard({
   activeWorkspace,
@@ -90,6 +91,32 @@ export default function OnboardingWizard({
     };
   }, [socket, workspaceId]);
 
+  const extractCalibrationFromBrain = (brain) => {
+    const passes = brain?.strategyPasses;
+    if (!passes) return null;
+    const pass1 = passes.pass1UnitEconomics;
+    const pass2 = passes.pass2BuyerPsychology;
+    const rawGeo = pass1?.targetGeography;
+    const normalizedLocations = Array.isArray(rawGeo) && rawGeo.length > 0
+      ? rawGeo.map((loc) => String(loc).trim()).filter(Boolean)
+      : (typeof rawGeo === 'string' && rawGeo.trim()
+          ? (rawGeo.includes(',') && !rawGeo.includes('(')
+              ? rawGeo.split(',').map((loc) => loc.trim()).filter(Boolean)
+              : [rawGeo.trim()])
+          : ['Metro Hubs']);
+
+    return {
+      targetLocations: normalizedLocations,
+      averageDealValue: pass1?.averageDealSize ?? pass1?.averageDealValue ?? (activeWorkspace?.currency === 'INR' ? 50000 : 2500),
+      targetIcpTitle:
+        pass2?.personas?.[0]?.jobTitles?.[0] ||
+        pass2?.personas?.[0]?.personaRole ||
+        pass2?.buyerPersonas?.[0]?.jobTitle ||
+        'Executive Decision Maker',
+      primaryValueProposition: pass1?.businessModel || '',
+    };
+  };
+
   // Mode A: Trigger Live Scan
   const handleLaunchScan = async () => {
     if (!urlInput.trim() || !workspaceId) return;
@@ -105,29 +132,8 @@ export default function OnboardingWizard({
         if (res.brain?.visualBrandKit) {
           setExtractedBrandKit(res.brain.visualBrandKit);
         }
-        if (res.brain?.strategyPasses) {
-          const pass1 = res.brain.strategyPasses.pass1UnitEconomics;
-          const pass2 = res.brain.strategyPasses.pass2BuyerPsychology;
-          const rawGeo = pass1?.targetGeography;
-          const normalizedLocations = Array.isArray(rawGeo) && rawGeo.length > 0
-            ? rawGeo.map((loc) => String(loc).trim()).filter(Boolean)
-            : (typeof rawGeo === 'string' && rawGeo.trim()
-                ? (rawGeo.includes(',') && !rawGeo.includes('(')
-                    ? rawGeo.split(',').map((loc) => loc.trim()).filter(Boolean)
-                    : [rawGeo.trim()])
-                : ['Metro Hubs']);
-
-          setCalibrationData({
-            targetLocations: normalizedLocations,
-            averageDealValue: pass1?.averageDealSize ?? pass1?.averageDealValue ?? (activeWorkspace?.currency === 'INR' ? 50000 : 2500),
-            targetIcpTitle:
-              pass2?.personas?.[0]?.jobTitles?.[0] ||
-              pass2?.personas?.[0]?.personaRole ||
-              pass2?.buyerPersonas?.[0]?.jobTitle ||
-              'Executive Decision Maker',
-            primaryValueProposition: pass1?.businessModel || '',
-          });
-        }
+        const extracted = extractCalibrationFromBrain(res.brain);
+        if (extracted) setCalibrationData(extracted);
         setCalibrationReady(true);
       } else {
         setAssemblyError(res?.message || 'Synthesis encountered an issue. Please retry.');
@@ -150,6 +156,8 @@ export default function OnboardingWizard({
       formData.append('brochure', brochureFile);
       const res = await api.onboardBrochure(formData, workspaceId);
       if (res?.success) {
+        const extracted = extractCalibrationFromBrain(res.brain);
+        if (extracted) setCalibrationData(extracted);
         setCalibrationReady(true);
         if (res.brain?.visualBrandKit) setExtractedBrandKit(res.brain.visualBrandKit);
       } else {
@@ -171,6 +179,8 @@ export default function OnboardingWizard({
       setAssemblyLabel('Ingesting Sanjaya Co-Founder Interview & Building Brain...');
       const res = await api.onboardInterview(interviewForm, workspaceId);
       if (res?.success) {
+        const extracted = extractCalibrationFromBrain(res.brain);
+        if (extracted) setCalibrationData(extracted);
         setCalibrationReady(true);
         if (res.brain?.visualBrandKit) setExtractedBrandKit(res.brain.visualBrandKit);
       } else {
@@ -326,6 +336,47 @@ export default function OnboardingWizard({
           >
             <MessageSquare size={16} /> 4-Question Sanjaya Interview
           </button>
+
+          <button
+            type="button"
+            onClick={() => setMode('GUIDED')}
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '12px',
+              borderRadius: '8px',
+              background: mode === 'GUIDED' ? 'var(--vy-accent-soft)' : 'transparent',
+              border: mode === 'GUIDED' ? '1px solid var(--vy-accent-primary)' : 'none',
+              color: mode === 'GUIDED' ? 'var(--vy-accent-hi)' : 'var(--vy-text-secondary)',
+              fontSize: '0.85rem',
+              fontWeight: '700',
+              cursor: 'pointer',
+            }}
+          >
+            <Building size={16} /> Guided Profile Setup
+          </button>
+        </div>
+      )}
+
+      {!calibrationReady && !isAssembling && mode === 'GUIDED' && (
+        <div
+          style={{
+            background: 'var(--vy-bg-surface)',
+            border: '1px solid var(--vy-border-subtle)',
+            borderRadius: '16px',
+            padding: '24px',
+            marginBottom: '28px',
+          }}
+        >
+          <GuidedBusinessOnboarding
+            activeWorkspace={activeWorkspace}
+            onComplete={(res) => {
+              if (typeof onComplete === 'function') onComplete(res);
+            }}
+          />
         </div>
       )}
 
@@ -739,7 +790,15 @@ export default function OnboardingWizard({
               <input
                 type="text"
                 value={Array.isArray(calibrationData.targetLocations) ? calibrationData.targetLocations.join(', ') : calibrationData.targetLocations}
-                onChange={(e) => setCalibrationData((prev) => ({ ...prev, targetLocations: e.target.value.split(',').map((s) => s.trim()) }))}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  // Split commas only outside parentheses so values like "Global (US, UK & Europe)" remain intact
+                  const parsed = val
+                    .split(/,(?![^(]*\))/)
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                  setCalibrationData((prev) => ({ ...prev, targetLocations: parsed.length > 0 ? parsed : [val] }));
+                }}
                 style={{
                   width: '100%',
                   background: 'var(--vy-bg-input)',

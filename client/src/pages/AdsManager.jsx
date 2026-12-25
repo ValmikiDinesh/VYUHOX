@@ -71,6 +71,7 @@ const isVideoCreative = (creative, url = '') => {
   return false;
 };
 
+import PaidAdsGovernancePanel from '../components/ads/PaidAdsGovernancePanel';
 export default function AdsManager({
   activeWorkspace,
   socket,
@@ -653,6 +654,7 @@ export default function AdsManager({
 
   return (
     <div style={{ padding: '24px 32px', color: 'var(--vy-text-primary)', minHeight: '100vh', background: 'var(--surface-0)' }}>
+      <PaidAdsGovernancePanel activeWorkspace={activeWorkspace} />
       {/* Top Banner & Header */}
       <div style={{
         display: 'flex',

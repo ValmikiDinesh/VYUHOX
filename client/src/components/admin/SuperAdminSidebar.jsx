@@ -62,6 +62,12 @@ export default function SuperAdminSidebar({
       icon: DollarSign,
       description: 'Regional price books, GST & audit logs',
     },
+    {
+      id: 'operations',
+      label: 'Operations & Governance',
+      icon: ShieldCheck,
+      description: 'Health, alerts, users, flags & webhooks',
+    },
   ];
 
   return (

@@ -183,9 +183,92 @@ const leadSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // --- Phase 6: Full CRM Lifecycle, Attribution, Intelligence & Automation ---
+    sourceChannel: {
+      type: String,
+      enum: ['WEBSITE_FORM', 'AD_META', 'AD_GOOGLE', 'SOCIAL_DM', 'WHATSAPP', 'MANUAL', 'API', 'VOICE', 'SCRAPER', 'REFERRAL', 'IMPORT'],
+      default: 'SCRAPER',
+      index: true,
+    },
+    sourceAttribution: {
+      campaign: { type: String, default: '' },
+      utmSource: { type: String, default: '' },
+      utmMedium: { type: String, default: '' },
+      utmCampaign: { type: String, default: '' },
+      formId: { type: String, default: '' },
+      externalId: { type: String, default: '' },
+    },
+    requirements: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    assignedTo: {
+      userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      name: { type: String, default: '' },
+      email: { type: String, default: '' },
+      assignedAt: { type: Date, default: null },
+    },
+    customerIntent: {
+      type: String,
+      enum: ['HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'],
+      default: 'UNKNOWN',
+      index: true,
+    },
+    priority: {
+      type: String,
+      enum: ['URGENT', 'HIGH', 'MEDIUM', 'LOW'],
+      default: 'MEDIUM',
+      index: true,
+    },
+    qualification: {
+      status: {
+        type: String,
+        enum: ['UNQUALIFIED', 'IN_PROGRESS', 'QUALIFIED', 'DISQUALIFIED'],
+        default: 'UNQUALIFIED',
+        index: true,
+      },
+      budget: { type: String, default: '' },
+      authority: { type: String, default: '' },
+      need: { type: String, default: '' },
+      timeline: { type: String, default: '' },
+      qualifiedBy: { type: String, default: null },
+      qualifiedAt: { type: Date, default: null },
+    },
+    followUp: {
+      dueAt: { type: Date, default: null, index: true },
+      note: { type: String, default: '' },
+      status: {
+        type: String,
+        enum: ['NONE', 'SCHEDULED', 'COMPLETED', 'OVERDUE', 'ESCALATED'],
+        default: 'NONE',
+        index: true,
+      },
+      reminderSentAt: { type: Date, default: null },
+      escalatedAt: { type: Date, default: null },
+    },
+    convertedAt: {
+      type: Date,
+      default: null,
+    },
+    activityHistory: [
+      {
+        type: {
+          type: String,
+          required: true,
+        },
+        message: { type: String, required: true },
+        actor: { type: String, default: 'SYSTEM' },
+        metadata: { type: mongoose.Schema.Types.Mixed, default: {} },
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );
+
+leadSchema.index({ workspaceId: 1, email: 1 });
+leadSchema.index({ workspaceId: 1, phone: 1 });
 
 export const Lead = mongoose.model('Lead', leadSchema);
 export default Lead;

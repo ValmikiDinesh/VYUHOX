@@ -7,6 +7,9 @@ import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { WalletLedgerService } from './WalletLedgerService.js';
 import { FlywheelEngine } from '../flywheel/FlywheelEngine.js';
 import { CurrencyExchangeService } from './CurrencyExchangeService.js';
+import { SubscriptionService } from './SubscriptionService.js';
+import { Subscription } from '../../models/Subscription.js';
+import { revealSecret } from '../../utils/secretVault.js';
 
 export class PaymentWebhookService {
   /**
@@ -87,24 +90,23 @@ export class PaymentWebhookService {
    * Resolves gateway secret from environment or PlatformConfig
    */
   static async resolveSecret(provider) {
+    const isProd = process.env.NODE_ENV === 'production';
     const isTestEnv = process.env.NODE_ENV === 'test' && process.env.DISABLE_TEST_WEBHOOK_FALLBACK !== 'true';
     if (provider === 'STRIPE') {
       if (process.env.STRIPE_WEBHOOK_SECRET) return process.env.STRIPE_WEBHOOK_SECRET;
       const cfg = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-      return (
-        cfg?.integrations?.stripeGlobal?.webhookSecret ||
-        process.env.STRIPE_SECRET_KEY ||
-        (isTestEnv ? 'whsec_vyuhox_stripe_test_secret_32_chars_min' : null)
-      );
+      const storedWebhookSecret = revealSecret(cfg?.integrations?.stripeGlobal?.webhookSecret);
+      if (storedWebhookSecret) return storedWebhookSecret;
+      if (!isProd && process.env.STRIPE_SECRET_KEY) return process.env.STRIPE_SECRET_KEY;
+      return isTestEnv ? 'whsec_vyuhox_stripe_test_secret_32_chars_min' : null;
     }
     if (provider === 'RAZORPAY') {
       if (process.env.RAZORPAY_WEBHOOK_SECRET) return process.env.RAZORPAY_WEBHOOK_SECRET;
       const cfg = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).lean();
-      return (
-        cfg?.integrations?.razorpayIndia?.webhookSecret ||
-        process.env.RAZORPAY_KEY_SECRET ||
-        (isTestEnv ? 'rzp_sec_vyuhox_razorpay_test_secret_32_chars' : null)
-      );
+      const storedWebhookSecret = revealSecret(cfg?.integrations?.razorpayIndia?.webhookSecret);
+      if (storedWebhookSecret) return storedWebhookSecret;
+      if (!isProd && process.env.RAZORPAY_KEY_SECRET) return process.env.RAZORPAY_KEY_SECRET;
+      return isTestEnv ? 'rzp_sec_vyuhox_razorpay_test_secret_32_chars' : null;
     }
     return null;
   }
@@ -295,9 +297,45 @@ export class PaymentWebhookService {
     const currency = (dataObj.currency || 'usd').toUpperCase();
 
     // Only process successful settlement events
+    const isFailed = eventType === 'payment_intent.payment_failed' ||
+                     eventType === 'invoice.payment_failed';
     const isSettled = eventType === 'checkout.session.completed' ||
                       eventType === 'payment_intent.succeeded' ||
                       eventType === 'invoice.payment_succeeded';
+
+    if (isFailed) {
+      await PaymentEvent.findOneAndUpdate(
+        { provider: 'STRIPE', gatewayEventId },
+        {
+          provider: 'STRIPE',
+          eventType,
+          workspaceId: workspaceId && mongoose.Types.ObjectId.isValid(workspaceId) ? workspaceId : null,
+          orderId,
+          amountUSD,
+          amountLocal: amountUSD,
+          currency,
+          status: 'FAILED',
+          errorMessage: dataObj.last_payment_error?.message || 'Stripe payment failed',
+          rawEventHash,
+          payload: { eventType, status: dataObj.status, failureCode: dataObj.last_payment_error?.code },
+          reconciled: false,
+        },
+        { upsert: true, new: true }
+      );
+      if (orderId) {
+        await PaymentOrder.updateOne(
+          { orderId, status: { $in: ['CREATED', 'PENDING'] } },
+          { $set: { status: 'FAILED' } }
+        );
+      }
+      if (workspaceId && mongoose.Types.ObjectId.isValid(workspaceId) && isSubscription) {
+        await Subscription.updateOne(
+          { workspaceId },
+          { $set: { status: 'PAST_DUE' } }
+        );
+      }
+      return { success: true, failed: true, provider: 'STRIPE', eventType, gatewayEventId };
+    }
 
     if (!isSettled) {
       await PaymentEvent.findOneAndUpdate(
@@ -347,8 +385,27 @@ export class PaymentWebhookService {
             { session }
           );
 
-          // B. CA-01 & C1: Route to Subscription Provisioning OR Wallet Recharge
-          if (isSubscription || metadata.action === 'PROVISION_WORKSPACE') {
+          // B. CA-01 & C1: Route to Order-Backed Subscription Settlement, Legacy Provisioning, OR Wallet Recharge
+          if (orderId && isSubscription) {
+            const validatedOrder = await this.validatePaymentOrder({
+              orderId,
+              workspaceId,
+              provider: 'STRIPE',
+              amountMinor: amountInCents,
+              currency,
+              session,
+            });
+            validatedOrder.status = 'PAID';
+            validatedOrder.paidAt = new Date();
+            validatedOrder.gatewayOrderId = dataObj.id;
+            await validatedOrder.save({ session });
+
+            settlementResult = await SubscriptionService.activateOrRenewFromOrder({
+              order: validatedOrder,
+              paymentEventId: gatewayEventId,
+              session,
+            });
+          } else if (isSubscription || metadata.action === 'PROVISION_WORKSPACE') {
             settlementResult = await FlywheelEngine.handlePaymentSuccess({
               agencyName: metadata.companyName || metadata.agencyName,
               adminEmail: metadata.email || dataObj.customer_details?.email,
@@ -417,7 +474,8 @@ export class PaymentWebhookService {
         gatewayEventId,
         provider: 'STRIPE',
         amountUSD,
-        ...(isSubscription ? { action: 'PROVISION_WORKSPACE', workspaceId: settlementResult?.workspace?._id } : {}),
+        ...(settlementResult?.invoice ? { invoiceNumber: settlementResult.invoice.invoiceNumber, subscriptionStatus: settlementResult.subscription?.status } : {}),
+        ...(isSubscription ? { action: orderId ? 'SUBSCRIPTION_SETTLED' : 'PROVISION_WORKSPACE', workspaceId: settlementResult?.workspace?._id || settlementResult?.subscription?.workspaceId } : {}),
       };
     } finally {
       await session.endSession();
@@ -467,7 +525,42 @@ export class PaymentWebhookService {
     const exchangeRate = await CurrencyExchangeService.getUsdToInrRate();
     const amountUSD = Math.round((amountINR / exchangeRate) * 100) / 100;
 
+    const isFailed = eventType === 'payment.failed';
     const isSettled = eventType === 'payment.captured' || eventType === 'order.paid';
+
+    if (isFailed) {
+      await PaymentEvent.findOneAndUpdate(
+        { provider: 'RAZORPAY', gatewayEventId },
+        {
+          provider: 'RAZORPAY',
+          eventType,
+          workspaceId: workspaceId && mongoose.Types.ObjectId.isValid(workspaceId) ? workspaceId : null,
+          orderId,
+          amountUSD,
+          amountLocal: amountINR,
+          currency: 'INR',
+          status: 'FAILED',
+          errorMessage: paymentEntity.error_description || 'Razorpay payment failed',
+          rawEventHash,
+          payload: { eventType, status: paymentEntity.status, errorCode: paymentEntity.error_code },
+          reconciled: false,
+        },
+        { upsert: true, new: true }
+      );
+      if (orderId) {
+        await PaymentOrder.updateOne(
+          { orderId, status: { $in: ['CREATED', 'PENDING'] } },
+          { $set: { status: 'FAILED' } }
+        );
+      }
+      if (workspaceId && mongoose.Types.ObjectId.isValid(workspaceId) && isSubscription) {
+        await Subscription.updateOne(
+          { workspaceId },
+          { $set: { status: 'PAST_DUE' } }
+        );
+      }
+      return { success: true, failed: true, provider: 'RAZORPAY', eventType, gatewayEventId };
+    }
 
     if (!isSettled) {
       await PaymentEvent.findOneAndUpdate(
@@ -515,7 +608,26 @@ export class PaymentWebhookService {
             { session }
           );
 
-          if (isSubscription || notes.action === 'PROVISION_WORKSPACE') {
+          if (orderId && isSubscription) {
+            const validatedOrder = await this.validatePaymentOrder({
+              orderId,
+              workspaceId,
+              provider: 'RAZORPAY',
+              amountMinor: amountInPaise,
+              currency: paymentEntity.currency || 'INR',
+              session,
+            });
+            validatedOrder.status = 'PAID';
+            validatedOrder.paidAt = new Date();
+            validatedOrder.gatewayOrderId = paymentEntity.id;
+            await validatedOrder.save({ session });
+
+            settlementResult = await SubscriptionService.activateOrRenewFromOrder({
+              order: validatedOrder,
+              paymentEventId: gatewayEventId,
+              session,
+            });
+          } else if (isSubscription || notes.action === 'PROVISION_WORKSPACE') {
             settlementResult = await FlywheelEngine.handlePaymentSuccess({
               agencyName: notes.companyName || notes.agencyName,
               adminEmail: notes.email || paymentEntity.email,
@@ -585,7 +697,8 @@ export class PaymentWebhookService {
         provider: 'RAZORPAY',
         amountUSD,
         amountINR,
-        ...(isSubscription ? { action: 'PROVISION_WORKSPACE', workspaceId: settlementResult?.workspace?._id } : {}),
+        ...(settlementResult?.invoice ? { invoiceNumber: settlementResult.invoice.invoiceNumber, subscriptionStatus: settlementResult.subscription?.status } : {}),
+        ...(isSubscription ? { action: orderId ? 'SUBSCRIPTION_SETTLED' : 'PROVISION_WORKSPACE', workspaceId: settlementResult?.workspace?._id || settlementResult?.subscription?.workspaceId } : {}),
       };
     } finally {
       await session.endSession();

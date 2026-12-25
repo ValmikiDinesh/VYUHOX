@@ -1,5 +1,6 @@
 import { Workspace } from '../../models/Workspace.js';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
+import { revealSecret } from '../../utils/secretVault.js';
 
 /**
  * Bland.ai & Vapi Ultra-Low Latency Conversational Voice AI Gateway (<800ms)
@@ -27,7 +28,7 @@ export class BlandAIGateway {
     if (!apiKey) {
       try {
         const platform = await PlatformConfig.findOne().lean();
-        apiKey = platform?.integrations?.blandAi?.apiKey;
+        apiKey = revealSecret(platform?.integrations?.blandAi?.apiKey);
       } catch (e) {}
     }
 

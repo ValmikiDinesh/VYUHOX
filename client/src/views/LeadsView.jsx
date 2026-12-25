@@ -19,6 +19,8 @@ import {
 import { api } from '../services/api';
 import { authStorage } from '../services/authStorage';
 import { notifyToast } from '../utils/safeFormat';
+import CrmLifecyclePanel from '../components/crm/CrmLifecyclePanel';
+import SalesPipelinePanel from '../components/crm/SalesPipelinePanel';
 
 export default function LeadsView({
   leads = [],
@@ -78,6 +80,8 @@ export default function LeadsView({
 
   return (
     <div style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <CrmLifecyclePanel activeWorkspace={activeWorkspace} />
+      <SalesPipelinePanel activeWorkspace={activeWorkspace} />
       {/* Top Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>

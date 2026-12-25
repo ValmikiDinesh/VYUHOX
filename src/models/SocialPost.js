@@ -131,6 +131,62 @@ const socialPostSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    contentPillar: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true,
+    },
+    campaignTheme: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    reviewStatus: {
+      type: String,
+      enum: ['DRAFT', 'IN_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED'],
+      default: 'DRAFT',
+      index: true,
+    },
+    reviewNote: {
+      type: String,
+      default: '',
+    },
+    approvedBy: {
+      type: String,
+      default: null,
+    },
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
+    retryCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    maxRetries: {
+      type: Number,
+      default: 3,
+      min: 1,
+    },
+    nextRetryAt: {
+      type: Date,
+      default: null,
+    },
+    lastFailedAt: {
+      type: Date,
+      default: null,
+    },
+    variations: [
+      {
+        label: { type: String, default: '' },
+        platform: { type: String, default: '' },
+        caption: { type: String, default: '' },
+        hashtags: { type: [String], default: [] },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     metadata: {
       type: mongoose.Schema.Types.Mixed,
       default: {},

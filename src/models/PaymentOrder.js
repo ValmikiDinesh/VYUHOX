@@ -28,7 +28,7 @@ const paymentOrderSchema = new mongoose.Schema(
     },
     purpose: {
       type: String,
-      enum: ['WALLET_RECHARGE', 'SUBSCRIPTION_PURCHASE', 'PLAN_UPGRADE'],
+      enum: ['WALLET_RECHARGE', 'SUBSCRIPTION_PURCHASE', 'PLAN_UPGRADE', 'SUBSCRIPTION_RENEWAL'],
       default: 'WALLET_RECHARGE',
       index: true,
     },

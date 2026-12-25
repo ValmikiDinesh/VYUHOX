@@ -23,6 +23,12 @@ import { CurrencyExchangeService } from '../services/billing/CurrencyExchangeSer
 import { authMiddleware, verifyWorkspaceAccess } from '../middleware/auth.js';
 import { stripMassAssignmentFields } from '../middleware/security.js';
 import { WalletLedgerService } from '../services/billing/WalletLedgerService.js';
+import {
+  maskPlatformConfigSecrets,
+  mergeEncryptedIntegrationFields,
+  resolvePingCredentials,
+  revealSecret,
+} from '../utils/secretVault.js';
 
 const router = express.Router();
 
@@ -280,7 +286,7 @@ router.get('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
     if (!config) {
       config = await PlatformConfig.create({ configKey: 'GLOBAL_CONFIG' });
     }
-    return res.json({ success: true, config });
+    return res.json({ success: true, config: maskPlatformConfigSecrets(config) });
   } catch (error) {
     console.error('[BillingRoutes] Error fetching platform config:', error);
     return res.status(500).json({ success: false, message: error.message });
@@ -339,22 +345,22 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
       for (const [providerKey, providerVal] of Object.entries(integrations)) {
         if (providerVal && typeof providerVal === 'object') {
           const current = config.integrations[providerKey]?.toObject?.() || config.integrations[providerKey] || {};
-          const merged = { ...current, ...providerVal };
+          const merged = mergeEncryptedIntegrationFields(current, providerVal);
           const hasKey = Boolean(
             (providerKey === 'googleFlowVision') ||
             (providerKey === 'pollinationsVisualAi') ||
             (providerKey === 'nanoBananaGpu') ||
             (providerKey === 'shortVideoEngine') ||
-            (merged.apiKey && merged.apiKey.trim()) ||
-            (merged.authToken && merged.authToken.trim()) ||
-            (merged.apiToken && merged.apiToken.trim()) ||
-            (merged.secretKey && merged.secretKey.trim()) ||
-            (merged.keySecret && merged.keySecret.trim()) ||
-            (merged.apiSecret && merged.apiSecret.trim()) ||
-            (merged.accessToken && merged.accessToken.trim()) ||
+            (revealSecret(merged.apiKey).trim()) ||
+            (revealSecret(merged.authToken).trim()) ||
+            (revealSecret(merged.apiToken).trim()) ||
+            (revealSecret(merged.secretKey).trim()) ||
+            (revealSecret(merged.keySecret).trim()) ||
+            (revealSecret(merged.apiSecret).trim()) ||
+            (revealSecret(merged.accessToken).trim()) ||
             (merged.allowFreeUnlimited === true) ||
             (merged.renderEngine && merged.renderEngine.trim()) ||
-            (merged.accountSid && merged.accountSid.trim() && merged.apiKey && merged.apiKey.trim())
+            (merged.accountSid && merged.accountSid.trim() && revealSecret(merged.apiKey).trim())
           );
           merged.isActive = providerVal.isActive !== undefined ? (Boolean(providerVal.isActive) && hasKey) : hasKey;
           config.integrations[providerKey] = merged;
@@ -396,7 +402,7 @@ router.put('/platform-config', authMiddleware, requireSuperAdmin, async (req, re
       ipAddress: req.ip || '127.0.0.1',
     });
 
-    return res.json({ success: true, config, message: 'Platform config, multi-LLM cascade & FinOps saved successfully' });
+    return res.json({ success: true, config: maskPlatformConfigSecrets(config), message: 'Platform config, multi-LLM cascade & FinOps saved successfully' });
   } catch (error) {
     console.error('[BillingRoutes] Error saving platform config:', error);
     return res.status(500).json({ success: false, message: error.message });
@@ -690,7 +696,7 @@ router.post('/test-integration-ping', authMiddleware, requireSuperAdmin, async (
 
     const config = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' });
     const stored = config?.integrations?.[provider]?.toObject?.() || config?.integrations?.[provider] || {};
-    const creds = { ...stored, ...(credentials || {}) };
+    const creds = resolvePingCredentials(stored, credentials || {});
     const start = Date.now();
 
     // 1. Apollo.io

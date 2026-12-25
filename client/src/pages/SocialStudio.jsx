@@ -56,6 +56,7 @@ export const resolveSafeSocialMediaUrl = (url, workspace, isReel = true) => {
   return resolveSafeMediaUrl(url, workspace, { isReel });
 };
 
+import SocialManagerOpsPanel from '../components/social/SocialManagerOpsPanel';
 export default function SocialStudio({ activeWorkspace, socket }) {
   // Navigation / Tabs
   const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'reel_player' | 'canvas_studio' | 'media_library' | 'config'
@@ -1138,6 +1139,7 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
             { id: 'calendar', label: 'Visual Content Calendar', icon: CalendarIcon },
+            { id: 'ops', label: 'Accounts, Approvals & Analytics', icon: CheckCircle2 },
             { id: 'reel_player', label: '9:16 Video & Motion Reel Studio', icon: Smartphone, badge: 'Interactive' },
             { id: 'canvas_studio', label: 'Layered Canvas & Carousel Studio', icon: Palette, badge: 'Deck Studio' },
             { id: 'media_library', label: 'Generated Images & Videos', icon: ImageIcon, badge: `${workspaceAssets.length}` },
@@ -1964,6 +1966,10 @@ export default function SocialStudio({ activeWorkspace, socket }) {
         {/* ========================================================================= */}
         {/* TAB 4: BRAND VOICE & SOCIAL ACCOUNTS CONFIG */}
         {/* ========================================================================= */}
+        {activeTab === 'ops' && (
+          <SocialManagerOpsPanel />
+        )}
+
         {activeTab === 'config' && config && (
           <div style={{ maxWidth: '820px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {/* Connected Accounts Matrix */}

@@ -24,7 +24,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 import authRoutes from './src/routes/authRoutes.js';
+import workspaceTeamRoutes from './src/routes/workspaceTeamRoutes.js';
 import workspaceRoutes from './src/routes/workspaceRoutes.js';
+import businessProfileRoutes from './src/routes/businessProfileRoutes.js';
 import leadRoutes from './src/routes/leadRoutes.js';
 import walletRoutes from './src/routes/walletRoutes.js';
 import strategyRoutes from './src/routes/strategyRoutes.js';
@@ -48,6 +50,14 @@ import sanjayaRoutes from './src/routes/sanjayaRoutes.js';
 import supportRoutes from './src/routes/supportRoutes.js';
 import evolutionRoutes from './src/routes/evolutionRoutes.js';
 import adminMediaRoutes from './src/routes/adminMediaRoutes.js';
+import superAdminRoutes from './src/routes/superAdminRoutes.js';
+import monetizationRoutes from './src/routes/monetizationRoutes.js';
+import paidAdsRoutes from './src/routes/paidAdsRoutes.js';
+import crmRoutes from './src/routes/crmRoutes.js';
+import salesPipelineRoutes from './src/routes/salesPipelineRoutes.js';
+import voiceOpsRoutes from './src/routes/voiceOpsRoutes.js';
+import analyticsRoutes from './src/routes/analyticsRoutes.js';
+import lifecycleRoutes from './src/routes/lifecycleRoutes.js';
 import assetRoutes from './src/routes/assetRoutes.js';
 import playbookRoutes from './src/routes/playbookRoutes.js';
 import { AssetDeliveryService } from './src/services/media/AssetDeliveryService.js';
@@ -212,7 +222,9 @@ if (process.env.NODE_ENV === 'test') {
 
 // Mount Core API Gateway Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceTeamRoutes);
 app.use('/api/workspaces', workspaceRoutes);
+app.use('/api/business-profile', businessProfileRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/strategy', strategyRoutes);
@@ -238,6 +250,14 @@ app.use('/api/sanjaya', sanjayaRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/evolution', evolutionRoutes);
 app.use('/api/admin', adminMediaRoutes);
+app.use('/api/admin', superAdminRoutes);
+app.use('/api/monetization', monetizationRoutes);
+app.use('/api/paid-ads', paidAdsRoutes);
+app.use('/api/crm', crmRoutes);
+app.use('/api/pipeline', salesPipelineRoutes);
+app.use('/api/voice-ops', voiceOpsRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/lifecycle', lifecycleRoutes);
 app.use('/api/playbooks', playbookRoutes);
 
 // Serve static client production build & SPA fallback (Render / Production)

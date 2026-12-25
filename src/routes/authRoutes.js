@@ -6,13 +6,95 @@ import { signToken } from '../config/jwt.js';
 import { User } from '../models/User.js';
 import { Workspace } from '../models/Workspace.js';
 import { Wallet } from '../models/Wallet.js';
+import { WorkspaceMembership, ROLE_PERMISSIONS, getEffectivePermissions } from '../models/WorkspaceMembership.js';
+import { AuditLog } from '../models/AuditLog.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { EmailSequenceService } from '../services/messaging/EmailSequenceService.js';
 
 const router = express.Router();
 
-// In-memory rate limiting map for setup link resend requests (email -> timestamp)
+// In-memory rate limiting maps (email -> timestamp)
 const resendRateLimitMap = new Map();
+const forgotPasswordRateLimitMap = new Map();
+
+async function getAccessibleWorkspacesForUser(user) {
+  if (!user) return [];
+  if (user.role === 'superadmin') {
+    const all = await Workspace.find({}).sort({ createdAt: -1 }).lean();
+    return all.map((w) => ({
+      ...w,
+      dedicatedCallerId: w.dedicatedCallerId || (w.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+      membershipRole: 'superadmin',
+      permissions: ROLE_PERMISSIONS.owner,
+    }));
+  }
+
+  const [memberships, ownedList] = await Promise.all([
+    WorkspaceMembership.find({ userId: user._id, status: 'ACTIVE' }).lean(),
+    Workspace.find({
+      $or: [
+        ...(user.workspaceId ? [{ _id: user.workspaceId }] : []),
+        { ownerId: user._id },
+        ...(user.email ? [{ ownerEmail: user.email.toLowerCase() }] : []),
+      ],
+    }).sort({ createdAt: -1 }).lean(),
+  ]);
+
+  const roleMap = new Map();
+  const wsIds = new Set();
+
+  for (const ws of ownedList) {
+    const id = ws._id.toString();
+    wsIds.add(id);
+    const isOwner =
+      user.role === 'workspace_owner' ||
+      (ws.ownerId && ws.ownerId.toString() === user._id.toString()) ||
+      (ws.ownerEmail && ws.ownerEmail.toLowerCase() === (user.email || '').toLowerCase());
+    roleMap.set(id, {
+      role: isOwner ? 'owner' : 'viewer',
+      permissions: getEffectivePermissions(isOwner ? 'owner' : 'viewer'),
+    });
+  }
+
+  for (const m of memberships) {
+    const id = m.workspaceId.toString();
+    wsIds.add(id);
+    roleMap.set(id, {
+      role: m.role,
+      permissions: getEffectivePermissions(m.role, m.permissions),
+    });
+  }
+
+  if (wsIds.size === 0) return [];
+
+  const wsDocs = await Workspace.find({ _id: { $in: Array.from(wsIds) } }).sort({ createdAt: -1 }).lean();
+  return wsDocs.map((w) => {
+    const id = w._id.toString();
+    const meta = roleMap.get(id) || { role: 'viewer', permissions: ROLE_PERMISSIONS.viewer };
+    return {
+      ...w,
+      dedicatedCallerId: w.dedicatedCallerId || (w.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+      membershipRole: meta.role,
+      permissions: meta.permissions,
+    };
+  });
+}
+
+async function disconnectUserSockets(app, userIdStr, message) {
+  const io = app?.get?.('io');
+  if (!io || !userIdStr) return;
+  try {
+    const sockets = await io.fetchSockets();
+    for (const s of sockets) {
+      if (s.data?.userId === userIdStr) {
+        s.emit('session:revoked', { message });
+        s.disconnect(true);
+      }
+    }
+  } catch (socketErr) {
+    console.warn('[AuthRoutes] Socket revocation error:', socketErr.message);
+  }
+}
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
@@ -139,9 +221,32 @@ router.post('/register', async (req, res) => {
       workspaceId: workspace._id,
       isActive: true,
       tokenVersion: 0,
+      lastLoginAt: new Date(),
     });
 
-    const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
+    // Ensure owner WorkspaceMembership record exists for unified RBAC & team management
+    await WorkspaceMembership.findOneAndUpdate(
+      { workspaceId: workspace._id, userId: user._id },
+      {
+        $setOnInsert: {
+          workspaceId: workspace._id,
+          userId: user._id,
+          email: user.email,
+          role: 'owner',
+          permissions: ROLE_PERMISSIONS.owner,
+          status: 'ACTIVE',
+          joinedAt: new Date(),
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    const token = signToken({
+      userId: user._id,
+      workspaceId: workspace._id,
+      role: user.role,
+      tokenVersion: user.tokenVersion || 0,
+    });
 
     return res.status(201).json({
       success: true,
@@ -154,8 +259,13 @@ router.post('/register', async (req, res) => {
         companyName: user.companyName,
         role: user.role,
         workspaceId: workspace._id,
+        workspaceRole: 'owner',
+        permissions: ROLE_PERMISSIONS.owner,
       },
       workspace,
+      workspaces: [{ ...workspace.toObject(), membershipRole: 'owner', permissions: ROLE_PERMISSIONS.owner }],
+      workspaceRole: 'owner',
+      permissions: ROLE_PERMISSIONS.owner,
     });
   } catch (error) {
     console.error('Register error:', error);
@@ -186,19 +296,31 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' });
     }
 
-    const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    const accessibleWorkspaces = await getAccessibleWorkspacesForUser(user);
     let workspace = null;
     if (user.workspaceId) {
-      workspace = await Workspace.findById(user.workspaceId);
+      workspace = accessibleWorkspaces.find((w) => w._id.toString() === user.workspaceId.toString()) || null;
     }
-    if (!workspace && user.role !== 'superadmin') {
-      workspace = await Workspace.findOne({
-        $or: [{ ownerId: user._id }, { ownerEmail: cleanEmail }],
-      });
+    if (!workspace && accessibleWorkspaces.length > 0) {
+      workspace = accessibleWorkspaces[0];
     }
     if (!workspace && user.role === 'superadmin') {
-      workspace = await Workspace.findOne();
+      const anyWs = await Workspace.findOne().lean();
+      if (anyWs) workspace = { ...anyWs, membershipRole: 'superadmin', permissions: ROLE_PERMISSIONS.owner };
     }
+
+    const activeRole = workspace?.membershipRole || (user.role === 'superadmin' ? 'superadmin' : (user.role === 'workspace_owner' ? 'owner' : 'viewer'));
+    const activePerms = workspace?.permissions || ROLE_PERMISSIONS[activeRole] || [];
+
+    const token = signToken({
+      userId: user._id,
+      workspaceId: workspace ? workspace._id : null,
+      role: user.role,
+      tokenVersion: user.tokenVersion || 0,
+    });
 
     return res.json({
       success: true,
@@ -213,8 +335,13 @@ router.post('/login', async (req, res) => {
         isSuperAdmin: user.role === 'superadmin',
         isPrimarySuperAdmin: Boolean(user.isPrimarySuperAdmin),
         workspaceId: workspace ? workspace._id : null,
+        workspaceRole: activeRole,
+        permissions: activePerms,
       },
       workspace,
+      workspaces: accessibleWorkspaces,
+      workspaceRole: activeRole,
+      permissions: activePerms,
     });
   } catch (error) {
     console.error('Login error:', error.message);
@@ -258,6 +385,18 @@ router.post('/admin-login', async (req, res) => {
       return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid admin credentials.' });
     }
 
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    await AuditLog.create({
+      adminId: user._id,
+      adminEmail: user.email,
+      adminName: user.name || 'Super Admin',
+      actionType: 'ADMIN_LOGIN',
+      details: `Super Admin login succeeded (${user.isPrimarySuperAdmin ? 'PRIMARY' : 'SECONDARY'})`,
+      ipAddress: req.ip || req.headers?.['x-forwarded-for'] || '127.0.0.1',
+    }).catch(() => {});
+
     const token = signToken({ userId: user._id, role: user.role, tokenVersion: user.tokenVersion || 0 });
     const workspace = (user.workspaceId ? await Workspace.findById(user.workspaceId) : null) || (await Workspace.findOne());
 
@@ -287,46 +426,72 @@ router.post('/admin-login', async (req, res) => {
 router.get('/me', authMiddleware, async (req, res) => {
   try {
     const user = req.user;
-    let query = {};
-    if (user && user.role !== 'superadmin') {
-      if (user.workspaceId) {
-        query = { _id: user.workspaceId };
-      } else if (user.email) {
-        query = { $or: [{ ownerId: user._id }, { ownerEmail: user.email }] };
-      } else {
-        query = { ownerId: user._id };
-      }
-    }
-
-    let workspaces = await Workspace.find(query).sort({ createdAt: -1 });
+    let workspaces = await getAccessibleWorkspacesForUser(user);
     let activeWorkspace = null;
 
     if (req.workspaceId) {
-      activeWorkspace = await Workspace.findById(req.workspaceId);
+      activeWorkspace = workspaces.find((w) => w._id.toString() === req.workspaceId.toString()) || null;
+      if (!activeWorkspace && user.role === 'superadmin') {
+        const inspected = await Workspace.findById(req.workspaceId).lean();
+        if (inspected) {
+          activeWorkspace = {
+            ...inspected,
+            dedicatedCallerId: inspected.dedicatedCallerId || (inspected.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+            membershipRole: 'superadmin',
+            permissions: ROLE_PERMISSIONS.owner,
+          };
+        }
+      }
     }
     if (!activeWorkspace && user?.workspaceId) {
-      activeWorkspace = await Workspace.findById(user.workspaceId);
-    }
-    if (!activeWorkspace && user?.email) {
-      activeWorkspace = await Workspace.findOne({ $or: [{ ownerId: user._id }, { ownerEmail: user.email }] });
+      activeWorkspace = workspaces.find((w) => w._id.toString() === user.workspaceId.toString()) || null;
     }
     if (!activeWorkspace && workspaces.length > 0) {
       activeWorkspace = workspaces[0];
     }
     if (!activeWorkspace) {
       if (user && user.role === 'superadmin') {
-        activeWorkspace = await Workspace.findOne().sort({ createdAt: -1 });
-      } else if (user) {
-        // Safe auto-creation of the user's isolated workspace if missing
-        activeWorkspace = await Workspace.create({
+        const anyWs = await Workspace.findOne().sort({ createdAt: -1 }).lean();
+        if (anyWs) {
+          activeWorkspace = {
+            ...anyWs,
+            dedicatedCallerId: anyWs.dedicatedCallerId || (anyWs.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+            membershipRole: 'superadmin',
+            permissions: ROLE_PERMISSIONS.owner,
+          };
+        }
+      } else if (user && user.role === 'workspace_owner') {
+        // Safe auto-creation of the user's isolated workspace if missing (owners only)
+        const createdWs = await Workspace.create({
           name: `${user.name || user.email.split('@')[0]}'s Workspace`,
           ownerId: user._id,
           ownerEmail: user.email,
           ownerName: user.name || '',
           operatingMode: 'AI_COMPANY',
         });
-        await User.findByIdAndUpdate(user._id, { workspaceId: activeWorkspace._id });
-        user.workspaceId = activeWorkspace._id;
+        await User.findByIdAndUpdate(user._id, { workspaceId: createdWs._id });
+        await WorkspaceMembership.findOneAndUpdate(
+          { workspaceId: createdWs._id, userId: user._id },
+          {
+            $setOnInsert: {
+              workspaceId: createdWs._id,
+              userId: user._id,
+              email: user.email,
+              role: 'owner',
+              permissions: ROLE_PERMISSIONS.owner,
+              status: 'ACTIVE',
+              joinedAt: new Date(),
+            },
+          },
+          { upsert: true }
+        );
+        user.workspaceId = createdWs._id;
+        activeWorkspace = {
+          ...createdWs.toObject(),
+          dedicatedCallerId: createdWs.dedicatedCallerId || (createdWs.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
+          membershipRole: 'owner',
+          permissions: ROLE_PERMISSIONS.owner,
+        };
       }
     }
 
@@ -334,38 +499,177 @@ router.get('/me', authMiddleware, async (req, res) => {
       workspaces = [activeWorkspace];
     }
 
-    let enrichedActiveWs = null;
-    if (activeWorkspace) {
-      const activeObj = activeWorkspace.toObject ? activeWorkspace.toObject() : activeWorkspace;
-      enrichedActiveWs = {
-        ...activeObj,
-        dedicatedCallerId: activeObj.dedicatedCallerId || (activeObj.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
-        ownerEmail: activeWorkspace.ownerEmail || user?.email || '',
-        ownerName: activeWorkspace.ownerName || user?.name || '',
-      };
-    }
+    const enrichedActiveWs = activeWorkspace
+      ? {
+          ...activeWorkspace,
+          ownerEmail: activeWorkspace.ownerEmail || user?.email || '',
+          ownerName: activeWorkspace.ownerName || user?.name || '',
+        }
+      : null;
 
-    const sanitizedWorkspaces = workspaces.map((w) => {
-      const obj = w.toObject ? w.toObject() : w;
-      return {
-        ...obj,
-        dedicatedCallerId: obj.dedicatedCallerId || (obj.baseCountry === 'IN' ? '+918047192837' : '+15129876543'),
-      };
-    });
-
-    const resolvedWs = enrichedActiveWs || activeWorkspace;
+    const workspaceRole = enrichedActiveWs?.membershipRole || req.workspaceRole || null;
+    const permissions = enrichedActiveWs?.permissions || req.workspacePermissions || [];
 
     return res.json({
       success: true,
-      user,
+      user: {
+        ...user,
+        workspaceRole,
+        permissions,
+      },
       role: user?.role || 'workspace_owner',
       isSuperAdmin: user?.role === 'superadmin',
-      workspace: resolvedWs,
-      workspaces: sanitizedWorkspaces,
-      activeWorkspace: resolvedWs,
+      workspaceRole,
+      permissions,
+      workspace: enrichedActiveWs,
+      workspaces,
+      activeWorkspace: enrichedActiveWs,
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: 'Failed to load authenticated profile' });
+  }
+});
+
+// POST /api/auth/logout — Revoke active session tokens server-side & disconnect live sockets
+router.post('/logout', authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user?._id;
+    if (userId) {
+      await User.findByIdAndUpdate(userId, {
+        $inc: { tokenVersion: 1 },
+        $set: { lastLogoutAt: new Date() },
+      });
+      await disconnectUserSockets(req.app, userId.toString(), 'Logged out. Session revoked.');
+    }
+    return res.json({
+      success: true,
+      message: 'Signed out cleanly. Session tokens have been revoked.',
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Logout failed.' });
+  }
+});
+
+// POST /api/auth/forgot-password — Anti-enumeration password reset token dispatch
+router.post('/forgot-password', async (req, res) => {
+  const genericMessage = 'If an active account exists for this email, a password reset link has been sent.';
+  try {
+    const { email } = req.body || {};
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return res.status(400).json({ success: false, message: 'Valid email address is required.' });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const now = Date.now();
+    const lastReq = forgotPasswordRateLimitMap.get(cleanEmail);
+    if (lastReq && now - lastReq < 60000) {
+      const retryAfter = Math.ceil((60000 - (now - lastReq)) / 1000);
+      return res.status(429).json({
+        success: false,
+        message: 'Too many requests. Please wait a moment before trying again.',
+        retryAfter,
+      });
+    }
+    forgotPasswordRateLimitMap.set(cleanEmail, now);
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user || user.isActive === false) {
+      return res.json({ success: true, message: genericMessage });
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    user.resetPasswordTokenHash = tokenHash;
+    user.resetPasswordExpires = expiresAt;
+    await user.save();
+
+    const appBaseUrl = process.env.APP_URL || process.env.CLIENT_URL || 'http://localhost:5173';
+    const resetLink = `${appBaseUrl}/reset-password?token=${rawToken}`;
+
+    try {
+      await EmailSequenceService.sendEmail({
+        to: user.email,
+        subject: 'Reset Your VYUHOX Password',
+        bodyHtml: `
+          <h2>Password Reset Request</h2>
+          <p>We received a request to reset the password for your VYUHOX account (${user.email}).</p>
+          <p><a href="${resetLink}" style="display:inline-block;padding:12px 24px;background:#18B77E;color:#052217;border-radius:6px;text-decoration:none;font-weight:700;">Reset Password</a></p>
+          <p><small>This single-use link expires in 1 hour. If you did not request this, you can safely ignore this email.</small></p>
+        `,
+      });
+    } catch (mailErr) {
+      console.warn('[AuthRoutes] Forgot-password email dispatch failed:', mailErr.message);
+    }
+
+    return res.json({
+      success: true,
+      message: genericMessage,
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to process password reset request.' });
+  }
+});
+
+// POST /api/auth/reset-password — Atomic single-use token verification & session revocation
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!token || typeof token !== 'string' || !token.trim()) {
+      return res.status(400).json({ success: false, message: 'Reset token is required.' });
+    }
+    if (!password || typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long.' });
+    }
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number.',
+      });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token.trim()).digest('hex');
+    const passwordHash = await bcrypt.hash(password, 12);
+    const now = new Date();
+
+    const user = await User.findOneAndUpdate(
+      {
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpires: { $gt: now },
+        isActive: true,
+      },
+      {
+        $set: {
+          passwordHash,
+          resetPasswordTokenHash: null,
+          resetPasswordExpires: null,
+        },
+        $inc: {
+          tokenVersion: 1,
+        },
+      },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        code: 'INVALID_RESET_TOKEN',
+        message: 'Invalid, expired, or already-used password reset token.',
+      });
+    }
+
+    await disconnectUserSockets(req.app, user._id.toString(), 'Password reset completed. Please sign in again.');
+
+    return res.json({
+      success: true,
+      message: 'Password reset successfully. All previous sessions have been revoked. You may now sign in.',
+    });
+  } catch (error) {
+    console.error('Reset password error:', error.message);
+    return res.status(500).json({ success: false, message: 'Password reset failed.' });
   }
 });
 
@@ -422,6 +726,17 @@ router.patch('/admin/users/:userId/status', authMiddleware, async (req, res) => 
     }
     await targetUser.save();
 
+    await AuditLog.create({
+      adminId: req.user._id,
+      adminEmail: req.user.email,
+      adminName: req.user.name || 'Super Admin',
+      actionType: 'USER_STATUS_CHANGED',
+      targetWorkspaceId: targetUser.workspaceId || null,
+      details: `User ${targetUser.email} status set to ${targetUser.isActive ? 'ACTIVE' : 'SUSPENDED'}`,
+      metadata: { targetUserId: targetUser._id, isActive: targetUser.isActive },
+      ipAddress: req.ip || req.headers?.['x-forwarded-for'] || '127.0.0.1',
+    }).catch(() => {});
+
     return res.json({
       success: true,
       message: `User status updated to ${targetUser.isActive ? 'active' : 'deactivated'}.`,
@@ -473,9 +788,21 @@ router.patch('/admin/users/:userId/role', authMiddleware, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid role specified.' });
     }
 
+    const previousRole = targetUser.role;
     targetUser.role = role;
     targetUser.tokenVersion = (targetUser.tokenVersion || 0) + 1;
     await targetUser.save();
+
+    await AuditLog.create({
+      adminId: req.user._id,
+      adminEmail: req.user.email,
+      adminName: req.user.name || 'Super Admin',
+      actionType: 'USER_ROLE_CHANGED',
+      targetWorkspaceId: targetUser.workspaceId || null,
+      details: `User ${targetUser.email} role changed: ${previousRole} -> ${targetUser.role}`,
+      metadata: { targetUserId: targetUser._id, previousRole, newRole: targetUser.role },
+      ipAddress: req.ip || req.headers?.['x-forwarded-for'] || '127.0.0.1',
+    }).catch(() => {});
 
     // Active Socket Revocation: force reconnection with updated role
     const io = req.app.get('io');

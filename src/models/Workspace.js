@@ -53,6 +53,26 @@ const workspaceSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    status: {
+      type: String,
+      enum: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'],
+      default: 'ACTIVE',
+      index: true,
+    },
+    suspendedReason: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    suspendedAt: {
+      type: Date,
+      default: null,
+    },
+    suspendedBy: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

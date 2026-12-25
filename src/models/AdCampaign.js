@@ -112,12 +112,56 @@ const adCampaignSchema = new mongoose.Schema(
     metrics: {
       spend: { type: Number, default: 0 },
       impressions: { type: Number, default: 0 },
+      reach: { type: Number, default: 0 },
       clicks: { type: Number, default: 0 },
+      leads: { type: Number, default: 0 },
       conversions: { type: Number, default: 0 },
+      revenue: { type: Number, default: 0 },
+      cpc: { type: Number, default: 0 },
+      cpm: { type: Number, default: 0 },
+      cpl: { type: Number, default: 0 },
       roas: { type: Number, default: 0 }, // Return on Ad Spend (0 when no spend/revenue)
       cpa: { type: Number, default: 0 }, // Cost per acquisition
       ctr: { type: Number, default: 0 }, // Click through rate %
     },
+    adCopy: {
+      headline: { type: String, default: '' },
+      primaryText: { type: String, default: '' },
+      description: { type: String, default: '' },
+      cta: { type: String, default: 'LEARN_MORE' },
+    },
+    landingPageUrl: {
+      type: String,
+      default: '',
+    },
+    schedule: {
+      startDate: { type: Date, default: null },
+      endDate: { type: Date, default: null },
+      timezone: { type: String, default: 'UTC' },
+    },
+    executionMode: {
+      type: String,
+      enum: ['DRAFT', 'SANDBOX_TEST', 'LIVE'],
+      default: 'DRAFT',
+    },
+    budgetApproval: {
+      approvedBudget: { type: Number, default: 0 },
+      pendingBudget: { type: Number, default: null },
+      approvedBy: { type: String, default: null },
+      approvedAt: { type: Date, default: null },
+      currency: { type: String, default: 'INR' },
+    },
+    changeHistory: [
+      {
+        action: { type: String, required: true },
+        field: { type: String, default: '' },
+        previousValue: { type: mongoose.Schema.Types.Mixed, default: null },
+        newValue: { type: mongoose.Schema.Types.Mixed, default: null },
+        actor: { type: String, default: 'SYSTEM' },
+        reason: { type: String, default: '' },
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
     lastOptimizedAt: {
       type: Date,
       default: Date.now,

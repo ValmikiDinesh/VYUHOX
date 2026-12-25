@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { notifyToast, formatWalletCurrency } from '../utils/safeFormat';
 import { api } from '../services/api';
+import BusinessAnalyticsPanel from '../components/analytics/BusinessAnalyticsPanel';
 import { authStorage } from '../services/authStorage';
 import ExecutiveBriefingCard from '../components/ExecutiveBriefingCard';
 import { POPULAR_COUNTRIES } from '../components/common/PhoneInputWithCountry';
@@ -625,6 +626,7 @@ export default function ClientDashboardView({
 
   return (
     <div style={{ padding: '28px', maxWidth: '1400px', margin: '0 auto', color: 'var(--vy-text-primary)' }}>
+      <BusinessAnalyticsPanel activeWorkspace={activeWorkspace} />
       {/* IMMEDIATE ONE-TIME ONBOARDING MODAL POPUP */}
       {showOnboardingModal && !hasCompletedOnboarding && (
         <div

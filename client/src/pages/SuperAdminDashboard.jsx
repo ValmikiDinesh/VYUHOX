@@ -60,6 +60,7 @@ import SlideOverDrawer from '../components/ui/SlideOverDrawer';
 import MediaAiVaultPanel from '../components/admin/MediaAiVaultPanel';
 import DualRegionalPriceBookEditor from '../components/admin/DualRegionalPriceBookEditor';
 import CrawlerEnrichmentVaultPanel from '../components/admin/CrawlerEnrichmentVaultPanel';
+import PlatformOperationsPanel from '../components/admin/PlatformOperationsPanel';
 import { GlobalPresenceGlobe3D, DemographicsBreakdownCard } from '../components/visuals';
 
 export default function SuperAdminDashboard({
@@ -1116,6 +1117,7 @@ export default function SuperAdminDashboard({
           { id: 'tenants', label: 'Workspaces & Tenants', icon: Building2 },
           { id: 'finops', label: 'Billing & Regional Price Books', icon: DollarSign },
           { id: 'integrations', label: 'Security & Audit Logs', icon: Radio },
+          { id: 'operations', label: 'Operations & Governance', icon: ShieldCheck },
         ].map((tab) => {
           const active = activeTab === tab.id;
           const Icon = tab.icon;
@@ -5861,6 +5863,10 @@ export default function SuperAdminDashboard({
       {/* ========================================================================= */}
       {activeTab === 'media_vault' && (
         <MediaAiVaultPanel showToast={showToast} />
+      )}
+
+      {activeTab === 'operations' && (
+        <PlatformOperationsPanel showToast={showToast} />
       )}
 
       {/* ========================================================================= */}

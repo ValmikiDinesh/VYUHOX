@@ -80,6 +80,7 @@ export default function ClientAuthPage({
   }, [prefilledUrl]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [forgotMessage, setForgotMessage] = useState(null);
 
   const isIndia = formData.baseCountry === 'IN';
 
@@ -94,9 +95,25 @@ export default function ClientAuthPage({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setForgotMessage(null);
     setLoading(true);
 
     try {
+      if (mode === 'forgot') {
+        if (!formData.email.trim()) {
+          setError('Please enter your corporate email address.');
+          setLoading(false);
+          return;
+        }
+        const res = await api.forgotPassword(formData.email.trim());
+        if (res.success) {
+          setForgotMessage(res.message || 'If an active account exists for this email, a password reset link has been sent.');
+        } else {
+          setError(res.message || 'Could not process password reset request.');
+        }
+        setLoading(false);
+        return;
+      }
       if (mode === 'signup') {
         if (!formData.name.trim()) {
           setError('Full Name is required.');
@@ -511,6 +528,26 @@ export default function ClientAuthPage({
             </div>
           )}
 
+          {forgotMessage && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 14px',
+                borderRadius: '10px',
+                background: 'var(--vy-accent-soft)',
+                border: '1px solid var(--vy-border-accent)',
+                color: 'var(--vy-status-live)',
+                fontSize: '12px',
+                marginBottom: '16px',
+              }}
+            >
+              {renderSafeIcon(CheckCircle2, { size: 16, style: { flexShrink: 0 } })}
+              <span>{forgotMessage}</span>
+            </div>
+          )}
+
           {error && (
             <div
               style={{
@@ -589,19 +626,42 @@ export default function ClientAuthPage({
               />
             </div>
 
-            <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)', marginBottom: '6px' }}>
-                Security Password
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••••••"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                style={{ width: '100%', boxSizing: 'border-box' }}
-              />
-            </div>
+            {mode !== 'forgot' && (
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 500, color: 'var(--vy-text-secondary)' }}>
+                    Security Password
+                  </label>
+                  {mode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={() => { setMode('forgot'); setError(null); setForgotMessage(null); }}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--vy-accent-hi)', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  required
+                  placeholder="••••••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  style={{ width: '100%', boxSizing: 'border-box' }}
+                />
+              </div>
+            )}
+
+            {mode === 'forgot' && (
+              <button
+                type="button"
+                onClick={() => { setMode('signin'); setError(null); setForgotMessage(null); }}
+                style={{ alignSelf: 'flex-start', background: 'transparent', border: 'none', color: 'var(--vy-text-secondary)', fontSize: '12px', cursor: 'pointer', padding: 0 }}
+              >
+                ← Back to Sign In
+              </button>
+            )}
 
             {/* 1:1 Business Tenancy Notice */}
             <div
@@ -629,6 +689,8 @@ export default function ClientAuthPage({
             >
               {loading ? (
                 'Processing Request...'
+              ) : mode === 'forgot' ? (
+                'Send Password Reset Link'
               ) : mode === 'signin' ? (
                 <>
                   Enter Workspace

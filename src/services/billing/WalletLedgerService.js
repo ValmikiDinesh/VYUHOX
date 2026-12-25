@@ -315,6 +315,108 @@ export class WalletLedgerService {
       currentBalanceUSD: wallet.balanceUSD,
     };
   }
+
+  /**
+   * Atomically records a REFUND credit in Wallet and WalletLedger (duplicate-safe via referenceId).
+   */
+  static async recordRefund({
+    workspaceId,
+    amountUSD,
+    description = 'Refund',
+    referenceId,
+    orderId = null,
+    actorType = 'SUPERADMIN',
+    actorId = null,
+    metadata = {},
+    session = null,
+  }) {
+    if (!workspaceId || !amountUSD || Number(amountUSD) <= 0) {
+      throw new Error('Valid workspaceId and positive amountUSD are required for refund.');
+    }
+    const cleanAmount = Math.round(Number(amountUSD) * 100) / 100;
+    const ref = referenceId || `REF_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+    const executeOperation = async (activeSession) => {
+      const existing = await WalletLedger.findOne({ referenceId: ref }).session(activeSession);
+      if (existing) {
+        const currentWallet = await Wallet.findOne({ workspaceId }).session(activeSession);
+        return {
+          success: true,
+          duplicate: true,
+          wallet: currentWallet,
+          ledger: existing,
+          balanceUSD: existing.balanceAfterUSD,
+        };
+      }
+
+      const wallet = await Wallet.findOneAndUpdate(
+        { workspaceId },
+        {
+          $setOnInsert: { workspaceId },
+          $inc: { balanceUSD: cleanAmount },
+          $push: {
+            transactions: {
+              type: 'REFUND',
+              amountUSD: cleanAmount,
+              description,
+              timestamp: new Date(),
+              referenceId: ref,
+            },
+          },
+        },
+        { new: true, upsert: true, session: activeSession }
+      );
+
+      const balanceAfterUSD = Math.round((wallet.balanceUSD || 0) * 100) / 100;
+      const balanceBeforeUSD = Math.round((balanceAfterUSD - cleanAmount) * 100) / 100;
+
+      const [ledger] = await WalletLedger.create(
+        [
+          {
+            workspaceId,
+            walletId: wallet._id,
+            type: 'REFUND',
+            amountUSD: cleanAmount,
+            balanceBeforeUSD,
+            balanceAfterUSD,
+            description,
+            referenceId: ref,
+            gateway: 'INTERNAL',
+            orderId,
+            actorType,
+            actorId: actorId ? String(actorId) : null,
+            metadata,
+            timestamp: new Date(),
+          },
+        ],
+        { session: activeSession }
+      );
+
+      return { success: true, duplicate: false, wallet, ledger, balanceUSD: balanceAfterUSD };
+    };
+
+    if (session) {
+      if (typeof session.inTransaction === 'function' && session.inTransaction()) {
+        return executeOperation(session);
+      }
+      let result;
+      await session.withTransaction(async () => {
+        result = await executeOperation(session);
+      });
+      return result;
+    }
+
+    const internalSession = await mongoose.startSession();
+    try {
+      let result;
+      await internalSession.withTransaction(async () => {
+        result = await executeOperation(internalSession);
+      });
+      return result;
+    } finally {
+      await internalSession.endSession();
+    }
+  }
 }
 
 export default WalletLedgerService;

@@ -1,6 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import { Workspace } from '../models/Workspace.js';
+import { WorkspaceMembership, ROLE_PERMISSIONS, getEffectivePermissions } from '../models/WorkspaceMembership.js';
 import { Wallet } from '../models/Wallet.js';
 import { Lead } from '../models/Lead.js';
 import { User } from '../models/User.js';
@@ -43,18 +44,30 @@ const router = express.Router();
 // GET /api/workspaces - List all workspaces enriched with metrics and actual features
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    // Multi-tenant isolation: Superadmin can inspect all, client owners receive strictly their single bound workspace
+    // Multi-tenant isolation: Superadmin inspects all; regular users receive owned workspace + ACTIVE WorkspaceMemberships
     const isSuperAdmin = req.user && (req.user.role === 'superadmin' || req.user.isSuperAdmin);
     let query = {};
+    const membershipMap = new Map();
     if (!isSuperAdmin && req.user) {
-      const boundWs = await Workspace.findOne({
-        $or: [
-          ...(req.user.workspaceId ? [{ _id: req.user.workspaceId }] : []),
-          ...(req.user._id ? [{ ownerId: req.user._id }] : []),
-          ...(req.user.email ? [{ ownerEmail: req.user.email }] : []),
-        ],
-      });
-      query = boundWs ? { _id: boundWs._id } : (req.user.workspaceId ? { _id: req.user.workspaceId } : { _id: new mongoose.Types.ObjectId() });
+      const [boundWs, activeMemberships] = await Promise.all([
+        Workspace.find({
+          $or: [
+            ...(req.user.workspaceId ? [{ _id: req.user.workspaceId }] : []),
+            ...(req.user._id ? [{ ownerId: req.user._id }] : []),
+            ...(req.user.email ? [{ ownerEmail: req.user.email }] : []),
+          ],
+        }).select('_id').lean(),
+        WorkspaceMembership.find({ userId: req.user._id, status: 'ACTIVE' }).select('workspaceId role permissions').lean(),
+      ]);
+
+      const wsIds = new Set();
+      for (const w of boundWs) wsIds.add(w._id.toString());
+      for (const m of activeMemberships) {
+        const idStr = m.workspaceId.toString();
+        wsIds.add(idStr);
+        membershipMap.set(idStr, { role: m.role, permissions: getEffectivePermissions(m.role, m.permissions) });
+      }
+      query = wsIds.size > 0 ? { _id: { $in: Array.from(wsIds) } } : { _id: new mongoose.Types.ObjectId() };
     }
 
     const rawWorkspaces = await Workspace.find(query).sort({ createdAt: -1 }).lean();
@@ -81,8 +94,18 @@ router.get('/', authMiddleware, async (req, res) => {
           .reduce((acc, t) => acc + (t.amountUSD || 0), 0)
           .toFixed(2);
 
+        const wsMembership = membershipMap.get(ws._id.toString());
+        const effectiveRole = isSuperAdmin
+          ? 'superadmin'
+          : (wsMembership?.role || (req.user?.role === 'workspace_owner' ? 'owner' : 'viewer'));
+        const effectivePerms = isSuperAdmin
+          ? ROLE_PERMISSIONS.owner
+          : (wsMembership?.permissions || ROLE_PERMISSIONS[effectiveRole] || []);
+
         return {
           ...ws,
+          membershipRole: effectiveRole,
+          permissions: effectivePerms,
           dedicatedCallerId: ws.dedicatedCallerId || '',
           ownerEmail: ws.ownerEmail || ownerUser?.email || '',
           ownerName: ws.ownerName || ownerUser?.name || '',
@@ -199,18 +222,30 @@ router.post('/', authMiddleware, async (req, res) => {
       await User.findByIdAndUpdate(req.user._id, { workspaceId: workspace._id });
     }
 
-    // Initialize wallet
+    // Ensure owner WorkspaceMembership exists for unified RBAC & team management
+    if (req.user && req.user._id) {
+      await WorkspaceMembership.findOneAndUpdate(
+        { workspaceId: workspace._id, userId: req.user._id },
+        {
+          $setOnInsert: {
+            workspaceId: workspace._id,
+            userId: req.user._id,
+            email: (req.user.email || '').toLowerCase(),
+            role: 'owner',
+            permissions: ROLE_PERMISSIONS.owner,
+            status: 'ACTIVE',
+            joinedAt: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+    }
+
+    // Initialize wallet at $0.00 (consistent with signup policy; credits added via verified checkout or admin adjustment)
     const wallet = await Wallet.create({
       workspaceId: workspace._id,
-      balanceUSD: 50.0,
-      transactions: [
-        {
-          type: 'BONUS',
-          amountUSD: 50.0,
-          description: 'New Workspace Launch Credits',
-          referenceId: `NEW_WS_${Date.now()}`,
-        },
-      ],
+      balanceUSD: 0.0,
+      transactions: [],
     });
 
     return res.status(201).json({ success: true, workspace, wallet });

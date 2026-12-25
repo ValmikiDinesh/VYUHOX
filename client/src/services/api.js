@@ -2301,6 +2301,670 @@ export const api = {
       headers: getAuthHeaders({}, 'admin'),
     });
   },
+  // --- Phase 1: Auth Lifecycle, Business Profile & Team RBAC ---
+  logout: async (portal = null) => {
+    return safeFetchJson(`${API_BASE}/auth/logout`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, portal),
+    });
+  },
+  forgotPassword: async (email) => {
+    return safeFetchJson(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+  },
+  resetPassword: async (token, password) => {
+    return safeFetchJson(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password }),
+    });
+  },
+  getBusinessProfile: async (workspaceId = null) => {
+    const q = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
+    return safeFetchJson(`${API_BASE}/business-profile${q}`, {
+      headers: getAuthHeaders(workspaceId ? { 'x-workspace-id': String(workspaceId) } : {}),
+    });
+  },
+  saveBusinessProfile: async (payload, workspaceId = null) => {
+    return safeFetchJson(`${API_BASE}/business-profile`, {
+      method: 'PUT',
+      headers: getAuthHeaders({
+        'Content-Type': 'application/json',
+        ...(workspaceId ? { 'x-workspace-id': String(workspaceId) } : {}),
+      }),
+      body: JSON.stringify({ ...(payload || {}), ...(workspaceId ? { workspaceId } : {}) }),
+    });
+  },
+  saveOnboardingStep: async (step, data, workspaceId = null) => {
+    return safeFetchJson(`${API_BASE}/business-profile/step`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({
+        'Content-Type': 'application/json',
+        ...(workspaceId ? { 'x-workspace-id': String(workspaceId) } : {}),
+      }),
+      body: JSON.stringify({ step, data, ...(workspaceId ? { workspaceId } : {}) }),
+    });
+  },
+  completeBusinessOnboarding: async (payload = {}, workspaceId = null) => {
+    return safeFetchJson(`${API_BASE}/business-profile/complete`, {
+      method: 'POST',
+      headers: getAuthHeaders({
+        'Content-Type': 'application/json',
+        ...(workspaceId ? { 'x-workspace-id': String(workspaceId) } : {}),
+      }),
+      body: JSON.stringify({ ...(payload || {}), ...(workspaceId ? { workspaceId } : {}) }),
+    });
+  },
+  syncBusinessProfileToBrain: async (workspaceId = null) => {
+    return safeFetchJson(`${API_BASE}/business-profile/sync-brain`, {
+      method: 'POST',
+      headers: getAuthHeaders({
+        'Content-Type': 'application/json',
+        ...(workspaceId ? { 'x-workspace-id': String(workspaceId) } : {}),
+      }),
+      body: JSON.stringify(workspaceId ? { workspaceId } : {}),
+    });
+  },
+  switchWorkspace: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/switch`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getWorkspaceMembers: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members`, {
+      headers: getAuthHeaders({ 'x-workspace-id': String(workspaceId) }),
+    });
+  },
+  inviteWorkspaceMember: async (workspaceId, payload) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/invitations`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', 'x-workspace-id': String(workspaceId) }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getWorkspaceInvitations: async (workspaceId) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/invitations`, {
+      headers: getAuthHeaders({ 'x-workspace-id': String(workspaceId) }),
+    });
+  },
+  revokeWorkspaceInvitation: async (workspaceId, inviteId) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/invitations/${encodeURIComponent(inviteId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders({ 'x-workspace-id': String(workspaceId) }),
+    });
+  },
+  previewWorkspaceInvitation: async (token) => {
+    return safeFetchJson(`${API_BASE}/workspaces/invitations/preview?token=${encodeURIComponent(token)}`);
+  },
+  acceptWorkspaceInvitation: async (payload) => {
+    return safeFetchJson(`${API_BASE}/workspaces/invitations/accept`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  updateMemberRole: async (workspaceId, memberId, role) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(memberId)}/role`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json', 'x-workspace-id': String(workspaceId) }),
+      body: JSON.stringify({ role }),
+    });
+  },
+  removeWorkspaceMember: async (workspaceId, memberId) => {
+    return safeFetchJson(`${API_BASE}/workspaces/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(memberId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders({ 'x-workspace-id': String(workspaceId) }),
+    });
+  },
+  // --- Phase 2: Super Admin Operations, Governance & Monitoring ---
+  getPublicFeatureFlags: async () => {
+    return safeFetchJson(`${API_BASE}/public/feature-flags`);
+  },
+  getAdminUsers: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/users${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  createAdminUser: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/users`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  updateAdminUserStatus: async (userId, isActive, reason = '') => {
+    return safeFetchJson(`${API_BASE}/admin/users/${encodeURIComponent(userId)}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ isActive, reason }),
+    });
+  },
+  updateAdminUserRole: async (userId, role) => {
+    return safeFetchJson(`${API_BASE}/admin/users/${encodeURIComponent(userId)}/role`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ role }),
+    });
+  },
+  getAdminClients: async () => {
+    return safeFetchJson(`${API_BASE}/admin/clients`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminWorkspaces: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/workspaces${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  updateAdminWorkspaceStatus: async (workspaceId, status, reason = '') => {
+    return safeFetchJson(`${API_BASE}/admin/workspaces/${encodeURIComponent(workspaceId)}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ status, reason }),
+    });
+  },
+  getAdminSubscriptions: async () => {
+    return safeFetchJson(`${API_BASE}/admin/subscriptions`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminUsage: async (days = 30) => {
+    return safeFetchJson(`${API_BASE}/admin/usage?days=${encodeURIComponent(days)}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminFeatureFlags: async () => {
+    return safeFetchJson(`${API_BASE}/admin/feature-flags`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  updateAdminFeatureFlags: async (featureFlags) => {
+    return safeFetchJson(`${API_BASE}/admin/feature-flags`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ featureFlags }),
+    });
+  },
+  getAdminHealth: async () => {
+    return safeFetchJson(`${API_BASE}/admin/health`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminFailedJobs: async () => {
+    return safeFetchJson(`${API_BASE}/admin/failed-jobs`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  retryAdminFailedJob: async (source, id) => {
+    return safeFetchJson(`${API_BASE}/admin/failed-jobs/${encodeURIComponent(source)}/${encodeURIComponent(id)}/retry`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+    });
+  },
+  getAdminWebhooks: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/webhooks${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminBillingExceptions: async () => {
+    return safeFetchJson(`${API_BASE}/admin/billing-exceptions`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  reconcileAdminBillingException: async (eventId, note = '') => {
+    return safeFetchJson(`${API_BASE}/admin/billing-exceptions/${encodeURIComponent(eventId)}/reconcile`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ note }),
+    });
+  },
+  getAdminAuditLogs: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/audit-logs${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminAlerts: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/admin/alerts${q ? `?${q}` : ''}`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  createAdminAlert: async (payload) => {
+    return safeFetchJson(`${API_BASE}/admin/alerts`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  updateAdminAlertStatus: async (id, status, resolutionNote = '') => {
+    return safeFetchJson(`${API_BASE}/admin/alerts/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify({ status, resolutionNote }),
+    });
+  },
+  // --- Phase 3: Subscriptions, Pricing, Invoices, Discounts, Commissions & Refunds ---
+  getMonetizationPlans: async (country = 'IN') => {
+    return safeFetchJson(`${API_BASE}/monetization/plans?country=${encodeURIComponent(country)}`);
+  },
+  validateCoupon: async (code, planCode, billingCycle = 'MONTHLY') => {
+    const q = new URLSearchParams({ code, planCode, billingCycle }).toString();
+    return safeFetchJson(`${API_BASE}/monetization/coupons/validate?${q}`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  getMySubscription: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  startSubscriptionTrial: async (planCode, trialDays = 14) => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription/trial`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ planCode, trialDays }),
+    });
+  },
+  checkoutSubscription: async (payload) => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription/checkout`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  changeSubscriptionPlan: async (payload) => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription/change-plan`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  renewSubscription: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription/renew`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  cancelSubscription: async (immediate = false, reason = '') => {
+    return safeFetchJson(`${API_BASE}/monetization/subscription/cancel`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ immediate, reason }),
+    });
+  },
+  getMyInvoices: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/invoices`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  getMyTransactions: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/transactions`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  getAdminDiscounts: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/discounts`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  createAdminDiscount: async (payload) => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/discounts`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getAdminCommissions: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/commissions`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  createAdminCommission: async (payload) => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/commissions`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getAdminMonetizationTransactions: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/transactions`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  getAdminFailedPayments: async () => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/failed-payments`, {
+      headers: getAuthHeaders({}, 'admin'),
+    });
+  },
+  refundAdminOrder: async (orderId, payload) => {
+    return safeFetchJson(`${API_BASE}/monetization/admin/orders/${encodeURIComponent(orderId)}/refund`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }, 'admin'),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  // --- Phase 4: Organic Social Media Manager ---
+  getSocialAccounts: async () => {
+    return safeFetchJson(`${API_BASE}/social/accounts`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  getSocialAccountsHealth: async () => {
+    return safeFetchJson(`${API_BASE}/social/accounts/health`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  connectSocialAccount: async (platform, payload) => {
+    return safeFetchJson(`${API_BASE}/social/accounts/${encodeURIComponent(platform)}/connect`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  disconnectSocialAccount: async (platform) => {
+    return safeFetchJson(`${API_BASE}/social/accounts/${encodeURIComponent(platform)}/disconnect`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getSocialCalendar: async (view = 'month', date = '') => {
+    const q = new URLSearchParams({ view, ...(date ? { date } : {}) }).toString();
+    return safeFetchJson(`${API_BASE}/social/calendar?${q}`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  submitSocialPostReview: async (postId, note = '') => {
+    return safeFetchJson(`${API_BASE}/social/posts/${encodeURIComponent(postId)}/submit-review`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ note }),
+    });
+  },
+  requestSocialPostChanges: async (postId, note = '') => {
+    return safeFetchJson(`${API_BASE}/social/posts/${encodeURIComponent(postId)}/request-changes`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ note }),
+    });
+  },
+  approveSocialPost: async (postId, payload = {}) => {
+    return safeFetchJson(`${API_BASE}/social/posts/${encodeURIComponent(postId)}/approve`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+  },
+  retrySocialPost: async (postId) => {
+    return safeFetchJson(`${API_BASE}/social/posts/${encodeURIComponent(postId)}/retry`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  generateSocialVariations: async (postId) => {
+    return safeFetchJson(`${API_BASE}/social/posts/${encodeURIComponent(postId)}/variations`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getSocialAnalytics: async () => {
+    return safeFetchJson(`${API_BASE}/social/analytics`, {
+      headers: getAuthHeaders({}),
+    });
+  },
+  // --- Phase 5: Paid Ads Optimizer & Authorization Governance ---
+  getPaidAdAccounts: async () => {
+    return safeFetchJson(`${API_BASE}/paid-ads/accounts`, { headers: getAuthHeaders({}) });
+  },
+  connectPaidAdAccount: async (payload) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/accounts/connect`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  disconnectPaidAdAccount: async (id) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/accounts/${encodeURIComponent(id)}/disconnect`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getPaidAdCampaigns: async () => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns`, { headers: getAuthHeaders({}) });
+  },
+  createPaidAdCampaign: async (payload) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  approvePaidAdBudget: async (id, approvedBudget, reason = '') => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns/${encodeURIComponent(id)}/approve-budget`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ approvedBudget, clientAuthorized: true, reason }),
+    });
+  },
+  authorizePaidAdLaunch: async (id, executionMode = 'SANDBOX_TEST') => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns/${encodeURIComponent(id)}/authorize-launch`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ clientAuthorized: true, executionMode }),
+    });
+  },
+  pausePaidAdCampaign: async (id) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns/${encodeURIComponent(id)}/pause`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  resumePaidAdCampaign: async (id) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/campaigns/${encodeURIComponent(id)}/resume`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getPaidAdMonitoring: async () => {
+    return safeFetchJson(`${API_BASE}/paid-ads/monitoring`, { headers: getAuthHeaders({}) });
+  },
+  getPaidAdRecommendations: async () => {
+    return safeFetchJson(`${API_BASE}/paid-ads/recommendations`, { headers: getAuthHeaders({}) });
+  },
+  generatePaidAdRecommendations: async () => {
+    return safeFetchJson(`${API_BASE}/paid-ads/recommendations/generate`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  executePaidAdRecommendation: async (id) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/recommendations/${encodeURIComponent(id)}/approve-execute`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ authorized: true }),
+    });
+  },
+  rejectPaidAdRecommendation: async (id) => {
+    return safeFetchJson(`${API_BASE}/paid-ads/recommendations/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  // --- Phase 6: CRM & Lead Management ---
+  getCrmLeads: async (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return safeFetchJson(`${API_BASE}/crm/leads${q ? `?${q}` : ''}`, { headers: getAuthHeaders({}) });
+  },
+  createCrmLead: async (payload) => {
+    return safeFetchJson(`${API_BASE}/crm/leads`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  assignCrmLead: async (id, userId) => {
+    return safeFetchJson(`${API_BASE}/crm/leads/${encodeURIComponent(id)}/assign`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ userId }),
+    });
+  },
+  qualifyCrmLead: async (id, payload) => {
+    return safeFetchJson(`${API_BASE}/crm/leads/${encodeURIComponent(id)}/qualify`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  addCrmLeadNote: async (id, note) => {
+    return safeFetchJson(`${API_BASE}/crm/leads/${encodeURIComponent(id)}/notes`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ note }),
+    });
+  },
+  scheduleCrmFollowUp: async (id, payload) => {
+    return safeFetchJson(`${API_BASE}/crm/leads/${encodeURIComponent(id)}/follow-up`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  convertCrmLead: async (id, payload) => {
+    return safeFetchJson(`${API_BASE}/crm/leads/${encodeURIComponent(id)}/convert`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  runCrmEscalations: async () => {
+    return safeFetchJson(`${API_BASE}/crm/automations/run-escalations`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  getCrmAnalytics: async () => {
+    return safeFetchJson(`${API_BASE}/crm/analytics`, { headers: getAuthHeaders({}) });
+  },
+  // --- Phase 7: Sales Pipeline & Customer Management ---
+  getPipelineStages: async () => {
+    return safeFetchJson(`${API_BASE}/pipeline/stages`, { headers: getAuthHeaders({}) });
+  },
+  updatePipelineStages: async (payload) => {
+    return safeFetchJson(`${API_BASE}/pipeline/stages`, {
+      method: 'PUT',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  convertLeadToOpportunity: async (leadId, payload = {}) => {
+    return safeFetchJson(`${API_BASE}/pipeline/leads/${encodeURIComponent(leadId)}/convert-to-opportunity`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload),
+    });
+  },
+  getPipelineDeals: async () => {
+    return safeFetchJson(`${API_BASE}/pipeline/deals`, { headers: getAuthHeaders({}) });
+  },
+  createPipelineDeal: async (payload) => {
+    return safeFetchJson(`${API_BASE}/pipeline/deals`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  moveDealStage: async (dealId, payload) => {
+    return safeFetchJson(`${API_BASE}/pipeline/deals/${encodeURIComponent(dealId)}/stage`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  addDealNegotiation: async (dealId, payload) => {
+    return safeFetchJson(`${API_BASE}/pipeline/deals/${encodeURIComponent(dealId)}/negotiations`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  getPipelineCustomers: async () => {
+    return safeFetchJson(`${API_BASE}/pipeline/customers`, { headers: getAuthHeaders({}) });
+  },
+  getPipelineConversionReport: async () => {
+    return safeFetchJson(`${API_BASE}/pipeline/reports/conversion`, { headers: getAuthHeaders({}) });
+  },
+  // --- Phase 8: Voice & Appointment Operations ---
+  getVoiceOpsCalls: async () => {
+    return safeFetchJson(`${API_BASE}/voice-ops/calls`, { headers: getAuthHeaders({}) });
+  },
+  initiateVoiceOpsCall: async (payload) => {
+    return safeFetchJson(`${API_BASE}/voice-ops/calls/initiate`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  recordVoiceOpsOutcome: async (callId, payload) => {
+    return safeFetchJson(`${API_BASE}/voice-ops/calls/${encodeURIComponent(callId)}/outcome`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  escalateVoiceOpsCall: async (callId, reason = '') => {
+    return safeFetchJson(`${API_BASE}/voice-ops/calls/${encodeURIComponent(callId)}/escalate`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ reason }),
+    });
+  },
+  getVoiceOpsAppointments: async () => {
+    return safeFetchJson(`${API_BASE}/voice-ops/appointments`, { headers: getAuthHeaders({}) });
+  },
+  bookVoiceOpsAppointment: async (payload) => {
+    return safeFetchJson(`${API_BASE}/voice-ops/appointments/book`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  rescheduleVoiceOpsAppointment: async (id, payload) => {
+    return safeFetchJson(`${API_BASE}/voice-ops/appointments/${encodeURIComponent(id)}/reschedule`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload || {}),
+    });
+  },
+  cancelVoiceOpsAppointment: async (id, reason = '') => {
+    return safeFetchJson(`${API_BASE}/voice-ops/appointments/${encodeURIComponent(id)}/cancel`, {
+      method: 'PATCH',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ reason }),
+    });
+  },
+  dispatchVoiceOpsReminders: async () => {
+    return safeFetchJson(`${API_BASE}/voice-ops/appointments/reminders/dispatch`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+    });
+  },
+  // --- Phase 9: Unified Business Analytics ---
+  getAnalyticsOverview: async (days = 30) => {
+    const q = days ? `?days=${encodeURIComponent(days)}` : '';
+    return safeFetchJson(`${API_BASE}/analytics/overview${q}`, { headers: getAuthHeaders({}) });
+  },
+  getAnalyticsSanjayaContext: async (days = 30) => {
+    const q = days ? `?days=${encodeURIComponent(days)}` : '';
+    return safeFetchJson(`${API_BASE}/analytics/sanjaya-context${q}`, { headers: getAuthHeaders({}) });
+  },
 };
 
 export const getAdminMediaConfig = () => api.getAdminMediaConfig();

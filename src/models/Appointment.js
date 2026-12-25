@@ -91,9 +91,32 @@ const appointmentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    reminderSentAt: {
+      type: Date,
+      default: null,
+    },
+    reminderChannel: {
+      type: String,
+      enum: ['EMAIL', 'SMS', 'WHATSAPP', 'NONE'],
+      default: 'EMAIL',
+    },
     reminderScheduledFor: {
       type: Date,
     },
+    cancelReason: {
+      type: String,
+      default: '',
+    },
+    history: [
+      {
+        action: { type: String, required: true },
+        fromStart: { type: Date, default: null },
+        toStart: { type: Date, default: null },
+        actor: { type: String, default: 'SYSTEM' },
+        note: { type: String, default: '' },
+        timestamp: { type: Date, default: Date.now },
+      },
+    ],
     notes: {
       type: String,
       default: '',

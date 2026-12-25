@@ -1,4 +1,5 @@
 import { PlatformConfig } from '../models/PlatformConfig.js';
+import { revealSecret } from '../utils/secretVault.js';
 
 export class WholesaleTelemetryService {
   /**
@@ -431,15 +432,15 @@ export class WholesaleTelemetryService {
 
     // Concurrently poll all wholesale and carrier providers
     const [apolloRes, outscraperRes, bouncebanRes, twilioRes, apifyRes, exotelRes, telnyxRes, blandAiRes, aisensyRes] = await Promise.all([
-      this.checkApollo(integrations?.apollo?.apiKey),
-      this.checkOutscraper(integrations?.outscraper?.apiKey),
-      this.checkBounceBan(integrations?.bounceban?.apiKey),
-      this.checkTwilio(integrations?.twilio?.accountSid, integrations?.twilio?.authToken),
-      this.checkApify(integrations?.apify?.apiToken),
-      this.checkExotel(integrations?.exotel?.accountSid, integrations?.exotel?.apiKey, integrations?.exotel?.apiToken),
-      this.checkTelnyx(integrations?.telnyx?.apiKey),
-      this.checkBlandAi(integrations?.blandAi?.apiKey),
-      this.checkAiSensy(integrations?.aisensy?.apiKey),
+      this.checkApollo(revealSecret(integrations?.apollo?.apiKey)),
+      this.checkOutscraper(revealSecret(integrations?.outscraper?.apiKey)),
+      this.checkBounceBan(revealSecret(integrations?.bounceban?.apiKey)),
+      this.checkTwilio(integrations?.twilio?.accountSid, revealSecret(integrations?.twilio?.authToken)),
+      this.checkApify(revealSecret(integrations?.apify?.apiToken)),
+      this.checkExotel(integrations?.exotel?.accountSid, revealSecret(integrations?.exotel?.apiKey), revealSecret(integrations?.exotel?.apiToken)),
+      this.checkTelnyx(revealSecret(integrations?.telnyx?.apiKey)),
+      this.checkBlandAi(revealSecret(integrations?.blandAi?.apiKey)),
+      this.checkAiSensy(revealSecret(integrations?.aisensy?.apiKey)),
     ]);
 
     // Evaluate safety threshold alerts (only for actively configured providers)

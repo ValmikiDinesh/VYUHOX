@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { notifyToast } from '../utils/safeFormat';
+import VoiceAppointmentOpsPanel from '../components/voice/VoiceAppointmentOpsPanel';
 
 export default function CalendarSettings({ activeWorkspace, socket }) {
   const [appointments, setAppointments] = useState([]);
@@ -205,6 +206,7 @@ export default function CalendarSettings({ activeWorkspace, socket }) {
 
   return (
     <div style={{ padding: '24px', maxWidth: '1600px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <VoiceAppointmentOpsPanel activeWorkspace={activeWorkspace} />
       {/* 1. Header Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>

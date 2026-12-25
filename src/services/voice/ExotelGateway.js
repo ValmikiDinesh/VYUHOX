@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { PlatformConfig } from '../../models/PlatformConfig.js';
 import { IntegrationConfig } from '../../models/IntegrationConfig.js';
 import { Workspace } from '../../models/Workspace.js';
+import { revealSecret } from '../../utils/secretVault.js';
 
 dotenv.config();
 
@@ -45,8 +46,8 @@ class ExotelGateway {
     const platform = await PlatformConfig.findOne().lean();
     return {
       accountSid: platform?.integrations?.exotel?.accountSid || process.env.EXOTEL_ACCOUNT_SID || 'vyuhox_india',
-      apiKey: platform?.integrations?.exotel?.apiKey || process.env.EXOTEL_API_KEY || '',
-      apiToken: platform?.integrations?.exotel?.apiToken || process.env.EXOTEL_API_TOKEN || '',
+      apiKey: revealSecret(platform?.integrations?.exotel?.apiKey) || process.env.EXOTEL_API_KEY || '',
+      apiToken: revealSecret(platform?.integrations?.exotel?.apiToken) || process.env.EXOTEL_API_TOKEN || '',
       callerId: workspaceDedicatedCallerId || platform?.integrations?.exotel?.callerId || process.env.EXOTEL_CALLER_ID || '+918047192837',
       isByoc: false,
     };

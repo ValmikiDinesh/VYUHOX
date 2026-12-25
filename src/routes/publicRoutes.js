@@ -646,5 +646,30 @@ router.get('/support-ticket', rateLimitIp, async (req, res) => {
   }
 });
 
+// GET /api/public/feature-flags — Safe read-only platform feature availability booleans
+router.get('/feature-flags', async (req, res) => {
+  try {
+    const cfg = await PlatformConfig.findOne({ configKey: 'GLOBAL_CONFIG' }).select('featureFlags').lean();
+    const f = cfg?.featureFlags || {};
+    return res.json({
+      success: true,
+      featureFlags: {
+        socialStudio: f.socialStudio !== false,
+        adsOptimizer: f.adsOptimizer !== false,
+        voiceCloser: f.voiceCloser !== false,
+        leadScraper: f.leadScraper !== false,
+        seoAeoStudio: f.seoAeoStudio !== false,
+        revenuePlaybooks: f.revenuePlaybooks !== false,
+        sanjayaVoiceCommander: f.sanjayaVoiceCommander !== false,
+        clientSelfSignup: f.clientSelfSignup !== false,
+        teamInvitations: f.teamInvitations !== false,
+        maintenanceMode: Boolean(f.maintenanceMode),
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to load feature availability.' });
+  }
+});
+
 export const publicRoutes = router;
 export default publicRoutes;

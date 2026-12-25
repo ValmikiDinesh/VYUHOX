@@ -9,6 +9,7 @@ import { PlatformConfig } from '../models/PlatformConfig.js';
 import { LlmGatewayService } from './ai/LlmGatewayService.js';
 import { WalletLedgerService } from './billing/WalletLedgerService.js';
 import { CrawlerEnrichmentVaultService } from './ai/CrawlerEnrichmentVaultService.js';
+import { revealSecret } from '../utils/secretVault.js';
 
 // In-memory active scraper job registry
 export const scraperJobs = new Map();
@@ -1507,12 +1508,12 @@ Return a strict JSON object:
       } catch (cfgErr) {
         console.warn('[LeadScraperService] Master config note:', cfgErr.message);
       }
-      const apolloKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apollo')) || masterConfig?.integrations?.apollo?.apiKey;
-      const outscraperKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('outscraper')) || masterConfig?.integrations?.outscraper?.apiKey;
-      const bouncebanKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('bounceban')) || masterConfig?.integrations?.bounceban?.apiKey;
-      const apifyKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apify')) || masterConfig?.wholesaleCarrierApiKeys?.apify?.apiToken;
+      const apolloKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apollo')) || revealSecret(masterConfig?.integrations?.apollo?.apiKey);
+      const outscraperKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('outscraper')) || revealSecret(masterConfig?.integrations?.outscraper?.apiKey);
+      const bouncebanKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('bounceban')) || revealSecret(masterConfig?.integrations?.bounceban?.apiKey);
+      const apifyKey = (await CrawlerEnrichmentVaultService.getDecryptedKey('apify')) || revealSecret(masterConfig?.wholesaleCarrierApiKeys?.apify?.apiToken);
       const twilioSid = masterConfig?.integrations?.twilio?.accountSid;
-      const twilioToken = masterConfig?.integrations?.twilio?.authToken;
+      const twilioToken = revealSecret(masterConfig?.integrations?.twilio?.authToken);
 
       // 2. CRITICAL: Resolve Buyer/Seller Matrix based on targetRole & customKeywords
       const enrichedStrategy = {

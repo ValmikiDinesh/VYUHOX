@@ -788,6 +788,22 @@ const platformConfigSchema = new mongoose.Schema(
       updatedAt: { type: Date, default: Date.now },
       updatedBy: { type: String, default: 'SUPER_ADMIN' },
     },
+
+    // Phase 2: Platform-wide Feature Availability Controls
+    featureFlags: {
+      socialStudio: { type: Boolean, default: true },
+      adsOptimizer: { type: Boolean, default: true },
+      voiceCloser: { type: Boolean, default: true },
+      leadScraper: { type: Boolean, default: true },
+      seoAeoStudio: { type: Boolean, default: true },
+      revenuePlaybooks: { type: Boolean, default: true },
+      sanjayaVoiceCommander: { type: Boolean, default: true },
+      clientSelfSignup: { type: Boolean, default: true },
+      teamInvitations: { type: Boolean, default: true },
+      maintenanceMode: { type: Boolean, default: false },
+      updatedAt: { type: Date, default: Date.now },
+      updatedBy: { type: String, default: 'SYSTEM' },
+    },
   },
   { timestamps: true }
 );

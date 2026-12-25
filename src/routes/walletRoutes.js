@@ -41,30 +41,9 @@ router.get('/', authMiddleware, async (req, res) => {
     if (!wallet) {
       wallet = await Wallet.create({
         workspaceId,
-        balanceUSD: 50.0,
-        transactions: [
-          {
-            type: 'BONUS',
-            amountUSD: 50.0,
-            description: 'Complimentary Starter Credit',
-            referenceId: `START_${Date.now()}`,
-          },
-        ],
+        balanceUSD: 0.0,
+        transactions: [],
       });
-
-      // Record in decoupled ledger
-      await WalletLedger.create({
-        workspaceId,
-        walletId: wallet._id,
-        type: 'BONUS',
-        amountUSD: 50.0,
-        balanceBeforeUSD: 0,
-        balanceAfterUSD: 50.0,
-        description: 'Complimentary Starter Credit',
-        referenceId: `START_${Date.now()}`,
-        gateway: 'SYSTEM_BONUS',
-        actorType: 'SYSTEM',
-      }).catch(() => null);
     }
 
     // Sort transactions latest first
@@ -308,7 +287,16 @@ router.post('/settings', authMiddleware, async (req, res) => {
  */
 router.post('/deduct', authMiddleware, async (req, res) => {
   try {
-    const workspaceId = req.workspaceId;
+    // Prevent arbitrary client-initiated deductions; usage metering runs server-side inside action services
+    if (req.user?.role !== 'superadmin') {
+      return res.status(403).json({
+        success: false,
+        code: 'FORBIDDEN_SUPERADMIN_REQUIRED',
+        error: 'UNAUTHORIZED_WALLET_MUTATION',
+        message: 'Direct manual wallet deductions require Super Admin authorization. Usage is metered automatically by server-side actions.',
+      });
+    }
+    const workspaceId = req.body.workspaceId || req.workspaceId;
     const { amountUSD, description, service } = req.body;
 
     const parsedAmount = parseFloat(amountUSD);

@@ -31,10 +31,12 @@ export async function checkAndPublishPendingPosts(io = null) {
   try {
     const now = new Date();
 
-    // Find posts ready to publish
+    // Find posts ready to publish (including retryable failed posts past nextRetryAt)
     const pendingPosts = await SocialPost.find({
-      status: 'SCHEDULED',
-      scheduledAt: { $lte: now },
+      $or: [
+        { status: 'SCHEDULED', scheduledAt: { $lte: now } },
+        { status: 'FAILED', nextRetryAt: { $lte: now }, $expr: { $lt: ['$retryCount', '$maxRetries'] } },
+      ],
     });
 
     if (pendingPosts.length === 0) return { publishedCount: 0, awaitingOauthCount: 0 };
@@ -92,6 +94,19 @@ export async function checkAndPublishPendingPosts(io = null) {
         continue;
       }
 
+      // Check whether connected account token is expired before attempting publish
+      const platformKey = post.platform.toLowerCase().replace('youtube_shorts', 'youtube');
+      const acct = config?.connectedAccounts?.[platformKey];
+      if (acct?.tokenExpiresAt && new Date(acct.tokenExpiresAt) < now) {
+        post.status = 'FAILED';
+        post.deliveryStatus = 'FAILED';
+        post.failureReason = `${post.platform} access token expired on ${new Date(acct.tokenExpiresAt).toISOString()}. Reconnect account to resume publishing.`;
+        post.lastFailedAt = now;
+        post.nextRetryAt = null;
+        await post.save();
+        continue;
+      }
+
       post.status = 'PUBLISHING';
       await post.save();
 
@@ -128,6 +143,12 @@ export async function checkAndPublishPendingPosts(io = null) {
         post.status = 'FAILED';
         post.deliveryStatus = 'FAILED';
         post.failureReason = pubErr.message || 'Platform API dispatch timeout';
+        post.lastFailedAt = new Date();
+        post.retryCount = (post.retryCount || 0) + 1;
+        const maxRetries = post.maxRetries || 3;
+        post.nextRetryAt = post.retryCount < maxRetries
+          ? new Date(Date.now() + post.retryCount * 15 * 60 * 1000)
+          : null;
         await post.save();
       }
       } catch (postLoopErr) {
